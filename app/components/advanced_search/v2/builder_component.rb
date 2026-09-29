@@ -29,10 +29,21 @@ module AdvancedSearch
         end
       end
 
+      def subject
+        I18n.t(
+          "components.advanced_search_component.v2.subject.#{subject_key}",
+          default: subject_key.humanize.downcase
+        )
+      end
+
       def normalized_fields(fields:, sample_fields:, metadata_fields:)
         return fields.symbolize_keys if fields.present?
 
         AdvancedSearch::Fields.for_samples(sample_fields:, metadata_fields:)
+      end
+
+      def subject_key
+        @search.class.module_parent_name.underscore.pluralize
       end
     end
   end
