@@ -65,8 +65,15 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
 
         # The dialog controller drives the host-agnostic builder through the Stimulus outlet:
         # on open it clones the server-rendered groups/conditions into the live DOM.
-        assert_text I18n.t("components.advanced_search_component.description")
-        assert_text I18n.t("components.advanced_search_component.rules.standard_operators")
+        assert_text I18n.t('components.advanced_search_component.v2.intro',
+                           subject: I18n.t('components.advanced_search_component.v2.subject.samples'))
+        assert_selector '[data-advanced-search-connective="or"][aria-hidden="true"]', count: 1
+        assert_selector '[data-advanced-search-connective="and"][aria-hidden="true"]', count: 2
+        all(GROUPS).each do |group|
+          helper = find("[id='#{group['aria-describedby']}']")
+          assert_equal I18n.t('components.advanced_search_component.v2.group_match_all'), helper.text
+          assert_nil helper['aria-hidden']
+        end
 
         assert_selector GROUPS, count: 2
         within all(GROUPS)[0] do
@@ -215,6 +222,56 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
       assert_no_selector ".search-tag", text: "Canada"
     end
     assert_selector "dialog[open]"
+  end
+
+  %w[apply clear].each do |action|
+    test "#{action} submits the expected query through the Pathogen footer button" do
+      open_preview(:v2_list)
+      page.execute_script(<<~JS)
+        document.querySelector('#advanced-search-builder').closest('form').addEventListener('submit', (event) => {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          window.submittedQuery = Array.from(new FormData(event.target).entries())
+            .filter(([name]) => name.startsWith('q[groups_attributes]'));
+        }, { capture: true });
+      JS
+
+      within 'dialog' do
+        click_button I18n.t("components.advanced_search_component.#{action}_filter_button")
+      end
+      assert_no_selector 'dialog[open]'
+      submitted = page.evaluate_script('window.submittedQuery')
+      if action == 'clear'
+        assert_equal [['q[groups_attributes]', '']], submitted
+      else
+        name = 'q[groups_attributes][0][conditions_attributes][0]'
+        assert_equal [
+          ["#{name}[field]", 'metadata.country'],
+          ["#{name}[operator]", 'in'],
+          ["#{name}[value][]", 'Canada'],
+          ["#{name}[value][]", 'Mexico'],
+          ["#{name}[value][]", '']
+        ], submitted
+      end
+    end
+  end
+
+  test 'empty guidance survives opening and follows field selection' do
+    open_preview(:v2_empty)
+    within 'dialog' do
+      prompt = I18n.t('components.advanced_search_component.v2.empty_state')
+      assert_text prompt
+      assert_no_button I18n.t('components.advanced_search_component.remove_group_button')
+      assert_selector GROUPS, count: 1
+      assert_selector CONDITIONS, count: 1
+      assert_no_selector '[data-advanced-search-connective]'
+      choose_field('country')
+      assert_no_text prompt
+      click_button I18n.t('components.advanced_search_component.remove_condition_aria_label')
+      assert_text prompt
+      assert_selector CONDITIONS, count: 1
+      assert_accessible
+    end
   end
 
   private
