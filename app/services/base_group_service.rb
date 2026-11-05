@@ -11,9 +11,9 @@ class BaseGroupService < BaseService
 
   def update_descendants_to_public
     descendants_to_update = @group.self_and_descendants_of_type(
-      [ Group.sti_name,
-       Namespaces::ProjectNamespace.sti_name ]
-    ).where(public: false).order("LENGTH(routes.path) ASC")
+      [Group.sti_name,
+       Namespaces::ProjectNamespace.sti_name]
+    ).where(public: false).order(Arel.sql('CARDINALITY(traversal_ids) ASC'))
 
     descendants_to_update.each do |descendant|
       next if descendant.public == true
@@ -29,9 +29,9 @@ class BaseGroupService < BaseService
 
   def update_descendants_to_private
     descendants_to_update = @group.self_and_descendants_of_type(
-      [ Group.sti_name,
-       Namespaces::ProjectNamespace.sti_name ]
-    ).where(public: true).order("LENGTH(routes.path) ASC")
+      [Group.sti_name,
+       Namespaces::ProjectNamespace.sti_name]
+    ).where(public: true).order(Arel.sql('CARDINALITY(traversal_ids) ASC'))
 
     descendants_to_update.each do |descendant|
       next if descendant.public == false
