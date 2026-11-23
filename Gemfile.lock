@@ -1,3 +1,23 @@
+GIT
+  remote: https://github.com/phac-nml/azure-blob.git
+  revision: e4254b16f3852be8808986d48658ea6dae81c69c
+  branch: put-blob-from-url_single_and_multiple
+  specs:
+    azure-blob (0.8.0)
+      cgi
+      rexml
+
+GIT
+  remote: https://github.com/phac-nml/pathogen-view-components.git
+  revision: e833fda35d3669553bbbc02f1f4fe2ea344cf4e4
+  tag: v1.1.20
+  specs:
+    pathogen_view_components (1.0.0)
+      actionview (>= 8.1.0)
+      activesupport (>= 8.1.0)
+      turbo-rails
+      view_component (>= 4.0, < 5.0)
+
 GEM
   remote: https://rubygems.org/
   specs:

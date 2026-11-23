@@ -70,13 +70,15 @@ gem "heroicon-rails", ">= 0.2.9"
 # sibling checkout at ../pathogen-view-components, set USE_LOCAL_PATHOGEN=1 (or
 # PATHOGEN_VIEW_COMPONENTS_PATH to an absolute/relative path) before bundle install.
 # Do not commit Gemfile.lock changes produced by local-path mode.
-if (local_pathogen = ENV.fetch("PATHOGEN_VIEW_COMPONENTS_PATH", "")).strip != ""
-  gem "pathogen_view_components", path: local_pathogen
-elsif ENV["USE_LOCAL_PATHOGEN"] == "1"
-  gem "pathogen_view_components", path: File.expand_path("../pathogen-view-components", __dir__)
-else
-  gem "pathogen_view_components", "1.1.19"
-end
+pathogen_view_components_opts =
+  if (local_pathogen = ENV.fetch("PATHOGEN_VIEW_COMPONENTS_PATH", "")).strip != ""
+    { path: local_pathogen }
+  elsif ENV["USE_LOCAL_PATHOGEN"] == "1"
+    { path: File.expand_path("../pathogen-view-components", __dir__) }
+  else
+    { github: "phac-nml/pathogen-view-components", tag: "v1.1.20" }
+  end
+gem "pathogen_view_components", **pathogen_view_components_opts
 
 gem "reactionview", "~> 0.6.2"
 gem "view_component", [ ">= 4.0", "< 5.0" ]
