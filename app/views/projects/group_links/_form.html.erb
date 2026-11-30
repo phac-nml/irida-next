@@ -42,7 +42,10 @@ if Flipper.enabled?(:v2_select2, Current.user)
                     ) do %>
             <div class="pointer-events-none block font-semibold text-slate-900 dark:text-slate-400">
               <%= group.name %>
-              <%= render Pathogen::CopyableValue.new(value: group.puid) %>
+
+              <%= render Pathogen::Typography::Code.new(tag: :span) do %>
+                <%= group.puid %>
+              <% end %>
             </div>
 
             <span class="pointer-events-none block text-slate-600 dark:text-white"><%= group.full_path %></span>
