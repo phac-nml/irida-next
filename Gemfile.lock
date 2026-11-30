@@ -9,8 +9,8 @@ GIT
 
 GIT
   remote: https://github.com/phac-nml/pathogen-view-components.git
-  revision: b5af52c21fdf6cfd79367adaaca0806ac81ec28d
-  tag: v1.1.21
+  revision: f771ea8d4c609ed5f96d7fbbd205818dacb97c6f
+  tag: v1.1.22
   specs:
     pathogen_view_components (1.0.0)
       actionview (>= 8.1.0)
