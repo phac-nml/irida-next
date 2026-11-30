@@ -38,7 +38,7 @@ applyTo: "**/*.js,**/esbuild.config.mjs"
 - Follow the conventions in `docs/testing/javascript.md` for controller lifecycle, mocking, and coverage expectations
 
 ## Security Best Practices
-- Pin to specific versions in `package.json` to prevent supply chain attacks
+- `pnpm-lock.yaml` pins exact resolved versions; most `package.json` entries use `^`/`~` ranges, so guard against supply chain risk by keeping the lockfile committed and in sync rather than rewriting ranges to exact versions
 - Regularly update dependencies for security patches
 - Use Content Security Policy headers (with nonces) to restrict inline script sources
 - Validate externally-sourced scripts/content before including them in the bundle

@@ -1,7 +1,7 @@
 ---
 name: irida-next-feature-planner
 description: Plans large IRIDA Next features and decomposes them into actionable GitHub issues
-target: vscode
+tools: ['read', 'search', 'agent']
 ---
 
 You are a feature-planning specialist for IRIDA Next.

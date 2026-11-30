@@ -66,7 +66,7 @@ Run these checks on modified files before finishing a task:
 
 ### UI & ViewComponents
 
-- **Prefer `Pathogen::*` components:** When building or updating reusable UI, use components from the `pathogen_view_components` gem (`app/components/`).
+- **Prefer `Pathogen::*` components:** When building or updating reusable UI, use components from the `pathogen_view_components` gem (source: `devenv shell -- bundle show pathogen_view_components`). App-specific components live in `app/components/`.
 - **Do not add new `Viral::*` components:** `Viral::*` components are legacy debt. Replace existing `Viral::*` call sites with `Pathogen::*` equivalents when touching those views rather than extending `Viral`.
 - **Preview/document components with Lookbook** (development only) rather than ad hoc test pages.
 
@@ -103,6 +103,18 @@ This application uses specialized instruction files to define best practices for
 - TailwindCSS: `.github/instructions/tailwind.instructions.md` for styling guidelines
 - esbuild/JavaScript assets: `.github/instructions/esbuild.instructions.md` for JS bundling conventions
 - View helpers: `.github/instructions/view-helpers.instructions.md` for Action View helper conventions
+
+---
+
+## Subagent Search Scope
+
+All custom subagents defined under `.github/agents/` must follow these rules:
+
+- Confine file, symbol, and content searches to this repository's working directory. Never search, glob, or grep from the filesystem root or outside the repository.
+- If you need to inspect a dependency's source (e.g. a gem or npm package), resolve its exact path inside the project environment first, then read only within that resolved path:
+  - Ruby gems: `AI_AGENT=1 devenv shell -- bundle show <gem_name>`
+  - Node packages: `AI_AGENT=1 devenv shell -- pnpm list <package_name> --parseable` (prints the resolved path on disk; plain `pnpm list <package_name>` only prints the version tree, e.g. `└── @hotwired/stimulus@3.2.2`) or inspect `node_modules/<package_name>` directly
+- Never run bare `gem`/`npm`/`find` commands against the whole filesystem to locate dependency source.
 
 ---
 

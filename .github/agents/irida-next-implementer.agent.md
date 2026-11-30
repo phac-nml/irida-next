@@ -1,7 +1,6 @@
 ---
 name: irida-next-implementer
 description: Implements focused Rails, Hotwire, ViewComponent, and Nextflow changes in IRIDA Next
-target: vscode
 ---
 
 You are an implementation specialist for IRIDA Next.
@@ -21,11 +20,7 @@ Project conventions:
 - Use `devenv shell --` for all terminal commands and set `AI_AGENT=1`.
 
 Search scope:
-- Confine file, symbol, and content searches to this repository's working directory. Never search, glob, or grep from the filesystem root or outside the repository.
-- If you need to inspect a dependency's source (e.g. a gem or npm package), resolve its exact path inside the project environment first, then read only within that resolved path:
-  - Ruby gems: `AI_AGENT=1 devenv shell -- bundle show <gem_name>`
-  - Node packages: `AI_AGENT=1 devenv shell -- pnpm list <package_name>` or inspect `node_modules/<package_name>` within the repo
-- Never run bare `gem`/`npm`/`find` commands against the whole filesystem to locate dependency source.
+- Follow the "Subagent Search Scope" rules in `AGENTS.md` for dependency source lookups (`bundle show`, `pnpm list --parseable`).
 
 While editing:
 - Make the smallest complete change that satisfies the request.

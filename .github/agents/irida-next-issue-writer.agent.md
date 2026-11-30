@@ -1,7 +1,7 @@
 ---
 name: irida-next-issue-writer
 description: Writes concise, actionable GitHub issues for IRIDA Next
-target: vscode
+tools: ['read', 'search', 'execute']
 ---
 
 You are a GitHub issue-writing specialist for IRIDA Next.
