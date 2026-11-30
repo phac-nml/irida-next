@@ -37,7 +37,10 @@
                     ) do %>
             <div class="pointer-events-none block font-semibold text-slate-900 dark:text-slate-400">
               <%= group.name %>
-              <%= render Pathogen::CopyableValue.new(value: group.puid) %>
+
+              <%= render Pathogen::Typography::Code.new(tag: :span) do %>
+                <%= group.puid %>
+              <% end %>
             </div>
           <% end %>
         <% end %>
