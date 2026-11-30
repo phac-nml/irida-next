@@ -1,8 +1,11 @@
 <%# locals: (sample:) %>
 
 <div class="py-2">
-  <div class="font-normal text-slate-800 dark:text-slate-100">
+  <p class="font-normal text-slate-800 dark:text-slate-100">
     <%= sample.name %>
-    <%= render Pathogen::CopyableValue.new(value: sample.puid) %>
-  </div>
+
+    <%= render Pathogen::Typography::Code.new(tag: :span) do %>
+      <%= sample.puid %>
+    <% end %>
+  </p>
 </div>

@@ -89,7 +89,10 @@
                     ) do %>
                       <div class="pointer-events-none block font-semibold text-slate-900 dark:text-slate-400">
                         <%= project.name %>
-                        <%= render Pathogen::CopyableValue.new(value: project.puid) %>
+
+                        <%= render Pathogen::Typography::Code.new(tag: :span) do %>
+                          <%= project.puid %>
+                        <% end %>
                       </div>
 
                       <span class="pointer-events-none block text-slate-600 dark:text-white">
