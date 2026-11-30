@@ -209,6 +209,7 @@ group :development do
 
   # LookBook
   gem "actioncable"
+  gem "websocket-driver", ">= 0.9.0"
   gem "listen"
   gem "lookbook", "~> 2.3"
 
