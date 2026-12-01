@@ -209,9 +209,9 @@ group :development do
 
   # LookBook
   gem "actioncable"
-  gem "websocket-driver", ">= 0.9.0"
   gem "listen"
   gem "lookbook", "~> 2.3"
+  gem "websocket-driver", ">= 0.9.0"
 
   # i18n-tasks
   gem "i18n-tasks", "~> 1.2.1", require: false
