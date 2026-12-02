@@ -32,7 +32,7 @@ const replaceChildrenWithFragment = (element, items) => {
 // field/operator/value templating). Knows nothing about its host (dialog, drawer,
 // page); a host adapter drives it through the public methods below via a Stimulus outlet:
 //   render(), renderExisting(), clear(), clearForm(), isDirty()
-export default class AdvancedSearchBuilderController extends Controller {
+export default class AdvancedSearch__V2__BuilderController extends Controller {
   static targets = [
     "emptySearchTemplate",
     "conditionsContainer",

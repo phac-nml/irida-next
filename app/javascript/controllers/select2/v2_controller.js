@@ -2,7 +2,7 @@ import { Controller } from "@hotwired/stimulus";
 import FloatingDropdown from "utilities/floating_dropdown";
 
 /**
- * Select2Controller
+ * Select2__V2Controller
  *
  * Accessible, searchable dropdown with keyboard navigation.
  * - Keyboard navigation (Arrow keys, Enter, Escape, Home, End)
@@ -11,7 +11,7 @@ import FloatingDropdown from "utilities/floating_dropdown";
  * - Dropdown positioning and focus management
  * - Submit button enable/disable logic
  */
-export default class Select2Controller extends Controller {
+export default class Select2__V2Controller extends Controller {
   static targets = [
     "input",
     "hidden",
@@ -123,7 +123,9 @@ export default class Select2Controller extends Controller {
       } else {
         // If no valid item was determined (edge case or unexpected state),
         // potentially reset or log, but avoid throwing an error unless critical.
-        console.warn("Select2Controller: Could not determine selected item.");
+        console.warn(
+          "Select2__V2Controller: Could not determine selected item.",
+        );
         // Optionally, reset the input if no selection is confirmed
         // this.#resetInput();
       }
@@ -138,28 +140,28 @@ export default class Select2Controller extends Controller {
    */
   keydown(event) {
     try {
-      if (!Object.values(Select2Controller.#KEY_CODES).includes(event.key))
+      if (!Object.values(Select2__V2Controller.#KEY_CODES).includes(event.key))
         return;
       event.preventDefault();
       event.stopPropagation();
 
       switch (event.key) {
-        case Select2Controller.#KEY_CODES.ARROW_DOWN:
+        case Select2__V2Controller.#KEY_CODES.ARROW_DOWN:
           this.#navigateItems(1);
           break;
-        case Select2Controller.#KEY_CODES.ARROW_UP:
+        case Select2__V2Controller.#KEY_CODES.ARROW_UP:
           this.#navigateItems(-1);
           break;
-        case Select2Controller.#KEY_CODES.HOME:
+        case Select2__V2Controller.#KEY_CODES.HOME:
           this.#navigateToIndex(0);
           break;
-        case Select2Controller.#KEY_CODES.END:
+        case Select2__V2Controller.#KEY_CODES.END:
           this.#navigateToIndex(this.#visibleItems().length - 1);
           break;
-        case Select2Controller.#KEY_CODES.ESCAPE:
+        case Select2__V2Controller.#KEY_CODES.ESCAPE:
           this.#resetInput();
           break;
-        case Select2Controller.#KEY_CODES.ENTER:
+        case Select2__V2Controller.#KEY_CODES.ENTER:
           if (this.#currentItemIndex < 0) {
             this.#floatingDropdown?.show();
           } else {
@@ -223,7 +225,7 @@ export default class Select2Controller extends Controller {
       // It's better to handle this potential issue gracefully or log it,
       // rather than throwing an error that might break user flow.
       console.error(
-        "Select2Controller: Attempted to update selection with invalid data.",
+        "Select2__V2Controller: Attempted to update selection with invalid data.",
         { value, label },
       );
       return; // Prevent updating with invalid data
@@ -401,7 +403,7 @@ export default class Select2Controller extends Controller {
 
   #handleError(error, source) {
     // In production, consider reporting errors to a logging service
-    console.error(`Select2Controller error in ${source}:`, error);
+    console.error(`Select2__V2Controller error in ${source}:`, error);
   }
 
   #setInputTargetValueFromCache() {
