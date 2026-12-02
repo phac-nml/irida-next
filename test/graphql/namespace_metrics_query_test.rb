@@ -171,12 +171,14 @@ class NamespaceMetricsQueryTest < ActiveStorageTestCase
     query(
       $namespaceType: [String!],
       $first: Int,
+      $after: String,
       $projFirst: Int,
       $projAfter: String,
       $grpFirst: Int,
       $grpAfter: String
     ) {
-      namespaceMetrics(first: $first, namespaceType: $namespaceType) {
+      namespaceMetrics(first: $first, after: $after, namespaceType: $namespaceType) {
+        pageInfo { hasNextPage endCursor }
         nodes {
           name
           samplesCount
@@ -395,7 +397,7 @@ class NamespaceMetricsQueryTest < ActiveStorageTestCase
     ).execute
 
     paginated_query = PAGINATED_NAMESPACE_METRICS_QUERY
-    variables = { namespaceType: ['Group'], first: 1_000 }
+    variables = { namespaceType: ['Group'], first: 50 }
 
     # iterate through project pages using cursor
     project_names = []
@@ -404,15 +406,7 @@ class NamespaceMetricsQueryTest < ActiveStorageTestCase
       variables.merge!(projFirst: 1, projAfter: proj_after,
                        grpFirst: nil, grpAfter: nil)
 
-      result = IridaSchema.execute(
-        paginated_query,
-        context: { current_user: @sys_user },
-        variables: variables,
-        max_complexity: nil
-      )
-      assert_nil result['errors'], 'pagination query for projects should not error'
-
-      ns_node = result['data']['namespaceMetrics']['nodes'].find { |n| n['name'] == @group.name }
+      ns_node = find_namespace_metrics_node(query: paginated_query, variables: variables, target_name: @group.name)
       assert ns_node, 'expected our group to be present in the paginated result'
 
       page = ns_node['projects']
@@ -448,15 +442,9 @@ class NamespaceMetricsQueryTest < ActiveStorageTestCase
       variables.merge!(projFirst: nil, projAfter: nil,
                        grpFirst: 1, grpAfter: grp_after)
 
-      result = IridaSchema.execute(
-        paginated_query,
-        context: { current_user: @sys_user },
-        variables: variables,
-        max_complexity: nil
-      )
-      assert_nil result['errors'], 'pagination query for groups should not error'
+      ns_node = find_namespace_metrics_node(query: paginated_query, variables: variables, target_name: @group.name)
+      assert ns_node, 'expected our group to be present in the paginated result'
 
-      ns_node = result['data']['namespaceMetrics']['nodes'].find { |n| n['name'] == @group.name }
       page = ns_node['descendantGroups']
       group_names.concat(page['nodes'].pluck('name'))
       break unless page['pageInfo']['hasNextPage']
@@ -978,6 +966,30 @@ class NamespaceMetricsQueryTest < ActiveStorageTestCase
   end
 
   private
+
+  # The top-level namespaceMetrics connection is capped at the schema's default_max_page_size,
+  # which can be smaller than the total number of namespace fixtures/records. A namespace created
+  # in a test (rather than a fixture) can therefore land on any top-level page depending on the
+  # current id sequence value, so callers must paginate via cursor until it's found instead of
+  # assuming it's present on the first page.
+  def find_namespace_metrics_node(query:, variables:, target_name:)
+    after = nil
+    loop do
+      result = IridaSchema.execute(
+        query,
+        context: { current_user: @sys_user },
+        variables: variables.merge(after: after),
+        max_complexity: nil
+      )
+      assert_nil result['errors'], 'namespace metrics query should not error'
+
+      page = result['data']['namespaceMetrics']
+      node = page['nodes'].find { |n| n['name'] == target_name }
+      return node if node || !page['pageInfo']['hasNextPage']
+
+      after = page['pageInfo']['endCursor']
+    end
+  end
 
   # Calculate the disk usage for unique attachment blobs under a namespace (namespace attachments, sample attachments,
   # sample workflow execution attachments)
