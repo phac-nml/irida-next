@@ -41,7 +41,7 @@ module I18nCsvTasks # rubocop:disable Style/Documentation
   cmd :csv_import, desc: "import translations from CSV"
   def csv_import(opts = {}) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Lint/UnusedMethodArgument
     i18n.config["csv"]["import"].each do |file|
-      csv = open(file).read.force_encoding("UTF-8") # rubocop:disable Security/Open
+      csv = File.open(file).read.force_encoding("UTF-8")
 
       translations = []
       CSV.parse(csv, headers: true) do |row|
