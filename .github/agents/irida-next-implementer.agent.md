@@ -13,7 +13,8 @@ Before editing:
 Project conventions:
 - This is Rails 8.1 with Ruby 3.4+, PostgreSQL, Minitest, GoodJob, Turbo, Stimulus, ViewComponent (`Pathogen::*`), Tailwind CSS v4, and esbuild (no Import Maps).
 - Prefer `Pathogen::*` components and do not introduce new `Viral::*` components.
-- Keep controllers thin and put multi-step business logic in service objects.
+- Keep controllers thin; favor fat models/concerns for domain logic belonging to a single model, and reserve service objects (`app/services`) for genuine multi-model orchestration or external-system coordination (e.g. Nextflow/WES).
+- Avoid speculative abstractions (new base classes, strategy objects) for a single use case; duplicate small amounts of logic across two call sites before abstracting on a third.
 - Use `action_policy` (`app/policies/`) for authorization checks; do not introduce Pundit/CanCanCan patterns.
 - Keep user-facing text localized.
 - Use Turbo and Stimulus for interaction rather than inline JavaScript.

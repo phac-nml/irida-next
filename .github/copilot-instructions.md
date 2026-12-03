@@ -9,7 +9,7 @@ This is a Rails 8.1 application built with modern practices including Turbo, Sti
 - Use Turbo for page transitions and dynamic updates
 - Implement Stimulus controllers for interactive elements
 - Utilize Tailwind CSS v4 for styling with component-based design
-- Keep controllers thin, move logic to service objects when appropriate
+- Keep controllers thin; put domain logic in model concerns first, reserving service objects (`app/services`) for multi-model orchestration or external-system coordination
 - Use esbuild for JavaScript bundling (this project does not use Rails Import Maps)
 - Use GoodJob for background job processing
 - Use `action_policy` (not Pundit/CanCanCan) for authorization
