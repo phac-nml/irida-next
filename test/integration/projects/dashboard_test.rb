@@ -213,7 +213,8 @@ module Projects
       project = projects(:project1)
       sample = samples(:sample1)
 
-      get dashboard_projects_path
+      get dashboard_projects_path,
+          params: { all_projects_q: { namespace_name_or_namespace_puid_i_cont: project.name } }
 
       assert_response :success
       assert_select "h1", text: I18n.t(:'dashboard.projects.index.title')
