@@ -1,9 +1,12 @@
 plugins:
   - rubocop-graphql
-  - rubocop-rails
 
-Rails:
-  Enabled: true
+inherit_gem:
+  rubocop-rails-omakase: rubocop.yml
+
+inherit_mode:
+  merge:
+    - Exclude
 
 AllCops:
   Exclude:
@@ -18,73 +21,9 @@ AllCops:
   TargetRubyVersion: "3.4"
   NewCops: enable
 
-# https://rubocop.readthedocs.io/en/latest/cops_metrics/#metricsblocklength
-Metrics/BlockLength:
-  Exclude:
-    - "**/config/environments/*.rb"
-    - "**/config/routes.rb"
-    - "**/config/routes/**/*.rb"
-    - "**/test/**/*.rb"
-
-# https://rubocop.readthedocs.io/en/latest/cops_metrics/#metricsclasslength
-Metrics/ClassLength:
-  Exclude:
-    - "**/config/environments/*.rb"
-    - "**/config/routes.rb"
-    - "**/config/routes/**/*.rb"
-    - "**/test/**/*.rb"
-
-# https://rubocop.readthedocs.io/en/latest/cops_metrics/#metricsmodulelength
-Metrics/ModuleLength:
-  Exclude:
-    - "**/config/routes.rb"
-    - "**/config/routes/**/*.rb"
-    - "**/test/**/*.rb"
-
-# https://rubocop.readthedocs.io/en/latest/cops_metrics/#metricsmethodlength
-Metrics/MethodLength:
-  CountComments: false
-  Max: 15
-
-# https://rubocop.readthedocs.io/en/latest/cops_metrics/#metricsabcsize
-Metrics/AbcSize:
-  Max: 20
-
-Style/RedundantConstantBase:
-  Exclude:
-    - "**/config/routes.rb"
-    - "**/config/routes/**/*.rb"
-
-Lint/MissingSuper:
-  Exclude:
-    - "**/app/components/**/*.rb"
-
-Style/Documentation:
-  Exclude:
-    - "test/**/*.rb"
-
 GraphQL/ObjectDescription:
   Exclude:
     - "app/graphql/**/base_*.rb"
     - "app/graphql/resolvers/**/*.rb"
     - "test/**/*.rb"
 
-Rails/DangerousColumnNames:
-  Exclude:
-    - "db/migrate/*.rb"
-
-Rails/BulkChangeTable:
-  Exclude:
-    - "db/migrate/*.rb"
-
-Rails/FindEach:
-  Exclude:
-    - "db/migrate/*.rb"
-
-Rails/HelperInstanceVariable:
-  Exclude:
-    - "test/**/*.rb"
-
-Rails/ActionFilter:
-  Exclude:
-    - "test/**/*.rb"
