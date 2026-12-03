@@ -13,14 +13,14 @@ module AdvancedSearch
         return condition_date_equals(scope, node, value) if standard_date_field?(field_name)
 
         # Use pattern matching only for non-enum metadata fields and name field
-        use_pattern_match = (metadata_field || field_name == 'name') && !enum_metadata_field?(field_name)
+        use_pattern_match = (metadata_field || field_name == "name") && !enum_metadata_field?(field_name)
 
         if use_pattern_match
           scope.where(node.matches(value))
         elsif metadata_field && enum_metadata_field?(field_name)
           # Case-insensitive exact match for enum metadata fields
           normalized_value = normalize_case_insensitive_value(value)
-          scope.where(Arel::Nodes::NamedFunction.new('LOWER', [node]).eq(normalized_value))
+          scope.where(Arel::Nodes::NamedFunction.new("LOWER", [ node ]).eq(normalized_value))
         else
           # Exact match for regular fields
           scope.where(node.eq(value))
@@ -32,7 +32,7 @@ module AdvancedSearch
         return condition_date_not_equals(scope, node, value) if standard_date_field?(field_name)
 
         # Use pattern matching only for non-enum metadata fields and name field
-        use_pattern_match = (metadata_field || field_name == 'name') && !enum_metadata_field?(field_name)
+        use_pattern_match = (metadata_field || field_name == "name") && !enum_metadata_field?(field_name)
 
         return condition_pattern_not_equals(scope, node, value) if use_pattern_match
         return condition_enum_not_equals(scope, node, value) if metadata_field && enum_metadata_field?(field_name)
@@ -46,7 +46,7 @@ module AdvancedSearch
       end
 
       def standard_date_field?(field_name)
-        !metadata_field?(field_name) && field_name.end_with?('_at')
+        !metadata_field?(field_name) && field_name.end_with?("_at")
       end
 
       def condition_date_equals(scope, node, value)
@@ -66,7 +66,7 @@ module AdvancedSearch
 
       def condition_enum_not_equals(scope, node, value)
         normalized_value = normalize_case_insensitive_value(value)
-        lower_function = Arel::Nodes::NamedFunction.new('LOWER', [node])
+        lower_function = Arel::Nodes::NamedFunction.new("LOWER", [ node ])
 
         # Include NULL metadata values for consistency with other negative operators.
         scope.where(node.eq(nil).or(lower_function.not_eq(normalized_value)))

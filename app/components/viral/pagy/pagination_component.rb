@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'pagy/toolbox/helpers/support/a_lambda'
+require "pagy/toolbox/helpers/support/a_lambda"
 
 module Viral
   module Pagy
@@ -16,7 +16,7 @@ module Viral
       end
 
       def before_render
-        @autofocus_link = helpers.request&.query_parameters&.key?('page') || false if @autofocus_link.nil?
+        @autofocus_link = helpers.request&.query_parameters&.key?("page") || false if @autofocus_link.nil?
       end
     end
   end

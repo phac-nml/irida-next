@@ -7,7 +7,7 @@ module BlobHelper
   end
 
   def generate_input_key(run_dir:, filename:, prefix:)
-    format('%<run_dir>s/%<prefix>s%<filename>s', run_dir:, filename:, prefix:)
+    format("%<run_dir>s/%<prefix>s%<filename>s", run_dir:, filename:, prefix:)
   end
 
   def compose_blob_with_custom_key(blob, key, max_retries = 5)
@@ -21,7 +21,7 @@ module BlobHelper
       if Flipper.enabled?(:compose_with_retry)
         compose_with_retry(copied_blob, blob, max_retries)
       else
-        copied_blob.compose([blob.key])
+        copied_blob.compose([ blob.key ])
       end
       copied_blob.save!
     end
@@ -40,7 +40,7 @@ module BlobHelper
     Tempfile.create do |tempfile|
       # chunked download of blob file so mem doesn't get overwhelmed
       storage_service.download(blob_file_path) do |chunk|
-        tempfile.write(chunk.force_encoding('UTF-8'))
+        tempfile.write(chunk.force_encoding("UTF-8"))
       end
       tempfile.rewind
       file_blob = ActiveStorage::Blob.create_and_upload!(
@@ -55,15 +55,15 @@ module BlobHelper
 
   def blob_key_to_service_path(blob_key, directory: false)
     path = case storage_service.class.to_s
-           when 'ActiveStorage::Service::AzureBlobService'
-             format('az://%<container>s/%<key>s', container: storage_service.container, key: blob_key)
-           when 'ActiveStorage::Service::S3Service'
-             format('s3://%<bucket>s/%<key>s', bucket: storage_service.bucket, key: blob_key)
-           when 'ActiveStorage::Service::GCSService'
-             format('gcs://%<bucket>s/%<key>s', bucket: storage_service.bucket, key: blob_key)
-           else
+    when "ActiveStorage::Service::AzureBlobService"
+             format("az://%<container>s/%<key>s", container: storage_service.container, key: blob_key)
+    when "ActiveStorage::Service::S3Service"
+             format("s3://%<bucket>s/%<key>s", bucket: storage_service.bucket, key: blob_key)
+    when "ActiveStorage::Service::GCSService"
+             format("gcs://%<bucket>s/%<key>s", bucket: storage_service.bucket, key: blob_key)
+    else
              storage_service.path_for(blob_key)
-           end
+    end
 
     path = "#{path}/" if directory
 
@@ -79,7 +79,7 @@ module BlobHelper
   def compose_with_retry(dest_blob, src_blob, max_retries = 5)
     retries = 0
     begin
-      dest_blob.compose([src_blob.key])
+      dest_blob.compose([ src_blob.key ])
     rescue Errno::ECONNRESET, Errno::ECONNREFUSED, Net::OpenTimeout, Net::ReadTimeout => e
       raise e unless retries < max_retries
 

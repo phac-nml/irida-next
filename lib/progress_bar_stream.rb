@@ -10,9 +10,9 @@ module ProgressBarStream
   # @param broadcast_target [String, #to_s] Turbo broadcast stream identifier
   # @return [String] DOM-safe identifier that is stable for the stream
   def dom_id_for(broadcast_target)
-    return 'progress-bar' if broadcast_target.blank?
+    return "progress-bar" if broadcast_target.blank?
 
-    sanitized_target = broadcast_target.to_s.gsub(/[^a-zA-Z0-9_-]/, '-')
+    sanitized_target = broadcast_target.to_s.gsub(/[^a-zA-Z0-9_-]/, "-")
     "#{sanitized_target}-progress-bar"
   end
 end

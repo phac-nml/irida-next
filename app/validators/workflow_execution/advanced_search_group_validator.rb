@@ -5,7 +5,7 @@ class WorkflowExecution::AdvancedSearchGroupValidator < AdvancedSearch::GroupVal
   private
 
   def allowed_fields
-    WorkflowExecution::FieldConfiguration::SEARCHABLE_FIELDS.reject { |field| field.start_with?('metadata.') }
+    WorkflowExecution::FieldConfiguration::SEARCHABLE_FIELDS.reject { |field| field.start_with?("metadata.") }
   end
 
   def date_fields

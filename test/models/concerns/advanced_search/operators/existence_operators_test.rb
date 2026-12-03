@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AdvancedSearch
   module Operators
@@ -17,17 +17,17 @@ module AdvancedSearch
       end
 
       # condition_exists tests
-      test 'condition_exists creates IS NOT NULL query' do
+      test "condition_exists creates IS NOT NULL query" do
         result = @test_instance.send(:condition_exists, @scope, @node)
         sql = result.to_sql
-        assert_includes sql, 'IS NOT NULL'
+        assert_includes sql, "IS NOT NULL"
       end
 
       # condition_not_exists tests
-      test 'condition_not_exists creates IS NULL query' do
+      test "condition_not_exists creates IS NULL query" do
         result = @test_instance.send(:condition_not_exists, @scope, @node)
         sql = result.to_sql
-        assert_includes sql, 'IS NULL'
+        assert_includes sql, "IS NULL"
       end
     end
   end

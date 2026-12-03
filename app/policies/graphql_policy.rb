@@ -13,7 +13,7 @@ class GraphqlPolicy < ApplicationPolicy
   end
 
   def mutate? # rubocop:disable Metrics/CyclomaticComplexity
-    return true if token&.active? && token&.scopes&.include?('api')
+    return true if token&.active? && token&.scopes&.include?("api")
     return true if token.nil? && !user.nil? # allow users with a session to mutate the api
 
     false

@@ -7,11 +7,11 @@ module ListActions
   def list # rubocop:disable Metrics/AbcSize
     @page = params[:page].to_i
     case params[:list_class]
-    when 'sample'
+    when "sample"
       @samples = Sample.where(id: params[:sample_ids])
-    when 'workflow_execution'
+    when "workflow_execution"
       @workflow_executions = WorkflowExecution.where(id: params[:workflow_execution_ids])
-    when 'attachment'
+    when "attachment"
       authorize! @project, to: :read_sample?
 
       @attachments = @sample.attachments.with_attached_file.where(id: params[:attachment_ids])

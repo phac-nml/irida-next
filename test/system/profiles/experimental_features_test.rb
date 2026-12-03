@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'application_system_test_case'
+require "application_system_test_case"
 
 module Profiles
   class ExperimentalFeaturesTest < ApplicationSystemTestCase
@@ -11,7 +11,7 @@ module Profiles
       login_as @user
     end
 
-    test 'toggle shows pending state, restores focus, and clears success text' do
+    test "toggle shows pending state, restores focus, and clears success text" do
       with_user_opt_in_features(user_opt_in_feature_config) do
         visit profile_experimental_features_path
 
@@ -23,20 +23,20 @@ module Profiles
           };
         JS
 
-        within '#experimental-feature-data_grid_samples_table' do
+        within "#experimental-feature-data_grid_samples_table" do
           find("label.group[for='experimental-feature-data_grid_samples_table-switch']").click
         end
 
-        assert_selector '#experimental-feature-data_grid_samples_table-status',
-                        text: I18n.t('profiles.experimental_features.update.saving')
+        assert_selector "#experimental-feature-data_grid_samples_table-status",
+                        text: I18n.t("profiles.experimental_features.update.saving")
 
-        assert_selector '#experimental-feature-data_grid_samples_table-status',
-                        text: I18n.t('profiles.experimental_features.update.success')
-        assert_equal 'experimental-feature-data_grid_samples_table-switch',
-                     page.evaluate_script('document.activeElement.id')
+        assert_selector "#experimental-feature-data_grid_samples_table-status",
+                        text: I18n.t("profiles.experimental_features.update.success")
+        assert_equal "experimental-feature-data_grid_samples_table-switch",
+                     page.evaluate_script("document.activeElement.id")
 
-        assert_no_selector '#experimental-feature-data_grid_samples_table-status',
-                           text: I18n.t('profiles.experimental_features.update.success'),
+        assert_no_selector "#experimental-feature-data_grid_samples_table-status",
+                           text: I18n.t("profiles.experimental_features.update.success"),
                            wait: 5
       end
     ensure

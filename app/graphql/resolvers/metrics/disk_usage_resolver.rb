@@ -26,18 +26,18 @@ module Resolvers
 
       def calculate_disk_usage(namespace, direct_only)
         ns_ids = if direct_only && !namespace.project_namespace?
-                   [namespace.id] + namespace.project_namespaces.pluck(:id)
-                 else
+                   [ namespace.id ] + namespace.project_namespaces.pluck(:id)
+        else
                    namespace.self_and_descendants_of_type(
-                     [Group.sti_name, Namespaces::ProjectNamespace.sti_name]
+                     [ Group.sti_name, Namespaces::ProjectNamespace.sti_name ]
                    ).pluck(:id)
-                 end
+        end
 
         attachments = authorized_scope(Attachment,
                                        type: :relation, as: :namespace_attachments,
                                        scope_options: { namespace_ids: ns_ids })
 
-        blob_ids = attachments.joins(file_attachment: :blob).distinct.pluck('active_storage_blobs.id')
+        blob_ids = attachments.joins(file_attachment: :blob).distinct.pluck("active_storage_blobs.id")
 
         return 0 if blob_ids.empty?
 

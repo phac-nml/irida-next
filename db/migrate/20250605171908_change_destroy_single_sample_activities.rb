@@ -11,7 +11,7 @@ class ChangeDestroySingleSampleActivities < ActiveRecord::Migration[8.0]
       sample_name = sample.nil? ? 'deleted_sample' : sample.name
 
       ext_details = ExtendedDetail.create!(details: { samples_deleted_count: 1,
-                                                      deleted_samples_data: [{ sample_name:, sample_puid: }] })
+                                                      deleted_samples_data: [ { sample_name:, sample_puid: } ] })
       activity.key = 'namespaces_project_namespace.samples.destroy_multiple'
 
       activity.parameters = { samples_deleted_count: 1,

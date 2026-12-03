@@ -4,14 +4,14 @@ module Resolvers
   module Metrics
     # Projects Resolver
     class ProjectsResolver < BaseResolver
-      graphql_name 'MetricsProjectsResolver'
+      graphql_name "MetricsProjectsResolver"
       type Types::Metrics::ProjectType, null: true
 
       alias namespace object
 
       argument :include_sub_groups, GraphQL::Types::Boolean,
                required: false,
-               description: 'Include projects from subgroups.',
+               description: "Include projects from subgroups.",
                default_value: false
 
       def resolve(args)

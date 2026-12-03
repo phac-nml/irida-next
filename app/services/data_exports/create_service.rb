@@ -17,7 +17,7 @@ module DataExports
       @data_export.skip_source_size_validation = true
 
       if @data_export.valid?
-        @data_export.export_type == 'analysis' ? validate_analysis_ids : validate_sample_ids
+        @data_export.export_type == "analysis" ? validate_analysis_ids : validate_sample_ids
 
         return @data_export if @data_export.errors.any?
 
@@ -36,30 +36,30 @@ module DataExports
     # sample and linelist exports pass the namespace the user is exporting from and authorize the selected samples
     # based on the namespace
     def validate_sample_ids
-      namespace = Namespace.find(params['export_parameters']['namespace_id'])
+      namespace = Namespace.find(params["export_parameters"]["namespace_id"])
 
       authorize! namespace, to: :export_data?
 
-      samples = authorized_export_samples(namespace, params['export_parameters']['ids'])
+      samples = authorized_export_samples(namespace, params["export_parameters"]["ids"])
 
-      return unless samples.count != params['export_parameters']['ids'].count
+      return unless samples.count != params["export_parameters"]["ids"].count
 
       raise DataExportCreateError,
-            I18n.t('services.data_exports.create.invalid_export_samples')
+            I18n.t("services.data_exports.create.invalid_export_samples")
     end
 
     def validate_analysis_ids
-      workflow_executions = if params['export_parameters']['analysis_type'] == 'project'
+      workflow_executions = if params["export_parameters"]["analysis_type"] == "project"
                               authorized_export_project_workflows
-                            elsif params['export_parameters']['analysis_type'] == 'group'
+      elsif params["export_parameters"]["analysis_type"] == "group"
                               authorized_export_group_workflows
-                            else
+      else
                               authorized_export_user_workflows
-                            end
-      if workflow_executions.count != params['export_parameters']['ids'].count
+      end
+      if workflow_executions.count != params["export_parameters"]["ids"].count
 
         raise DataExportCreateError,
-              I18n.t('services.data_exports.create.invalid_export_workflow_executions')
+              I18n.t("services.data_exports.create.invalid_export_workflow_executions")
       end
 
       validate_workflow_executions_state(workflow_executions)
@@ -67,10 +67,10 @@ module DataExports
 
     def assign_initial_export_attributes
       @data_export.user = current_user
-      @data_export.status = 'processing'
-      @data_export.name = nil if params.key?('name') && params['name'].empty?
+      @data_export.status = "processing"
+      @data_export.name = nil if params.key?("name") && params["name"].empty?
       if Flipper.enabled?(:data_export_custom_basename, current_user) &&
-         params.key?('basename') && params['basename'].empty?
+         params.key?("basename") && params["basename"].empty?
         @data_export.basename = nil
       end
     end
@@ -82,33 +82,33 @@ module DataExports
     end
 
     def authorized_export_project_workflows
-      project_namespace = Namespace.find(params['export_parameters']['namespace_id'])
+      project_namespace = Namespace.find(params["export_parameters"]["namespace_id"])
       authorize! project_namespace, to: :export_data?
       authorized_scope(WorkflowExecution, type: :relation, as: :automated_and_shared,
                                           scope_options: { project: project_namespace.project })
-        .where(id: params['export_parameters']['ids'])
+        .where(id: params["export_parameters"]["ids"])
     end
 
     def authorized_export_group_workflows
-      namespace = Namespace.find(params['export_parameters']['namespace_id'])
+      namespace = Namespace.find(params["export_parameters"]["namespace_id"])
       authorize! namespace, to: :export_data?
       authorized_scope(WorkflowExecution, type: :relation, as: :group_shared,
                                           scope_options: { group: namespace })
-        .where(id: params['export_parameters']['ids'])
+        .where(id: params["export_parameters"]["ids"])
     end
 
     def authorized_export_user_workflows
       authorized_scope(WorkflowExecution, type: :relation, as: :user, scope_options: { user: current_user })
-        .where(id: params['export_parameters']['ids'])
+        .where(id: params["export_parameters"]["ids"])
     end
 
     def validate_workflow_executions_state(workflow_executions)
-      completed_workflow_executions = workflow_executions.where(state: 'completed')
+      completed_workflow_executions = workflow_executions.where(state: "completed")
 
       return if completed_workflow_executions.count == workflow_executions.count
 
       raise DataExportCreateError,
-            I18n.t('services.data_exports.create.non_completed_workflow_executions')
+            I18n.t("services.data_exports.create.non_completed_workflow_executions")
     end
   end
 end

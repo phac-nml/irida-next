@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'active_job/continuation/test_helper'
-require 'test_helper'
-require 'test_helpers/faraday_test_helpers'
+require "active_job/continuation/test_helper"
+require "test_helper"
+require "test_helpers/faraday_test_helpers"
 
 module WorkflowExecutions
   class WorkflowExecutionCleanupJobTest < ActiveJob::TestCase
@@ -18,7 +18,7 @@ module WorkflowExecutions
       Faraday.default_connection = nil
     end
 
-    test 'successful job on completed workflow execution' do
+    test "successful job on completed workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
 
       assert_not workflow_execution.cleaned?
@@ -26,7 +26,7 @@ module WorkflowExecutions
       assert_not workflow_execution.stderr.attached?
 
       assert_difference -> { log_attachment_count(workflow_execution) }, 2 do
-        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'COMPLETE') do
+        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "COMPLETE") do
           perform_enqueued_jobs(only: WorkflowExecutionCleanupJob) do
             WorkflowExecutionCleanupJob.perform_later(workflow_execution)
           end
@@ -36,14 +36,14 @@ module WorkflowExecutions
       assert workflow_execution.reload.cleaned?
       assert workflow_execution.stdout.attached?
       assert workflow_execution.stderr.attached?
-      assert_equal 'stdout.txt', workflow_execution.stdout.filename.to_s
-      assert_equal 'stderr.txt', workflow_execution.stderr.filename.to_s
+      assert_equal "stdout.txt", workflow_execution.stdout.filename.to_s
+      assert_equal "stderr.txt", workflow_execution.stderr.filename.to_s
 
       assert_performed_jobs(1, only: WorkflowExecutionCleanupJob)
       assert_enqueued_jobs(0, except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'cleanup job resumes when interrupted after attach_stdout_log' do
+    test "cleanup job resumes when interrupted after attach_stdout_log" do
       workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
 
       assert_not workflow_execution.cleaned?
@@ -51,7 +51,7 @@ module WorkflowExecutions
       assert_not workflow_execution.stderr.attached?
 
       assert_difference -> { log_attachment_count(workflow_execution) }, 1 do
-        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'COMPLETE') do
+        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "COMPLETE") do
           WorkflowExecutionCleanupJob.perform_later(workflow_execution)
 
           interrupt_job_after_step(WorkflowExecutionCleanupJob, :attach_stdout_log) do
@@ -69,7 +69,7 @@ module WorkflowExecutions
       assert_enqueued_jobs(1, only: WorkflowExecutionCleanupJob)
 
       assert_difference -> { log_attachment_count(workflow_execution) }, 1 do
-        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'COMPLETE') do
+        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "COMPLETE") do
           perform_enqueued_jobs(only: WorkflowExecutionCleanupJob)
         end
       end
@@ -82,7 +82,7 @@ module WorkflowExecutions
       assert_performed_jobs(2, only: WorkflowExecutionCleanupJob)
     end
 
-    test 'cleanup job resumes when interrupted after attach_stderr_log' do
+    test "cleanup job resumes when interrupted after attach_stderr_log" do
       workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
 
       assert_not workflow_execution.cleaned?
@@ -90,7 +90,7 @@ module WorkflowExecutions
       assert_not workflow_execution.stderr.attached?
 
       assert_difference -> { log_attachment_count(workflow_execution) }, 2 do
-        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'COMPLETE') do
+        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "COMPLETE") do
           WorkflowExecutionCleanupJob.perform_later(workflow_execution)
 
           interrupt_job_after_step(WorkflowExecutionCleanupJob, :attach_stderr_log) do
@@ -109,7 +109,7 @@ module WorkflowExecutions
       assert_enqueued_jobs(1, only: WorkflowExecutionCleanupJob)
 
       assert_no_difference -> { log_attachment_count(workflow_execution) } do
-        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'COMPLETE') do
+        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "COMPLETE") do
           perform_enqueued_jobs(only: WorkflowExecutionCleanupJob)
         end
       end
@@ -121,7 +121,7 @@ module WorkflowExecutions
       assert_performed_jobs(2, only: WorkflowExecutionCleanupJob)
     end
 
-    test 'successful job on completed workflow execution when stdout endpoint is unavailable' do
+    test "successful job on completed workflow execution when stdout endpoint is unavailable" do
       workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
 
       assert_not workflow_execution.cleaned?
@@ -129,7 +129,7 @@ module WorkflowExecutions
       assert_not workflow_execution.stderr.attached?
 
       assert_difference -> { log_attachment_count(workflow_execution) }, 1 do
-        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'COMPLETE', stdout_not_found: true) do
+        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "COMPLETE", stdout_not_found: true) do
           perform_enqueued_jobs(only: WorkflowExecutionCleanupJob) do
             WorkflowExecutionCleanupJob.perform_later(workflow_execution)
           end
@@ -139,13 +139,13 @@ module WorkflowExecutions
       assert workflow_execution.reload.cleaned?
       assert_not workflow_execution.stdout.attached?
       assert workflow_execution.stderr.attached?
-      assert_equal 'stderr.txt', workflow_execution.stderr.filename.to_s
+      assert_equal "stderr.txt", workflow_execution.stderr.filename.to_s
 
       assert_performed_jobs(1, only: WorkflowExecutionCleanupJob)
       assert_enqueued_jobs(0, except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'successful job on canceled workflow execution' do
+    test "successful job on canceled workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_canceled_unclean_DELETE)
 
       assert_not workflow_execution.cleaned?
@@ -153,7 +153,7 @@ module WorkflowExecutions
       assert_not workflow_execution.stderr.attached?
 
       assert_no_difference -> { log_attachment_count(workflow_execution) } do
-        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'CANCELED') do
+        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "CANCELED") do
           perform_enqueued_jobs(only: WorkflowExecutionCleanupJob) do
             WorkflowExecutionCleanupJob.perform_later(workflow_execution)
           end
@@ -169,7 +169,7 @@ module WorkflowExecutions
       assert_enqueued_jobs(0, except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'successful job on error workflow execution' do
+    test "successful job on error workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_error_unclean_DELETE)
 
       assert_not workflow_execution.cleaned?
@@ -177,7 +177,7 @@ module WorkflowExecutions
       assert_not workflow_execution.stderr.attached?
 
       assert_difference -> { log_attachment_count(workflow_execution) }, 2 do
-        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'SYSTEM_ERROR') do
+        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "SYSTEM_ERROR") do
           perform_enqueued_jobs(only: WorkflowExecutionCleanupJob) do
             WorkflowExecutionCleanupJob.perform_later(workflow_execution)
           end
@@ -187,15 +187,15 @@ module WorkflowExecutions
       assert workflow_execution.reload.cleaned?
       assert workflow_execution.stdout.attached?
       assert workflow_execution.stderr.attached?
-      assert_equal 'stdout.txt', workflow_execution.stdout.filename.to_s
-      assert_equal 'stderr.txt', workflow_execution.stderr.filename.to_s
+      assert_equal "stdout.txt", workflow_execution.stdout.filename.to_s
+      assert_equal "stderr.txt", workflow_execution.stderr.filename.to_s
 
       assert_performed_jobs(1, only: WorkflowExecutionCleanupJob)
       assert_enqueued_jobs(10, only: Turbo::Streams::BroadcastStreamJob)
       assert_enqueued_jobs(0, except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'successful job on error workflow execution with missing namespace' do
+    test "successful job on error workflow execution with missing namespace" do
       workflow_execution = workflow_executions(:irida_next_example_error_unclean_DELETE)
 
       workflow_execution.namespace = nil
@@ -204,13 +204,13 @@ module WorkflowExecutions
       assert_enqueued_jobs(0, except: Turbo::Streams::BroadcastStreamJob)
 
       assert_nil workflow_execution.namespace
-      assert_equal 'error', workflow_execution.state
+      assert_equal "error", workflow_execution.state
       assert_not workflow_execution.cleaned?
       assert_not workflow_execution.stdout.attached?
       assert_not workflow_execution.stderr.attached?
 
       assert_difference -> { log_attachment_count(workflow_execution) }, 2 do
-        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'SYSTEM_ERROR') do
+        with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "SYSTEM_ERROR") do
           perform_enqueued_jobs(only: WorkflowExecutionCleanupJob) do
             WorkflowExecutionCleanupJob.perform_later(workflow_execution)
           end
@@ -220,15 +220,15 @@ module WorkflowExecutions
       assert workflow_execution.reload.cleaned?
       assert workflow_execution.stdout.attached?
       assert workflow_execution.stderr.attached?
-      assert_equal 'stdout.txt', workflow_execution.stdout.filename.to_s
-      assert_equal 'stderr.txt', workflow_execution.stderr.filename.to_s
+      assert_equal "stdout.txt", workflow_execution.stdout.filename.to_s
+      assert_equal "stderr.txt", workflow_execution.stderr.filename.to_s
 
       assert_performed_jobs(1, only: WorkflowExecutionCleanupJob)
       assert_enqueued_jobs(12, only: Turbo::Streams::BroadcastStreamJob) # 2 queued from setting the namespace to nil
       assert_enqueued_jobs(0, except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'failed job on running workflow execution' do
+    test "failed job on running workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_running)
 
       assert_not workflow_execution.cleaned?
@@ -247,7 +247,7 @@ module WorkflowExecutions
       assert_enqueued_jobs(0)
     end
 
-    test 'failed job on cleaned workflow execution' do
+    test "failed job on cleaned workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_completed)
 
       assert workflow_execution.cleaned?
@@ -268,8 +268,8 @@ module WorkflowExecutions
 
     private
 
-    def with_cleanup_service_wes_stubs(workflow_execution, run_log_state:, run_stdout: 'workflow stdout', # rubocop:disable Metrics/MethodLength, Metrics/AbcSize, Metrics/ParameterLists
-                                       run_stderr: 'workflow stderr', stdout_not_found: false,
+    def with_cleanup_service_wes_stubs(workflow_execution, run_log_state:, run_stdout: "workflow stdout", # rubocop:disable Metrics/MethodLength, Metrics/AbcSize, Metrics/ParameterLists
+                                       run_stderr: "workflow stderr", stdout_not_found: false,
                                        stderr_not_found: false)
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
@@ -277,7 +277,7 @@ module WorkflowExecutions
         @stubs.get("/runs/#{workflow_execution.run_id}") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: workflow_execution.run_id,
               state: run_log_state,
               run_log: {
@@ -290,11 +290,11 @@ module WorkflowExecutions
         if stdout_not_found
           @stubs.get("/runs/#{workflow_execution.run_id}/stdout") do |_env|
             raise Faraday::ResourceNotFound.new({
-                                                  status: 'not found',
-                                                  headers: '',
-                                                  body: '',
+                                                  status: "not found",
+                                                  headers: "",
+                                                  body: "",
                                                   request: {
-                                                    method: 'get',
+                                                    method: "get",
                                                     url: "/runs/#{workflow_execution.run_id}/stdout"
                                                   }
                                                 })
@@ -303,7 +303,7 @@ module WorkflowExecutions
           @stubs.get("/runs/#{workflow_execution.run_id}/stdout") do |_env|
             [
               200,
-              { 'Content-Type': 'text/plain' },
+              { 'Content-Type': "text/plain" },
               run_stdout
             ]
           end
@@ -312,11 +312,11 @@ module WorkflowExecutions
         if stderr_not_found
           @stubs.get("/runs/#{workflow_execution.run_id}/stderr") do |_env|
             raise Faraday::ResourceNotFound.new({
-                                                  status: 'not found',
-                                                  headers: '',
-                                                  body: '',
+                                                  status: "not found",
+                                                  headers: "",
+                                                  body: "",
                                                   request: {
-                                                    method: 'get',
+                                                    method: "get",
                                                     url: "/runs/#{workflow_execution.run_id}/stderr"
                                                   }
                                                 })
@@ -325,7 +325,7 @@ module WorkflowExecutions
           @stubs.get("/runs/#{workflow_execution.run_id}/stderr") do |_env|
             [
               200,
-              { 'Content-Type': 'text/plain' },
+              { 'Content-Type': "text/plain" },
               run_stderr
             ]
           end

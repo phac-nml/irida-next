@@ -29,10 +29,10 @@ module Samples
         authorize! @namespace.project, to: :transfer_sample?
       end
 
-      validate(sample_ids, 'transfer', new_project.id)
+      validate(sample_ids, "transfer", new_project.id)
 
       if Flipper.enabled?(:prevent_sample_deletions_and_transfers_with_active_workflows)
-        validate_no_active_workflow_executions_for_action(sample_ids, action_type: 'transfer',
+        validate_no_active_workflow_executions_for_action(sample_ids, action_type: "transfer",
                                                                       error_class: TransferError)
       end
 
@@ -53,15 +53,15 @@ module Samples
     def validate_maintainer_sample_transfer(new_project)
       project_parent_and_ancestors = if @namespace.group_namespace?
                                        @namespace.self_and_ancestor_ids
-                                     else
+      else
                                        @namespace.parent.self_and_ancestor_ids
-                                     end
+      end
 
       new_project_parent_and_ancestors = new_project.namespace.parent.self_and_ancestor_ids
 
       return if project_parent_and_ancestors.intersect?(new_project_parent_and_ancestors)
 
-      raise TransferError, I18n.t('services.samples.transfer.maintainer_transfer_not_allowed')
+      raise TransferError, I18n.t("services.samples.transfer.maintainer_transfer_not_allowed")
     end
 
     # Collect the project namespace and its ancestors.
@@ -72,7 +72,7 @@ module Samples
     # @param project_namespace [Namespace] the namespace to traverse
     # @return [ActiveRecord::Relation] namespaces from the given namespace up to root
     def namespaces_for_transfer(project_namespace)
-      project_namespace.self_and_ancestors_of_type([Namespaces::ProjectNamespace.sti_name, Group.sti_name])
+      project_namespace.self_and_ancestors_of_type([ Namespaces::ProjectNamespace.sti_name, Group.sti_name ])
     end
 
     # Update metadata summaries for all namespaces affected by the transfer.
@@ -105,9 +105,9 @@ module Samples
     def build_metadata_payload_from_samples(sample_ids)
       metadata_payload = {}
       Sample.select(
-        Arel::Nodes::NamedFunction.new('JSONB_OBJECT_KEYS', [Sample.arel_table[:metadata]]).as('key'),
+        Arel::Nodes::NamedFunction.new("JSONB_OBJECT_KEYS", [ Sample.arel_table[:metadata] ]).as("key"),
         Arel.star.count
-      ).where(id: sample_ids).group(Arel::Nodes::SqlLiteral.new('key')).each do |sample|
+      ).where(id: sample_ids).group(Arel::Nodes::SqlLiteral.new("key")).each do |sample|
         metadata_payload[sample.key] = sample.count
       end
       metadata_payload
@@ -134,7 +134,7 @@ module Samples
     # @param transfer_job_id [String] unique identifier for this transfer job
     # @param step [Step] the current step in the job execution
     def perform_transfer_with_lock(new_project, project_sample_ids_to_transfer, transfer_job_id, step) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
-      conflicting_samples = Arel::Table.new(Sample.table_name, as: 'conflicting_samples')
+      conflicting_samples = Arel::Table.new(Sample.table_name, as: "conflicting_samples")
 
       project_sample_ids_to_transfer.sort[step.cursor..].each do |project_id, sample_ids|
         Sample.transaction do
@@ -194,7 +194,7 @@ module Samples
       untransferred_sample_ids = all_sample_ids - transferred_sample_ids
       return if untransferred_sample_ids.empty?
 
-      filtered_samples = filter_sample_ids(untransferred_sample_ids, 'transfer')
+      filtered_samples = filter_sample_ids(untransferred_sample_ids, "transfer")
       # filtered_samples are samples that should have transferred based on authorization / sample id validity.
       # All that is left in this list are transfer conflict errors
       filtered_samples.each do |sample|
@@ -202,13 +202,13 @@ module Samples
           # The attempted transfer targeted the same project the sample
           # already lives in: report as a target-project duplicate.
           @namespace.errors.add(
-            :samples, I18n.t('services.samples.transfer.target_project_duplicate', sample_name: sample.name)
+            :samples, I18n.t("services.samples.transfer.target_project_duplicate", sample_name: sample.name)
           )
         else
           # Generic conflict: a sample with the same name exists in the
           # target project and prevented the transfer.
           @namespace.errors.add(
-            :samples, I18n.t('services.samples.transfer.sample_exists', sample_name: sample.name,
+            :samples, I18n.t("services.samples.transfer.sample_exists", sample_name: sample.name,
                                                                         sample_puid: sample.puid)
           )
         end
@@ -261,21 +261,21 @@ module Samples
                                                       transferred_samples_data: data })
 
       create_project_activity(old_project.namespace, ext_details.id,
-                              'namespaces_project_namespace.samples.transfer',
+                              "namespaces_project_namespace.samples.transfer",
                               {
                                 target_project_puid: new_project.puid,
                                 target_project: new_project.id,
                                 transferred_samples_count: data.size,
-                                action: 'sample_transfer'
+                                action: "sample_transfer"
                               })
 
       create_project_activity(new_project.namespace, ext_details.id,
-                              'namespaces_project_namespace.samples.transferred_from',
+                              "namespaces_project_namespace.samples.transferred_from",
                               {
                                 source_project_puid: old_project.puid,
                                 source_project: old_project.id,
                                 transferred_samples_count: data.size,
-                                action: 'sample_transfer'
+                                action: "sample_transfer"
                               })
 
       return unless @namespace.group_namespace?
@@ -305,7 +305,7 @@ module Samples
                                            parameters: params
 
       activity.create_activity_extended_detail(extended_detail_id: ext_details_id,
-                                               activity_type: 'sample_transfer')
+                                               activity_type: "sample_transfer")
     end
 
     # Create an aggregate activity record for a group namespace.
@@ -318,16 +318,16 @@ module Samples
       ext_details = ExtendedDetail.create!(details: { transferred_samples_count: group_activity_data.size,
                                                       transferred_samples_data: group_activity_data })
 
-      activity = @namespace.create_activity key: 'group.samples.transfer',
+      activity = @namespace.create_activity key: "group.samples.transfer",
                                             owner: current_user,
                                             parameters:
                                          {
                                            transferred_samples_count: group_activity_data.size,
-                                           action: 'group_sample_transfer'
+                                           action: "group_sample_transfer"
                                          }
 
       activity.create_activity_extended_detail(extended_detail_id: ext_details.id,
-                                               activity_type: 'group_sample_transfer')
+                                               activity_type: "group_sample_transfer")
     end
   end
 end

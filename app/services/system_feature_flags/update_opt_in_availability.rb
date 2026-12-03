@@ -15,8 +15,8 @@ module SystemFeatureFlags
       return failure(:invalid_feature, feature_key:) unless Irida::SystemFeatureFlagsCatalog.admin_manageable?(
         feature_key
       )
-      return failure(:invalid_availability, feature_key:) unless [true, false].include?(available)
-      if Irida::SystemFeatureFlagsCatalog.global_state(feature_key) == 'enabled'
+      return failure(:invalid_availability, feature_key:) unless [ true, false ].include?(available)
+      if Irida::SystemFeatureFlagsCatalog.global_state(feature_key) == "enabled"
         return failure(:globally_enabled, feature_key:)
       end
 
@@ -25,7 +25,7 @@ module SystemFeatureFlags
       return no_op(feature_key:) if no_op?(Irida::SystemFeatureFlagsCatalog.opt_in_state(feature_key))
 
       applied = with_feature_lock(feature_key:, settings:) do
-        abort_mutation!(:globally_enabled) if Irida::SystemFeatureFlagsCatalog.global_state(feature_key) == 'enabled'
+        abort_mutation!(:globally_enabled) if Irida::SystemFeatureFlagsCatalog.global_state(feature_key) == "enabled"
 
         next if no_op?(Irida::SystemFeatureFlagsCatalog.opt_in_state(feature_key))
 
@@ -42,7 +42,7 @@ module SystemFeatureFlags
       failure(e.error, feature_key:)
     rescue ActiveRecord::ActiveRecordError, Flipper::Error => e
       restore_after_mutation_failure!
-      log_mutation_failure('Unable to change experimental feature opt-in availability', e)
+      log_mutation_failure("Unable to change experimental feature opt-in availability", e)
       failure(:mutation_failed, feature_key:)
     end
 
@@ -55,15 +55,15 @@ module SystemFeatureFlags
     # - available=false is a no-op if opt-in is already disabled (state == 'off')
     def no_op?(current_opt_in_state)
       if available
-        current_opt_in_state != 'off'
+        current_opt_in_state != "off"
       else
-        current_opt_in_state == 'off'
+        current_opt_in_state == "off"
       end
     end
 
     def enable_opt_in
       features = settings.user_opt_in_features.deep_dup || {}
-      features[feature_key] = { 'allowlist' => 'all' }
+      features[feature_key] = { "allowlist" => "all" }
       settings.update!(user_opt_in_features: features)
     end
 
@@ -90,7 +90,7 @@ module SystemFeatureFlags
       settings.update!(user_opt_in_features: @previous_opt_in_features)
       restore_feature_state!(feature_key, @feature_state_before_mutation)
     rescue ActiveRecord::ActiveRecordError, Flipper::Error => e
-      log_mutation_failure('Unable to restore feature state after opt-in mutation failure', e)
+      log_mutation_failure("Unable to restore feature state after opt-in mutation failure", e)
     end
   end
 end

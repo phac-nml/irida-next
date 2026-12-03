@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require_relative 'ransack_transformer'
+require_relative "ransack_transformer"
 
 module Irida
   module SearchSyntax
@@ -12,7 +12,7 @@ module Irida
       end
 
       def parse_with_errors(text)
-        @transformer.transform_with_errors(@parser.parse(text || '').value)
+        @transformer.transform_with_errors(@parser.parse(text || "").value)
       end
 
       def parse(text)

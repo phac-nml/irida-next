@@ -43,8 +43,8 @@ class Attachment::Query < AdvancedSearchQueryForm # rubocop:disable Style/ClassA
     return scope unless column.present? && direction.present?
 
     case column
-    when 'file_blob_filename', 'file_blob_byte_size'
-      blob_column = column.delete_prefix('file_blob_')
+    when "file_blob_filename", "file_blob_byte_size"
+      blob_column = column.delete_prefix("file_blob_")
       ordered_scope = scope.joins(:file_blob).order(ActiveStorage::Blob.arel_table[blob_column] => direction)
       ordered_scope.order(id: direction)
     else
@@ -77,17 +77,17 @@ class Attachment::Query < AdvancedSearchQueryForm # rubocop:disable Style/ClassA
     return attachable.combined_attachments if attachables.one? && attachable.respond_to?(:combined_attachments)
     return attachable.attachments.all if filtered_search?
 
-    attachable.attachments.where.not(Attachment.arel_table[:metadata].contains({ direction: 'reverse' }))
+    attachable.attachments.where.not(Attachment.arel_table[:metadata].contains({ direction: "reverse" }))
   end
 
   def normalize_condition_field(condition)
-    return 'puid' if condition.field == 'id'
+    return "puid" if condition.field == "id"
 
     condition.field
   end
 
   def default_sort
-    'created_at desc'
+    "created_at desc"
   end
 
   def ransack_params

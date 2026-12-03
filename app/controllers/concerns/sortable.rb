@@ -19,7 +19,7 @@ module Sortable
   # @return [String] the default sort order in the format 'column_name direction'.
   # It defaults to sorting records by 'updated_at' in descending order.
   def default_sort
-    'updated_at desc'
+    "updated_at desc"
   end
 
   # Sets the sorting parameter for the query object `@q`.

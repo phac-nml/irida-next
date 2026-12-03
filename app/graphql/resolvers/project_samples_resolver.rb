@@ -9,13 +9,13 @@ module Resolvers
 
     argument :filter, Types::SampleFilterType,
              required: false,
-             description: 'Sample filter',
+             description: "Sample filter",
              default_value: nil
 
     argument :order_by, Types::SampleOrderInputType,
              required: false,
-             description: 'Order by',
-             default_value: { field: 'created_at', direction: 'asc' }
+             description: "Order by",
+             default_value: { field: "created_at", direction: "asc" }
 
     def resolve(filter:, order_by:)
       context.scoped_set!(:project, project)

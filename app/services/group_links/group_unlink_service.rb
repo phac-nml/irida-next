@@ -26,10 +26,10 @@ module GroupLinks
 
     def create_activities # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
       namespace_key = if namespace_group_link.namespace.group_namespace?
-                        'group'
-                      else
-                        'namespaces_project_namespace'
-                      end
+                        "group"
+      else
+                        "namespaces_project_namespace"
+      end
 
       namespace_group_link.namespace.create_activity key: "#{namespace_key}.namespace_group_link.destroy",
                                                      owner: current_user,
@@ -39,10 +39,10 @@ module GroupLinks
                                                        namespace_name: namespace_group_link.namespace.name,
                                                        namespace_puid: namespace_group_link.namespace.puid,
                                                        namespace_type: namespace_group_link.namespace.type.downcase,
-                                                       action: 'group_link_destroy'
+                                                       action: "group_link_destroy"
                                                      }
 
-      namespace_group_link.group.create_activity key: 'group.namespace_group_link.destroyed',
+      namespace_group_link.group.create_activity key: "group.namespace_group_link.destroyed",
                                                  owner: current_user,
                                                  parameters: {
                                                    group_name: namespace_group_link.group.name,
@@ -50,7 +50,7 @@ module GroupLinks
                                                    namespace_name: namespace_group_link.namespace.name,
                                                    namespace_puid: namespace_group_link.namespace.puid,
                                                    namespace_type: namespace_group_link.namespace.type.downcase,
-                                                   action: 'group_link_destroyed'
+                                                   action: "group_link_destroyed"
                                                  }
     end
   end

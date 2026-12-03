@@ -5,7 +5,7 @@ class IntegrationAccessTokenController < ApplicationController
   before_action :ensure_enabled
   before_action :set_user
 
-  layout 'devise'
+  layout "devise"
 
   def index
     authorize! @user
@@ -24,7 +24,7 @@ class IntegrationAccessTokenController < ApplicationController
       else # caller identifier not in allow list
         format.turbo_stream do
           render status: :unprocessable_content, locals: { new_personal_access_token: nil,
-                                                           message: I18n.t('integration_access_tokens.create.denied') }
+                                                           message: I18n.t("integration_access_tokens.create.denied") }
         end
       end
     end
@@ -42,7 +42,7 @@ class IntegrationAccessTokenController < ApplicationController
       end
     else
       format.turbo_stream do
-        error = I18n.t('integration_access_tokens.create.error', error: error_message(@personal_access_token))
+        error = I18n.t("integration_access_tokens.create.error", error: error_message(@personal_access_token))
         render status: :unprocessable_content, locals: {
           new_personal_access_token: nil, message: error
         }
@@ -57,7 +57,7 @@ class IntegrationAccessTokenController < ApplicationController
   def personal_access_token_params
     {
       name: SecureRandom.uuid.to_s,
-      scopes: ['api'],
+      scopes: [ "api" ],
       expires_at: token_lifespan.days.from_now.to_date,
       integration: true,
       integration_host: caller_identifier
@@ -73,7 +73,7 @@ class IntegrationAccessTokenController < ApplicationController
   end
 
   def integration_host_allow_list
-    Rails.configuration.cors_config['allowed_hosts'].pluck(:identifier)
+    Rails.configuration.cors_config["allowed_hosts"].pluck(:identifier)
   end
 
   def caller_identifier
@@ -82,19 +82,19 @@ class IntegrationAccessTokenController < ApplicationController
 
   def caller_identifier_from_request
     p = Rack::Utils.parse_query(URI(request.referer).query)
-    return p['caller'] if p['caller']
+    return p["caller"] if p["caller"]
 
     nil
   end
 
   def caller_url
-    Rails.configuration.cors_config['allowed_hosts'].each do |x|
+    Rails.configuration.cors_config["allowed_hosts"].each do |x|
       return x[:url] if x[:identifier] == caller_identifier
     end
   end
 
   def token_lifespan
-    Rails.configuration.cors_config['allowed_hosts'].each do |x|
+    Rails.configuration.cors_config["allowed_hosts"].each do |x|
       return x[:token_lifespan_days] if x[:identifier] == caller_identifier
     end
   end

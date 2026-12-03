@@ -113,7 +113,7 @@ class IridaSchema < GraphQL::Schema
   end
 
   rescue_from(ActionPolicy::AuthorizationContextMissing) do
-    raise GraphQL::ExecutionError, 'Unable to access object while accessing the API in guest mode'
+    raise GraphQL::ExecutionError, "Unable to access object while accessing the API in guest mode"
   end
 
   rescue_from(ActiveRecord::RecordNotFound) do |exception|

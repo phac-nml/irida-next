@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Samples
   module Metadata
@@ -18,30 +18,30 @@ module Samples
         Flipper.enable(:atomic_metadata_updates)
       end
 
-      test 'uses atomic by default when the flag is enabled and no param is given' do
+      test "uses atomic by default when the flag is enabled and no param is given" do
         Flipper.enable(:atomic_metadata_updates)
 
-        service = UpdateService.new(@project, @sample, @user, { 'metadata' => { 'metadatafield1' => 'value1' } })
+        service = UpdateService.new(@project, @sample, @user, { "metadata" => { "metadatafield1" => "value1" } })
 
-        assert_equal 'atomic', service.send(:metadata_update_implementation)
+        assert_equal "atomic", service.send(:metadata_update_implementation)
       end
 
-      test 'uses original by default when the flag is disabled' do
+      test "uses original by default when the flag is disabled" do
         Flipper.disable(:atomic_metadata_updates)
 
-        service = UpdateService.new(@project, @sample, @user, { 'metadata' => { 'metadatafield1' => 'value1' } })
+        service = UpdateService.new(@project, @sample, @user, { "metadata" => { "metadatafield1" => "value1" } })
 
-        assert_equal 'original', service.send(:metadata_update_implementation)
+        assert_equal "original", service.send(:metadata_update_implementation)
       end
 
-      test 'an explicit implementation param always wins, regardless of the flag' do
+      test "an explicit implementation param always wins, regardless of the flag" do
         %w[original atomic].each do |implementation|
-          [true, false].each do |flag_enabled|
+          [ true, false ].each do |flag_enabled|
             flag_enabled ? Flipper.enable(:atomic_metadata_updates) : Flipper.disable(:atomic_metadata_updates)
 
             service = UpdateService.new(@project, @sample, @user,
-                                        { 'metadata' => { 'metadatafield1' => 'value1' },
-                                          'metadata_update_implementation' => implementation })
+                                        { "metadata" => { "metadatafield1" => "value1" },
+                                          "metadata_update_implementation" => implementation })
 
             assert_equal implementation, service.send(:metadata_update_implementation)
           end

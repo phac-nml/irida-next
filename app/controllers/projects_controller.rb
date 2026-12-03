@@ -42,7 +42,7 @@ class ProjectsController < Projects::ApplicationController # rubocop:disable Met
     @project = Projects::CreateService.new(current_user, project_params).execute
 
     if @project.persisted?
-      flash[:success] = t('.success', project_name: @project.name)
+      flash[:success] = t(".success", project_name: @project.name)
       redirect_to(
         namespace_project_path(@project.namespace.parent, @project)
       )
@@ -56,11 +56,11 @@ class ProjectsController < Projects::ApplicationController # rubocop:disable Met
       @updated = Projects::UpdateService.new(@project, current_user, project_params).execute
       if @updated
         if project_params[:namespace_attributes][:path]
-          flash[:success] = t('.success', project_name: @project.name)
+          flash[:success] = t(".success", project_name: @project.name)
           format.turbo_stream { redirect_to(namespace_project_edit_path(@project.namespace.parent, @project)) }
         else
           format.turbo_stream do
-            render status: :ok, locals: { type: 'success', message: t('.success', project_name: @project.name) }
+            render status: :ok, locals: { type: "success", message: t(".success", project_name: @project.name) }
           end
         end
       else
@@ -90,7 +90,7 @@ class ProjectsController < Projects::ApplicationController # rubocop:disable Met
     @transfer_form = ::Projects::TransferForm.new(project_transfer_params.merge(project: @project))
     respond_to do |format|
       if Projects::TransferService.new(@project, current_user, @transfer_form).execute
-        flash[:success] = t('.success', project_name: @project.name)
+        flash[:success] = t(".success", project_name: @project.name)
         format.turbo_stream { redirect_to namespace_project_path(@project.namespace.parent, @project) }
       else
         format.turbo_stream do
@@ -103,7 +103,7 @@ class ProjectsController < Projects::ApplicationController # rubocop:disable Met
   def destroy
     Projects::DestroyService.new(@project, current_user).execute
     if @project.namespace.deleted?
-      flash[:success] = t('.success', project_name: @project.name)
+      flash[:success] = t(".success", project_name: @project.name)
       redirect_to dashboard_projects_path
     else
       flash[:error] = error_message(@project)
@@ -125,7 +125,7 @@ class ProjectsController < Projects::ApplicationController # rubocop:disable Met
   end
 
   def project_transfer_params
-    params.expect(projects_transfer_form: [:new_namespace_id])
+    params.expect(projects_transfer_form: [ :new_namespace_id ])
   end
 
   def namespace_attributes
@@ -152,10 +152,10 @@ class ProjectsController < Projects::ApplicationController # rubocop:disable Met
 
   def resolve_layout
     case action_name
-    when 'new', 'create'
-      'application'
+    when "new", "create"
+      "application"
     else
-      'projects'
+      "projects"
     end
   end
 
@@ -163,16 +163,16 @@ class ProjectsController < Projects::ApplicationController # rubocop:disable Met
     @context_crumbs = @project.nil? || !@project.persisted? ? [] : route_to_context_crumbs(@project.namespace.route)
 
     case action_name
-    when 'update', 'edit'
-      @context_crumbs += [{
-        name: I18n.t('projects.edit.title'),
+    when "update", "edit"
+      @context_crumbs += [ {
+        name: I18n.t("projects.edit.title"),
         path: namespace_project_edit_path
-      }]
-    when 'activity'
-      @context_crumbs += [{
-        name: I18n.t('projects.activity.title'),
+      } ]
+    when "activity"
+      @context_crumbs += [ {
+        name: I18n.t("projects.activity.title"),
         path: namespace_project_activity_path
-      }]
+      } ]
     end
   end
 
@@ -180,32 +180,32 @@ class ProjectsController < Projects::ApplicationController # rubocop:disable Met
 
   def current_page
     @current_page = case action_name
-                    when 'show'
-                      t('common.labels.details')
-                    when 'new'
+    when "show"
+                      t("common.labels.details")
+    when "new"
                       t(:'general.default_sidebar.projects')
-                    when 'activity'
+    when "activity"
                       t(:'projects.sidebar.activity')
-                    else
-                      t('common.labels.general')
-                    end
+    else
+                      t("common.labels.general")
+    end
   end
 
   def page_title
     @title = case action_name
-             when 'show'
+    when "show"
                project_title
-             when 'activity'
-               [t(:'projects.activity.title'), project_title].join(' · ')
-             when 'new'
+    when "activity"
+               [ t(:'projects.activity.title'), project_title ].join(" · ")
+    when "new"
                title = t(:'projects.new.title')
                if params[:group_id]
                  group = Namespace.find(params.expect(:group_id))
                  title += " · #{t(:'activerecord.models.group.one')}: #{group.name} (#{group.puid})"
                end
                title
-             else
-               [t('projects.edit.title'), project_title].join(' · ')
-             end
+    else
+               [ t("projects.edit.title"), project_title ].join(" · ")
+    end
   end
 end

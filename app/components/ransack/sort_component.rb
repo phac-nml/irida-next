@@ -16,11 +16,11 @@ module Ransack
     def system_arguments
       args = if @system_arguments.empty?
                { data: {
-                 turbo_stream: 'true'
+                 turbo_stream: "true"
                } }
-             else
+      else
                @system_arguments.dup
-             end
+      end
       args[:id] ||= "sort-#{field}-#{label}".parameterize
       args
     end
@@ -30,7 +30,7 @@ module Ransack
         return
       end
 
-      @ransack_obj.sorts[0].dir == 'asc' ? :arrow_up : :arrow_down
+      @ransack_obj.sorts[0].dir == "asc" ? :arrow_up : :arrow_down
     end
   end
 end

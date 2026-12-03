@@ -5,7 +5,7 @@ ReActionView.configure do |config|
   config.intercept_erb = true
 
   # Enable debug mode in development (adds debug attributes to HTML)
-  config.debug_mode = Rails.env.development? && ENV['HERB_DEBUG'].present?
+  config.debug_mode = Rails.env.development? && ENV["HERB_DEBUG"].present?
 
   # TEMPORARY FIX while we wait for reactionview to fix .debug_mode
   # Disable validation mode in non-development environments so it doesn't inject <template> tags into emails

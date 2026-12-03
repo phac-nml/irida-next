@@ -21,7 +21,7 @@ module Members
                (Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
                                                              (member.access_level <= Member::AccessLevel::MAINTAINER))
           raise MemberDestroyError,
-                I18n.t('services.members.destroy.role_not_allowed')
+                I18n.t("services.members.destroy.role_not_allowed")
         end
       end
 
@@ -47,20 +47,20 @@ module Members
 
     def create_activities # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
       namespace_key = if member.namespace.group_namespace?
-                        'group'
-                      else
-                        'namespaces_project_namespace'
-                      end
+                        "group"
+      else
+                        "namespaces_project_namespace"
+      end
 
       if current_user == member.user
         member.namespace.create_activity key: "#{namespace_key}.member.destroy_self", owner: current_user, parameters: {
           member_email: member.user.email,
-          action: 'member_destroy'
+          action: "member_destroy"
         }
       else
         member.namespace.create_activity key: "#{namespace_key}.member.destroy", owner: current_user, parameters: {
           member_email: member.user.email,
-          action: 'member_destroy'
+          action: "member_destroy"
         }
       end
     end

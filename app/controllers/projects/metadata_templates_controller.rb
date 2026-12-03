@@ -12,7 +12,7 @@ module Projects
 
     def metadata_template_params
       defaults = { fields: [] }
-      params.expect(metadata_template: [:name, :description, { fields: [] }]).reverse_merge(defaults)
+      params.expect(metadata_template: [ :name, :description, { fields: [] } ]).reverse_merge(defaults)
     end
 
     protected
@@ -28,11 +28,11 @@ module Projects
     def context_crumbs
       super
       case action_name
-      when 'index'
-        @context_crumbs += [{
-          name: t('projects.metadata_templates.index.title'),
+      when "index"
+        @context_crumbs += [ {
+          name: t("projects.metadata_templates.index.title"),
           path: namespace_project_metadata_templates_path
-        }]
+        } ]
       end
     end
 
@@ -41,7 +41,7 @@ module Projects
     end
 
     def page_title
-      @title = [t(:'projects.sidebar.metadata_templates'), project_title].join(' · ')
+      @title = [ t(:'projects.sidebar.metadata_templates'), project_title ].join(" · ")
     end
   end
 end

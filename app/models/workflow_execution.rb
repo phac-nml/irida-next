@@ -4,7 +4,7 @@
 class WorkflowExecution < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include MetadataSortable
 
-  METADATA_JSON_SCHEMA = Rails.root.join('config/schemas/workflow_execution_metadata.json')
+  METADATA_JSON_SCHEMA = Rails.root.join("config/schemas/workflow_execution_metadata.json")
 
   has_logidze
   acts_as_paranoid
@@ -13,14 +13,14 @@ class WorkflowExecution < ApplicationRecord # rubocop:disable Metrics/ClassLengt
 
   after_save :send_email, if: :saved_change_to_state?
 
-  after_commit { broadcast_refresh_later_to [submitter, :workflow_executions] }
+  after_commit { broadcast_refresh_later_to [ submitter, :workflow_executions ] }
 
-  belongs_to :submitter, class_name: 'User'
+  belongs_to :submitter, class_name: "User"
   belongs_to :namespace, -> { with_deleted }, optional: true # rubocop:disable Rails/InverseOf
 
   has_many :samples_workflow_executions, dependent: :destroy
   has_many :samples, through: :samples_workflow_executions
-  has_many :outputs, dependent: :destroy, class_name: 'Attachment', as: :attachable
+  has_many :outputs, dependent: :destroy, class_name: "Attachment", as: :attachable
   has_many_attached :inputs
   has_one_attached :stdout, dependent: :purge_later
   has_one_attached :stderr, dependent: :purge_later
@@ -81,7 +81,7 @@ class WorkflowExecution < ApplicationRecord # rubocop:disable Metrics/ClassLengt
   end
 
   def workflow
-    @workflow ||= Irida::Pipelines.instance.find_pipeline_by(metadata['pipeline_id'], metadata['workflow_version'])
+    @workflow ||= Irida::Pipelines.instance.find_pipeline_by(metadata["pipeline_id"], metadata["workflow_version"])
   end
 
   def samplesheet_properties
@@ -89,7 +89,7 @@ class WorkflowExecution < ApplicationRecord # rubocop:disable Metrics/ClassLengt
   end
 
   ransacker :id do
-    Arel.sql('id::varchar')
+    Arel.sql("id::varchar")
   end
 
   def self.ransackable_attributes(_auth_object = nil)
@@ -102,23 +102,23 @@ class WorkflowExecution < ApplicationRecord # rubocop:disable Metrics/ClassLengt
 
   def validate_namespace
     unless namespace
-      errors.add(:namespace, I18n.t('activerecord.errors.models.workflow_execution.missing_namespace'))
+      errors.add(:namespace, I18n.t("activerecord.errors.models.workflow_execution.missing_namespace"))
       return
     end
 
     return if %w[Group Project].include?(namespace&.type)
 
-    errors.add(:namespace, I18n.t('activerecord.errors.models.workflow_execution.invalid_namespace'))
+    errors.add(:namespace, I18n.t("activerecord.errors.models.workflow_execution.invalid_namespace"))
   end
 
   def validate_workflow_available
-    return unless Irida::Pipelines.instance.find_pipeline_by(metadata['pipeline_id'],
-                                                             metadata['workflow_version']).unknown?
+    return unless Irida::Pipelines.instance.find_pipeline_by(metadata["pipeline_id"],
+                                                             metadata["workflow_version"]).unknown?
 
     errors.add(:base,
-               I18n.t('activerecord.errors.models.workflow_execution.invalid_workflow',
-                      pipeline_id: metadata['pipeline_id'],
-                      workflow_version: metadata['workflow_version']))
+               I18n.t("activerecord.errors.models.workflow_execution.invalid_workflow",
+                      pipeline_id: metadata["pipeline_id"],
+                      workflow_version: metadata["workflow_version"]))
   end
 
   def state_timestamp(state) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
@@ -127,26 +127,26 @@ class WorkflowExecution < ApplicationRecord # rubocop:disable Metrics/ClassLengt
     workflow_executions_table = WorkflowExecution.arel_table
     id_condition = workflow_executions_table[:id].eq(id)
 
-    log_entry_table = Arel::Table.new('log_entry')
+    log_entry_table = Arel::Table.new("log_entry")
     log_entries = Arel::Nodes::Lateral.new(Arel::Nodes::NamedFunction.new(
-                                             'jsonb_array_elements',
-                                             [Arel::Nodes::InfixOperation.new(
-                                               '->',
-                                               WorkflowExecution.arel_table[:log_data], Arel::Nodes::Quoted.new('h')
-                                             )]
+                                             "jsonb_array_elements",
+                                             [ Arel::Nodes::InfixOperation.new(
+                                               "->",
+                                               WorkflowExecution.arel_table[:log_data], Arel::Nodes::Quoted.new("h")
+                                             ) ]
                                            )).as(log_entry_table.name)
 
     ts_big_int = timestamp_as_bigint(log_entry_table)
 
     # Timestamp in milliseconds since epoch
     timestamp_ms = Arel::Nodes::NamedFunction.new(
-      'trunc', [
-        Arel::Nodes::Division.new(ts_big_int, Arel::Nodes::SqlLiteral.new('1000'))
+      "trunc", [
+        Arel::Nodes::Division.new(ts_big_int, Arel::Nodes::SqlLiteral.new("1000"))
       ]
     )
 
     workflow_execution_with_log_entries = WorkflowExecution.joins(workflow_executions_table.join(log_entries).on(
-      Arel::Nodes::SqlLiteral.new('TRUE')
+      Arel::Nodes::SqlLiteral.new("TRUE")
     ).join_sources)
 
     workflow_execution_with_log_entries.where(id_condition).where(state_log_entry(
@@ -156,23 +156,23 @@ class WorkflowExecution < ApplicationRecord # rubocop:disable Metrics/ClassLengt
 
   def timestamp_as_bigint(log_entry)
     Arel::Nodes::InfixOperation.new(
-      '::',
-      Arel::Nodes::Grouping.new(Arel::Nodes::InfixOperation.new('->>', log_entry, Arel::Nodes::Quoted.new('ts'))),
-      Arel::Nodes::SqlLiteral.new('bigint')
+      "::",
+      Arel::Nodes::Grouping.new(Arel::Nodes::InfixOperation.new("->>", log_entry, Arel::Nodes::Quoted.new("ts"))),
+      Arel::Nodes::SqlLiteral.new("bigint")
     )
   end
 
   def state_log_entry(log_entry, state)
     # Where condition: (log_entry->'c'->'state')::int = STATE
     Arel::Nodes::InfixOperation.new(
-      '::',
-      Arel::Nodes::Grouping.new(Arel::Nodes::InfixOperation.new('->',
+      "::",
+      Arel::Nodes::Grouping.new(Arel::Nodes::InfixOperation.new("->",
                                                                 Arel::Nodes::InfixOperation.new(
-                                                                  '->',
-                                                                  log_entry, Arel::Nodes::Quoted.new('c')
+                                                                  "->",
+                                                                  log_entry, Arel::Nodes::Quoted.new("c")
                                                                 ),
-                                                                Arel::Nodes::Quoted.new('state'))),
-      Arel::Nodes::SqlLiteral.new('int')
+                                                                Arel::Nodes::Quoted.new("state"))),
+      Arel::Nodes::SqlLiteral.new("int")
     ).eq(Arel::Nodes::SqlLiteral.new(WorkflowExecution.states[state].to_s))
   end
 

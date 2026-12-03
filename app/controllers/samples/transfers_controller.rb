@@ -24,9 +24,9 @@ module Samples
 
       job = if Flipper.enabled?(:v2_sample_transfer)
               Samples::TransferJobV2
-            else
+      else
               Samples::TransferJob
-            end
+      end
 
       job.set(wait_until: 1.second.from_now).perform_later(
         @namespace, current_user, new_project_id, sample_ids, @broadcast_target
@@ -38,7 +38,7 @@ module Samples
     private
 
     def transfer_params
-      params.expect(transfer: [:new_project_id, { sample_ids: [] }])
+      params.expect(transfer: [ :new_project_id, { sample_ids: [] } ])
     end
 
     def projects

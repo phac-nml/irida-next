@@ -14,13 +14,13 @@ module Activities
     end
 
     def highlighted_text_classes
-      'text-slate-800 dark:text-slate-300 font-medium'
+      "text-slate-800 dark:text-slate-300 font-medium"
     end
 
     def active_link_classes
-      'text-slate-800 dark:text-slate-300 font-medium underline hover:decoration-2 ' \
-        'focus-visible:outline-3! focus-visible:outline-offset-2! focus-visible:outline-black! ' \
-        'dark:focus-visible:outline-white! focus-visible:outline-solid!'
+      "text-slate-800 dark:text-slate-300 font-medium underline hover:decoration-2 " \
+        "focus-visible:outline-3! focus-visible:outline-offset-2! focus-visible:outline-black! " \
+        "dark:focus-visible:outline-white! focus-visible:outline-solid!"
     end
 
     def more_details_button(dialog_type, descriptive_text)

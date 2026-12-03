@@ -6,10 +6,10 @@ module Resolvers
     class MembersResolver < BaseResolver
       type Types::Metrics::MemberType.connection_type, null: true
 
-      argument :user_type, [String],
+      argument :user_type, [ String ],
                required: false,
-               description: 'Type of the user (e.g., human, group_bot,project_bot, project_automation_bot)',
-               default_value: ['human']
+               description: "Type of the user (e.g., human, group_bot,project_bot, project_automation_bot)",
+               default_value: [ "human" ]
 
       argument :direct_only, GraphQL::Types::Boolean,
                required: false,
@@ -37,9 +37,9 @@ module Resolvers
         else
           namespace = if object.is_a?(Group)
                         object
-                      else
+          else
                         object.namespace
-                      end
+          end
 
           authorized_scope(Member, type: :relation,
                                    scope_options: { namespace: namespace })

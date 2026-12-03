@@ -13,8 +13,8 @@ module Projects
           authorize! @project, to: :update_sample?
 
           @concatenation_form = ::ConcatenationForm.new(delete_originals: false)
-          render turbo_stream: turbo_stream.update('sample_modal',
-                                                   partial: 'modal',
+          render turbo_stream: turbo_stream.update("sample_modal",
+                                                   partial: "modal",
                                                    locals: {
                                                      open: true,
                                                      concatenation_form: @concatenation_form,
@@ -32,7 +32,7 @@ module Projects
                                                                               @concatenation_form).execute
 
           if @concatenation_form.errors.empty?
-            render status: :ok, locals: { type: :success, message: t('.success') }
+            render status: :ok, locals: { type: :success, message: t(".success") }
           else
             render status: :unprocessable_content
           end
@@ -46,7 +46,7 @@ module Projects
         end
 
         def concatenation_params
-          params.expect(concatenation_form: [:basename, :delete_originals, { attachment_ids: {} }])
+          params.expect(concatenation_form: [ :basename, :delete_originals, { attachment_ids: {} } ])
         end
       end
     end

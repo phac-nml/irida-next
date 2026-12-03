@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'active_job/continuation/test_helper'
-require 'test_helper'
-require 'test_helpers/faraday_test_helpers'
+require "active_job/continuation/test_helper"
+require "test_helper"
+require "test_helpers/faraday_test_helpers"
 
 module WorkflowExecutions
   class WorkflowExecutionCancelationJobTest < ActiveJob::TestCase
@@ -20,14 +20,14 @@ module WorkflowExecutions
       Faraday.default_connection = nil
     end
 
-    test 'successful job execution' do
+    test "successful job execution" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.post("/runs/#{@workflow_execution.run_id}/cancel") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: @workflow_execution.run_id }
           ]
         end
@@ -42,7 +42,7 @@ module WorkflowExecutions
       assert @workflow_execution.reload.canceled?
     end
 
-    test 'cancel non canceling workflow_execution' do
+    test "cancel non canceling workflow_execution" do
       @workflow_execution = workflow_executions(:irida_next_example)
 
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
@@ -51,7 +51,7 @@ module WorkflowExecutions
         @stubs.post("/runs/#{@workflow_execution.run_id}/cancel") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: @workflow_execution.run_id }
           ]
         end
@@ -65,18 +65,18 @@ module WorkflowExecutions
 
       assert_performed_jobs(1, only: WorkflowExecutionCancelationJob)
       # assert_enqueued_jobs(1, only: WorkflowExecutionCleanupJob)
-      assert_not_equal 'canceling', @workflow_execution.state
-      assert_not_equal 'canceled', @workflow_execution.state
+      assert_not_equal "canceling", @workflow_execution.state
+      assert_not_equal "canceled", @workflow_execution.state
     end
 
-    test 'successful job execution with interrupts' do
+    test "successful job execution with interrupts" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.post("/runs/#{@workflow_execution.run_id}/cancel") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: @workflow_execution.run_id }
           ]
         end
@@ -111,7 +111,7 @@ module WorkflowExecutions
       assert @workflow_execution.canceled?
     end
 
-    test 'repeated connection errors' do
+    test "repeated connection errors" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 6)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
@@ -125,14 +125,14 @@ module WorkflowExecutions
         @stubs.post(endpoint) do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: @workflow_execution.run_id }
           ]
         end
 
         WorkflowExecutionCancelationJob.perform_later(@workflow_execution, @user)
         perform_enqueued_jobs(only: WorkflowExecutionCancelationJob) while enqueued_jobs.any? do |job|
-          job['job_class'] == WorkflowExecutionCancelationJob.name
+          job["job_class"] == WorkflowExecutionCancelationJob.name
         end
       end
 
@@ -141,7 +141,7 @@ module WorkflowExecutions
       assert @workflow_execution.reload.canceled?
     end
 
-    test 'repeated api exception errors' do
+    test "repeated api exception errors" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 3)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
@@ -153,14 +153,14 @@ module WorkflowExecutions
         @stubs.post(endpoint) do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: @workflow_execution.run_id }
           ]
         end
 
         WorkflowExecutionCancelationJob.perform_later(@workflow_execution, @user)
         perform_enqueued_jobs(only: WorkflowExecutionCancelationJob) while enqueued_jobs.any? do |job|
-          job['job_class'] == WorkflowExecutionCancelationJob.name
+          job["job_class"] == WorkflowExecutionCancelationJob.name
         end
       end
 
@@ -171,7 +171,7 @@ module WorkflowExecutions
       assert @workflow_execution.http_error_code == 400
     end
 
-    test 'api exception error then a success' do
+    test "api exception error then a success" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 2)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
@@ -181,14 +181,14 @@ module WorkflowExecutions
         @stubs.post(endpoint) do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: @workflow_execution.run_id }
           ]
         end
 
         WorkflowExecutionCancelationJob.perform_later(@workflow_execution, @user)
         perform_enqueued_jobs(only: WorkflowExecutionCancelationJob) while enqueued_jobs.any? do |job|
-          job['job_class'] == WorkflowExecutionCancelationJob.name
+          job["job_class"] == WorkflowExecutionCancelationJob.name
         end
       end
 

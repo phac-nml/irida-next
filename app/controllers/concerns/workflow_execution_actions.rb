@@ -51,13 +51,13 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
                                               workflow_execution_update_params).execute
         if @workflow_execution.errors.empty?
           render status: :ok,
-                 locals: { type: 'success',
-                           message: t('concerns.workflow_execution_actions.update.success',
+                 locals: { type: "success",
+                           message: t("concerns.workflow_execution_actions.update.success",
                                       workflow_name: @workflow_execution.workflow.name) }
 
         else
           render status: :unprocessable_content, locals: {
-            type: 'alert', message: error_message(@workflow_execution)
+            type: "alert", message: error_message(@workflow_execution)
           }
         end
       end
@@ -68,13 +68,13 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
     authorize! @namespace, to: :view_workflow_executions? unless @namespace.nil?
 
     case @tab
-    when 'files'
+    when "files"
       list_workflow_execution_attachments
-    when 'params'
+    when "params"
       @workflow = @workflow_execution.workflow
-    when 'samplesheet'
+    when "samplesheet"
       format_samplesheet_params
-    when 'summary'
+    when "summary"
       @namespace_path = namespace_path(@workflow_execution.namespace)
     end
   end
@@ -87,12 +87,12 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
       format.turbo_stream do
         if @workflow_execution.deleted?
           flash[:success] =
-            t('concerns.workflow_execution_actions.destroy.success',
+            t("concerns.workflow_execution_actions.destroy.success",
               workflow_name: @workflow_execution.workflow.name)
           redirect_to redirect_path
         else
           render status: :unprocessable_content, locals: {
-            type: 'alert', message: t('concerns.workflow_execution_actions.destroy.error',
+            type: "alert", message: t("concerns.workflow_execution_actions.destroy.error",
                                       workflow_name: @workflow_execution.workflow.name)
           }
         end
@@ -110,12 +110,12 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
       format.turbo_stream do
         if result && (@workflow_execution.canceled? || @workflow_execution.canceling?)
           render status: :ok,
-                 locals: { type: 'success',
-                           message: t('concerns.workflow_execution_actions.cancel.success',
+                 locals: { type: "success",
+                           message: t("concerns.workflow_execution_actions.cancel.success",
                                       workflow_name: @workflow_execution.workflow.name) }
         else
           render status: :unprocessable_content, locals: {
-            type: 'alert', message: t('concerns.workflow_execution_actions.cancel.error',
+            type: "alert", message: t("concerns.workflow_execution_actions.cancel.error",
                                       workflow_name: @workflow_execution.workflow.name)
           }
         end
@@ -136,8 +136,8 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
   def destroy_confirmation
     authorize! @workflow_execution, to: :destroy?
     render turbo_stream: turbo_stream.update(
-      'workflow_execution_dialog',
-      partial: 'shared/workflow_executions/destroy_confirmation_dialog',
+      "workflow_execution_dialog",
+      partial: "shared/workflow_executions/destroy_confirmation_dialog",
       locals: {
         open: true,
         index_path: @index_path,
@@ -150,8 +150,8 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
   def destroy_multiple_confirmation
     authorize! @namespace, to: :destroy_workflow_executions? unless @namespace.nil?
     render turbo_stream: turbo_stream.update(
-      'workflow_execution_dialog',
-      partial: 'shared/workflow_executions/destroy_multiple_confirmation_dialog',
+      "workflow_execution_dialog",
+      partial: "shared/workflow_executions/destroy_multiple_confirmation_dialog",
       locals: {
         open: true,
         destroy_path: @destroy_path,
@@ -161,7 +161,7 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
   end
 
   def destroy_multiple # rubocop:disable Metrics/MethodLength
-    workflows_to_delete_count = destroy_multiple_params['workflow_execution_ids'].count
+    workflows_to_delete_count = destroy_multiple_params["workflow_execution_ids"].count
 
     deleted_workflows_count = ::WorkflowExecutions::DestroyService.new(
       current_user,
@@ -173,20 +173,20 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
         # No selected workflows deleted
         if deleted_workflows_count.zero?
           render status: :unprocessable_content, locals: {
-            type: 'alert', message: t('concerns.workflow_execution_actions.destroy_multiple.error')
+            type: "alert", message: t("concerns.workflow_execution_actions.destroy_multiple.error")
           }
         # Partial workflow deletion
         elsif deleted_workflows_count.positive? && deleted_workflows_count != workflows_to_delete_count
           multi_status_messages = set_multi_status_message_for_multiple_action(deleted_workflows_count,
                                                                                workflows_to_delete_count,
-                                                                               'destroy_multiple')
+                                                                               "destroy_multiple")
           render status: :multi_status,
                  locals: { messages: multi_status_messages }
         # All workflows deleted successfully
         else
           render status: :ok,
-                 locals: { type: 'success',
-                           message: t('concerns.workflow_execution_actions.destroy_multiple.success') }
+                 locals: { type: "success",
+                           message: t("concerns.workflow_execution_actions.destroy_multiple.success") }
         end
       end
     end
@@ -195,8 +195,8 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
   def cancel_multiple_confirmation
     authorize! @namespace, to: :destroy_workflow_executions? unless @namespace.nil?
     render turbo_stream: turbo_stream.update(
-      'workflow_execution_dialog',
-      partial: 'shared/workflow_executions/cancel_multiple_confirmation_dialog',
+      "workflow_execution_dialog",
+      partial: "shared/workflow_executions/cancel_multiple_confirmation_dialog",
       locals: {
         open: true,
         cancel_path: @cancel_path,
@@ -206,7 +206,7 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
   end
 
   def cancel_multiple # rubocop:disable Metrics/MethodLength
-    workflows_to_cancel_count = cancel_multiple_params['workflow_execution_ids'].count
+    workflows_to_cancel_count = cancel_multiple_params["workflow_execution_ids"].count
 
     canceled_workflows_count = ::WorkflowExecutions::CancelService.new(
       current_user,
@@ -217,19 +217,19 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
       format.turbo_stream do
         # No selected workflows canceled
         if canceled_workflows_count.zero?
-          @messages = [{ type: 'alert', message: t('concerns.workflow_execution_actions.cancel_multiple.error') }]
+          @messages = [ { type: "alert", message: t("concerns.workflow_execution_actions.cancel_multiple.error") } ]
           render status: :unprocessable_content
 
         # Partial workflow cancellation
         elsif canceled_workflows_count.positive? && canceled_workflows_count != workflows_to_cancel_count
           @messages = set_multi_status_message_for_multiple_action(canceled_workflows_count,
                                                                    workflows_to_cancel_count,
-                                                                   'cancel_multiple')
+                                                                   "cancel_multiple")
           render status: :multi_status
 
         # All workflows canceled successfully
         else
-          @messages = [{ type: 'success', message: t('concerns.workflow_execution_actions.cancel_multiple.success') }]
+          @messages = [ { type: "success", message: t("concerns.workflow_execution_actions.cancel_multiple.success") } ]
           render status: :ok
         end
       end
@@ -245,7 +245,7 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
   def namespace_ids
     return load_workflows.distinct.pluck(:namespace_id) if @namespace.nil?
 
-    [@namespace.id]
+    [ @namespace.id ]
   end
 
   # Sets up Ransack compatibility for UI components that expect a Ransack object.
@@ -273,23 +273,23 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
     # Sync search values from custom Query to Ransack for accurate form display
     @q.name_or_id_i_cont = @query.name_or_id_i_cont
     # Set default sort order if none provided
-    @q.sorts = 'updated_at desc' if @q.sorts.empty?
+    @q.sorts = "updated_at desc" if @q.sorts.empty?
   end
 
   def set_default_tab
     @tab = params[:tab]
 
     @tab_index = case @tab
-                 when 'params'
+    when "params"
                    1
-                 when 'samplesheet'
+    when "samplesheet"
                    2
-                 when 'files'
+    when "files"
                    3
-                 else
-                   @tab = 'summary'
+    else
+                   @tab = "summary"
                    0
-                 end
+    end
   end
 
   def destroy_multiple_params
@@ -303,12 +303,12 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
   def set_multi_status_message_for_multiple_action(successful_count, expected_count, action)
     [
       {
-        type: 'success',
+        type: "success",
         message: t("concerns.workflow_execution_actions.#{action}.partial_success",
                    successful: "#{successful_count}/#{expected_count}")
       },
       {
-        type: 'alert',
+        type: "alert",
         message: t("concerns.workflow_execution_actions.#{action}.partial_error",
                    unsuccessful: "#{expected_count - successful_count}/#{expected_count}")
       }

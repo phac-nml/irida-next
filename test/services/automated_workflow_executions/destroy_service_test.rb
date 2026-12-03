@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AutomatedWorkflowExecutions
   class DestroyServiceTest < ActiveSupport::TestCase
@@ -9,13 +9,13 @@ module AutomatedWorkflowExecutions
       @automated_workflow_execution = automated_workflow_executions(:valid_automated_workflow_execution)
     end
 
-    test 'destroy automated workflow execution with correct permissions' do
+    test "destroy automated workflow execution with correct permissions" do
       assert_difference -> { AutomatedWorkflowExecution.count } => -1 do
         AutomatedWorkflowExecutions::DestroyService.new(@automated_workflow_execution, @user).execute
       end
     end
 
-    test 'destroy automated workflow execution with incorrect permissions' do
+    test "destroy automated workflow execution with incorrect permissions" do
       exception = assert_raises(ActionPolicy::Unauthorized) do
         AutomatedWorkflowExecutions::DestroyService.new(@automated_workflow_execution, users(:michelle_doe)).execute
       end

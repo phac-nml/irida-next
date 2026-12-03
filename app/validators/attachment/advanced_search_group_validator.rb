@@ -5,7 +5,7 @@ class Attachment::AdvancedSearchGroupValidator < AdvancedSearch::GroupValidator 
   private
 
   def allowed_fields
-    Attachment::FieldConfiguration::SEARCHABLE_FIELDS.reject { |field| field.start_with?('metadata.') }
+    Attachment::FieldConfiguration::SEARCHABLE_FIELDS.reject { |field| field.start_with?("metadata.") }
   end
 
   def date_fields

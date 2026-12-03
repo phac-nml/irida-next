@@ -5,10 +5,10 @@ module Resolvers
   class ProjectResolver < BaseResolver
     argument :full_path, GraphQL::Types::ID,
              required: false,
-             description: 'Full path of the project. For example, `pathogen/surveillance/2023`.'
+             description: "Full path of the project. For example, `pathogen/surveillance/2023`."
     argument :puid, GraphQL::Types::ID,
              required: false,
-             description: 'Persistent Unique Identifier of the project. For example, `INXT_PRJ_AAAAAAAAAA`.'
+             description: "Persistent Unique Identifier of the project. For example, `INXT_PRJ_AAAAAAAAAA`."
     validates required: { one_of: %i[full_path puid] }
 
     type Types::ProjectType, null: true

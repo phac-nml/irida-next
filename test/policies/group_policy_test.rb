@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class GroupPolicyTest < ActiveSupport::TestCase
   def setup
@@ -9,139 +9,139 @@ class GroupPolicyTest < ActiveSupport::TestCase
     @policy = GroupPolicy.new(@group, user: @user)
   end
 
-  test '#read?' do
+  test "#read?" do
     assert @policy.apply(:read?)
   end
 
-  test '#new?' do
+  test "#new?" do
     assert @policy.apply(:new?)
   end
 
-  test '#edit?' do
+  test "#edit?" do
     assert @policy.apply(:edit?)
   end
 
-  test '#create?' do
+  test "#create?" do
     assert @policy.apply(:create?)
   end
 
-  test '#update?' do
+  test "#update?" do
     assert @policy.apply(:update?)
   end
 
-  test '#destroy?' do
+  test "#destroy?" do
     assert @policy.apply(:destroy?)
   end
 
-  test '#create_subgroup?' do
+  test "#create_subgroup?" do
     assert @policy.apply(:create_subgroup?)
   end
 
-  test '#transfer?' do
+  test "#transfer?" do
     assert @policy.apply(:transfer?)
   end
 
-  test '#transfer_into_namespace?' do
+  test "#transfer_into_namespace?" do
     assert @policy.apply(:transfer_into_namespace?)
   end
 
-  test '#create_member?' do
+  test "#create_member?" do
     assert @policy.apply(:create_member?)
   end
 
-  test '#update_member?' do
+  test "#update_member?" do
     assert @policy.apply(:update_member?)
   end
 
-  test '#destroy_member?' do
+  test "#destroy_member?" do
     assert @policy.apply(:destroy_member?)
   end
 
-  test '#member_listing?' do
+  test "#member_listing?" do
     assert @policy.apply(:member_listing?)
   end
 
-  test '#sample_listing?' do
+  test "#sample_listing?" do
     assert @policy.apply(:sample_listing?)
   end
 
-  test '#link_namespace_with_group?' do
+  test "#link_namespace_with_group?" do
     assert @policy.apply(:link_namespace_with_group?)
   end
 
-  test '#unlink_namespace_with_group?' do
+  test "#unlink_namespace_with_group?" do
     assert @policy.apply(:unlink_namespace_with_group?)
   end
 
-  test '#update_namespace_with_group_link?' do
+  test "#update_namespace_with_group_link?" do
     assert @policy.apply(:update_namespace_with_group_link?)
   end
 
-  test '#submit_workflow?' do
+  test "#submit_workflow?" do
     assert @policy.apply(:submit_workflow?)
   end
 
-  test '#view_workflow_executions?' do
+  test "#view_workflow_executions?" do
     assert @policy.apply(:view_workflow_executions?)
   end
 
-  test '#update_sample_metadata?' do
+  test "#update_sample_metadata?" do
     assert @policy.apply(:update_sample_metadata?)
   end
 
-  test '#import_samples_and_metadata?' do
+  test "#import_samples_and_metadata?" do
     assert @policy.apply(:import_samples_and_metadata?)
   end
 
-  test '#view_attachments?' do
+  test "#view_attachments?" do
     assert @policy.apply(:view_attachments?)
   end
 
-  test '#create_attachment?' do
+  test "#create_attachment?" do
     assert @policy.apply(:create_attachment?)
   end
 
-  test '#destroy_attachment?' do
+  test "#destroy_attachment?" do
     assert @policy.apply(:destroy_attachment?)
   end
 
-  test '#create_metadata_templates?' do
+  test "#create_metadata_templates?" do
     assert @policy.apply(:create_metadata_templates?)
   end
 
-  test '#destroy_metadata_templates?' do
+  test "#destroy_metadata_templates?" do
     assert @policy.apply(:destroy_metadata_templates?)
   end
 
-  test '#update_metadata_templates?' do
+  test "#update_metadata_templates?" do
     assert @policy.apply(:update_metadata_templates?)
   end
 
-  test '#view_metadata_templates?' do
+  test "#view_metadata_templates?" do
     assert @policy.apply(:view_metadata_templates?)
   end
 
-  test '#destroy_workflow_executions?' do
+  test "#destroy_workflow_executions?" do
     assert_not @policy.apply(:destroy_workflow_executions?)
   end
 
-  test '#transfer_sample?' do
+  test "#transfer_sample?" do
     assert @policy.apply(:transfer_sample?)
   end
 
-  test '#destroy_sample' do
+  test "#destroy_sample" do
     assert @policy.apply(:destroy_sample?)
   end
 
-  test '#clone_sample?' do
+  test "#clone_sample?" do
     assert @policy.apply(:clone_sample?)
   end
 
-  test '#update_samplesheet_data?' do
+  test "#update_samplesheet_data?" do
     assert @policy.apply(:update_samplesheet_data?)
   end
 
-  test 'scope' do
+  test "scope" do
     scoped_groups = @policy.apply_scope(Group, type: :relation)
 
     assert_equal 34, scoped_groups.count
@@ -152,7 +152,7 @@ class GroupPolicyTest < ActiveSupport::TestCase
     assert_equal 11, scoped_groups.count
   end
 
-  test 'scoped manageable groups' do
+  test "scoped manageable groups" do
     user = users(:david_doe)
     policy = GroupPolicy.new(user:)
     manageable_group = groups(:david_doe_group_four)
@@ -161,7 +161,7 @@ class GroupPolicyTest < ActiveSupport::TestCase
     assert_equal 1, scoped_groups.count
   end
 
-  test 'scoped public groups' do
+  test "scoped public groups" do
     user = users(:david_doe)
     policy = GroupPolicy.new(user:)
     public_group = groups(:public_group1)
@@ -170,7 +170,7 @@ class GroupPolicyTest < ActiveSupport::TestCase
     assert_equal 11, scoped_groups.count
   end
 
-  test 'scope with expired group member' do
+  test "scope with expired group member" do
     group_member = members(:group_one_member_john_doe)
     group_member.expires_at = 10.days.ago.to_date
     group_member.save(validate: false)

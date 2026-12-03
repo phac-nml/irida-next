@@ -2,7 +2,7 @@
 
 # Devise Passwords Controller
 class PasswordsController < Devise::PasswordsController
-  layout 'devise'
+  layout "devise"
 
   before_action :page_title
 
@@ -40,9 +40,9 @@ class PasswordsController < Devise::PasswordsController
   def page_title
     case action_name
 
-    when 'new'
+    when "new"
       @title = t(:'devise.passwords.new.forgot_password')
-    when 'edit'
+    when "edit"
       @title = t(:'devise.passwords.edit.reset_password')
     end
   end

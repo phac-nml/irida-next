@@ -29,9 +29,9 @@ class Attachment::FieldConfiguration # rubocop:disable Style/ClassAndModuleChild
   # Enum field configurations for select dropdowns, keyed by field name.
   def enum_fields
     {
-      'metadata.type' => { values: %w[assembly pe illumina_pe] },
-      'metadata.format' => { values: Attachment::FORMAT_REGEX.keys },
-      'metadata.compression' => { values: %w[none gzip] }
+      "metadata.type" => { values: %w[assembly pe illumina_pe] },
+      "metadata.format" => { values: Attachment::FORMAT_REGEX.keys },
+      "metadata.compression" => { values: %w[none gzip] }
     }
   end
 end

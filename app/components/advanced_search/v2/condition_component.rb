@@ -59,13 +59,13 @@ module AdvancedSearch
       def enum_operator_options
         metadata_operators_enabled = Flipper.enabled?(:advanced_search_metadata_operators)
         options = AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled:)
-        option_key = if selected_field.starts_with?('metadata.') &&
+        option_key = if selected_field.starts_with?("metadata.") &&
                         metadata_operators_enabled &&
-                        options.key?('metadata')
-                       'metadata'
-                     else
-                       'standard'
-                     end
+                        options.key?("metadata")
+                       "metadata"
+        else
+                       "standard"
+        end
 
         options.fetch(option_key, {})
       end
@@ -79,7 +79,7 @@ module AdvancedSearch
       def operator_select_options
         if enum_field?
           options_for_select(enum_operator_options, @condition.operator)
-        elsif Flipper.enabled?(:advanced_search_metadata_operators) && @condition.field.to_s.starts_with?('metadata.')
+        elsif Flipper.enabled?(:advanced_search_metadata_operators) && @condition.field.to_s.starts_with?("metadata.")
           grouped_options_for_select(metadata_operators, @condition.operator)
         else
           options_for_select(standard_operator_options, @condition.operator)
@@ -90,7 +90,7 @@ module AdvancedSearch
         return date_operator_options if date_field?
         return numeric_operator_options if numeric_field?
 
-        @operations['standard']
+        @operations["standard"]
       end
 
       def numeric_fields
@@ -128,7 +128,7 @@ module AdvancedSearch
       end
 
       def enum_field_options
-        enum_field_values.map { |value| [enum_field_option_label(value), value] }
+        enum_field_values.map { |value| [ enum_field_option_label(value), value ] }
       end
 
       def enum_field_option_label(value)

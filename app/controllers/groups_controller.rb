@@ -19,14 +19,14 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
   def show
     authorize! @group, to: :read?
 
-    @tab = params[:tab] || 'subgroups_and_projects'
-    @tab_index = @tab == 'shared_namespaces' ? 1 : 0
+    @tab = params[:tab] || "subgroups_and_projects"
+    @tab_index = @tab == "shared_namespaces" ? 1 : 0
 
-    search_key = if @tab == 'shared_namespaces'
+    search_key = if @tab == "shared_namespaces"
                    :shared_namespaces_q
-                 else
+    else
                    :subgroups_and_projects_q
-                 end
+    end
 
     @search_params = search_params(search_key)
     @render_flat_list = @search_params[:name_or_puid_i_cont].present?
@@ -52,9 +52,9 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
   def edit
     authorize! @group
 
-    @authorized_namespaces -= [@group]
-    @subgroups_count = @group.self_and_descendants_of_type([Group.sti_name]).size - 1
-    @projects_count = @group.self_and_descendants_of_type([Namespaces::ProjectNamespace.sti_name]).size
+    @authorized_namespaces -= [ @group ]
+    @subgroups_count = @group.self_and_descendants_of_type([ Group.sti_name ]).size - 1
+    @projects_count = @group.self_and_descendants_of_type([ Namespaces::ProjectNamespace.sti_name ]).size
     @samples_count = @group.samples_count
     @transfer_form = ::Groups::TransferForm.new
   end
@@ -63,7 +63,7 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
     @fixed = false
     @new_group = Groups::CreateService.new(current_user, group_params).execute
     if @new_group.persisted?
-      flash[:success] = t('.success')
+      flash[:success] = t(".success")
       redirect_to group_path(@new_group.full_path)
     else
       @group = @new_group.parent
@@ -76,11 +76,11 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
       @updated = Groups::UpdateService.new(@group, current_user, group_params).execute
       if @updated
         if group_params[:path]
-          flash[:success] = t('.success', group_name: @group.name)
+          flash[:success] = t(".success", group_name: @group.name)
           format.turbo_stream { redirect_to edit_group_path(@group) }
         else
           format.turbo_stream do
-            render status: :ok, locals: { type: 'success', message: t('.success', group_name: @group.name) }
+            render status: :ok, locals: { type: "success", message: t(".success", group_name: @group.name) }
           end
         end
       else
@@ -109,7 +109,7 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
   def destroy
     Groups::DestroyService.new(@group, current_user).execute
     if @group.deleted?
-      flash[:success] = t('.success', group_name: @group.name)
+      flash[:success] = t(".success", group_name: @group.name)
       redirect_to dashboard_groups_path
     else
       flash[:error] = error_message(@group)
@@ -121,7 +121,7 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
     @transfer_form = ::Groups::TransferForm.new(group_transfer_params.merge(group: @group))
     respond_to do |format|
       if Groups::TransferService.new(@group, current_user, @transfer_form).execute
-        flash[:success] = t('.success')
+        flash[:success] = t(".success")
         format.turbo_stream { redirect_to edit_group_path(@group) }
       else
         format.turbo_stream do
@@ -148,7 +148,7 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
   end
 
   def set_default_sort
-    @q.sorts = 'created_at desc' if @q.sorts.empty?
+    @q.sorts = "created_at desc" if @q.sorts.empty?
   end
 
   def parent_group
@@ -166,7 +166,7 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
   end
 
   def group_transfer_params
-    params.expect(groups_transfer_form: [:new_parent_id])
+    params.expect(groups_transfer_form: [ :new_parent_id ])
   end
 
   def authorized_namespaces
@@ -178,19 +178,19 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
   end
 
   def shared_namespaces_or_sub_namespaces
-    namespaces = if @tab == 'shared_namespaces'
+    namespaces = if @tab == "shared_namespaces"
                    @group.shared_namespaces
-                 else
+    else
                    @group.children_of_type(
                      [
                        Namespaces::ProjectNamespace.sti_name, Group.sti_name
                      ]
                    )
-                 end
+    end
 
     if @render_flat_list
-      namespaces = namespaces.self_and_descendants.where(type: [Namespaces::ProjectNamespace.sti_name,
-                                                                Group.sti_name])
+      namespaces = namespaces.self_and_descendants.where(type: [ Namespaces::ProjectNamespace.sti_name,
+                                                                Group.sti_name ])
     end
 
     namespaces
@@ -198,16 +198,16 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
 
   def resolve_layout
     case action_name
-    when 'show', 'edit', 'update', 'activity'
-      'groups'
-    when 'new', 'create'
+    when "show", "edit", "update", "activity"
+      "groups"
+    when "new", "create"
       if params.key?(:parent_id) || (params[:group] && params[:group][:parent_id].present?)
-        'groups'
+        "groups"
       else
-        'application'
+        "application"
       end
     else
-      'application'
+      "application"
     end
   end
 
@@ -223,36 +223,36 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
     @context_crumbs = @group.nil? ? [] : route_to_context_crumbs(@group.route)
 
     case action_name
-    when 'new', 'create', 'show'
+    when "new", "create", "show"
       @context_crumbs
-    when 'activity'
-      @context_crumbs += [{
-        name: I18n.t('groups.activity.title'),
+    when "activity"
+      @context_crumbs += [ {
+        name: I18n.t("groups.activity.title"),
         path: group_activity_path
-      }]
+      } ]
     else
-      @context_crumbs += [{
-        name: I18n.t('groups.edit.title'),
+      @context_crumbs += [ {
+        name: I18n.t("groups.edit.title"),
         path: group_canonical_path
-      }]
+      } ]
     end
   end
 
   def current_page
     @current_page = case action_name
-                    when 'new', 'create'
+    when "new", "create"
                       if params.key?(:parent_id) || (params[:group] && params[:group][:parent_id].present?)
-                        t('common.labels.details')
+                        t("common.labels.details")
                       else
                         t(:'general.default_sidebar.groups')
                       end
-                    when 'show'
-                      t('common.labels.details')
-                    when 'activity'
+    when "show"
+                      t("common.labels.details")
+    when "activity"
                       t(:'groups.sidebar.activity')
-                    else
-                      t('common.labels.general')
-                    end
+    else
+                      t("common.labels.general")
+    end
   end
 
   def search_params(search_key)
@@ -269,18 +269,18 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
 
   def page_title
     @title = case action_name
-             when 'show'
+    when "show"
                group_title
-             when 'activity'
-               [t(:'groups.activity.title'), group_title].join(' · ')
-             when 'new', 'create'
+    when "activity"
+               [ t(:'groups.activity.title'), group_title ].join(" · ")
+    when "new", "create"
                if @group
-                 [t(:'groups.new_subgroup.title'), group_title].join(' · ')
+                 [ t(:'groups.new_subgroup.title'), group_title ].join(" · ")
                else
                  t(:'groups.create.title')
                end
-             else
-               [t('groups.edit.title'), group_title].join(' · ')
-             end
+    else
+               [ t("groups.edit.title"), group_title ].join(" · ")
+    end
   end
 end

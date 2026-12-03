@@ -57,7 +57,7 @@ module StyleHelper
   # @return [String] CSS calc() expression.
   def width_for(content_ch:, has_checkbox: false)
     spacing_units = BASE_SPACING_MULTIPLIER + (has_checkbox ? CHECKBOX_ADDITIONAL_SPACING : 0)
-    checkbox_offset = has_checkbox ? " + #{CHECKBOX_OFFSET_PX}px" : ''
+    checkbox_offset = has_checkbox ? " + #{CHECKBOX_OFFSET_PX}px" : ""
     "calc(#{content_ch}ch + var(--spacing) * #{spacing_units}#{checkbox_offset})"
   end
 end

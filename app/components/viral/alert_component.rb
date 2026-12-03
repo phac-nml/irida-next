@@ -68,12 +68,12 @@ module Viral
       @announce_alert = announce_alert
       @system_arguments = system_arguments
       @system_arguments[:classes] =
-        class_names('alert-component', classes_for_alert, @system_arguments[:classes])
+        class_names("alert-component", classes_for_alert, @system_arguments[:classes])
       return unless announce_alert
 
-      @system_arguments[:role] = 'alert'
-      @system_arguments[:'aria-live'] = 'assertive'
-      @system_arguments[:'aria-atomic'] = 'true'
+      @system_arguments[:role] = "alert"
+      @system_arguments[:'aria-live'] = "assertive"
+      @system_arguments[:'aria-atomic'] = "true"
     end
 
     # Compose safe HTML attributes for the outer wrapper, including Stimulus data attributes.
@@ -90,15 +90,15 @@ module Viral
     def classes_for_alert
       case type
       when :danger
-        'text-red-800 border-red-300 bg-red-50 dark:text-red-400 dark:bg-red-900/20 dark:border-red-800/50'
+        "text-red-800 border-red-300 bg-red-50 dark:text-red-400 dark:bg-red-900/20 dark:border-red-800/50"
       when :info
-        'text-blue-800 border-blue-300 bg-blue-50 dark:text-blue-400 dark:bg-blue-900/20 dark:border-blue-800/50'
+        "text-blue-800 border-blue-300 bg-blue-50 dark:text-blue-400 dark:bg-blue-900/20 dark:border-blue-800/50"
       when :success
-        'text-green-800 border-green-300 bg-green-50 dark:text-green-400 dark:bg-green-900/20 dark:border-green-800/50'
+        "text-green-800 border-green-300 bg-green-50 dark:text-green-400 dark:bg-green-900/20 dark:border-green-800/50"
       when :warning
-        'text-amber-800 border-amber-300 bg-amber-50 dark:text-amber-400 dark:bg-amber-900/20 dark:border-amber-800/50'
+        "text-amber-800 border-amber-300 bg-amber-50 dark:text-amber-400 dark:bg-amber-900/20 dark:border-amber-800/50"
       else
-        'text-slate-800 border-slate-300 bg-slate-50 dark:text-slate-400 dark:bg-slate-900/20 dark:border-slate-800/50'
+        "text-slate-800 border-slate-300 bg-slate-50 dark:text-slate-400 dark:bg-slate-900/20 dark:border-slate-800/50"
       end
     end
 
@@ -128,17 +128,17 @@ module Viral
     # add color specific hover backgrounds to dismiss button
     def classes_for_dismiss
       hover_color_classes = case type
-                            when :danger
-                              'hover:bg-red-200 hover:dark:bg-red-700'
-                            when :info
-                              'hover:bg-blue-200 hover:dark:bg-blue-700'
-                            when :success
-                              'hover:bg-green-200 hover:dark:bg-green-700'
-                            when :warning
-                              'hover:bg-amber-200 hover:dark:bg-amber-700'
-                            else
-                              'hover:bg-slate-200 hover:dark:bg-slate-700'
-                            end
+      when :danger
+                              "hover:bg-red-200 hover:dark:bg-red-700"
+      when :info
+                              "hover:bg-blue-200 hover:dark:bg-blue-700"
+      when :success
+                              "hover:bg-green-200 hover:dark:bg-green-700"
+      when :warning
+                              "hover:bg-amber-200 hover:dark:bg-amber-700"
+      else
+                              "hover:bg-slate-200 hover:dark:bg-slate-700"
+      end
       class_names(DEFAULT_DISMISS_CLASSES, hover_color_classes)
     end
 
@@ -158,7 +158,7 @@ module Viral
     # @return [Hash]
     def data_attributes
       {
-        'data-controller': 'viral--alert',
+        'data-controller': "viral--alert",
         'data-viral--alert-dismissible-value': dismissible,
         'data-viral--alert-auto-dismiss-value': auto_dismiss,
         'data-viral--alert-type-value': type,
@@ -166,7 +166,7 @@ module Viral
         'data-viral--alert-dismiss-button-id-value': dismiss_button_id,
         'data-viral--alert-auto-dismiss-duration-value': auto_dismiss_duration,
         'data-viral--alert-announce-alert-value': announce_alert,
-        'data-viral--alert-dismissed-text-value': I18n.t('general.screen_reader.alert_dismissed')
+        'data-viral--alert-dismissed-text-value': I18n.t("general.screen_reader.alert_dismissed")
       }
     end
   end

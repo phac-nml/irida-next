@@ -11,8 +11,8 @@ module Projects
 
         def new
           authorize! @sample, to: :destroy_attachment?
-          render turbo_stream: turbo_stream.update('sample_modal',
-                                                   partial: 'modal',
+          render turbo_stream: turbo_stream.update("sample_modal",
+                                                   partial: "modal",
                                                    locals: {
                                                      open: true,
                                                      sample: @sample
@@ -22,7 +22,7 @@ module Projects
         def destroy # rubocop:disable Metrics/MethodLength
           authorize! @sample, to: :destroy_attachment?
 
-          attachments_to_delete = get_attachments(deletion_params['attachment_ids'])
+          attachments_to_delete = get_attachments(deletion_params["attachment_ids"])
           attachments_to_delete_count = attachments_to_delete.count
 
           attachments_to_delete.each do |attachment|
@@ -36,11 +36,11 @@ module Projects
           # Only some selected attachments were destroyed
           elsif attachments_to_delete.any?
             render status: :multi_status,
-                   locals: { type: :success, message: t('.partial_success'),
+                   locals: { type: :success, message: t(".partial_success"),
                              not_deleted_attachments: attachments_to_delete }
           # All selected attachments were destroyed
           else
-            render status: :ok, locals: { type: :success, message: t('.success'), not_deleted_attachments: nil }
+            render status: :ok, locals: { type: :success, message: t(".success"), not_deleted_attachments: nil }
           end
         end
 
@@ -54,7 +54,7 @@ module Projects
         end
 
         def deletion_params
-          params.expect(deletion: [{ attachment_ids: {} }])
+          params.expect(deletion: [ { attachment_ids: {} } ])
         end
 
         def get_attachments(attachment_ids)

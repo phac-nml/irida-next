@@ -11,27 +11,27 @@ module Irida
 
     IGNORED_PARAMS = %w[outdir email].freeze
 
-    DEFS_KEY_FOR_SCHEMA_VERSION = { 'http://json-schema.org/draft-07/schema': 'definitions',
-                                    'https://json-schema.org/draft-07/schema': 'definitions',
-                                    'http://json-schema.org/draft/2020-12/schema': '$defs',
-                                    'https://json-schema.org/draft/2020-12/schema': '$defs' }.freeze
+    DEFS_KEY_FOR_SCHEMA_VERSION = { 'http://json-schema.org/draft-07/schema': "definitions",
+                                    'https://json-schema.org/draft-07/schema': "definitions",
+                                    'http://json-schema.org/draft/2020-12/schema': "$defs",
+                                    'https://json-schema.org/draft/2020-12/schema': "$defs" }.freeze
 
     def initialize(pipeline_id, entry, version, schema_loc, schema_input_loc, unknown: false) # rubocop:disable Metrics/MethodLength,Metrics/ParameterLists,Metrics/AbcSize
       @pipeline_id = pipeline_id
       @entry = entry
       @version_entry = version
-      @name = entry['name']
-      @description = entry['description']
-      @type = 'NFL'
-      @type_version = 'DSL2'
-      @engine = 'nextflow'
-      @engine_version = '24.10.3'
-      @url = entry['url']
-      @version = version['name']
+      @name = entry["name"]
+      @description = entry["description"]
+      @type = "NFL"
+      @type_version = "DSL2"
+      @engine = "nextflow"
+      @engine_version = "24.10.3"
+      @url = entry["url"]
+      @version = version["name"]
       @schema_loc = schema_loc
       @schema_input_loc = schema_input_loc
-      @automatable = version['automatable'].nil? ? false : version['automatable']
-      @executable = version['executable'].nil? || version['executable']
+      @automatable = version["automatable"].nil? ? false : version["automatable"]
+      @executable = version["executable"].nil? || version["executable"]
       @overrides = overrides_for_entry(entry, version)
       @samplesheet_schema_overrides_for_entry = samplesheet_schema_overrides_for_entry(entry, version)
       @settings = settings_for_entry(entry, version)
@@ -79,19 +79,19 @@ module Irida
       nextflow_schema = JSON.parse(schema_loc.read)
       workflow_params = {}
 
-      defs_key = DEFS_KEY_FOR_SCHEMA_VERSION[nextflow_schema['$schema'].to_sym]
+      defs_key = DEFS_KEY_FOR_SCHEMA_VERSION[nextflow_schema["$schema"].to_sym]
       definitions = nextflow_schema[defs_key].deep_merge(@overrides[defs_key] || {})
 
       definitions.each do |key, definition|
-        next unless show_section?(definition['properties'])
+        next unless show_section?(definition["properties"])
 
         key = key.to_sym
 
         workflow_params[key] =
-          { title: text_for(definition['title']), description: text_for(definition['description']),
+          { title: text_for(definition["title"]), description: text_for(definition["description"]),
             properties: {} }
 
-        workflow_params[key][:properties] = process_section(key, definition['properties'], definition['required'])
+        workflow_params[key][:properties] = process_section(key, definition["properties"], definition["required"])
       end
       workflow_params
     end
@@ -100,16 +100,16 @@ module Irida
       return [] if schema_input_loc.nil?
 
       sample_sheet = process_samplesheet_schema
-      sample_sheet['items']['properties'].keys
+      sample_sheet["items"]["properties"].keys
     end
 
     def property_pattern(property_name)
       sample_sheet = process_samplesheet_schema
-      sample_sheet['items']['properties'][property_name]['pattern']
+      sample_sheet["items"]["properties"][property_name]["pattern"]
     end
 
     def estimated_cost_formula(sample_count)
-      cost = @settings.fetch('estimated_cost_formula', nil)
+      cost = @settings.fetch("estimated_cost_formula", nil)
 
       return nil if cost.nil?
       return cost if cost.is_a?(Integer) || cost.is_a?(Float)
@@ -121,28 +121,28 @@ module Irida
     end
 
     def status_check_interval
-      @settings.fetch('status_check_interval', 30).to_i
+      @settings.fetch("status_check_interval", 30).to_i
     end
 
     def minimum_samples
-      @settings.fetch('min_samples', 1).to_i
+      @settings.fetch("min_samples", 1).to_i
     end
 
     def maximum_samples
       # A value of -1 indicates no maximum which effectively disables this setting
-      @settings.fetch('max_samples', -1).to_i
+      @settings.fetch("max_samples", -1).to_i
     end
 
     def min_samples_limit_configured?
-      settings_key_configured?('min_samples')
+      settings_key_configured?("min_samples")
     end
 
     def max_samples_limit_configured?
-      settings_key_configured?('max_samples')
+      settings_key_configured?("max_samples")
     end
 
     def maximum_run_time(sample_count = 0)
-      max_run_time = @settings.fetch('max_runtime', nil)
+      max_run_time = @settings.fetch("max_runtime", nil)
 
       return nil if max_run_time.nil?
       return max_run_time.to_i if max_run_time.is_a?(Integer)
@@ -154,7 +154,7 @@ module Irida
     end
 
     def minimum_run_time(samples_count = 0)
-      min_run_time = @settings.fetch('min_runtime', nil)
+      min_run_time = @settings.fetch("min_runtime", nil)
 
       return nil if min_run_time.nil?
       return min_run_time.to_i if min_run_time.is_a?(Integer)
@@ -180,11 +180,11 @@ module Irida
       max_samples_configured = max_samples_limit_configured?
 
       if min_samples_configured && sample_count < minimum_samples
-        I18n.t('shared.workflow_executions.sample_limits.min_samples_required',
+        I18n.t("shared.workflow_executions.sample_limits.min_samples_required",
                min_samples: minimum_samples)
 
       elsif max_samples_configured && sample_count > maximum_samples
-        I18n.t('shared.workflow_executions.sample_limits.max_samples_exceeded',
+        I18n.t("shared.workflow_executions.sample_limits.max_samples_exceeded",
                max_samples: maximum_samples)
       end
     end
@@ -192,7 +192,7 @@ module Irida
     private
 
     def text_for(value)
-      return '' if value.nil?
+      return "" if value.nil?
 
       if value.instance_of?(String)
         value
@@ -205,7 +205,7 @@ module Irida
       processed_section = {}
 
       properties.each do |name, property|
-        next unless !property['hidden'] && IGNORED_PARAMS.exclude?(name)
+        next unless !property["hidden"] && IGNORED_PARAMS.exclude?(name)
 
         required_property = required.present? && required.include?(name)
         name = name.to_sym
@@ -234,38 +234,38 @@ module Irida
     end
 
     def show_section?(properties)
-      properties.values.any? { |property| !property.key?('hidden') }
+      properties.values.any? { |property| !property.key?("hidden") }
     end
 
     def overrides_for_entry(entry, version)
-      overrides = entry['overrides'].deep_dup || {}
+      overrides = entry["overrides"].deep_dup || {}
 
       overrides
         .deep_merge!(
-          version.key?('overrides') ? version['overrides'] : {}
+          version.key?("overrides") ? version["overrides"] : {}
         )
 
       overrides
     end
 
     def settings_for_entry(entry, version)
-      settings = entry['settings'].deep_dup || {}
+      settings = entry["settings"].deep_dup || {}
 
       settings
         .deep_merge!(
-          version.key?('settings') ? version['settings'] : {}
+          version.key?("settings") ? version["settings"] : {}
         )
 
       settings
     end
 
     def settings_key_configured?(key)
-      @entry['settings']&.key?(key) || @version_entry['settings']&.key?(key)
+      @entry["settings"]&.key?(key) || @version_entry["settings"]&.key?(key)
     end
 
     def samplesheet_schema_overrides_for_entry(entry, version)
-      overrides = entry['samplesheet_schema_overrides'].deep_dup || {}
-      version_overrides = version['samplesheet_schema_overrides'] || {}
+      overrides = entry["samplesheet_schema_overrides"].deep_dup || {}
+      version_overrides = version["samplesheet_schema_overrides"] || {}
       overrides.deep_merge!(version_overrides)
       overrides
     end
@@ -277,13 +277,13 @@ module Irida
 
       nextflow_schema = JSON.parse(schema_loc.read)
 
-      defs_key = DEFS_KEY_FOR_SCHEMA_VERSION[nextflow_schema['$schema'].to_sym]
+      defs_key = DEFS_KEY_FOR_SCHEMA_VERSION[nextflow_schema["$schema"].to_sym]
       @overrides[defs_key]&.each_value do |definition|
-        next unless definition.key?('properties')
+        next unless definition.key?("properties")
 
-        definition['properties'].each do |name, property|
+        definition["properties"].each do |name, property|
           property.each do |key, value|
-            default_workflow_params.merge!({ name => value }) if key == 'default'
+            default_workflow_params.merge!({ name => value }) if key == "default"
           end
         end
       end

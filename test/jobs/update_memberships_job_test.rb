@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class UpdateMembershipsJobTest < ActiveJob::TestCase
   def setup
@@ -11,7 +11,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
     @project_member = members(:project_one_member_ryan_doe)
   end
 
-  test 'parent group access level higher' do
+  test "parent group access level higher" do
     perform_enqueued_jobs do
       assert_equal Member::AccessLevel::GUEST, @first_subgroup_member.access_level
       assert_equal Member::AccessLevel::GUEST, @project_member.access_level
@@ -27,7 +27,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'subgroup access level higher' do
+  test "subgroup access level higher" do
     perform_enqueued_jobs do
       assert_equal Member::AccessLevel::GUEST, @group_member.access_level
       assert_equal Member::AccessLevel::GUEST, @project_member.access_level
@@ -43,7 +43,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'nested subgroup access level higher' do
+  test "nested subgroup access level higher" do
     perform_enqueued_jobs do
       assert_equal Member::AccessLevel::GUEST, @group_member.access_level
       assert_equal Member::AccessLevel::GUEST, @project_member.access_level
@@ -59,7 +59,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'project access level higher' do
+  test "project access level higher" do
     perform_enqueued_jobs do
       assert_equal Member::AccessLevel::GUEST, @group_member.access_level
       assert_equal Member::AccessLevel::GUEST, @project_member.access_level
@@ -76,7 +76,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'empty memberships' do
+  test "empty memberships" do
     assert_equal Member::AccessLevel::GUEST, @group_member.access_level
     assert_equal Member::AccessLevel::GUEST, @project_member.access_level
     assert_equal Member::AccessLevel::GUEST, @first_subgroup_member.access_level
@@ -90,13 +90,13 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
     assert_equal Member::AccessLevel::GUEST, @second_subgroup_member.reload.access_level
   end
 
-  test 'memberships do not exist' do
+  test "memberships do not exist" do
     assert_equal Member::AccessLevel::GUEST, @group_member.access_level
     assert_equal Member::AccessLevel::GUEST, @project_member.access_level
     assert_equal Member::AccessLevel::GUEST, @first_subgroup_member.access_level
     assert_equal Member::AccessLevel::GUEST, @second_subgroup_member.access_level
 
-    UpdateMembershipsJob.perform_now([0])
+    UpdateMembershipsJob.perform_now([ 0 ])
 
     assert_equal Member::AccessLevel::GUEST, @group_member.reload.access_level
     assert_equal Member::AccessLevel::GUEST, @project_member.reload.access_level
@@ -104,7 +104,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
     assert_equal Member::AccessLevel::GUEST, @second_subgroup_member.reload.access_level
   end
 
-  test 'maximum nested memberships' do
+  test "maximum nested memberships" do
     perform_enqueued_jobs do
       (Namespace::MAX_ANCESTORS - 2).times do |n|
         assert_equal Member::AccessLevel::GUEST,
@@ -121,7 +121,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'nested memberships' do
+  test "nested memberships" do
     group_member1 = members(:group_nine_member_james_doe)
     group_member2 = members(:subgroup_one_group_nine_member_james_doe)
     group_member3 = members(:group_ten_member_james_doe)
@@ -133,7 +133,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
     assert_equal Member::AccessLevel::GUEST,
                  group_member3.access_level
 
-    UpdateMembershipsJob.perform_now([group_member1.id, group_member2.id])
+    UpdateMembershipsJob.perform_now([ group_member1.id, group_member2.id ])
 
     assert_equal Member::AccessLevel::MAINTAINER,
                  group_member1.reload.access_level

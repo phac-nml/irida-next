@@ -8,7 +8,7 @@ class UsersController < ApplicationController
     authorize! @user, to: :read?
     respond_to do |format|
       format.html do
-        render 'users/show'
+        render "users/show"
       end
     end
   end

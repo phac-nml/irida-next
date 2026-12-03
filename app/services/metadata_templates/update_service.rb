@@ -24,10 +24,10 @@ module MetadataTemplates
 
     def create_activities
       activity_key = if @metadata_template.namespace.group_namespace?
-                       'group.metadata_template.update'
-                     else
-                       'namespaces_project_namespace.metadata_template.update'
-                     end
+                       "group.metadata_template.update"
+      else
+                       "namespaces_project_namespace.metadata_template.update"
+      end
 
       @metadata_template.namespace.create_activity(
         key: activity_key,
@@ -36,7 +36,7 @@ module MetadataTemplates
           template_name: @metadata_template.name,
           template_id: @metadata_template.id,
           namespace_id: @metadata_template.namespace.id,
-          action: 'metadata_template_update'
+          action: "metadata_template_update"
         }
       )
     end

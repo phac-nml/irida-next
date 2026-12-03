@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class NamespacePolicyTest < ActiveSupport::TestCase
   def setup
@@ -8,7 +8,7 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     @policy = NamespacePolicy.new(user: @user)
   end
 
-  test 'scope' do
+  test "scope" do
     scoped_namespaces = @policy.apply_scope(Namespace, type: :relation)
 
     assert_equal 12, scoped_namespaces.count
@@ -17,7 +17,7 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert_not scoped_namespaces.include?(namespaces_project_namespaces(:project28_namespace))
   end
 
-  test 'scope without shared links' do
+  test "scope without shared links" do
     scoped_namespaces = @policy.apply_scope(Namespace, type: :relation, scope_options: { include_shared_links: false })
 
     assert_equal 2, scoped_namespaces.count
@@ -26,7 +26,7 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert_not scoped_namespaces.include?(groups(:group_one))
   end
 
-  test 'scope with project namespaces' do
+  test "scope with project namespaces" do
     scoped_namespaces = @policy.apply_scope(Namespace, type: :relation,
                                                        scope_options: { include_project_namespaces: true })
 
@@ -36,7 +36,7 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert scoped_namespaces.include?(namespaces_project_namespaces(:project28_namespace))
   end
 
-  test 'named scope with expired memberships' do
+  test "named scope with expired memberships" do
     group_member = members(:group_four_member_david_doe)
     group_member.expires_at = 10.days.ago.to_date
     group_member.save(validate: false)
@@ -49,7 +49,7 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert_not scoped_namespaces_names.include?(groups(:david_doe_group_four).name)
   end
 
-  test 'named scope without modify access to namespace via namespace group link' do
+  test "named scope without modify access to namespace via namespace group link" do
     scoped_namespaces = @policy.apply_scope(Namespace, type: :relation, name: :manageable)
     user_namespace = namespaces_user_namespaces(:david_doe_namespace)
     group = groups(:david_doe_group_four)
@@ -60,14 +60,14 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert scoped_namespaces.include?(group)
   end
 
-  test 'named scope with modify access to namespace via many namespace group links' do
+  test "named scope with modify access to namespace via many namespace group links" do
     user = users(:user26)
     policy = NamespacePolicy.new(user:)
     scoped_namespaces = policy.apply_scope(Namespace, type: :relation, name: :manageable)
     group_self_and_descendants_count = groups(:group_one).self_and_descendants.count
 
     actual_namespaces = scoped_namespaces.pluck(:name)
-    expected_namespaces = [user.namespace.name]
+    expected_namespaces = [ user.namespace.name ]
 
     user_namespace_count = 1
     namespace = namespace_group_links(:namespace_group_link14).namespace
@@ -83,7 +83,7 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert_equal expected_namespaces.flatten.sort, actual_namespaces.flatten.sort
   end
 
-  test 'namespaces without and with manageable access via namespace group link' do
+  test "namespaces without and with manageable access via namespace group link" do
     user = users(:john_doe)
     namespace_group_link = namespace_group_links(:namespace_group_link4)
 
@@ -112,14 +112,14 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert scoped_namespaces.include?(namespace_group_link.namespace)
   end
 
-  test 'named scope with modify access to namespace via a namespace group link ' do
+  test "named scope with modify access to namespace via a namespace group link " do
     user = users(:private_joan)
     policy = NamespacePolicy.new(user:)
     scoped_namespaces = policy.apply_scope(Namespace, type: :relation, name: :manageable)
     group_self_and_descendants_count = groups(:group_delta).self_and_descendants.count
 
     actual_namespaces = scoped_namespaces.pluck(:name)
-    expected_namespaces = [user.namespace.name]
+    expected_namespaces = [ user.namespace.name ]
 
     assert_equal 5, actual_namespaces.length
     assert actual_namespaces.include?(namespaces_user_namespaces(:private_joan_namespace).name)
@@ -142,24 +142,24 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert_equal expected_namespaces.flatten.sort, actual_namespaces.flatten.sort
   end
 
-  test 'missing_named_scope' do
+  test "missing_named_scope" do
     exception = assert_raises ActionPolicy::UnknownNamedScope do
       @policy.apply_scope(Namespace, type: :relation, name: :own)
     end
 
     assert_equal(
-      'Unknown named scope :own for type :relation for NamespacePolicy',
+      "Unknown named scope :own for type :relation for NamespacePolicy",
       exception.message
     )
   end
 
-  test 'missing_scope_type' do
+  test "missing_scope_type" do
     exception = assert_raises ActionPolicy::UnknownScopeType do
       @policy.apply_scope(Namespace, type: :nonexistentscopetype)
     end
 
     assert_equal(
-      'Unknown policy scope type :nonexistentscopetype for NamespacePolicy',
+      "Unknown policy scope type :nonexistentscopetype for NamespacePolicy",
       exception.message
     )
   end

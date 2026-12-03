@@ -15,16 +15,16 @@ module Groups
       group.destroy
 
       if @group.deleted?
-        @group.create_activity key: 'group.destroy',
+        @group.create_activity key: "group.destroy",
                                owner: current_user
 
         return if group.parent.nil?
 
-        @group.parent.create_activity key: 'group.subgroups.destroy',
+        @group.parent.create_activity key: "group.subgroups.destroy",
                                       owner: current_user,
                                       parameters: {
                                         removed_group_puid: @group.puid,
-                                        action: 'group_subgroup_destroy'
+                                        action: "group_subgroup_destroy"
                                       }
       end
 

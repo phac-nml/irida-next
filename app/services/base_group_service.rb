@@ -11,16 +11,16 @@ class BaseGroupService < BaseService
 
   def update_descendants_to_public
     descendants_to_update = @group.self_and_descendants_of_type(
-      [Group.sti_name,
-       Namespaces::ProjectNamespace.sti_name]
-    ).where(public: false).order('LENGTH(routes.path) ASC')
+      [ Group.sti_name,
+       Namespaces::ProjectNamespace.sti_name ]
+    ).where(public: false).order("LENGTH(routes.path) ASC")
 
     descendants_to_update.each do |descendant|
       next if descendant.public == true
 
       descendant.update!(public: true)
 
-      key = descendant.is_a?(Group) ? 'group.update' : 'namespaces_project_namespace.update'
+      key = descendant.is_a?(Group) ? "group.update" : "namespaces_project_namespace.update"
 
       descendant.create_activity key: key,
                                  owner: Current.user
@@ -29,16 +29,16 @@ class BaseGroupService < BaseService
 
   def update_descendants_to_private
     descendants_to_update = @group.self_and_descendants_of_type(
-      [Group.sti_name,
-       Namespaces::ProjectNamespace.sti_name]
-    ).where(public: true).order('LENGTH(routes.path) ASC')
+      [ Group.sti_name,
+       Namespaces::ProjectNamespace.sti_name ]
+    ).where(public: true).order("LENGTH(routes.path) ASC")
 
     descendants_to_update.each do |descendant|
       next if descendant.public == false
 
       descendant.update!(public: false)
 
-      key = descendant.is_a?(Group) ? 'group.update' : 'namespaces_project_namespace.update'
+      key = descendant.is_a?(Group) ? "group.update" : "namespaces_project_namespace.update"
 
       descendant.create_activity key: key,
                                  owner: Current.user

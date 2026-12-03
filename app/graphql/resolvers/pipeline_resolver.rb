@@ -5,14 +5,14 @@ module Resolvers
   class PipelineResolver < BaseResolver
     argument :pipeline_id, String,
              required: true,
-             description: 'ID of the Workflow'
+             description: "ID of the Workflow"
     argument :workflow_type, String,
              required: false,
-             default_value: 'executable',
+             default_value: "executable",
              description: "Can specify `automatable` for automatable pipelines, or `available` for all pipelines. By default only 'executable' pipelines are returned." # rubocop:disable Layout/LineLength
     argument :workflow_version, String,
              required: true,
-             description: 'Version of the Workflow'
+             description: "Version of the Workflow"
 
     type Types::PipelineType, null: true
 
@@ -25,9 +25,9 @@ module Resolvers
       return nil if pipeline.unknown?
 
       case workflow_type
-      when 'automatable'
+      when "automatable"
         return nil unless pipeline.automatable?
-      when 'executable'
+      when "executable"
         return nil unless pipeline.executable?
       end
 

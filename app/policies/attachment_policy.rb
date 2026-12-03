@@ -27,18 +27,18 @@ class AttachmentPolicy < ApplicationPolicy
 
     relation.with(
       namespace_attachments: Attachment.where(
-        attachable_type: 'Namespace',
+        attachable_type: "Namespace",
         attachable_id: ns_ids
       ).select(:id),
       sample_attachments: Attachment.where(
-        attachable_type: 'Sample',
+        attachable_type: "Sample",
         attachable_id: Sample.where(
           project_id: Project.where(namespace_id: ns_ids)
         )
       ).select(:id),
       sample_workflow_execution_attachments:
       Attachment.where(
-        attachable_type: 'SamplesWorkflowExecution',
+        attachable_type: "SamplesWorkflowExecution",
         attachable_id: SamplesWorkflowExecution.joins(:workflow_execution).where(
           workflow_execution: {
             namespace_id: ns_ids
@@ -46,7 +46,7 @@ class AttachmentPolicy < ApplicationPolicy
         ).select(:id)
       ).select(:id),
       workflow_execution_attachments: Attachment.where(
-        attachable_type: 'WorkflowExecution',
+        attachable_type: "WorkflowExecution",
         attachable: WorkflowExecution.where(namespace_id: ns_ids)
       ).select(:id)
     ).where(

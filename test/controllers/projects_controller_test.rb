@@ -1,53 +1,53 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class ProjectsControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  test 'should redirect to dashboard projects index when get index' do
+  test "should redirect to dashboard projects index when get index" do
     sign_in users(:john_doe)
 
     get projects_path
     assert_redirected_to dashboard_projects_path
   end
 
-  test 'should get new' do
+  test "should get new" do
     sign_in users(:john_doe)
 
     get new_project_path
     assert_response :success
   end
 
-  test 'should create project' do
+  test "should create project" do
     sign_in users(:john_doe)
 
     parent_namespace = namespaces_user_namespaces(:john_doe_namespace)
 
-    assert_difference('Project.count') do
+    assert_difference("Project.count") do
       post projects_path,
-           params: { project: { namespace_attributes: { name: 'My Personal Project', path: 'my-personal-project',
+           params: { project: { namespace_attributes: { name: "My Personal Project", path: "my-personal-project",
                                                         parent_id: parent_namespace.id } } }
     end
 
     assert_redirected_to namespace_project_path(Project.last.namespace.parent, Project.last)
   end
 
-  test 'should not create project under another user\'s namespace' do
+  test "should not create project under another user's namespace" do
     sign_in users(:david_doe)
 
     parent_namespace = namespaces_user_namespaces(:john_doe_namespace)
 
-    assert_no_difference('Project.count') do
+    assert_no_difference("Project.count") do
       post projects_path,
-           params: { project: { namespace_attributes: { name: 'My Personal Project', path: 'my-personal-project',
+           params: { project: { namespace_attributes: { name: "My Personal Project", path: "my-personal-project",
                                                         parent_id: parent_namespace.id } } }
     end
 
     assert_response :unauthorized
   end
 
-  test 'should not create project with invalid params' do
+  test "should not create project with invalid params" do
     sign_in users(:john_doe)
 
     parent_namespace = namespaces_user_namespaces(:john_doe_namespace)
@@ -56,8 +56,8 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
          params: {
            project: {
              namespace_attributes: {
-               name: 'My Personal Project',
-               path: 'a VERY wrong path',
+               name: "My Personal Project",
+               path: "a VERY wrong path",
                parent_id: parent_namespace.id
              }
            }
@@ -66,16 +66,16 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'should show project' do
+  test "should show project" do
     sign_in users(:john_doe)
 
     get namespace_project_path(projects(:project1).namespace.parent, projects(:project1))
     assert_response :success
 
-    w3c_validate 'Project Show Page'
+    w3c_validate "Project Show Page"
   end
 
-  test 'should not show project if member is expired' do
+  test "should not show project if member is expired" do
     sign_in users(:john_doe)
 
     group_member = members(:group_one_member_john_doe)
@@ -88,21 +88,21 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test 'should not show the project if user has insufficient permissions' do
+  test "should not show the project if user has insufficient permissions" do
     sign_in users(:micha_doe)
 
     get namespace_project_path(projects(:project1).namespace.parent, projects(:project1))
     assert_response :unauthorized
   end
 
-  test 'should not show project that doesn\'t exist' do
+  test "should not show project that doesn't exist" do
     sign_in users(:john_doe)
 
-    get namespace_project_path(project_id: 'does-not-exist', namespace_id: 'does-not-exist')
+    get namespace_project_path(project_id: "does-not-exist", namespace_id: "does-not-exist")
     assert_response :not_found
   end
 
-  test 'should get edit' do
+  test "should get edit" do
     sign_in users(:john_doe)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
@@ -113,7 +113,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'should not get edit if user has insufficient permissions' do
+  test "should not get edit if user has insufficient permissions" do
     sign_in users(:david_doe)
     namespace = namespaces_user_namespaces(:john_doe_namespace)
     project = projects(:john_doe_project2)
@@ -123,77 +123,77 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test 'should update project which is a part of a parent group and of which the user is a member' do
+  test "should update project which is a part of a parent group and of which the user is a member" do
     sign_in users(:john_doe)
 
     patch namespace_project_path(projects(:project2).namespace.parent, projects(:project2)),
-          params: { project: { namespace_attributes: { name: 'Awesome Project 2', path: 'awesome-project-2' } },
+          params: { project: { namespace_attributes: { name: "Awesome Project 2", path: "awesome-project-2" } },
                     format: :turbo_stream }
 
     assert_redirected_to namespace_project_edit_path(projects(:project2).namespace.parent, projects(:project2).reload)
   end
 
-  test 'should update project which is under the user\'s namespace' do
+  test "should update project which is under the user's namespace" do
     sign_in users(:john_doe)
 
     project = projects(:john_doe_project2)
 
     patch namespace_project_path(project.namespace.parent, project),
-          params: { project: { namespace_attributes: { name: 'Awesome Project 2', path: 'awesome-project-2' } },
+          params: { project: { namespace_attributes: { name: "Awesome Project 2", path: "awesome-project-2" } },
                     format: :turbo_stream }
 
     assert_redirected_to namespace_project_edit_path(project.namespace.parent, project.reload)
   end
 
-  test 'should not update project which which is under another user\'s namespace' do
+  test "should not update project which which is under another user's namespace" do
     sign_in users(:david_doe)
 
     project = projects(:john_doe_project2)
 
     patch namespace_project_path(project.namespace.parent, project),
-          params: { project: { namespace_attributes: { name: 'Awesome Project 2', path: 'awesome-project-2' } } }
+          params: { project: { namespace_attributes: { name: "Awesome Project 2", path: "awesome-project-2" } } }
 
     assert_response :unauthorized
   end
 
-  test 'should not update project with invalid params' do
+  test "should not update project with invalid params" do
     sign_in users(:david_doe)
 
     project = projects(:john_doe_project2)
 
     patch namespace_project_path(project.namespace.parent, project),
-          params: { project: { namespace_attributes: { name: 'Awesome Project 2', path: 'VERY BAD PATH' } } }
+          params: { project: { namespace_attributes: { name: "Awesome Project 2", path: "VERY BAD PATH" } } }
 
     assert_response :unauthorized
   end
 
-  test 'should destroy project' do
+  test "should destroy project" do
     sign_in users(:john_doe)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
     project = projects(:john_doe_project2)
 
-    assert_difference('Project.count', -1) do
+    assert_difference("Project.count", -1) do
       delete namespace_project_path(namespace_id: namespace.path, project_id: project.namespace.path)
     end
 
     assert_redirected_to dashboard_projects_path
   end
 
-  test 'should not destroy project if user does not have sufficient permissions' do
+  test "should not destroy project if user does not have sufficient permissions" do
     sign_in users(:joan_doe)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
     project = projects(:john_doe_project2)
 
-    assert_no_difference('Project.count') do
+    assert_no_difference("Project.count") do
       delete namespace_project_path(namespace_id: namespace.path, project_id: project.namespace.path)
     end
 
     assert_response :unauthorized
   end
 
-  test 'should show the project activity page' do
+  test "should show the project activity page" do
     sign_in users(:john_doe)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
@@ -204,7 +204,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'should not show the project activity page' do
+  test "should not show the project activity page" do
     sign_in users(:david_doe)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)

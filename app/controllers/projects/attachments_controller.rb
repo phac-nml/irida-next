@@ -33,14 +33,14 @@ module Projects
     def context_crumbs
       super
       @context_crumbs +=
-        [{
+        [ {
           name: t(:'projects.sidebar.files'),
           path: namespace_project_attachments_path(@project.parent, @project)
-        }]
+        } ]
     end
 
     def page_title
-      @title = [t(:'projects.sidebar.files'), project_title].join(' · ')
+      @title = [ t(:'projects.sidebar.files'), project_title ].join(" · ")
     end
   end
 end

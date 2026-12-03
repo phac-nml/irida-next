@@ -78,12 +78,12 @@ module Layout
         return unless @icon_name
 
         icon_classes = class_names(
-          'size-5 transition-colors duration-200',
+          "size-5 transition-colors duration-200",
           {
-            'text-primary-800 dark:text-primary-400' => @selected,
+            "text-primary-800 dark:text-primary-400" => @selected,
 
-            'text-slate-500 dark:text-slate-400 ' \
-            'group-hover/menu:text-slate-600 dark:group-hover/menu:text-slate-300' => !@selected
+            "text-slate-500 dark:text-slate-400 " \
+            "group-hover/menu:text-slate-600 dark:group-hover/menu:text-slate-300" => !@selected
           }
         )
 

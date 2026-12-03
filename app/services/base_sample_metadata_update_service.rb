@@ -12,16 +12,16 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
 
   def perform_metadata_update(sample, metadata, force_update)
     case metadata_update_implementation
-    when 'original'
+    when "original"
       perform_original_metadata_update(sample, metadata, force_update)
-    when 'atomic'
+    when "atomic"
       perform_atomic_metadata_update(sample, metadata, force_update)
     end
   end
 
   def metadata_update_implementation
-    default_implementation = Flipper.enabled?(:atomic_metadata_updates) ? 'atomic' : 'original'
-    implementation = params.fetch('metadata_update_implementation', default_implementation)
+    default_implementation = Flipper.enabled?(:atomic_metadata_updates) ? "atomic" : "original"
+    implementation = params.fetch("metadata_update_implementation", default_implementation)
     return implementation if METADATA_UPDATE_IMPLEMENTATIONS.include?(implementation)
 
     raise ArgumentError, "Unsupported metadata update implementation: #{implementation}"
@@ -69,7 +69,7 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
     metadata.to_h.filter_map do |key, value|
       next unless validate_metadata_value(key, value, sample.name)
 
-      [strip_whitespaces(key.to_s.downcase), strip_whitespaces(value.to_s)] # to_s removes data types
+      [ strip_whitespaces(key.to_s.downcase), strip_whitespaces(value.to_s) ] # to_s removes data types
     end.to_h
   end
 
@@ -84,8 +84,8 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
 
     sync_sample_to_persisted_row(sample, row)
     {
-      existing_metadata: JSON.parse(row.fetch('existing_metadata')),
-      existing_metadata_provenance: JSON.parse(row.fetch('existing_metadata_provenance'))
+      existing_metadata: JSON.parse(row.fetch("existing_metadata")),
+      existing_metadata_provenance: JSON.parse(row.fetch("existing_metadata_provenance"))
     }
   end
 
@@ -97,9 +97,9 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
   end
 
   def sync_sample_to_persisted_row(sample, row)
-    sample.metadata = JSON.parse(row['metadata'])
-    sample.metadata_provenance = JSON.parse(row['metadata_provenance'])
-    sample.updated_at = row['updated_at']
+    sample.metadata = JSON.parse(row["metadata"])
+    sample.metadata_provenance = JSON.parse(row["metadata_provenance"])
+    sample.updated_at = row["updated_at"]
     # The raw SQL UPDATE already persisted these columns, so sync the in-memory record to the
     # returned row and clear its dirty state: the attributes match the database, and leaving them
     # marked as changed would otherwise make a later sample.save issue a redundant UPDATE.
@@ -133,7 +133,7 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
   end
 
   def analysis_metadata_written_by_other_source?(key, metadata_provenance)
-    @analysis_id.nil? && metadata_provenance.dig(key, 'source') == 'analysis'
+    @analysis_id.nil? && metadata_provenance.dig(key, "source") == "analysis"
   end
 
   def deleted_metadata_change_status(key, existing_keys)
@@ -161,7 +161,7 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
   end
 
   def metadata_provenance_source
-    @analysis_id.nil? ? 'user' : 'analysis'
+    @analysis_id.nil? ? "user" : "analysis"
   end
 
   def metadata_provenance_id
@@ -226,10 +226,10 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
   def atomic_writable_sql(samples, force_update)
     permitted = atomic_permitted_sql(samples)
     change_condition = if force_update
-                         'TRUE'
-                       else
+                         "TRUE"
+    else
                          "#{samples}.metadata -> payload_entry.key IS DISTINCT FROM payload_entry.value"
-                       end
+    end
 
     <<~SQL.squish
       #{change_condition}
@@ -239,7 +239,7 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
   end
 
   def atomic_permitted_sql(samples)
-    return 'TRUE' unless @analysis_id.nil?
+    return "TRUE" unless @analysis_id.nil?
 
     <<~SQL.squish
       (
@@ -257,9 +257,9 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
   def add_metadata_to_sample(sample, key, value)
     sample.metadata_provenance[key] =
       if @analysis_id.nil?
-        { source: 'user', id: current_user.id, updated_at: Time.current }
+        { source: "user", id: current_user.id, updated_at: Time.current }
       else
-        { source: 'analysis', id: @analysis_id, updated_at: Time.current }
+        { source: "analysis", id: @analysis_id, updated_at: Time.current }
       end
     sample.metadata[key] = value
   end
@@ -268,7 +268,7 @@ class BaseSampleMetadataUpdateService < BaseService # rubocop:disable Metrics/Cl
     if value.blank?
       sample.field?(key) ? :deleted : :not_found
     elsif sample.metadata_provenance.key?(key) && @analysis_id.nil? &&
-          sample.metadata_provenance[key]['source'] == 'analysis'
+          sample.metadata_provenance[key]["source"] == "analysis"
       :not_updated
     elsif sample.field?(key) && sample.metadata[key] == value
       force_update ? :updated : :unchanged

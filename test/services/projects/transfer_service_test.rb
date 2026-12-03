@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Projects
   class TransferServiceTest < ActiveSupport::TestCase
@@ -21,7 +21,7 @@ module Projects
       Flipper.disable(:global_groups)
     end
 
-    test 'transfer project with permission' do
+    test "transfer project with permission" do
       new_namespace = namespaces_user_namespaces(:john_doe_namespace)
       transfer_form = ::Projects::TransferForm.new({ new_namespace_id: new_namespace.id }.merge(project: @project))
 
@@ -32,13 +32,13 @@ module Projects
       assert_enqueued_with(job: UpdateMembershipsJob)
     end
 
-    test 'transfer project without specifying new namespace' do
+    test "transfer project without specifying new namespace" do
       transfer_form = ::Projects::TransferForm.new({ new_namespace_id: nil }.merge(project: @project))
       assert_not Projects::TransferService.new(@project, @john_doe, transfer_form).execute
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'transfer project to namespace containing project' do
+    test "transfer project to namespace containing project" do
       group_one = groups(:group_one)
       transfer_form = ::Projects::TransferForm.new({ new_namespace_id: group_one.id }.merge(project: @project))
 
@@ -46,7 +46,7 @@ module Projects
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'transfer project without project permission' do
+    test "transfer project without project permission" do
       new_namespace = namespaces_user_namespaces(:jane_doe_namespace)
       transfer_form = ::Projects::TransferForm.new({ new_namespace_id: new_namespace.id }.merge(project: @project))
 
@@ -63,7 +63,7 @@ module Projects
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'transfer project without target namespace permission' do
+    test "transfer project without target namespace permission" do
       new_namespace = namespaces_user_namespaces(:jane_doe_namespace)
       transfer_form = ::Projects::TransferForm.new({ new_namespace_id: new_namespace.id }.merge(project: @project))
 
@@ -74,7 +74,7 @@ module Projects
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'transfer project to namespace containing project with same name' do
+    test "transfer project to namespace containing project with same name" do
       project = projects(:john_doe_project2)
       group_one = groups(:group_one)
       transfer_form = ::Projects::TransferForm.new({ new_namespace_id: group_one.id }.merge(project: project))
@@ -83,7 +83,7 @@ module Projects
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'authorize allowed to transfer project with permission' do
+    test "authorize allowed to transfer project with permission" do
       new_namespace = namespaces_user_namespaces(:john_doe_namespace)
       transfer_form = ::Projects::TransferForm.new({ new_namespace_id: new_namespace.id }.merge(project: @project))
 
@@ -95,7 +95,7 @@ module Projects
       assert_enqueued_with(job: UpdateMembershipsJob)
     end
 
-    test 'authorize allowed to transfer to namespace' do
+    test "authorize allowed to transfer to namespace" do
       new_namespace = namespaces_user_namespaces(:john_doe_namespace)
       transfer_form = ::Projects::TransferForm.new({ new_namespace_id: new_namespace.id }.merge(project: @project))
 
@@ -107,7 +107,7 @@ module Projects
       assert_enqueued_with(job: UpdateMembershipsJob)
     end
 
-    test 'project transfer changes logged using logidze' do
+    test "project transfer changes logged using logidze" do
       project_namespace = @project.namespace
       project_namespace.create_logidze_snapshot!
 
@@ -133,7 +133,7 @@ module Projects
       assert_enqueued_with(job: UpdateMembershipsJob)
     end
 
-    test 'project transfer changes logged using logidze switch version' do
+    test "project transfer changes logged using logidze switch version" do
       project_namespace = @project.namespace
       project_namespace.create_logidze_snapshot!
 
@@ -163,16 +163,16 @@ module Projects
       assert_enqueued_with(job: UpdateMembershipsJob)
     end
 
-    test 'metadata summary updates after project transfer' do
+    test "metadata summary updates after project transfer" do
       # Reference group/projects descendants tree:
       # group12 < subgroup12b (project30 > sample 33)
       #    |
       #    ---- < subgroup12a (project29 > sample 32) < subgroup12aa (project31 > sample34 + 35)
-      assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @project31.namespace.metadata_summary)
-      assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12aa.metadata_summary)
-      assert_equal({ 'metadatafield1' => 2, 'metadatafield2' => 2 }, @subgroup12a.metadata_summary)
-      assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12b.metadata_summary)
-      assert_equal({ 'metadatafield1' => 3, 'metadatafield2' => 3 }, @group12.metadata_summary)
+      assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @project31.namespace.metadata_summary)
+      assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12aa.metadata_summary)
+      assert_equal({ "metadatafield1" => 2, "metadatafield2" => 2 }, @subgroup12a.metadata_summary)
+      assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12b.metadata_summary)
+      assert_equal({ "metadatafield1" => 3, "metadatafield2" => 3 }, @group12.metadata_summary)
 
       assert_no_changes -> { @group12.reload.metadata_summary } do
         assert_no_changes -> { @project31.namespace.reload.metadata_summary } do
@@ -183,11 +183,11 @@ module Projects
       end
 
       assert_equal({}, @subgroup12aa.reload.metadata_summary)
-      assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12a.reload.metadata_summary)
-      assert_equal({ 'metadatafield1' => 2, 'metadatafield2' => 2 }, @subgroup12b.reload.metadata_summary)
+      assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12a.reload.metadata_summary)
+      assert_equal({ "metadatafield1" => 2, "metadatafield2" => 2 }, @subgroup12b.reload.metadata_summary)
     end
 
-    test 'user namespace metadata summary does not update after project transfer' do
+    test "user namespace metadata summary does not update after project transfer" do
       @project31 = projects(:project31)
 
       new_namespace = namespaces_user_namespaces(:john_doe_namespace)
@@ -199,7 +199,7 @@ module Projects
       assert_equal({}, new_namespace.metadata_summary)
     end
 
-    test 'samples count updates after project transfer' do
+    test "samples count updates after project transfer" do
       # Reference group/projects descendants tree:
       # group12 < subgroup12b (project30 > sample 33)
       #    |
@@ -222,7 +222,7 @@ module Projects
       assert_equal(3, @subgroup12b.reload.samples_count)
     end
 
-    test 'samples count updates after a project transfer from a user namespace' do
+    test "samples count updates after a project transfer from a user namespace" do
       # Reference group/projects descendants tree:
       # group12 < subgroup12b (project30 > sample 33)
       #    |
@@ -249,7 +249,7 @@ module Projects
       assert_equal(2, @subgroup12b.reload.samples_count)
     end
 
-    test 'samples count updates after a project transfer to a user namespace' do
+    test "samples count updates after a project transfer to a user namespace" do
       # Reference group/projects descendants tree:
       # group12 < subgroup12b (project30 > sample 33)
       #    |
@@ -275,7 +275,7 @@ module Projects
       assert_equal(0, @subgroup12aa.reload.samples_count)
     end
 
-    test 'transfer project from private namespace to public group namespace' do
+    test "transfer project from private namespace to public group namespace" do
       public_group_namespace = groups(:public_group1)
       transfer_form = ::Projects::TransferForm.new(
         { new_namespace_id: public_group_namespace.id }.merge(project: @project)
@@ -289,7 +289,7 @@ module Projects
       assert @project.namespace.public?
     end
 
-    test 'does not update project visibility when global groups are disabled' do
+    test "does not update project visibility when global groups are disabled" do
       Flipper.disable(:global_groups)
       public_group_namespace = groups(:public_group1)
       transfer_form = ::Projects::TransferForm.new(
@@ -304,7 +304,7 @@ module Projects
       assert_not @project.namespace.public?
     end
 
-    test 'transfer project from public namespace to private group namespace' do
+    test "transfer project from public namespace to private group namespace" do
       private_group_namespace = groups(:group_one)
       public_subgroup1_project1 = projects(:subgroup1Project1)
       transfer_form = ::Projects::TransferForm.new(
@@ -319,7 +319,7 @@ module Projects
       assert_not public_subgroup1_project1.namespace.public?
     end
 
-    test 'transfer private project to public group with flipper disabled' do
+    test "transfer private project to public group with flipper disabled" do
       Flipper.disable(:global_groups)
       public_group_namespace = groups(:public_group1)
       transfer_form = ::Projects::TransferForm.new(
@@ -334,7 +334,7 @@ module Projects
       assert_not @project.namespace.public?
     end
 
-    test 'transfer public project to private group with flipper disabled' do
+    test "transfer public project to private group with flipper disabled" do
       Flipper.disable(:global_groups)
       private_group_namespace = groups(:group_one)
       public_subgroup1_project1 = projects(:subgroup1Project1)

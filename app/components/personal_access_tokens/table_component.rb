@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 module PersonalAccessTokens
   # Component for rendering the PersonalAccessTokens tables
@@ -48,7 +48,7 @@ module PersonalAccessTokens
       else
         {
           turbo_method: :delete,
-          turbo_confirm: t('personal_access_tokens.table.revoke_confirmation')
+          turbo_confirm: t("personal_access_tokens.table.revoke_confirmation")
         }
       end
     end
@@ -81,7 +81,7 @@ module PersonalAccessTokens
       if @namespace
         { 'turbo-stream': true }
       else
-        { 'turbo-stream': true, turbo_confirm: t('personal_access_tokens.table.rotate_confirmation') }
+        { 'turbo-stream': true, turbo_confirm: t("personal_access_tokens.table.rotate_confirmation") }
       end
     end
 
@@ -96,21 +96,21 @@ module PersonalAccessTokens
     def actions
       @actions = if @revoked_pats || @expired_pats
                    {}
-                 else
+      else
                    { revoke: true, rotate: true }
-                 end
+      end
     end
 
     def row_token_status(token)
       status = {}
       if token.active? && !token.expiring?
-        status.merge!(color: :green, text: I18n.t('personal_access_tokens.table.status.active'))
+        status.merge!(color: :green, text: I18n.t("personal_access_tokens.table.status.active"))
       elsif token.expiring?
-        status.merge!(color: :orange, text: I18n.t('personal_access_tokens.table.status.expiring'))
+        status.merge!(color: :orange, text: I18n.t("personal_access_tokens.table.status.expiring"))
       elsif token.expired?
-        status.merge!(color: :amber, text: I18n.t('personal_access_tokens.table.status.expired'))
+        status.merge!(color: :amber, text: I18n.t("personal_access_tokens.table.status.expired"))
       else
-        status.merge!(color: :red, text: I18n.t('personal_access_tokens.table.status.revoked'))
+        status.merge!(color: :red, text: I18n.t("personal_access_tokens.table.status.revoked"))
       end
 
       status

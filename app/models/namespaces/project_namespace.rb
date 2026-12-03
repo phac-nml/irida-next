@@ -8,12 +8,12 @@ module Namespaces
 
     has_one :project, -> { with_deleted }, inverse_of: :namespace, foreign_key: :namespace_id, dependent: :destroy
     has_many :project_members, foreign_key: :namespace_id, inverse_of: :project_namespace,
-                               class_name: 'Member', dependent: :destroy
+                               class_name: "Member", dependent: :destroy
 
     has_many :users, through: :project_members
 
     has_many :namespace_bots, foreign_key: :namespace_id, inverse_of: :namespace,
-                              class_name: 'NamespaceBot', dependent: :destroy
+                              class_name: "NamespaceBot", dependent: :destroy
 
     has_many :bots, through: :namespace_bots, source: :user
 
@@ -23,7 +23,7 @@ module Namespaces
              lambda {
                where(namespace_type: Namespaces::ProjectNamespace.sti_name)
              },
-             foreign_key: :namespace_id, class_name: 'NamespaceGroupLink',
+             foreign_key: :namespace_id, class_name: "NamespaceGroupLink",
              dependent: :destroy do
       def of_ancestors
         ns = proxy_association.owner
@@ -34,7 +34,7 @@ module Namespaces
       def of_ancestors_and_self
         ns = proxy_association.owner
 
-        source_ids = [ns.id] + ns.parent.self_and_ancestor_ids
+        source_ids = [ ns.id ] + ns.parent.self_and_ancestor_ids
 
         NamespaceGroupLink.where(namespace_id: source_ids)
       end
@@ -43,18 +43,18 @@ module Namespaces
     has_many :shared_with_groups, through: :shared_with_group_links, source: :group
 
     has_many :automated_workflow_executions, foreign_key: :namespace_id, inverse_of: :project_namespace,
-                                             class_name: 'AutomatedWorkflowExecution', dependent: :destroy
+                                             class_name: "AutomatedWorkflowExecution", dependent: :destroy
 
     delegate :samples_count, to: :project
 
     validate :validate_public_namespace_type, if: -> { public_changed? }
 
     def self.sti_name
-      'Project'
+      "Project"
     end
 
     def update_metadata_summary_by_update_service(deleted_metadata, added_metadata, by_one)
-      namespaces_to_update = self_and_ancestors_of_type([Namespaces::ProjectNamespace.sti_name, Group.sti_name])
+      namespaces_to_update = self_and_ancestors_of_type([ Namespaces::ProjectNamespace.sti_name, Group.sti_name ])
       unless deleted_metadata.empty?
         Namespace.subtract_from_metadata_summary_count(namespaces_to_update, deleted_metadata,
                                                        by_one)
@@ -65,14 +65,14 @@ module Namespaces
     def update_metadata_summary_by_sample_deletion(sample)
       return if sample.metadata.empty?
 
-      namespaces_to_update = self_and_ancestors_of_type([Namespaces::ProjectNamespace.sti_name, Group.sti_name])
+      namespaces_to_update = self_and_ancestors_of_type([ Namespaces::ProjectNamespace.sti_name, Group.sti_name ])
       Namespace.subtract_from_metadata_summary_count(namespaces_to_update, sample.metadata, true)
     end
 
     def update_metadata_summary_by_sample_addition(sample)
       return if sample.metadata.empty?
 
-      namespaces_to_update = self_and_ancestors_of_type([Namespaces::ProjectNamespace.sti_name, Group.sti_name])
+      namespaces_to_update = self_and_ancestors_of_type([ Namespaces::ProjectNamespace.sti_name, Group.sti_name ])
       Namespace.add_to_metadata_summary_count(namespaces_to_update, sample.metadata, true)
     end
 
@@ -82,7 +82,7 @@ module Namespaces
     end
 
     def self.model_prefix
-      'PRJ'
+      "PRJ"
     end
 
     def automation_bot
@@ -92,7 +92,7 @@ module Namespaces
     def retrieve_project_activity
       PublicActivity::Activity.where(
         trackable_id: id,
-        trackable_type: 'Namespace'
+        trackable_type: "Namespace"
       ).order(created_at: :desc)
     end
 

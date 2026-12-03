@@ -47,13 +47,13 @@ module Viral
     def icon_container_classes
       case type
       when :success
-        'text-green-500 bg-green-100 dark:bg-green-800 dark:text-green-200'
+        "text-green-500 bg-green-100 dark:bg-green-800 dark:text-green-200"
       when :error
-        'text-red-500 bg-red-100 dark:bg-red-800 dark:text-red-200'
+        "text-red-500 bg-red-100 dark:bg-red-800 dark:text-red-200"
       when :warning
-        'text-orange-500 bg-orange-100 dark:bg-orange-700 dark:text-orange-200'
+        "text-orange-500 bg-orange-100 dark:bg-orange-700 dark:text-orange-200"
       else
-        'text-blue-500 bg-blue-100 dark:bg-blue-800 dark:text-blue-200'
+        "text-blue-500 bg-blue-100 dark:bg-blue-800 dark:text-blue-200"
       end
     end
 
@@ -80,13 +80,13 @@ module Viral
     def message_type_sr_text
       case type
       when :success
-        t('common.statuses.success')
+        t("common.statuses.success")
       when :error
-        t('common.statuses.error')
+        t("common.statuses.error")
       when :warning
-        t('components.flash.warning_message')
+        t("components.flash.warning_message")
       else
-        t('components.flash.information_message')
+        t("components.flash.information_message")
       end
     end
 

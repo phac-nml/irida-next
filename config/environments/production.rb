@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'active_support/core_ext/integer/time'
+require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
@@ -19,10 +19,10 @@ Rails.application.configure do
 
   # Disable serving static files from the `/public` folder by default since
   # Apache or NGINX already handles this.
-  config.public_file_server.enabled = ENV['RAILS_SERVE_STATIC_FILES'].present?
+  config.public_file_server.enabled = ENV["RAILS_SERVE_STATIC_FILES"].present?
 
   # Cache assets for far-future expiry since they are all digest stamped.
-  config.public_file_server.headers = { 'cache-control' => "public, max-age=#{1.year.to_i}" }
+  config.public_file_server.headers = { "cache-control" => "public, max-age=#{1.year.to_i}" }
 
   # Do not fallback to assets pipeline if a precompiled asset is missed.
   config.assets.compile = false
@@ -31,11 +31,11 @@ Rails.application.configure do
   # config.asset_host = "http://assets.example.com"
 
   # Store uploaded files on the local file system (see config/storage.yml for options).
-  config.active_storage.service = ENV.fetch('RAILS_STORAGE_SERVICE', 'local').to_sym
+  config.active_storage.service = ENV.fetch("RAILS_STORAGE_SERVICE", "local").to_sym
   # 30 minutes for redirect mode
-  config.active_storage.service_urls_expire_in = ENV.fetch('RAILS_STORAGE_URLS_EXPIRE_IN', 30).to_i.minutes
+  config.active_storage.service_urls_expire_in = ENV.fetch("RAILS_STORAGE_URLS_EXPIRE_IN", 30).to_i.minutes
   # 30 minutes for proxy mode (not used currently)
-  config.active_storage.urls_expire_in = ENV.fetch('RAILS_STORAGE_URLS_EXPIRE_IN', 30).to_i.minutes
+  config.active_storage.urls_expire_in = ENV.fetch("RAILS_STORAGE_URLS_EXPIRE_IN", 30).to_i.minutes
 
   # Assume all access to the app is happening through a SSL-terminating reverse proxy.
   config.assume_ssl = true
@@ -47,14 +47,14 @@ Rails.application.configure do
   # config.ssl_options = { redirect: { exclude: ->(request) { request.path == "/up" } } }
 
   # Log to STDOUT with the current request id as a default log tag.
-  config.log_tags = [:request_id]
+  config.log_tags = [ :request_id ]
   config.logger   = ActiveSupport::TaggedLogging.logger($stdout)
 
   # Change to "debug" to log everything (including potentially personally-identifiable information!).
-  config.log_level = ENV.fetch('RAILS_LOG_LEVEL', 'info')
+  config.log_level = ENV.fetch("RAILS_LOG_LEVEL", "info")
 
   # Prevent health checks from clogging up the logs.
-  config.silence_healthcheck_path = '/up'
+  config.silence_healthcheck_path = "/up"
 
   # Don't log any deprecations.
   config.active_support.report_deprecations = false
@@ -70,8 +70,8 @@ Rails.application.configure do
   # config.action_mailer.raise_delivery_errors = false
 
   # Set host to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: ENV.fetch('RAILS_HOST', 'example.com'),
-                                               protocol: ENV.fetch('RAILS_PROTOCOL', 'http') }
+  config.action_mailer.default_url_options = { host: ENV.fetch("RAILS_HOST", "example.com"),
+                                               protocol: ENV.fetch("RAILS_PROTOCOL", "http") }
 
   # Specify outgoing SMTP server. Remember to add smtp/* credentials via bin/rails credentials:edit.
   unless Rails.application.credentials.action_mailer.nil?
@@ -92,7 +92,7 @@ Rails.application.configure do
   config.active_record.dump_schema_after_migration = false
 
   # Only use :id for inspections in production.
-  config.active_record.attributes_for_inspect = [:id]
+  config.active_record.attributes_for_inspect = [ :id ]
 
   # Enable DNS rebinding protection and other `Host` header attacks.
   # config.hosts = [

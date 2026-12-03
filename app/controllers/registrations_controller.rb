@@ -2,7 +2,7 @@
 
 # Devise registrations controller
 class RegistrationsController < Devise::RegistrationsController
-  layout 'devise'
+  layout "devise"
 
   before_action :ensure_signup_enabled, only: %i[new create]
   before_action :page_title

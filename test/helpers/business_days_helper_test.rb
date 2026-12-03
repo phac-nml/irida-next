@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class BusinessDaysHelperTest < ActionView::TestCase
   include BusinessDaysHelper
 
-  test 'test adding 3 business days to each day of the week excluding holidays' do
+  test "test adding 3 business days to each day of the week excluding holidays" do
     # Monday -> Thursday
     test_date = Date.new(2024, 3, 11)
     Timecop.travel(test_date) do
@@ -33,7 +33,7 @@ class BusinessDaysHelperTest < ActionView::TestCase
     end
   end
 
-  test 'test add business days that include federal holidays' do
+  test "test add business days that include federal holidays" do
     # New Year's Day
     test_date = Date.new(2023, 12, 29)
     Timecop.travel(test_date) do

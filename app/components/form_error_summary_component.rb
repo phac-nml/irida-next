@@ -5,7 +5,7 @@ class FormErrorSummaryComponent < Component
   def initialize(entries:, include: nil, autofocus: true, **system_arguments)
     @entries_all = Array(entries)
     @include_attributes =
-      Array(include).compact_blank.map { |a| a.to_s.delete_suffix('_id') }.uniq
+      Array(include).compact_blank.map { |a| a.to_s.delete_suffix("_id") }.uniq
     @autofocus = autofocus
     @system_arguments = system_arguments
   end
@@ -18,7 +18,7 @@ class FormErrorSummaryComponent < Component
     return entries_all if include_attributes.blank?
 
     entries_all.select do |entry|
-      include_attributes.include?(entry.attribute.to_s.delete_suffix('_id'))
+      include_attributes.include?(entry.attribute.to_s.delete_suffix("_id"))
     end
   end
 
@@ -39,11 +39,11 @@ class FormErrorSummaryComponent < Component
   end
 
   def title_text
-    I18n.t('general.form.error_summary.title', count: entries.count)
+    I18n.t("general.form.error_summary.title", count: entries.count)
   end
 
   def description_text
-    I18n.t('general.form.error_notification')
+    I18n.t("general.form.error_notification")
   end
 
   def alert_system_arguments
@@ -52,7 +52,7 @@ class FormErrorSummaryComponent < Component
       dismissible: false,
       announce_alert: false,
       classes: class_names(
-        'mb-4 outline-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-red-600',
+        "mb-4 outline-hidden focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-red-600",
         system_arguments[:classes]
       )
     )

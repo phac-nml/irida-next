@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'active_support/core_ext/integer/time'
+require "active_support/core_ext/integer/time"
 
 Rails.application.configure do
   # Settings specified here will take precedence over those in config/application.rb.
@@ -19,10 +19,10 @@ Rails.application.configure do
 
   # Enable/disable Action Controller caching. By default Action Controller caching is disabled.
   # Run rails dev:cache to toggle Action Controller caching.
-  if Rails.root.join('tmp/caching-dev.txt').exist?
+  if Rails.root.join("tmp/caching-dev.txt").exist?
     config.action_controller.perform_caching = true
     config.action_controller.enable_fragment_cache_logging = true
-    config.public_file_server.headers = { 'cache-control' => "public, max-age=#{2.days.to_i}" }
+    config.public_file_server.headers = { "cache-control" => "public, max-age=#{2.days.to_i}" }
   else
     config.action_controller.perform_caching = false
   end
@@ -40,16 +40,16 @@ Rails.application.configure do
   config.action_mailer.perform_caching = false
 
   # Set localhost to be used by links generated in mailer templates.
-  config.action_mailer.default_url_options = { host: 'localhost', port: 3000 }
+  config.action_mailer.default_url_options = { host: "localhost", port: 3000 }
 
   # Mailhog settings to test emails
   config.action_mailer.delivery_method = :smtp
   config.action_mailer.smtp_settings = {
-    address: 'localhost',
+    address: "localhost",
     port: 1025
   }
 
-  config.action_mailer.default_options = { from: 'from@example.com' }
+  config.action_mailer.default_options = { from: "from@example.com" }
 
   config.active_job.queue_adapter = :good_job
 
@@ -90,8 +90,8 @@ Rails.application.configure do
   config.generators.apply_rubocop_autocorrect_after_generate!
 
   # LookBook
-  config.lookbook.project_name = 'IRIDA Next'
-  config.view_component.previews.controller = 'PreviewController'
+  config.lookbook.project_name = "IRIDA Next"
+  config.view_component.previews.controller = "PreviewController"
   config.lookbook.preview_display_options = {
     theme: %w[light dark],
     lang: [
@@ -100,7 +100,7 @@ Rails.application.configure do
     ]
   }
 
-  config.enable_web_console = ENV['RAILS_ENABLE_WEB_CONSOLE'].present?
+  config.enable_web_console = ENV["RAILS_ENABLE_WEB_CONSOLE"].present?
 
   # the following settings allow us to forward ports securely using vscode remote port forwarding
   config.hosts.clear
@@ -110,9 +110,9 @@ Rails.application.configure do
   # This fixes performance issues with propshaft in development
   # Set RAILS_DISABLE_EVENTED_FILE_WATCHER=1 if experiencing file watching issues
   # (e.g., on Docker, WSL, or with file sync tools like Dropbox)
-  config.file_watcher = if ENV['RAILS_DISABLE_EVENTED_FILE_WATCHER'].present?
+  config.file_watcher = if ENV["RAILS_DISABLE_EVENTED_FILE_WATCHER"].present?
                           ActiveSupport::FileUpdateChecker
-                        else
+  else
                           ActiveSupport::EventedFileUpdateChecker
-                        end
+  end
 end

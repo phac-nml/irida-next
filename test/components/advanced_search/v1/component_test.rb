@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AdvancedSearch
   module V1
@@ -9,11 +9,11 @@ module AdvancedSearch
         ActionView::Helpers::FormBuilder.new(:q, search, ActionController::Base.new.view_context, {})
       end
 
-      test 'renders datepickers for configured date fields' do
+      test "renders datepickers for configured date fields" do
         search = Attachment::Query.new(
           groups: [
             Attachment::SearchGroup.new(
-              conditions: [Attachment::SearchCondition.new(field: 'created_at', operator: '=', value: '2024-01-01')]
+              conditions: [ Attachment::SearchCondition.new(field: "created_at", operator: "=", value: "2024-01-01") ]
             )
           ]
         )
@@ -24,26 +24,26 @@ module AdvancedSearch
         )
         fragment = Nokogiri::HTML::DocumentFragment.parse(html)
         created_at_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="created_at"]')
-        datepicker = created_at_fieldset.at_css('[data-controller]')
+        datepicker = created_at_fieldset.at_css("[data-controller]")
 
-        assert_equal 'combobox-datepicker--v1--input', datepicker['data-controller']
+        assert_equal "combobox-datepicker--v1--input", datepicker["data-controller"]
       end
 
-      test 'uses standard enum operators for metadata enum fields when metadata operators are disabled' do
+      test "uses standard enum operators for metadata enum fields when metadata operators are disabled" do
         Flipper.disable(:advanced_search_metadata_operators)
 
         search = Sample::Query.new(
           groups: [
             Sample::SearchGroup.new(
-              conditions: [Sample::SearchCondition.new(field: 'metadata.country', operator: 'in', value: %w[Canada])]
+              conditions: [ Sample::SearchCondition.new(field: "metadata.country", operator: "in", value: %w[Canada]) ]
             )
           ]
         )
         fields = AdvancedSearch::Fields.build(
-          options: [%w[Country metadata.country]],
+          options: [ %w[Country metadata.country] ],
           groups: {},
           enum_fields: {
-            'metadata.country' => { values: %w[Canada Mexico] }
+            "metadata.country" => { values: %w[Canada Mexico] }
           }
         )
 
@@ -53,12 +53,12 @@ module AdvancedSearch
         )
         fragment = Nokogiri::HTML::DocumentFragment.parse(html)
         metadata_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="metadata.country"]')
-        operator_values = metadata_fieldset.css('select[name*="[operator]"] option').map { |o| o['value'] } # rubocop:disable Rails/Pluck
+        operator_values = metadata_fieldset.css('select[name*="[operator]"] option').map { |o| o["value"] } # rubocop:disable Rails/Pluck
 
         assert_not_empty operator_values
-        assert_includes operator_values, 'in'
-        assert_includes operator_values, 'not_in'
-        assert_not_includes operator_values, 'text_equals'
+        assert_includes operator_values, "in"
+        assert_includes operator_values, "not_in"
+        assert_not_includes operator_values, "text_equals"
       end
     end
   end

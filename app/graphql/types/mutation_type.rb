@@ -3,7 +3,7 @@
 module Types
   # Mutation Type
   class MutationType < Types::BaseObject
-    description 'The mutation root of this schema'
+    description "The mutation root of this schema"
 
     field :attach_files_to_group, mutation: Mutations::AttachFilesToGroup
     field :attach_files_to_project, mutation: Mutations::AttachFilesToProject

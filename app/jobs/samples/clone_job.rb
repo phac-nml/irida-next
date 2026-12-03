@@ -11,9 +11,9 @@ module Samples
     def perform(namespace, current_user, new_project_id, sample_ids, broadcast_target) # rubocop:disable Metrics/MethodLength
       service = if namespace.group_namespace?
                   Groups::Samples::CloneService.new(namespace, current_user)
-                else
+      else
                   Projects::Samples::CloneService.new(namespace, current_user)
-                end
+      end
       @cloned_sample_ids = service.execute(
         new_project_id,
         sample_ids,
@@ -23,20 +23,20 @@ module Samples
       if namespace.errors.empty?
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'clone_samples_dialog_content',
-          partial: 'shared/samples/success',
+          target: "clone_samples_dialog_content",
+          partial: "shared/samples/success",
           locals: {
-            message: I18n.t('samples.clones.create.success')
+            message: I18n.t("samples.clones.create.success")
           }
         )
       elsif namespace.errors.include?(:samples)
         errors = namespace.errors.messages_for(:samples)
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'clone_samples_dialog_content',
-          partial: 'shared/samples/errors',
+          target: "clone_samples_dialog_content",
+          partial: "shared/samples/errors",
           locals: {
-            message: I18n.t('samples.clones.create.error'),
+            message: I18n.t("samples.clones.create.error"),
             errors: errors
           }
         )
@@ -44,10 +44,10 @@ module Samples
         errors = namespace.errors.full_messages_for(:base)
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'clone_samples_dialog_content',
-          partial: 'shared/samples/errors',
+          target: "clone_samples_dialog_content",
+          partial: "shared/samples/errors",
           locals: {
-            message: I18n.t('samples.clones.create.no_samples_cloned_error'),
+            message: I18n.t("samples.clones.create.no_samples_cloned_error"),
             errors: errors
           }
         )

@@ -5,13 +5,13 @@ module Resolvers
   class ProjectSampleResolver < BaseResolver
     argument :project_puid, GraphQL::Types::ID,
              required: true,
-             description: 'Persistent Unique Identifier of the project. For example, `INXT_PRJ_AAAAAAAAAA`.'
+             description: "Persistent Unique Identifier of the project. For example, `INXT_PRJ_AAAAAAAAAA`."
     argument :sample_name, GraphQL::Types::String,
              required: false,
-             description: 'Name of the sample.'
+             description: "Name of the sample."
     argument :sample_puid, GraphQL::Types::ID,
              required: false,
-             description: 'Persistent Unique Identifier of the sample. For example, `INXT_SAM_AAAAAAAAAA`.'
+             description: "Persistent Unique Identifier of the sample. For example, `INXT_SAM_AAAAAAAAAA`."
     validates required: { one_of: %i[sample_name sample_puid] }
 
     type Types::SampleType, null: true

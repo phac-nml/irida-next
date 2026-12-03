@@ -13,15 +13,15 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   MAX_ANCESTORS = 10
 
-  belongs_to :owner, class_name: 'User', optional: true
+  belongs_to :owner, class_name: "User", optional: true
 
-  belongs_to :parent, class_name: 'Namespace', optional: true
+  belongs_to :parent, class_name: "Namespace", optional: true
 
   has_many :children,
            lambda {
              where(type: Group.sti_name)
            },
-           class_name: 'Namespace', foreign_key: :parent_id, inverse_of: :parent, dependent: :destroy
+           class_name: "Namespace", foreign_key: :parent_id, inverse_of: :parent, dependent: :destroy
 
   has_many :attachments, as: :attachable, dependent: :destroy
 
@@ -123,13 +123,13 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
     # checks. Defaults to using the routes table `path` column but accepts a
     # custom Arel node (for aliased tables) when needed.
     def concat_path_with_slash(path_node = Route.arel_table[:path])
-      Arel::Nodes::NamedFunction.new('CONCAT', [path_node, Arel::Nodes::Quoted.new('/')])
+      Arel::Nodes::NamedFunction.new("CONCAT", [ path_node, Arel::Nodes::Quoted.new("/") ])
     end
 
     # Helper to build an Arel CONCAT(path, '/%') node for prefix/wildcard
     # matching. Accepts an optional path_node for aliased tables.
     def concat_path_with_wildcard(path_node = Route.arel_table[:path])
-      Arel::Nodes::NamedFunction.new('CONCAT', [path_node, Arel::Nodes::Quoted.new('/%')])
+      Arel::Nodes::NamedFunction.new("CONCAT", [ path_node, Arel::Nodes::Quoted.new("/%") ])
     end
 
     private
@@ -180,10 +180,10 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
       # rows of (key, value) for aggregation.
       entry_table = Arel::Table.new(
         Arel::Nodes::NamedFunction.new(
-          'jsonb_each',
-          [Namespace.arel_table[:metadata_summary].concat(metadata_summary_update_sql)]
+          "jsonb_each",
+          [ Namespace.arel_table[:metadata_summary].concat(metadata_summary_update_sql) ]
         ),
-        as: 'entry'
+        as: "entry"
       )
 
       # Aggregate back the filtered key/value rows into a jsonb object and
@@ -191,19 +191,19 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
       # the integer-cast value is greater than zero.
       updated_metadata_summary = entry_table.project(
         Arel::Nodes::NamedFunction.new(
-          'coalesce',
+          "coalesce",
           [
-            Arel::Nodes::NamedFunction.new('jsonb_object_agg', [entry_table[:key], entry_table[:value]]),
-            Arel::Nodes::InfixOperation.new('::', Arel::Nodes::Quoted.new('{}'), Arel::Nodes::SqlLiteral.new('jsonb'))
+            Arel::Nodes::NamedFunction.new("jsonb_object_agg", [ entry_table[:key], entry_table[:value] ]),
+            Arel::Nodes::InfixOperation.new("::", Arel::Nodes::Quoted.new("{}"), Arel::Nodes::SqlLiteral.new("jsonb"))
           ]
         )
-      ).where(Arel::Nodes::InfixOperation.new('::', entry_table[:value], Arel::Nodes::SqlLiteral.new('integer')).gt(0))
+      ).where(Arel::Nodes::InfixOperation.new("::", entry_table[:value], Arel::Nodes::SqlLiteral.new("integer")).gt(0))
 
       root_namespace = if namespaces.one?
                          namespaces.first
-                       else
+      else
                          namespaces.where(parent_id: nil).first
-                       end
+      end
 
       # Perform the update inside a transaction using a PostgreSQL advisory lock
       # to avoid race conditions when multiple processes update the same
@@ -260,7 +260,7 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
       # Join the generated fragments using the jsonb concatenation operator and
       # wrap in a Grouping so it can be embedded in other Arel nodes.
-      Arel::Nodes::Grouping.new(Arel.sql(metadata_summary_update_sql.map(&:to_sql).join(' || ')))
+      Arel::Nodes::Grouping.new(Arel.sql(metadata_summary_update_sql.map(&:to_sql).join(" || ")))
     end
 
     # Build an Arel expression that returns a jsonb fragment for a single
@@ -301,37 +301,37 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
     #   Postgres jsonb functions/operators are not directly modelled by Arel.
     def single_field_metadata_summary_jsonb(metadata_field, count, operation) # rubocop:disable Metrics/MethodLength
       Arel::Nodes::InfixOperation.new(
-        '::',
+        "::",
         Arel::Nodes::NamedFunction.new(
-          'concat', [
+          "concat", [
             # Begin JSON object fragment
-            Arel::Nodes::Quoted.new('{'),
+            Arel::Nodes::Quoted.new("{"),
             # Insert the quoted field name and colon (e.g. "age": )
             Arel::Nodes::Quoted.new("\"#{metadata_field}\": "),
             # Compute (coalesce((metadata_summary->>'field')::integer, 0) <op> count)
             operation.new(
               Arel::Nodes::NamedFunction.new(
-                'coalesce',
+                "coalesce",
                 [
                   Arel::Nodes::InfixOperation.new(
-                    '::',
+                    "::",
                     Arel::Nodes::Grouping.new(
                       Arel::Nodes::InfixOperation.new(
-                        '->>', Namespace.arel_table[:metadata_summary], Arel::Nodes::Quoted.new(metadata_field)
+                        "->>", Namespace.arel_table[:metadata_summary], Arel::Nodes::Quoted.new(metadata_field)
                       )
                     ),
-                    Arel::Nodes::SqlLiteral.new('integer')
+                    Arel::Nodes::SqlLiteral.new("integer")
                   ),
                   # Default to 0 when value is NULL or non-numeric
-                  Arel::Nodes::SqlLiteral.new('0')
+                  Arel::Nodes::SqlLiteral.new("0")
                 ]
               ),
               count
             ),
             # Close JSON object fragment
-            Arel::Nodes::Quoted.new('}')
+            Arel::Nodes::Quoted.new("}")
           ]
-        ), Arel::Nodes::SqlLiteral.new('jsonb')
+        ), Arel::Nodes::SqlLiteral.new("jsonb")
       )
     end
   end
@@ -381,22 +381,22 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def validate_type
     return unless type.nil?
 
-    errors.add(:type, 'Namespace is not allowed to be directly created')
+    errors.add(:type, "Namespace is not allowed to be directly created")
   end
 
   def validate_parent_type # rubocop:disable Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     unless has_parent?
-      errors.add(:parent_id, 'must be set for a project namespace') if project_namespace?
+      errors.add(:parent_id, "must be set for a project namespace") if project_namespace?
 
       return
     end
 
-    errors.add(:parent_id, 'project namespace cannot be the parent of another namespace') if parent&.project_namespace?
+    errors.add(:parent_id, "project namespace cannot be the parent of another namespace") if parent&.project_namespace?
 
     if user_namespace?
-      errors.add(:parent_id, 'cannot be used for user namespace')
+      errors.add(:parent_id, "cannot be used for user namespace")
     elsif group_namespace?
-      errors.add(:parent_id, 'user namespace cannot be the parent of another namespace') if parent.user_namespace?
+      errors.add(:parent_id, "user namespace cannot be the parent of another namespace") if parent.user_namespace?
     end
   end
 
@@ -428,7 +428,7 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def self.model_prefix
-    raise NotImplementedError, 'The underlying class should implement this method to set the model prefix.'
+    raise NotImplementedError, "The underlying class should implement this method to set the model prefix."
   end
 
   def metadata_fields

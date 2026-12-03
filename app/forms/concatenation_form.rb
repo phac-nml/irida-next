@@ -38,9 +38,9 @@ class ConcatenationForm
 
     @flattened_attachment_ids = if attachment_ids.all? { |i| i.is_a?(Integer) || i.is_a?(String) }
                                   attachment_ids
-                                else
+    else
                                   attachment_ids.flatten
-                                end
+    end
   end
 
   def attachments
@@ -72,15 +72,15 @@ class ConcatenationForm
 
   def attachments_file_formats
     return if Attachment.where(id: flattened_attachment_ids)
-                        .group(Attachment.metadata_arel_node('format'),
-                               Attachment.metadata_arel_node('compression')).count.length == 1
+                        .group(Attachment.metadata_arel_node("format"),
+                               Attachment.metadata_arel_node("compression")).count.length == 1
 
     errors.add(:attachment_ids, :mismatching_file_formats)
   end
 
   def attachments_file_types
     attachment_file_types = Attachment.where(id: flattened_attachment_ids)
-                                      .group(Attachment.metadata_arel_node('type'))
+                                      .group(Attachment.metadata_arel_node("type"))
                                       .count.keys
     if paired_end?
       return if attachment_file_types.all? { |t| %w[illumina_pe pe].include?(t) }

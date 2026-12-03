@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class HasPuidTest < ActiveSupport::TestCase
   def setup
@@ -8,7 +8,7 @@ class HasPuidTest < ActiveSupport::TestCase
     @sample = samples(:sample1)
   end
 
-  test 'generate_puid' do
+  test "generate_puid" do
     puid = @sample.puid
 
     @sample.generate_puid
@@ -21,7 +21,7 @@ class HasPuidTest < ActiveSupport::TestCase
     assert sample.puid
   end
 
-  test 'model_prefix' do
+  test "model_prefix" do
     assert_nothing_raised do
       Sample.model_prefix
     end
@@ -31,14 +31,14 @@ class HasPuidTest < ActiveSupport::TestCase
     end
   end
 
-  test 'dup' do
+  test "dup" do
     clone = @sample.dup
 
     assert @sample.puid
     assert_nil clone.puid
   end
 
-  test 'puid conflict retry' do
+  test "puid conflict retry" do
     puid = @sample.puid
 
     @sample.generate_puid

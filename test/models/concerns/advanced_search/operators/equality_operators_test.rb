@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AdvancedSearch
   module Operators
@@ -24,100 +24,100 @@ module AdvancedSearch
       end
 
       # condition_equals tests
-      test 'condition_equals uses exact match for regular fields' do
-        result = @test_instance.send(:condition_equals, @scope, @state_node, 'completed', 'state')
+      test "condition_equals uses exact match for regular fields" do
+        result = @test_instance.send(:condition_equals, @scope, @state_node, "completed", "state")
         sql = result.to_sql
         assert_includes sql, '"workflow_executions"."state" = '
-        assert_not_includes sql, 'ILIKE'
+        assert_not_includes sql, "ILIKE"
       end
 
-      test 'condition_equals matches standard date fields across the selected day' do
+      test "condition_equals matches standard date fields across the selected day" do
         node = WorkflowExecution.arel_table[:created_at]
-        result = @test_instance.send(:condition_equals, @scope, node, '2026-01-01', 'created_at')
+        result = @test_instance.send(:condition_equals, @scope, node, "2026-01-01", "created_at")
         sql = result.to_sql
 
         assert_includes sql, '"workflow_executions"."created_at" >= '
         assert_includes sql, '"workflow_executions"."created_at" < '
-        assert_includes sql, '2026-01-01 00:00:00'
-        assert_includes sql, '2026-01-02 00:00:00'
+        assert_includes sql, "2026-01-01 00:00:00"
+        assert_includes sql, "2026-01-02 00:00:00"
       end
 
-      test 'condition_equals uses pattern match for metadata fields' do
-        result = @test_instance.send(:condition_equals, @scope, @node, 'test', 'metadata.some_field')
+      test "condition_equals uses pattern match for metadata fields" do
+        result = @test_instance.send(:condition_equals, @scope, @node, "test", "metadata.some_field")
         sql = result.to_sql
-        assert_includes sql, 'ILIKE'
+        assert_includes sql, "ILIKE"
       end
 
-      test 'condition_equals uses pattern match for name field' do
-        result = @test_instance.send(:condition_equals, @scope, @node, 'test', 'name')
+      test "condition_equals uses pattern match for name field" do
+        result = @test_instance.send(:condition_equals, @scope, @node, "test", "name")
         sql = result.to_sql
-        assert_includes sql, 'ILIKE'
+        assert_includes sql, "ILIKE"
       end
 
-      test 'condition_equals uses case-insensitive exact match for enum metadata fields' do
-        result = @test_instance.send(:condition_equals, @scope, @node, 'phac-nml/pipeline', 'metadata.pipeline_id')
+      test "condition_equals uses case-insensitive exact match for enum metadata fields" do
+        result = @test_instance.send(:condition_equals, @scope, @node, "phac-nml/pipeline", "metadata.pipeline_id")
         sql = result.to_sql
-        assert_includes sql, 'LOWER'
-        assert_not_includes sql, 'ILIKE'
+        assert_includes sql, "LOWER"
+        assert_not_includes sql, "ILIKE"
       end
 
-      test 'condition_equals uses case-insensitive exact match for workflow_version enum field' do
-        result = @test_instance.send(:condition_equals, @scope, @node, '1.0.0', 'metadata.workflow_version')
+      test "condition_equals uses case-insensitive exact match for workflow_version enum field" do
+        result = @test_instance.send(:condition_equals, @scope, @node, "1.0.0", "metadata.workflow_version")
         sql = result.to_sql
-        assert_includes sql, 'LOWER'
-        assert_not_includes sql, 'ILIKE'
+        assert_includes sql, "LOWER"
+        assert_not_includes sql, "ILIKE"
       end
 
       # condition_not_equals tests
-      test 'condition_not_equals uses not_eq for regular fields' do
-        result = @test_instance.send(:condition_not_equals, @scope, @state_node, 'completed', 'state')
+      test "condition_not_equals uses not_eq for regular fields" do
+        result = @test_instance.send(:condition_not_equals, @scope, @state_node, "completed", "state")
         sql = result.to_sql
         assert_includes sql, '"workflow_executions"."state" != '
-        assert_not_includes sql, 'NOT ILIKE'
+        assert_not_includes sql, "NOT ILIKE"
       end
 
-      test 'condition_not_equals excludes the selected day for standard date fields' do
+      test "condition_not_equals excludes the selected day for standard date fields" do
         node = WorkflowExecution.arel_table[:created_at]
-        result = @test_instance.send(:condition_not_equals, @scope, node, '2026-01-01', 'created_at')
+        result = @test_instance.send(:condition_not_equals, @scope, node, "2026-01-01", "created_at")
         sql = result.to_sql
 
         assert_includes sql, '"workflow_executions"."created_at" < '
         assert_includes sql, '"workflow_executions"."created_at" >= '
-        assert_includes sql, '2026-01-01 00:00:00'
-        assert_includes sql, '2026-01-02 00:00:00'
+        assert_includes sql, "2026-01-01 00:00:00"
+        assert_includes sql, "2026-01-02 00:00:00"
       end
 
-      test 'condition_not_equals uses NOT ILIKE with null check for metadata fields' do
-        result = @test_instance.send(:condition_not_equals, @scope, @node, 'test', 'metadata.some_field')
+      test "condition_not_equals uses NOT ILIKE with null check for metadata fields" do
+        result = @test_instance.send(:condition_not_equals, @scope, @node, "test", "metadata.some_field")
         sql = result.to_sql
-        assert_includes sql, 'NOT ILIKE'
-        assert_includes sql, 'IS NULL'
+        assert_includes sql, "NOT ILIKE"
+        assert_includes sql, "IS NULL"
       end
 
-      test 'condition_not_equals uses NOT ILIKE with null check for name field' do
-        result = @test_instance.send(:condition_not_equals, @scope, @node, 'test', 'name')
+      test "condition_not_equals uses NOT ILIKE with null check for name field" do
+        result = @test_instance.send(:condition_not_equals, @scope, @node, "test", "name")
         sql = result.to_sql
-        assert_includes sql, 'NOT ILIKE'
-        assert_includes sql, 'IS NULL'
+        assert_includes sql, "NOT ILIKE"
+        assert_includes sql, "IS NULL"
       end
 
-      test 'condition_not_equals uses case-insensitive not_eq for enum metadata fields' do
+      test "condition_not_equals uses case-insensitive not_eq for enum metadata fields" do
         result = @test_instance.send(:condition_not_equals,
-                                     @scope, @node, 'phac-nml/pipeline', 'metadata.pipeline_id')
+                                     @scope, @node, "phac-nml/pipeline", "metadata.pipeline_id")
         sql = result.to_sql
-        assert_includes sql, 'LOWER'
-        assert_includes sql, '!='
-        assert_includes sql, 'IS NULL'
-        assert_not_includes sql, 'NOT ILIKE'
+        assert_includes sql, "LOWER"
+        assert_includes sql, "!="
+        assert_includes sql, "IS NULL"
+        assert_not_includes sql, "NOT ILIKE"
       end
 
-      test 'condition_not_equals uses case-insensitive not_eq for workflow_version enum field' do
-        result = @test_instance.send(:condition_not_equals, @scope, @node, '1.0.0', 'metadata.workflow_version')
+      test "condition_not_equals uses case-insensitive not_eq for workflow_version enum field" do
+        result = @test_instance.send(:condition_not_equals, @scope, @node, "1.0.0", "metadata.workflow_version")
         sql = result.to_sql
-        assert_includes sql, 'LOWER'
-        assert_includes sql, '!='
-        assert_includes sql, 'IS NULL'
-        assert_not_includes sql, 'NOT ILIKE'
+        assert_includes sql, "LOWER"
+        assert_includes sql, "!="
+        assert_includes sql, "IS NULL"
+        assert_not_includes sql, "NOT ILIKE"
       end
     end
   end

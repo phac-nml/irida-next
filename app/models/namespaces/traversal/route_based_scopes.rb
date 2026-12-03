@@ -30,7 +30,7 @@ module Namespaces
         # Returns an ActiveRecord::Relation of Namespace records (self + ancestors).
         def self_and_ancestors # rubocop:disable Metrics/AbcSize
           # build sql expression to select the route ids of the self and ancestral groups
-          ancestral_routes = Arel::Table.new(Route.table_name, as: 'ancestral_routes')
+          ancestral_routes = Arel::Table.new(Route.table_name, as: "ancestral_routes")
           ancestral_route_ids = Route.arel_table.join(ancestral_routes, Arel::Nodes::OuterJoin).on(
             ancestral_routes[:id].eq(Route.arel_table[:id]).or(
               concat_path_with_slash(Route.arel_table[:path]).matches(
@@ -67,7 +67,7 @@ module Namespaces
         # Returns an ActiveRecord::Relation of Namespace records (self + descendants).
         def self_and_descendants # rubocop:disable Metrics/AbcSize
           # build sql expression to select the route ids of the self and descendant groups
-          descendant_routes = Arel::Table.new(Route.table_name, as: 'descendant_routes')
+          descendant_routes = Arel::Table.new(Route.table_name, as: "descendant_routes")
           descendant_route_ids = Route.arel_table.join(descendant_routes, Arel::Nodes::OuterJoin).on(
             descendant_routes[:id].eq(Route.arel_table[:id]).or(
               descendant_routes[:path].matches(
@@ -111,10 +111,10 @@ module Namespaces
 
           joins(:route)
             .where(Route.arel_table[:path].does_not_match(
-                     Arel::Nodes::NamedFunction.new('ALL',
-                                                    [Arel::Nodes::NamedFunction.new(
-                                                      'ARRAY', [wildcard_path_select]
-                                                    )])
+                     Arel::Nodes::NamedFunction.new("ALL",
+                                                    [ Arel::Nodes::NamedFunction.new(
+                                                      "ARRAY", [ wildcard_path_select ]
+                                                    ) ])
                    ))
         end
         alias_method :route_based_without_descendants, :without_descendants

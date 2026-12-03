@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module PersonalAccessTokens
   class RotateServiceTest < ActiveSupport::TestCase
@@ -8,7 +8,7 @@ module PersonalAccessTokens
       @user = users(:john_doe)
     end
 
-    test 'rotate personal access token for user' do
+    test "rotate personal access token for user" do
       personal_access_token = personal_access_tokens(:john_doe_valid_pat_used)
       assert_difference(-> { @user.personal_access_tokens.count } => 1) do
         assert_changes -> { personal_access_token.reload.revoked? } do
@@ -27,7 +27,7 @@ module PersonalAccessTokens
       end
     end
 
-    test 'authorizes the token owner when rotating a user token' do
+    test "authorizes the token owner when rotating a user token" do
       personal_access_token = personal_access_tokens(:john_doe_valid_pat)
 
       assert_authorized_to(:rotate_personal_access_token?, @user,
@@ -37,7 +37,7 @@ module PersonalAccessTokens
       end
     end
 
-    test 'rotate personal access token preserves cast expires_at date' do
+    test "rotate personal access token preserves cast expires_at date" do
       personal_access_token = personal_access_tokens(:john_doe_valid_pat)
 
       assert_instance_of Date, personal_access_token.expires_at
@@ -49,7 +49,7 @@ module PersonalAccessTokens
       assert_empty new_token.errors[:expires_at]
     end
 
-    test 'should not rotate personal access token for another user' do
+    test "should not rotate personal access token for another user" do
       user = users(:jane_doe)
       jane_doe_personal_access_token = personal_access_tokens(:jane_doe_valid_pat)
 
@@ -66,33 +66,33 @@ module PersonalAccessTokens
                    exception.result.message
     end
 
-    test 'should not rotate expired personal access token' do
+    test "should not rotate expired personal access token" do
       expired_pat = personal_access_tokens(:john_doe_expired_pat)
 
       assert_no_difference(-> { @user.personal_access_tokens.count }) do
         assert_no_changes -> { expired_pat.reload.revoked? } do
           pat = PersonalAccessTokens::RotateService.new(@user, expired_pat).execute
           assert pat.errors.full_messages.include?(
-            I18n.t('activerecord.errors.models.personal_access_tokens.rotate.only_active')
+            I18n.t("activerecord.errors.models.personal_access_tokens.rotate.only_active")
           )
         end
       end
     end
 
-    test 'should not rotate revoked personal access token' do
+    test "should not rotate revoked personal access token" do
       revoked_pat = personal_access_tokens(:john_doe_revoked_pat)
 
       assert_no_difference(-> { @user.personal_access_tokens.count }) do
         assert_no_changes -> { revoked_pat.reload.revoked? } do
           pat = PersonalAccessTokens::RotateService.new(@user, revoked_pat).execute
           assert pat.errors.full_messages.include?(
-            I18n.t('activerecord.errors.models.personal_access_tokens.rotate.only_active')
+            I18n.t("activerecord.errors.models.personal_access_tokens.rotate.only_active")
           )
         end
       end
     end
 
-    test 'rotate personal access token for group bot account' do
+    test "rotate personal access token for group bot account" do
       bot_account = namespace_bots(:group1_bot0)
       personal_access_token = personal_access_tokens(:user_group_bot_account0_valid_pat)
       bot_user = bot_account.user
@@ -112,7 +112,7 @@ module PersonalAccessTokens
       end
     end
 
-    test 'authorizes the namespace when rotating a group bot token' do
+    test "authorizes the namespace when rotating a group bot token" do
       bot_account = namespace_bots(:group1_bot0)
       personal_access_token = personal_access_tokens(:user_group_bot_account0_valid_pat)
 
@@ -125,7 +125,7 @@ module PersonalAccessTokens
       end
     end
 
-    test 'should not rotate personal access token for group bot account without proper authorization' do
+    test "should not rotate personal access token for group bot account without proper authorization" do
       bot_account = namespace_bots(:group1_bot0)
       personal_access_token = personal_access_tokens(:user_group_bot_account0_valid_pat)
       bot_user = bot_account.user
@@ -145,7 +145,7 @@ module PersonalAccessTokens
                    exception.result.message
     end
 
-    test 'should not rotate expired group bot personal access token' do
+    test "should not rotate expired group bot personal access token" do
       bot_account = namespace_bots(:group1_bot0)
       expired_pat = personal_access_tokens(:user_group_bot_account0_expired_pat)
       bot_user = bot_account.user
@@ -155,13 +155,13 @@ module PersonalAccessTokens
         assert_no_changes -> { expired_pat.reload.revoked? } do
           pat = PersonalAccessTokens::RotateService.new(@user, expired_pat, namespace, bot_user).execute
           assert pat.errors.full_messages.include?(
-            I18n.t('activerecord.errors.models.personal_access_tokens.rotate.only_active')
+            I18n.t("activerecord.errors.models.personal_access_tokens.rotate.only_active")
           )
         end
       end
     end
 
-    test 'should not rotate revoked group bot personal access token' do
+    test "should not rotate revoked group bot personal access token" do
       bot_account = namespace_bots(:group1_bot0)
       revoked_pat = personal_access_tokens(:user_group_bot_account0_revoked_pat)
       bot_user = bot_account.user
@@ -171,13 +171,13 @@ module PersonalAccessTokens
         assert_no_changes -> { revoked_pat.reload.revoked? } do
           pat = PersonalAccessTokens::RotateService.new(@user, revoked_pat, namespace, bot_user).execute
           assert pat.errors.full_messages.include?(
-            I18n.t('activerecord.errors.models.personal_access_tokens.rotate.only_active')
+            I18n.t("activerecord.errors.models.personal_access_tokens.rotate.only_active")
           )
         end
       end
     end
 
-    test 'rotate personal access token for project bot account' do
+    test "rotate personal access token for project bot account" do
       bot_account = namespace_bots(:project1_bot0)
       personal_access_token = personal_access_tokens(:user_bot_account0_valid_pat)
       bot_user = bot_account.user
@@ -197,7 +197,7 @@ module PersonalAccessTokens
       end
     end
 
-    test 'authorizes the namespace when rotating a project bot token' do
+    test "authorizes the namespace when rotating a project bot token" do
       bot_account = namespace_bots(:project1_bot0)
       personal_access_token = personal_access_tokens(:user_bot_account0_valid_pat)
 
@@ -210,7 +210,7 @@ module PersonalAccessTokens
       end
     end
 
-    test 'should not rotate personal access token for project bot account without proper authorization' do
+    test "should not rotate personal access token for project bot account without proper authorization" do
       bot_account = namespace_bots(:project1_bot0)
       personal_access_token = personal_access_tokens(:user_bot_account0_valid_pat)
       bot_user = bot_account.user
@@ -230,7 +230,7 @@ module PersonalAccessTokens
                    exception.result.message
     end
 
-    test 'should not rotate expired project bot personal access token' do
+    test "should not rotate expired project bot personal access token" do
       bot_account = namespace_bots(:project1_bot0)
       expired_pat = personal_access_tokens(:user_bot_account0_expired_pat)
       bot_user = bot_account.user
@@ -240,13 +240,13 @@ module PersonalAccessTokens
         assert_no_changes -> { expired_pat.reload.revoked? } do
           pat = PersonalAccessTokens::RotateService.new(@user, expired_pat, namespace, bot_user).execute
           assert pat.errors.full_messages.include?(
-            I18n.t('activerecord.errors.models.personal_access_tokens.rotate.only_active')
+            I18n.t("activerecord.errors.models.personal_access_tokens.rotate.only_active")
           )
         end
       end
     end
 
-    test 'should not rotate revoked project bot personal access token' do
+    test "should not rotate revoked project bot personal access token" do
       bot_account = namespace_bots(:project1_bot0)
       revoked_pat = personal_access_tokens(:user_bot_account0_revoked_pat)
       bot_user = bot_account.user
@@ -256,7 +256,7 @@ module PersonalAccessTokens
         assert_no_changes -> { revoked_pat.reload.revoked? } do
           pat = PersonalAccessTokens::RotateService.new(@user, revoked_pat, namespace, bot_user).execute
           assert pat.errors.full_messages.include?(
-            I18n.t('activerecord.errors.models.personal_access_tokens.rotate.only_active')
+            I18n.t("activerecord.errors.models.personal_access_tokens.rotate.only_active")
           )
         end
       end

@@ -1,19 +1,19 @@
 # frozen_string_literal: true
 
 constraints(::Constraints::ProjectUrlConstrainer.new) do
-  scope(path: '*namespace_id/:project_id',
+  scope(path: "*namespace_id/:project_id",
         constraints: { namespace_id: Irida::PathRegex.full_namespace_route_regex,
                        project_id: Irida::PathRegex.project_route_regex },
         module: :projects,
         as: :namespace_project) do
-    get '/', action: :show
-    patch '/', action: :update
-    put '/', action: :update
-    delete '/', action: :destroy
+    get "/", action: :show
+    patch "/", action: :update
+    put "/", action: :update
+    delete "/", action: :destroy
 
     # Begin on /-/ scope.
     # Use this for all project routes.
-    scope '-' do
+    scope "-" do
       match :activity, via: %i[get post]
       get :edit
       post :transfer
@@ -109,8 +109,8 @@ constraints(::Constraints::ProjectUrlConstrainer.new) do
         get :view_history_version
       end
 
-      get '/history' => 'history#index', as: :history
-      get '/history/new' => 'history#new', as: :view_history
+      get "/history" => "history#index", as: :history
+      get "/history/new" => "history#new", as: :view_history
     end
   end
 end

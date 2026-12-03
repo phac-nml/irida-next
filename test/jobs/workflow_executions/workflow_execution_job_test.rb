@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'test_helper'
-require 'test_helpers/faraday_test_helpers'
+require "test_helper"
+require "test_helpers/faraday_test_helpers"
 
 module WorkflowExecutions
   class WorkflowExecutionJobTest < ActiveJob::TestCase
@@ -22,47 +22,47 @@ module WorkflowExecutions
       Faraday.default_connection = nil
     end
 
-    test 'nil workflow execution' do
+    test "nil workflow execution" do
       assert_not WorkflowExecutionJob.new.validate_initial_state(nil)
     end
 
-    test 'missing namespace' do
+    test "missing namespace" do
       @workflow_execution_new.namespace = nil
       assert_not WorkflowExecutionJob.new.validate_initial_state(@workflow_execution_new)
     end
 
-    test 'namespace archived after workflow execution created' do
+    test "namespace archived after workflow execution created" do
       @workflow_execution_new.namespace.archived_at = Time.zone.now
       @workflow_execution_new.namespace.save!
 
       assert_not WorkflowExecutionJob.new.validate_initial_state(@workflow_execution_new)
     end
 
-    test 'state in expected states' do
+    test "state in expected states" do
       assert WorkflowExecutionJob.new.validate_initial_state(
         @workflow_execution_submitted, %i[prepared submitted]
       )
     end
 
-    test 'state not in expected states' do
+    test "state not in expected states" do
       assert_not WorkflowExecutionJob.new.validate_initial_state(
         @workflow_execution_completed, %i[prepared submitted]
       )
     end
 
-    test 'run id validation success' do
+    test "run id validation success" do
       assert WorkflowExecutionJob.new.validate_initial_state(
         @workflow_execution_submitted, validate_run_id: true
       )
     end
 
-    test 'run id validation failure' do
+    test "run id validation failure" do
       assert_not WorkflowExecutionJob.new.validate_initial_state(
         @workflow_execution_missing_run_id, validate_run_id: true
       )
     end
 
-    test 'all arguments' do
+    test "all arguments" do
       assert WorkflowExecutionJob.new.validate_initial_state(
         @workflow_execution_submitted, %i[prepared submitted], validate_run_id: true
       )

@@ -25,7 +25,7 @@ module Viral
                .to_h
                .deep_stringify_keys
                .deep_merge(@params.deep_stringify_keys)
-               .except('limit', 'page')
+               .except("limit", "page")
       end
 
       def flatten_params(value, prefix = nil)
@@ -35,7 +35,7 @@ module Viral
         when Array
           value.flat_map { |nested| flatten_params(nested, "#{prefix}[]") }
         else
-          [[prefix, value]]
+          [ [ prefix, value ] ]
         end
       end
 

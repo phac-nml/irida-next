@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'capybara-playwright-driver'
+require "capybara-playwright-driver"
 
 module Capybara
   module Playwright
@@ -27,10 +27,10 @@ end
 Capybara.register_driver(:irida_next_playwright) do |app|
   Capybara::Playwright::Driver.new(
     app,
-    browser_type: ENV['PLAYWRIGHT_BROWSER']&.to_sym || :chromium,
-    headless: !ENV['HEADLESS'].in?(%w[n 0 no false]),
+    browser_type: ENV["PLAYWRIGHT_BROWSER"]&.to_sym || :chromium,
+    headless: !ENV["HEADLESS"].in?(%w[n 0 no false]),
     viewport: { width: 1280, height: 1024 },
-    playwright_cli_executable_path: 'pnpm exec playwright',
+    playwright_cli_executable_path: "pnpm exec playwright",
     permissions: %w[clipboard-read clipboard-write],
     timeout: 45
   )

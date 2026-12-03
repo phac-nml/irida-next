@@ -23,7 +23,7 @@
 class LiveRegionComponent < Component
   VALID_POLITENESS_LEVELS = %i[polite assertive off].freeze
   DEFAULT_POLITENESS = :polite
-  DEFAULT_TARGET = 'status'
+  DEFAULT_TARGET = "status"
 
   # @param politeness [Symbol] ARIA live politeness level (:polite, :assertive, or :off)
   # @param target [String] Stimulus target name for controller integration

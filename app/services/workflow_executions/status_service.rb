@@ -26,11 +26,11 @@ module WorkflowExecutions
         end
       elsif Integrations::Ga4ghWesApi::V1::States::SUBMITTED_STATES.include?(state)
         :submitted
-      elsif state == 'COMPLETE'
+      elsif state == "COMPLETE"
         :completing
       elsif Integrations::Ga4ghWesApi::V1::States::CANCELATION_STATES.include?(state)
         :canceled
-      elsif state == 'UNKNOWN'
+      elsif state == "UNKNOWN"
         if @workflow_execution.state.to_sym == :submitted
           :submitted
         else

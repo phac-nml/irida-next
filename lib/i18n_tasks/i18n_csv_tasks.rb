@@ -1,15 +1,15 @@
 # frozen_string_literal: true
 
-require 'csv'
-require 'i18n/tasks/commands'
+require "csv"
+require "i18n/tasks/commands"
 
 module I18nCsvTasks # rubocop:disable Style/Documentation
   include ::I18n::Tasks::Command::Collection
 
-  cmd :csv_export, desc: 'export translations to CSV'
+  cmd :csv_export, desc: "export translations to CSV"
   def csv_export(opts = {}) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Lint/UnusedMethodArgument
     translations_by_path = {}
-    router = I18n::Tasks::Data::Router::PatternRouter.new(nil, write: i18n.config['csv']['export'])
+    router = I18n::Tasks::Data::Router::PatternRouter.new(nil, write: i18n.config["csv"]["export"])
 
     i18n.locales.each do |locale|
       router.route(locale, i18n.data_forest) do |path, nodes|
@@ -25,8 +25,8 @@ module I18nCsvTasks # rubocop:disable Style/Documentation
     translations_by_path.each do |(path, translations_by_locale)|
       FileUtils.mkdir_p(File.dirname(path))
 
-      CSV.open(path, 'wb') do |csv|
-        csv << (['key'] + i18n.locales)
+      CSV.open(path, "wb") do |csv|
+        csv << ([ "key" ] + i18n.locales)
 
         translations_by_locale[i18n.base_locale].each_key do |key|
           values = i18n.locales.map do |locale|
@@ -38,14 +38,14 @@ module I18nCsvTasks # rubocop:disable Style/Documentation
     end
   end
 
-  cmd :csv_import, desc: 'import translations from CSV'
+  cmd :csv_import, desc: "import translations from CSV"
   def csv_import(opts = {}) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Lint/UnusedMethodArgument
-    i18n.config['csv']['import'].each do |file|
-      csv = open(file).read.force_encoding('UTF-8') # rubocop:disable Security/Open
+    i18n.config["csv"]["import"].each do |file|
+      csv = open(file).read.force_encoding("UTF-8") # rubocop:disable Security/Open
 
       translations = []
       CSV.parse(csv, headers: true) do |row|
-        key = row['key']
+        key = row["key"]
         next unless key
 
         i18n.locales.each do |locale|
@@ -54,7 +54,7 @@ module I18nCsvTasks # rubocop:disable Style/Documentation
             raise "Locale missing for key #{key}! (locales in app: #{locales} / locales in file: #{row.headers.inspect})" # rubocop:disable Layout/LineLength
           end
 
-          translations << [[locale, key].join('.'), row[locale]]
+          translations << [ [ locale, key ].join("."), row[locale] ]
         end
       end
 

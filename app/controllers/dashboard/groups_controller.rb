@@ -27,7 +27,7 @@ module Dashboard
     private
 
     def build_ransack_query(all_groups)
-      if Flipper.enabled?(:global_groups) && params[:public] == 'true'
+      if Flipper.enabled?(:global_groups) && params[:public] == "true"
         all_groups.ransack(params[:public_groups_q], search_key: :public_groups_q)
       else
         all_groups.ransack(params[:all_groups_q], search_key: :all_groups_q)
@@ -35,30 +35,30 @@ module Dashboard
     end
 
     def set_tab_variables
-      @tab = if Flipper.enabled?(:global_groups) && params[:public] == 'true'
-               'public'
-             else
-               'private'
-             end
+      @tab = if Flipper.enabled?(:global_groups) && params[:public] == "true"
+               "public"
+      else
+               "private"
+      end
 
       @tab_index = if Flipper.enabled?(:global_groups)
-                     @tab == 'public' ? 1 : 0
-                   else
+                     @tab == "public" ? 1 : 0
+      else
                      0
-                   end
+      end
     end
 
     def render_flat_list
       params_key = if Flipper.enabled?(:global_groups)
                      params.key?(:public_groups_q) ? :public_groups_q : :all_groups_q
-                   else
+      else
                      :all_groups_q
-                   end
+      end
       @render_flat_list = params.dig(params_key, :name_or_puid_i_cont).present?
     end
 
     def set_default_sort
-      @q.sorts = 'created_at desc' if @q.sorts.empty?
+      @q.sorts = "created_at desc" if @q.sorts.empty?
     end
 
     def expanding_group?
@@ -76,7 +76,7 @@ module Dashboard
     end
 
     def authorized_groups
-      if Flipper.enabled?(:global_groups) && params[:public] == 'true'
+      if Flipper.enabled?(:global_groups) && params[:public] == "true"
         if @render_flat_list
           authorized_scope(Group, type: :relation, as: :public_groups)
         else
