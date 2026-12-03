@@ -21,7 +21,7 @@ module AdvancedSearch
       %i[en fr].each do |locale|
         test "renders accessible group help and translated dividers in #{locale}" do
           I18n.with_locale(locale) do
-            search = Sample::Query.new(groups: [Sample::SearchGroup.new])
+            search = Sample::Query.new(groups: [ Sample::SearchGroup.new ])
             html = Nokogiri::HTML.fragment(render_builder(search:))
             groups = html.css("fieldset[data-advanced-search--v2--builder-target='groupsContainer']")
             assert_equal 2, groups.size # Existing group plus the new-group template.
@@ -29,8 +29,8 @@ module AdvancedSearch
               divider = html.at_css("[data-advanced-search-connective='#{connective}']")
               assert_equal I18n.t("components.advanced_search_component.v2.connective.#{connective}"),
                            divider.text.strip
-              assert_equal 'true', divider['aria-hidden']
-              assert_empty divider.css('[name]')
+              assert_equal "true", divider["aria-hidden"]
+              assert_empty divider.css("[name]")
             end
           end
         end
@@ -124,7 +124,7 @@ module AdvancedSearch
         assert_includes html, "optgroup"
       end
 
-      test 'restricts byte_size operator options to numeric operators only' do
+      test "restricts byte_size operator options to numeric operators only" do
         search = Attachment::Query.new(
           groups: [
             Attachment::SearchGroup.new(

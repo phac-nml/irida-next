@@ -30,19 +30,19 @@ module AdvancedSearch
         end
       end
 
-      test 'standalone builder renders without a dialog' do
+      test "standalone builder renders without a dialog" do
         render_preview(:v2_builder, from: AdvancedSearchComponentPreview)
 
         assert_selector "form #advanced-search-builder[data-controller='advanced-search--v2--builder']"
-        assert_no_selector 'dialog', visible: :all
+        assert_no_selector "dialog", visible: :all
       end
 
       %i[v2_builder_empty v2_builder_multiple].each do |preview|
         test "#{preview} renders the standalone builder" do
           render_preview(preview, from: AdvancedSearchComponentPreview)
 
-          assert_selector '#advanced-search-builder'
-          assert_no_selector 'dialog', visible: :all
+          assert_selector "#advanced-search-builder"
+          assert_no_selector "dialog", visible: :all
         end
       end
 
@@ -64,7 +64,7 @@ module AdvancedSearch
         builder = page.find("#advanced-search-builder", visible: :all)
         state = builder["data-advanced-search--v2--builder-initial-state-value"]
 
-        assert_equal [[{ 'field' => 'metadata.country', 'operator' => 'text_in', 'values' => %w[Canada Mexico] }]],
+        assert_equal [ [ { "field" => "metadata.country", "operator" => "text_in", "values" => %w[Canada Mexico] } ] ],
                      JSON.parse(state)
       end
 

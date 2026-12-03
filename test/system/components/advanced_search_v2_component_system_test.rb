@@ -21,7 +21,7 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
       [ 0, 1, 2 ].each do |index|
         visit("rails/view_components/advanced_search_component/v2_default")
         within 'div[data-controller-connected="true"]' do
-          click_button I18n.t('components.advanced_search_component.title')
+          click_button I18n.t("components.advanced_search_component.title")
         end
 
         within "dialog" do
@@ -39,10 +39,10 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
 
             assert_selector selector, count: 2
             assert_selector "#{selector}:focus"
-            assert survivor.matches_css?(':focus')
-            assert_equal '-1', survivor[:tabindex]
-            assert_equal 'solid', page.evaluate_script('getComputedStyle(document.activeElement).outlineStyle')
-            legend = I18n.t('components.advanced_search_component.condition', index: [index + 1, 2].min)
+            assert survivor.matches_css?(":focus")
+            assert_equal "-1", survivor[:tabindex]
+            assert_equal "solid", page.evaluate_script("getComputedStyle(document.activeElement).outlineStyle")
+            legend = I18n.t("components.advanced_search_component.condition", index: [ index + 1, 2 ].min)
             assert_selector "#{selector}:focus legend", text: legend
             assert_equal "false", survivor.find("input[role='combobox']")["aria-expanded"] if autocomplete
 
@@ -87,17 +87,17 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
     assert_selector GROUPS, count: 1
     assert_selector CONDITIONS, count: 1
     within first(CONDITIONS) do
-      assert_equal 'metadata.country', find("input[name$='[field]']", visible: :all).value
-      assert_equal 'text_equals', find("select[name$='[operator]']").value
-      assert_equal 'Canada', find("input[name$='[value]']").value
+      assert_equal "metadata.country", find("input[name$='[field]']", visible: :all).value
+      assert_equal "text_equals", find("select[name$='[operator]']").value
+      assert_equal "Canada", find("input[name$='[value]']").value
     end
 
     click_button I18n.t("components.advanced_search_component.add_condition_button")
     assert_selector CONDITIONS, count: 2
     within all(CONDITIONS)[1] do
-      choose_field('country')
+      choose_field("country")
       find("select[name$='[operator]']").find("option[value='text_equals']").select_option
-      find("input[name$='[value]']").fill_in with: 'Mexico'
+      find("input[name$='[value]']").fill_in with: "Mexico"
     end
     within first(CONDITIONS) do
       click_button I18n.t("components.advanced_search_component.remove_condition_aria_label")
@@ -118,9 +118,9 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
     query_fields = submitted_fields.select { |name, _value| name.start_with?("q[groups_attributes]") }
     condition_name = "q[groups_attributes][0][conditions_attributes][1]"
     assert_equal [
-      ["#{condition_name}[field]", 'metadata.country'],
-      ["#{condition_name}[operator]", 'text_equals'],
-      ["#{condition_name}[value]", 'Mexico']
+      [ "#{condition_name}[field]", "metadata.country" ],
+      [ "#{condition_name}[operator]", "text_equals" ],
+      [ "#{condition_name}[value]", "Mexico" ]
     ], query_fields
   end
 
@@ -135,10 +135,10 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
       end
       condition = group.all(CONDITIONS)[1]
       within condition do
-        choose_field('country')
+        choose_field("country")
         find("select[name$='[operator]']").find("option[value='text_in']").select_option
-        find("input[data-list-input-target='input']").send_keys('Canada', ',')
-        assert_selector '.search-tag', text: 'Canada'
+        find("input[data-list-input-target='input']").send_keys("Canada", ",")
+        assert_selector ".search-tag", text: "Canada"
       end
       original_ids = condition.all("[id]", visible: :all).pluck(:id)
       value_name = "q[groups_attributes][1][conditions_attributes][1][value][]"
@@ -177,10 +177,10 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
       query_fields = submitted_fields.select { |name, _value| name.start_with?("q[groups_attributes]") }
       condition_name = "q[groups_attributes][1][conditions_attributes][1]"
       assert_equal [
-        ["#{condition_name}[field]", 'metadata.age'],
-        ["#{condition_name}[operator]", 'numeric_between'],
-        [value_name, '10'],
-        [value_name, '20']
+        [ "#{condition_name}[field]", "metadata.age" ],
+        [ "#{condition_name}[operator]", "numeric_between" ],
+        [ value_name, "10" ],
+        [ value_name, "20" ]
       ], query_fields
 
       within group do
@@ -230,38 +230,38 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
         }, { capture: true });
       JS
 
-      within 'dialog' do
+      within "dialog" do
         click_button I18n.t("components.advanced_search_component.#{action}_filter_button")
       end
-      assert_no_selector 'dialog[open]'
-      submitted = page.evaluate_script('window.submittedQuery')
-      if action == 'clear'
-        assert_equal [['q[groups_attributes]', '']], submitted
+      assert_no_selector "dialog[open]"
+      submitted = page.evaluate_script("window.submittedQuery")
+      if action == "clear"
+        assert_equal [ [ "q[groups_attributes]", "" ] ], submitted
       else
-        name = 'q[groups_attributes][0][conditions_attributes][0]'
+        name = "q[groups_attributes][0][conditions_attributes][0]"
         assert_equal [
-          ["#{name}[field]", 'metadata.country'],
-          ["#{name}[operator]", 'text_in'],
-          ["#{name}[value][]", 'Canada'],
-          ["#{name}[value][]", 'Mexico'],
-          ["#{name}[value][]", '']
+          [ "#{name}[field]", "metadata.country" ],
+          [ "#{name}[operator]", "text_in" ],
+          [ "#{name}[value][]", "Canada" ],
+          [ "#{name}[value][]", "Mexico" ],
+          [ "#{name}[value][]", "" ]
         ], submitted
       end
     end
   end
 
-  test 'empty guidance survives opening and follows field selection' do
+  test "empty guidance survives opening and follows field selection" do
     open_preview(:v2_empty)
-    within 'dialog' do
-      prompt = I18n.t('components.advanced_search_component.v2.empty_state')
+    within "dialog" do
+      prompt = I18n.t("components.advanced_search_component.v2.empty_state")
       assert_text prompt
-      assert_no_button I18n.t('components.advanced_search_component.remove_group_button')
+      assert_no_button I18n.t("components.advanced_search_component.remove_group_button")
       assert_selector GROUPS, count: 1
       assert_selector CONDITIONS, count: 1
-      assert_no_selector '[data-advanced-search-connective]'
-      choose_field('country')
+      assert_no_selector "[data-advanced-search-connective]"
+      choose_field("country")
       assert_no_text prompt
-      click_button I18n.t('components.advanced_search_component.remove_condition_aria_label')
+      click_button I18n.t("components.advanced_search_component.remove_condition_aria_label")
       assert_text prompt
       assert_selector CONDITIONS, count: 1
       assert_accessible
