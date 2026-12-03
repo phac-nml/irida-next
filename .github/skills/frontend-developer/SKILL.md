@@ -16,6 +16,8 @@ Deliver production-ready frontend changes in IRIDA Next with:
 - i18n compliance (no hardcoded user-facing strings)
 - Focused tests and minimal-risk edits
 
+For design-first exploration, interaction modeling, or component UX direction before coding, use the `ui-designer` skill, then implement here.
+
 ## Required First Step: Repository Context Discovery
 
 Before coding, inspect project context directly from repo sources.
