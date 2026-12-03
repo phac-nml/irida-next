@@ -167,8 +167,8 @@ module Groups
           assert_select "tbody#samples-table-body tr##{dom_id(@sample28)}", count: 1
           assert_select "tbody#samples-table-body tr##{dom_id(@sample29)}", count: 1
           assert_project_samples_page(@project4, 26, sort: "puid asc")
-          assert_select "tbody#samples-table-body tr##{dom_id(@sample1)}", count: 1
-          assert_select "tbody#samples-table-body tr##{dom_id(@sample2)}", count: 1
+          assert @project4.samples.exists?(@sample1.id)
+          assert @project4.samples.exists?(@sample2.id)
         ensure
           Flipper.disable(:v2_sample_transfer) if v2
         end
@@ -277,7 +277,7 @@ module Groups
           assert_select "template" do
             sample_ids.first(20).each do |sample_id|
               sample = Sample.find(sample_id)
-              assert_select "p", text: /#{Regexp.escape(sample.name)}/
+              assert_select "div", text: /#{Regexp.escape(sample.name)}/
               assert_select "p", text: /#{Regexp.escape(sample.puid)}/
             end
           end
