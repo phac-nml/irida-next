@@ -17,9 +17,9 @@ module Activities
     def activity_message
       href = if group_link_exists?
                active_links
-             else
+      else
                styled_like_links
-             end
+      end
 
       t(
         @activity[:key],
@@ -39,12 +39,12 @@ module Activities
           helpers.group_path(@activity[:group_link].namespace),
           class: active_link_classes,
           title: t(
-            'components.activity.groups.link_descriptive_text',
+            "components.activity.groups.link_descriptive_text",
             group_puid: @activity[:namespace_puid]
           ),
-          'aria-label' =>
+          "aria-label" =>
             t(
-              'components.activity.groups.link_descriptive_text',
+              "components.activity.groups.link_descriptive_text",
               group_puid: @activity[:namespace_puid]
             )
         )
@@ -54,12 +54,12 @@ module Activities
           helpers.group_path(@activity[:group_link].group),
           class: active_link_classes,
           title: t(
-            'components.activity.groups.link_descriptive_text',
+            "components.activity.groups.link_descriptive_text",
             group_puid: @activity[:group_puid]
           ),
-          'aria-label' =>
+          "aria-label" =>
             t(
-              'components.activity.groups.link_descriptive_text',
+              "components.activity.groups.link_descriptive_text",
               group_puid: @activity[:group_puid]
             )
         )

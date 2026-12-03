@@ -6,7 +6,7 @@ class AutomatedWorkflowExecutionSubscriber
   PAIRED_END_TYPES = %w[illumina_pe pe].freeze
 
   def emit(event) # rubocop:disable Metrics/AbcSize
-    return unless event[:name] == 'attachments.create'
+    return unless event[:name] == "attachments.create"
     return unless Irida::Pipelines.instance.pipelines.any? &&
                   event[:payload][:attachable].instance_of?(Sample)
 
@@ -36,7 +36,7 @@ class AutomatedWorkflowExecutionSubscriber
       associated_attachment = find_associated_attachment(attachment)
       next unless associated_attachment && paired_end_type?(associated_attachment)
 
-      paired_end << { 'forward' => attachment, 'reverse' => associated_attachment }
+      paired_end << { "forward" => attachment, "reverse" => associated_attachment }
       paired_end_existing_ids.add(attachment.id)
       paired_end_existing_ids.add(associated_attachment.id)
     end
@@ -46,15 +46,15 @@ class AutomatedWorkflowExecutionSubscriber
 
   def already_processed_or_attachment_blank?(attachment, paired_end_existing_ids)
     paired_end_existing_ids.include?(attachment.id) ||
-      attachment.metadata['associated_attachment_id'].blank?
+      attachment.metadata["associated_attachment_id"].blank?
   end
 
   def find_associated_attachment(attachment)
-    associated_id = attachment.metadata['associated_attachment_id']
+    associated_id = attachment.metadata["associated_attachment_id"]
     Attachment.find_by(id: associated_id)
   end
 
   def paired_end_type?(attachment)
-    PAIRED_END_TYPES.include?(attachment.metadata['type'])
+    PAIRED_END_TYPES.include?(attachment.metadata["type"])
   end
 end

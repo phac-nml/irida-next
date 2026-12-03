@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'graphql/pagination/connection'
+require "graphql/pagination/connection"
 
 module Connections
   # This class implements cursor-based pagination for ActiveRecord models in GraphQL.
@@ -13,7 +13,7 @@ module Connections
       if defined?(@before)
         @before
       else
-        @before = ['', 'null'].include?(@before_value) ? nil : @before_value
+        @before = [ "", "null" ].include?(@before_value) ? nil : @before_value
       end
     end
 
@@ -22,7 +22,7 @@ module Connections
       if defined?(@after)
         @after
       else
-        @after = ['', 'null'].include?(@after_value) ? nil : @after_value
+        @after = [ "", "null" ].include?(@after_value) ? nil : @after_value
       end
     end
 
@@ -30,9 +30,9 @@ module Connections
       super
 
       if after.present? && first.nil? && last.present?
-        raise GraphQL::ExecutionError, 'When using `after` you must also provide `first` if also providing `last`.'
+        raise GraphQL::ExecutionError, "When using `after` you must also provide `first` if also providing `last`."
       elsif before.present? && last.nil? && first.present?
-        raise GraphQL::ExecutionError, 'When using `before` you must also provide `last` if also providing `first`.'
+        raise GraphQL::ExecutionError, "When using `before` you must also provide `last` if also providing `first`."
       end
     end
 
@@ -42,9 +42,9 @@ module Connections
       load_nodes
       records = if @inverted
                   @nodes.records.reverse
-                else
+      else
                   @nodes.records
-                end
+      end
 
       if before.nil? && first.present? && last.present? && last < first
         records.last(last)
@@ -107,11 +107,11 @@ module Connections
     def set_order(paginator) # rubocop:disable Naming/AccessorMethodName,Metrics/AbcSize
       paginator.order = items.order_values.to_h do |order|
         if order.expr.is_a?(Arel::Attributes::Attribute) && order.expr.relation == items.table
-          [order.expr.name, resolve_direction(order.direction)]
+          [ order.expr.name, resolve_direction(order.direction) ]
         elsif order.expr.is_a?(Arel::Attributes::Attribute) && order.expr.relation != items.table
-          [Arel.sql("#{order.expr.relation.name}.#{order.expr.name}"), resolve_direction(order.direction)]
+          [ Arel.sql("#{order.expr.relation.name}.#{order.expr.name}"), resolve_direction(order.direction) ]
         else
-          [order.expr, resolve_direction(order.direction)]
+          [ order.expr, resolve_direction(order.direction) ]
         end
       end
     end
@@ -152,11 +152,11 @@ module Connections
     def set_limit(paginator) # rubocop:disable Naming/AccessorMethodName,Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
       paginator.limit = if first.present? && (after.present? || (before.present? && last.nil?) || before.nil?)
                           first
-                        elsif last.present? && (before.present? || (after.present? && first.nil?) || after.nil?)
+      elsif last.present? && (before.present? || (after.present? && first.nil?) || after.nil?)
                           last
-                        else
+      else
                           first || last || default_page_size
-                        end
+      end
     end
   end
 end

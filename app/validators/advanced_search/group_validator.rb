@@ -14,7 +14,7 @@ module AdvancedSearch
     EXISTS_OPERATORS = AdvancedSearch::OperatorCatalog.exists_operators
     BETWEEN_OPERATORS = AdvancedSearch::OperatorCatalog.between_operators
     GROUP_CONDITION_ERROR_ATTRIBUTE_FORMAT =
-      'groups_attributes[%<group_index>d].conditions_attributes[%<condition_index>d].%<attribute>s'
+      "groups_attributes[%<group_index>d].conditions_attributes[%<condition_index>d].%<attribute>s"
     METADATA_DATE_OPERATORS = AdvancedSearch::OperatorCatalog.metadata_date_operators
     METADATA_NUMERIC_OPERATORS = AdvancedSearch::OperatorCatalog.metadata_numeric_operators
     NON_METADATA_OPERATORS = AdvancedSearch::OperatorCatalog.non_metadata_operators
@@ -194,7 +194,7 @@ module AdvancedSearch
       if Flipper.enabled?(:advanced_search_metadata_operators)
         METADATA_DATE_OPERATORS.include?(operator)
       else
-        field.end_with?('_date')
+        field.end_with?("_date")
       end
     end
 
@@ -213,9 +213,9 @@ module AdvancedSearch
 
         error_key = if condition.value.is_a?(Array)
                       index.zero? ? :from_value : :to_value
-                    else
+        else
                       :value
-                    end
+        end
         next if Float(number, exception: false)
 
         condition.errors.add error_key, :not_a_number
@@ -229,11 +229,11 @@ module AdvancedSearch
 
         error_key = if condition.value.is_a?(Array)
                       index.zero? ? :from_value : :to_value
-                    else
+        else
                       :value
-                    end
+        end
         begin
-          DateTime.strptime(date, '%Y-%m-%d')
+          DateTime.strptime(date, "%Y-%m-%d")
         rescue StandardError
           condition.errors.add error_key, :not_a_date
         end
@@ -281,11 +281,11 @@ module AdvancedSearch
         return
       end
 
-      value_comparison = if condition.operator == 'numeric_between'
+      value_comparison = if condition.operator == "numeric_between"
                            condition.value[0].to_f <=> condition.value[1].to_f
-                         else
+      else
                            condition.value[0].downcase <=> condition.value[1].downcase
-                         end
+      end
 
       return unless value_comparison == 1
 

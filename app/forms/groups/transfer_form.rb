@@ -51,7 +51,7 @@ module Groups
         return
       end
 
-      return unless Group.where(parent_id: new_parent_id).exists?(['path = ? or name = ?', group_path, group_name])
+      return unless Group.where(parent_id: new_parent_id).exists?([ "path = ? or name = ?", group_path, group_name ])
 
       errors.add(:new_parent_id, :namespace_group_exists)
     end

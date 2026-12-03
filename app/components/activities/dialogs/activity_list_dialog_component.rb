@@ -19,62 +19,62 @@ module Activities
       # @title, @description, and @data are all required attributes
       def set_additional_params # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
         case @activity_type
-        when 'sample_transfer'
-          project_type = @activity.parameters[:source_project].present? ? 'source' : 'target'
+        when "sample_transfer"
+          project_type = @activity.parameters[:source_project].present? ? "source" : "target"
 
           @title = I18n.t(:'components.activity.dialog.sample_transfer.title')
 
-          @description = if project_type == 'source'
+          @description = if project_type == "source"
                            I18n.t(
                              :'components.activity.dialog.sample_transfer.source_project_description',
                              user: @activity_owner,
                              count: @activity.parameters[:transferred_samples_count],
                              source_project_puid: @activity.parameters[:source_project_puid]
                            )
-                         else
+          else
                            I18n.t(
                              :'components.activity.dialog.sample_transfer.target_project_description',
                              user: @activity_owner,
                              count: @activity.parameters[:transferred_samples_count],
                              target_project_puid: @activity.parameters[:target_project_puid]
                            )
-                         end
+          end
 
-          @data = @extended_details.details['transferred_samples_data'].to_json
+          @data = @extended_details.details["transferred_samples_data"].to_json
 
-        when 'sample_destroy_multiple'
+        when "sample_destroy_multiple"
           @title = I18n.t(:'components.activity.dialog.sample_destroy.title')
           @description =
             I18n.t(:'components.activity.dialog.sample_destroy.description.project',
                    user: @activity_owner,
                    count: @activity.parameters[:samples_deleted_count])
-          @data = @extended_details.details['deleted_samples_data'].to_json
+          @data = @extended_details.details["deleted_samples_data"].to_json
 
-        when 'project_import_samples'
+        when "project_import_samples"
           @title = I18n.t(:'components.activity.dialog.import_samples.title')
-          @description = I18n.t('components.activity.dialog.import_samples.description.project',
+          @description = I18n.t("components.activity.dialog.import_samples.description.project",
                                 user: @activity_owner,
                                 count: @activity.parameters[:imported_samples_count])
-          @data = @extended_details.details['imported_samples_data'].to_json
-        when 'project_bulk_metadata_update'
+          @data = @extended_details.details["imported_samples_data"].to_json
+        when "project_bulk_metadata_update"
           @title = I18n.t(:'components.activity.dialog.bulk_metadata_update.title')
           @description =
             I18n.t(:'components.activity.dialog.bulk_metadata_update.description',
                    user: @activity_owner,
                    count: @activity.parameters[:imported_metadata_samples_count])
-          @data = @extended_details.details['samples_imported_metadata_data'].to_json
+          @data = @extended_details.details["samples_imported_metadata_data"].to_json
         end
       end
 
       def set_pagination_aria_labels
         @aria_labels = {
           previous: {
-            enabled: I18n.t('components.activity.dialog.pagination.previous_aria_label'),
-            disabled: I18n.t('components.dialog.pagination.at_first_aria_label')
+            enabled: I18n.t("components.activity.dialog.pagination.previous_aria_label"),
+            disabled: I18n.t("components.dialog.pagination.at_first_aria_label")
           },
           next: {
-            enabled: I18n.t('components.activity.dialog.pagination.next_aria_label'),
-            disabled: I18n.t('components.dialog.pagination.at_last_aria_label')
+            enabled: I18n.t("components.activity.dialog.pagination.next_aria_label"),
+            disabled: I18n.t("components.dialog.pagination.at_last_aria_label")
           }
         }.to_json
       end

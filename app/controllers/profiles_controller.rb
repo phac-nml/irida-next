@@ -17,7 +17,7 @@ class ProfilesController < Profiles::ApplicationController
       if Users::UpdateService.new(current_user, @user, update_params).execute
         # Sign in the user bypassing validation in case their password changed
         bypass_sign_in(@user)
-        flash[:success] = t('.success')
+        flash[:success] = t(".success")
         format.html { redirect_to profile_path }
       else
         format.html { render :show, status: :unprocessable_content, locals: { user: @user } }

@@ -11,14 +11,14 @@ class LayoutComponent < Component
 
   def initialize(user:, fixed: true, **system_arguments)
     @user = user
-    @layout = fixed ? 'container mx-auto' : ''
+    @layout = fixed ? "container mx-auto" : ""
     @site_banner = fetch_site_banner
     @system_arguments = system_arguments
   end
 
   # Compatibility accessor for callers still expecting an array.
   def site_banners
-    site_banner.present? ? [site_banner] : []
+    site_banner.present? ? [ site_banner ] : []
   end
 
   private

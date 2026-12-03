@@ -8,7 +8,7 @@ module AdvancedSearch
     extend ActiveSupport::Concern
 
     # Suffix convention for date-type metadata fields
-    DATE_FIELD_SUFFIX = '_date'
+    DATE_FIELD_SUFFIX = "_date"
     METADATA_REGEX = {
       date: '^\\d{4}(-\\d{2}){0,2}$',
       numeric: '^-?\\d+(\\.\\d+)?$'
@@ -30,7 +30,7 @@ module AdvancedSearch
 
       condition = node.matches_regexp(METADATA_REGEX[:date]).and(
         Arel::Nodes::NamedFunction.new(
-          'TO_DATE', [node, Arel::Nodes::SqlLiteral.new("'YYYY-MM-DD'")]
+          "TO_DATE", [ node, Arel::Nodes::SqlLiteral.new("'YYYY-MM-DD'") ]
         ).public_send(comparison_method, value)
       )
 
@@ -48,7 +48,7 @@ module AdvancedSearch
 
       condition = node.matches_regexp(METADATA_REGEX[:numeric]).and(
         Arel::Nodes::NamedFunction.new(
-          'CAST', [node.as(Arel::Nodes::SqlLiteral.new('DOUBLE PRECISION'))]
+          "CAST", [ node.as(Arel::Nodes::SqlLiteral.new("DOUBLE PRECISION")) ]
         ).public_send(comparison_method, value.to_f)
       )
 
@@ -63,11 +63,11 @@ module AdvancedSearch
 
     # set operations
     def condition_in_metadata(scope, node, value)
-      scope.where(Arel::Nodes::NamedFunction.new('LOWER', [node]).in(downcase_values(value)))
+      scope.where(Arel::Nodes::NamedFunction.new("LOWER", [ node ]).in(downcase_values(value)))
     end
 
     def condition_not_in_metadata(scope, node, value)
-      lower_function = Arel::Nodes::NamedFunction.new('LOWER', [node])
+      lower_function = Arel::Nodes::NamedFunction.new("LOWER", [ node ])
       # Include NULL metadata values in negative set operations: NULL is not in the provided set.
       # This maintains consistency with condition_not_equals, where "not X" includes records without the field.
       scope.where(node.eq(nil).or(lower_function.not_in(downcase_values(value))))
@@ -109,8 +109,8 @@ module AdvancedSearch
     # between operation
     def metadata_condition_date_between(scope, node, value)
       casted_node = Arel::Nodes::NamedFunction.new(
-        'TO_DATE',
-        [node, Arel::Nodes::SqlLiteral.new("'YYYY-MM-DD'")]
+        "TO_DATE",
+        [ node, Arel::Nodes::SqlLiteral.new("'YYYY-MM-DD'") ]
       )
 
       scope.where(node.matches_regexp('^\\d{4}-\\d{2}-\\d{2}$').and(

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Projects
   module Samples
@@ -13,15 +13,15 @@ module Projects
           @blob_file = active_storage_blobs(:metadata_valid_csv_blob)
         end
 
-        test 'should enqueue a Samples::MetadataImportJob' do
+        test "should enqueue a Samples::MetadataImportJob" do
           assert_enqueued_jobs 1, only: ::Samples::MetadataImportJob do
             post namespace_project_samples_file_import_path(@namespace, @project, format: :turbo_stream),
                  params: {
                    file_import: {
                      file: @blob_file.signed_id,
-                     sample_id_column: 'sample_name'
+                     sample_id_column: "sample_name"
                    },
-                   broadcast_target: 'a_broadcast_target'
+                   broadcast_target: "a_broadcast_target"
                  }
           end
         end

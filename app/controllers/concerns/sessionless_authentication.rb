@@ -13,7 +13,7 @@ module SessionlessAuthentication
 
     # Only update token last_used_at if it is not currently being updated
     begin
-      @token.with_lock('FOR UPDATE NOWAIT') do
+      @token.with_lock("FOR UPDATE NOWAIT") do
         @token.touch(:last_used_at) # rubocop:disable Rails/SkipsModelValidations
       end
     rescue ActiveRecord::LockWaitTimeout
@@ -39,8 +39,8 @@ module SessionlessAuthentication
 
     return unless header&.match(pattern)
 
-    encoded_header = header.gsub(pattern, '')
-    Base64.decode64(encoded_header).split(':', 2) if base64?(encoded_header)
+    encoded_header = header.gsub(pattern, "")
+    Base64.decode64(encoded_header).split(":", 2) if base64?(encoded_header)
   end
 
   def base64?(value)

@@ -6,8 +6,8 @@ module Types
     class UserNamespaceType < Types::BaseType
       implements Types::Metrics::NamespaceWithMetricsType
 
-      graphql_name 'UserNamespaceMetricsType'
-      description 'User namespace to get metrics for'
+      graphql_name "UserNamespaceMetricsType"
+      description "User namespace to get metrics for"
 
       def self.authorized?(object, context)
         super && context[:current_user]&.system?

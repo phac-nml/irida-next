@@ -5,7 +5,7 @@ module Profiles
   class ApplicationController < ApplicationController
     before_action :set_user, :current_page
 
-    layout 'profiles'
+    layout "profiles"
 
     private
 

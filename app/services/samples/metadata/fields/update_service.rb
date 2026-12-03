@@ -20,10 +20,10 @@ module Samples
           super(user, params)
           @project = project
           @sample = sample
-          @key_update = params['update_field']['key']
-          @value_update = params['update_field']['value']
-          @allow_empty_value = params['allow_empty_value'] || params[:allow_empty_value] || false
-          @metadata_update_params = { 'metadata' => {} }
+          @key_update = params["update_field"]["key"]
+          @value_update = params["update_field"]["value"]
+          @allow_empty_value = params["allow_empty_value"] || params[:allow_empty_value] || false
+          @metadata_update_params = { "metadata" => {} }
         end
 
         def execute
@@ -51,7 +51,7 @@ module Samples
           return unless @project.id != @sample.project.id
 
           raise SampleMetadataFieldsUpdateError,
-                I18n.t('services.samples.metadata.fields.sample_does_not_belong_to_project',
+                I18n.t("services.samples.metadata.fields.sample_does_not_belong_to_project",
                        sample_name: @sample.name,
                        project_name: @project.name)
         end
@@ -69,31 +69,31 @@ module Samples
                         @value_update.keys[0] == strip_whitespaces(@value_update.values[0])
 
           raise SampleMetadataFieldsUpdateError,
-                I18n.t('services.samples.metadata.update_fields.metadata_was_not_changed')
+                I18n.t("services.samples.metadata.update_fields.metadata_was_not_changed")
         end
 
         def validate_key_present
           return if @key_update.values[0].present?
 
           raise SampleMetadataKeyValidationError,
-                I18n.t('services.samples.metadata.update_fields.key_required')
+                I18n.t("services.samples.metadata.update_fields.key_required")
         end
 
         def validate_value_present
           return if @value_update.values[0].present? || @allow_empty_value
 
           raise SampleMetadataValueValidationError,
-                I18n.t('services.samples.metadata.update_fields.value_required')
+                I18n.t("services.samples.metadata.update_fields.value_required")
         end
 
         def validate_analysis_source_key
           key = @key_update.keys[0]
           return unless @sample.metadata_provenance.key?(key) &&
-                        @sample.metadata_provenance[key]['source'] == 'analysis'
+                        @sample.metadata_provenance[key]["source"] == "analysis"
 
           raise SampleMetadataFieldsUpdateError,
                 I18n.t(
-                  'services.samples.metadata.update_fields.user_cannot_edit_metadata_key',
+                  "services.samples.metadata.update_fields.user_cannot_edit_metadata_key",
                   key: key
                 )
         end
@@ -104,13 +104,13 @@ module Samples
             if @sample.metadata.transform_keys(&:downcase).key?(@key_update.values[0].downcase)
               raise SampleMetadataFieldsUpdateError,
                     I18n.t(
-                      'services.samples.metadata.update_fields.key_exists',
+                      "services.samples.metadata.update_fields.key_exists",
                       key: @key_update.values[0]
                     )
             end
-            @metadata_update_params['metadata'][@key_update.keys[0]] = ''
+            @metadata_update_params["metadata"][@key_update.keys[0]] = ""
           end
-          @metadata_update_params['metadata'][@key_update.values[0]] = @value_update.values[0]
+          @metadata_update_params["metadata"][@key_update.values[0]] = @value_update.values[0]
         end
       end
     end

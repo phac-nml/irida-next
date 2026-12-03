@@ -2,12 +2,12 @@
 
 # Devise sessions controller
 class SessionsController < Devise::SessionsController
-  layout 'devise'
+  layout "devise"
   before_action :page_title
 
   # before_action :configure_sign_in_params, only: [:create]
   prepend_before_action :ensure_password_authentication_enabled!,
-                        if: -> { action_name == 'create' && password_based_login? }
+                        if: -> { action_name == "create" && password_based_login? }
 
   # GET /resource/sign_in
   def new
@@ -27,7 +27,7 @@ class SessionsController < Devise::SessionsController
 
   # DELETE /resource/sign_out
   def destroy
-    response.set_header('Clear-Site-Data', '"cookies", "storage", "cache"')
+    response.set_header("Clear-Site-Data", '"cookies", "storage", "cache"')
 
     super
   end
@@ -49,7 +49,7 @@ class SessionsController < Devise::SessionsController
     return if Irida::CurrentSettings.password_authentication_enabled?
 
     respond_to do |format|
-      format.html { render 'shared/error/not_authorized', status: :forbidden, locals: { authorization_message: '' } }
+      format.html { render "shared/error/not_authorized", status: :forbidden, locals: { authorization_message: "" } }
       format.any { head :forbidden }
     end
   end

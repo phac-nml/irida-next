@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'application_system_test_case'
+require "application_system_test_case"
 
 module Groups
   class SamplesTest < ApplicationSystemTestCase
@@ -39,31 +39,31 @@ module Groups
       samples.flatten!
     end
 
-    test 'visiting the index' do
+    test "visiting the index" do
       visit group_samples_url(@group)
 
-      assert_selector 'h1', text: I18n.t(:'groups.samples.index.title')
+      assert_selector "h1", text: I18n.t(:'groups.samples.index.title')
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 20
+      assert_selector "table tbody tr", count: 20
       assert_selector "table tbody tr[id='#{dom_id(@sample3)}'] td:nth-child(2)", text: @sample3.name
-      assert_selector 'a', text: I18n.t(:'components.viral.pagy.pagination_component.next', locale: @user.locale)
-      assert_selector 'span.cursor-not-allowed',
+      assert_selector "a", text: I18n.t(:'components.viral.pagy.pagination_component.next', locale: @user.locale)
+      assert_selector "span.cursor-not-allowed",
                       text: I18n.t(:'components.viral.pagy.pagination_component.previous', locale: @user.locale)
 
       click_on I18n.t(:'components.viral.pagy.pagination_component.next', locale: @user.locale)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 21, to: 26, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 6
+      assert_selector "table tbody tr", count: 6
       assert_no_selector "table tbody tr[id='#{dom_id(@sample3)}']"
 
       click_on I18n.t(:'components.viral.pagy.pagination_component.previous', locale: @user.locale)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 20
+      assert_selector "table tbody tr", count: 20
     end
 
-    test 'group data grid uses internal vertical scroll when constrained' do
+    test "group data grid uses internal vertical scroll when constrained" do
       Flipper.enable(:data_grid_samples_table)
 
       page.current_window.resize_to(1400, 700)
@@ -93,35 +93,35 @@ module Groups
       JS
 
       assert_not_nil metrics
-      assert_operator metrics['scrollHeight'], :>, metrics['clientHeight']
-      assert_operator metrics['scrollDelta'], :>, 0
-      assert_operator metrics['stickyHeaderDelta'], :<, 2
+      assert_operator metrics["scrollHeight"], :>, metrics["clientHeight"]
+      assert_operator metrics["scrollDelta"], :>, 0
+      assert_operator metrics["stickyHeaderDelta"], :<, 2
     ensure
       Flipper.disable(:data_grid_samples_table)
       page.current_window.resize_to(1400, 1400)
     end
 
-    test 'visiting the index of a group which has other groups/projects linked to it' do
+    test "visiting the index of a group which has other groups/projects linked to it" do
       login_as users(:david_doe)
       # group_one shared with group
       group = groups(:david_doe_group_four)
       visit group_samples_url(group)
 
-      assert_selector 'h1', text: I18n.t(:'groups.samples.index.title')
+      assert_selector "h1", text: I18n.t(:'groups.samples.index.title')
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 20
+      assert_selector "table tbody tr", count: 20
       assert_selector "table tbody tr[id='#{dom_id(@sample1)}'] td:nth-child(2)", text: @sample1.name
       assert_selector "table tbody tr[id='#{dom_id(@sample3)}'] td:nth-child(2)", text: @sample3.name
 
-      assert_selector 'a', text: I18n.t(:'components.viral.pagy.pagination_component.next', locale: @user.locale)
-      assert_selector 'span.cursor-not-allowed',
+      assert_selector "a", text: I18n.t(:'components.viral.pagy.pagination_component.next', locale: @user.locale)
+      assert_selector "span.cursor-not-allowed",
                       text: I18n.t(:'components.viral.pagy.pagination_component.previous', locale: @user.locale)
 
       click_on I18n.t(:'components.viral.pagy.pagination_component.next', locale: @user.locale)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 21, to: 26, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 6
+      assert_selector "table tbody tr", count: 6
       assert_no_selector "table tbody tr[id='#{dom_id(@sample1)}']"
       assert_no_selector "table tbody tr[id='#{dom_id(@sample3)}']"
       assert_selector "table tbody tr[id='#{dom_id(@sample28)}'] td:nth-child(2)", text: @sample28.name
@@ -129,15 +129,15 @@ module Groups
       click_on I18n.t(:'components.viral.pagy.pagination_component.previous', locale: @user.locale)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 20
+      assert_selector "table tbody tr", count: 20
 
       click_link @sample1.name
-      assert_selector 'h1', text: @sample1.name
+      assert_selector "h1", text: @sample1.name
 
       visit group_samples_url(group)
 
-      assert_selector 'a', text: I18n.t(:'components.viral.pagy.pagination_component.next', locale: @user.locale)
-      assert_selector 'span.cursor-not-allowed',
+      assert_selector "a", text: I18n.t(:'components.viral.pagy.pagination_component.next', locale: @user.locale)
+      assert_selector "span.cursor-not-allowed",
                       text: I18n.t(:'components.viral.pagy.pagination_component.previous', locale: @user.locale)
 
       click_on I18n.t(:'components.viral.pagy.pagination_component.next', locale: @user.locale)
@@ -145,29 +145,29 @@ module Groups
                                                      from: 21, to: 26, count: 26, locale: @user.locale)))
 
       click_link @sample28.name
-      assert_selector 'h1', text: @sample28.name
+      assert_selector "h1", text: @sample28.name
     end
 
-    test 'visit sample show page by clicking sample name from index' do
+    test "visit sample show page by clicking sample name from index" do
       visit group_samples_url(@group)
 
-      assert_selector 'h1', text: I18n.t(:'groups.samples.index.title')
+      assert_selector "h1", text: I18n.t(:'groups.samples.index.title')
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
       click_link @sample3.name
-      assert_selector 'h1', text: @sample3.name
+      assert_selector "h1", text: @sample3.name
     end
 
-    test 'can change pagination and then filter by puid' do
+    test "can change pagination and then filter by puid" do
       visit group_samples_url(@group)
 
-      select '10', from: 'limit'
+      select "10", from: "limit"
 
-      assert_selector 'div#limit-component select option[selected]', text: '10'
+      assert_selector "div#limit-component select option[selected]", text: "10"
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 10, count: 26, locale: @user.locale)))
 
-      assert_selector 'table tbody tr', count: 10
+      assert_selector "table tbody tr", count: 10
       assert_selector "table tbody tr[id='#{dom_id(@sample1)}'] th:first-child", text: @sample1.puid
       assert_selector "table tbody tr[id='#{dom_id(@sample2)}'] th:first-child", text: @sample2.puid
 
@@ -181,27 +181,27 @@ module Groups
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 1, count: 1, locale: @user.locale)))
 
-      assert_selector 'table tbody tr', count: 1
+      assert_selector "table tbody tr", count: 1
       assert_selector "table tbody tr[id='#{dom_id(@sample1)}'] th:first-child", text: @sample1.puid
       assert_no_selector "table tbody tr[id='#{dom_id(@sample2)}']"
-      assert_selector 'div#limit-component select option[selected]', text: '10'
+      assert_selector "div#limit-component select option[selected]", text: "10"
     end
 
-    test 'can change pagination and then toggle metadata' do
+    test "can change pagination and then toggle metadata" do
       visit group_samples_url(@group)
 
-      select '10', from: 'limit'
+      select "10", from: "limit"
 
-      assert_selector 'div#limit-component select option[selected]', text: '10'
+      assert_selector "div#limit-component select option[selected]", text: "10"
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 10, count: 26, locale: @user.locale)))
 
-      assert_selector 'table tbody tr', count: 10
+      assert_selector "table tbody tr", count: 10
 
-      assert_selector 'table thead tr th', count: 6
+      assert_selector "table thead tr th", count: 6
 
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.all')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.all")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
@@ -210,49 +210,49 @@ module Groups
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 10, count: 26, locale: @user.locale)))
 
-      assert_selector 'table tbody tr', count: 10
-      assert_selector 'table thead tr th', count: 10
-      assert_selector 'div#limit-component select option[selected]', text: '10'
+      assert_selector "table tbody tr", count: 10
+      assert_selector "table thead tr th", count: 10
+      assert_selector "div#limit-component select option[selected]", text: "10"
     end
 
-    test 'should be able to toggle metadata' do
+    test "should be able to toggle metadata" do
       visit group_samples_url(@group)
 
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
 
-      assert_selector 'table thead tr th', count: 6
+      assert_selector "table thead tr th", count: 6
 
-      click_on 'Last Updated'
-      assert_selector 'table thead th:nth-child(5) svg.arrow-up-icon'
+      click_on "Last Updated"
+      assert_selector "table thead th:nth-child(5) svg.arrow-up-icon"
 
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.all')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.all")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
-      assert_selector 'table thead tr th', count: 10
+      assert_selector "table thead tr th", count: 10
 
-      assert_selector 'table tbody tr:first-child td:nth-child(2)', text: @sample30.name
+      assert_selector "table tbody tr:first-child td:nth-child(2)", text: @sample30.name
       assert_no_selector 'table tbody tr:first-child td:nth-child(8)[contenteditable="true"]'
-      assert_selector 'table tbody tr:first-child td:nth-child(8)', text: 'value1'
+      assert_selector "table tbody tr:first-child td:nth-child(8)", text: "value1"
       assert_no_selector 'table tbody tr:first-child td:nth-child(9)[contenteditable="true"]'
-      assert_selector 'table tbody tr:first-child td:nth-child(9)', text: 'value2'
-      assert_selector 'table tbody tr:first-child td:nth-child(10)[contenteditable="true"]', text: ''
+      assert_selector "table tbody tr:first-child td:nth-child(9)", text: "value2"
+      assert_selector 'table tbody tr:first-child td:nth-child(10)[contenteditable="true"]', text: ""
 
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.none')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.none")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
-      assert_selector 'table thead tr th', count: 6
+      assert_selector "table thead tr th", count: 6
     end
 
-    test 'filter samples with advanced search' do
+    test "filter samples with advanced search" do
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
@@ -262,23 +262,23 @@ module Groups
       assert_selector "#samples-table table tbody tr[id='#{dom_id(@sample9)}']"
 
       click_button I18n.t(:'components.advanced_search_component.title')
-      assert_selector 'h1', text: I18n.t(:'components.advanced_search_component.title')
-      find("input[role='combobox']").send_keys('Sample PUID', :enter)
-      select 'in', from: 'q[groups_attributes][0][conditions_attributes][0][operator]'
+      assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
+      find("input[role='combobox']").send_keys("Sample PUID", :enter)
+      select "in", from: "q[groups_attributes][0][conditions_attributes][0][operator]"
       find("input[name$='[value][]']").send_keys("#{@sample1.puid}, #{@sample2.puid},")
 
       click_button I18n.t(:'components.advanced_search_component.apply_filter_button')
 
       assert_selector "button[aria-label='#{I18n.t(:'components.advanced_search_component.title')}']", focused: true
 
-      assert_selector '#samples-table table tbody tr', count: 2
+      assert_selector "#samples-table table tbody tr", count: 2
       # sample1 & sample2 found
       assert_selector "#samples-table table tbody tr[id='#{dom_id(@sample1)}']"
       assert_selector "#samples-table table tbody tr[id='#{dom_id(@sample2)}']"
       assert_no_selector "#samples-table table tbody tr[id='#{dom_id(@sample9)}']"
 
       click_button I18n.t(:'components.advanced_search_component.title')
-      assert_selector 'h1', text: I18n.t(:'components.advanced_search_component.title')
+      assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
       click_button I18n.t(:'components.advanced_search_component.clear_filter_button')
 
       assert_selector "button[aria-label='#{I18n.t(:'components.advanced_search_component.title')}']", focused: true
@@ -288,7 +288,7 @@ module Groups
       assert_selector "table tbody tr[id='#{dom_id(@sample9)}']"
     end
 
-    test 'selecting / deselecting all samples' do
+    test "selecting / deselecting all samples" do
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
@@ -296,64 +296,64 @@ module Groups
       assert_selector 'table tbody input[name="sample_ids[]"]', count: 20
       assert_selector 'table tbody input[name="sample_ids[]"]:checked', count: 0
 
-      assert_selector 'table tfoot', text: "#{I18n.t('samples.table_component.counts.samples')}: 26"
-      assert_selector 'table tfoot strong[data-selection-target="selected"]', text: '0'
+      assert_selector "table tfoot", text: "#{I18n.t('samples.table_component.counts.samples')}: 26"
+      assert_selector 'table tfoot strong[data-selection-target="selected"]', text: "0"
 
-      click_button I18n.t('common.controls.select_all')
+      click_button I18n.t("common.controls.select_all")
 
       assert_selector 'table tbody input[name="sample_ids[]"]:checked', count: 20
 
-      assert_selector 'table tfoot', text: "#{I18n.t('samples.table_component.counts.samples')}: 26"
-      assert_selector 'table tfoot strong[data-selection-target="selected"]', text: '26'
+      assert_selector "table tfoot", text: "#{I18n.t('samples.table_component.counts.samples')}: 26"
+      assert_selector 'table tfoot strong[data-selection-target="selected"]', text: "26"
 
       uncheck "checkbox_sample_#{@sample1.id}"
-      assert_selector 'table tfoot', text: "#{I18n.t('samples.table_component.counts.samples')}: 26"
-      assert_selector 'table tfoot strong[data-selection-target="selected"]', text: '25'
+      assert_selector "table tfoot", text: "#{I18n.t('samples.table_component.counts.samples')}: 26"
+      assert_selector 'table tfoot strong[data-selection-target="selected"]', text: "25"
 
-      click_button I18n.t('common.controls.select_all')
+      click_button I18n.t("common.controls.select_all")
 
       assert_selector 'table tbody input[name="sample_ids[]"]', count: 20
       assert_selector 'table tbody input[name="sample_ids[]"]:checked', count: 20
 
-      assert_selector 'table tfoot', text: "#{I18n.t('samples.table_component.counts.samples')}: 26"
-      assert_selector 'strong[data-selection-target="selected"]', text: '26'
+      assert_selector "table tfoot", text: "#{I18n.t('samples.table_component.counts.samples')}: 26"
+      assert_selector 'strong[data-selection-target="selected"]', text: "26"
 
-      click_button I18n.t('common.controls.deselect_all')
+      click_button I18n.t("common.controls.deselect_all")
 
       assert_selector 'table tbody input[name="sample_ids[]"]', count: 20
       assert_selector 'table tbody input[name="sample_ids[]"]:checked', count: 0
     end
 
-    test 'should import metadata via csv' do
+    test "should import metadata via csv" do
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]', Rails.root.join('test/fixtures/files/metadata/valid_with_puid.csv')
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield1'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield2'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield3'
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]", Rails.root.join("test/fixtures/files/metadata/valid_with_puid.csv")
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield1"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield2"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield3"
 
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield2'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield3'
+      assert_selector "ul#selected-list li", exact_text: "metadatafield1"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield2"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield3"
 
-      click_on I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      click_on I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
 
-      assert_text I18n.t('shared.samples.metadata.file_imports.success.description')
-      click_on I18n.t('shared.samples.metadata.file_imports.success.ok_button')
+      assert_text I18n.t("shared.samples.metadata.file_imports.success.description")
+      click_on I18n.t("shared.samples.metadata.file_imports.success.ok_button")
       ### VERIFY END ###
     end
 
-    test 'should not import metadata via invalid file type' do
+    test "should not import metadata via invalid file type" do
       ### SETUP START ###
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
@@ -361,331 +361,331 @@ module Groups
       ### SETUP END ###
 
       ### ACTIONS START ###
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
 
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]', Rails.root.join('test/fixtures/files/metadata/invalid.txt')
-      select 'invalid file extension', from: I18n.t('shared.samples.metadata.file_imports.form_fields.sample_id_column')
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]", Rails.root.join("test/fixtures/files/metadata/invalid.txt")
+      select "invalid file extension", from: I18n.t("shared.samples.metadata.file_imports.form_fields.sample_id_column")
 
-      assert_text I18n.t('shared.samples.metadata.file_imports.form_fields.available_list_title')
-      assert_text I18n.t('shared.samples.metadata.file_imports.form_fields.selected_list_title')
-      click_button I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      assert_text I18n.t("shared.samples.metadata.file_imports.form_fields.available_list_title")
+      assert_text I18n.t("shared.samples.metadata.file_imports.form_fields.selected_list_title")
+      click_button I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
       ### ACTIONS END ###
 
       ### VERIFY START ###
-      assert_text I18n.t('shared.progress_bar.in_progress')
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      assert_text I18n.t("shared.progress_bar.in_progress")
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
-      assert_no_text I18n.t('shared.progress_bar.in_progress')
+      assert_no_text I18n.t("shared.progress_bar.in_progress")
 
-      assert_text I18n.t('services.spreadsheet_import.invalid_file_extension')
+      assert_text I18n.t("services.spreadsheet_import.invalid_file_extension")
       ### VERIFY END ###
     end
 
-    test 'should import metadata with ignore empty values' do
+    test "should import metadata with ignore empty values" do
       group = groups(:subgroup_twelve_a)
       project = projects(:project29)
       sample = samples(:sample32)
       visit group_samples_url(group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 3, count: 3, locale: @user.locale)))
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]',
-                  Rails.root.join('test/fixtures/files/metadata/contains_empty_values_with_puid.csv')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]",
+                  Rails.root.join("test/fixtures/files/metadata/contains_empty_values_with_puid.csv")
 
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield1'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield2'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield3'
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield1"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield2"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield3"
 
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield2'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield3'
+      assert_selector "ul#selected-list li", exact_text: "metadatafield1"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield2"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield3"
 
-      check 'file_import_ignore_empty_values'
-      click_on I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      check "file_import_ignore_empty_values"
+      click_on I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
 
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
 
-      assert_text I18n.t('shared.samples.metadata.file_imports.success.description')
-      click_on I18n.t('shared.samples.metadata.file_imports.success.ok_button')
+      assert_text I18n.t("shared.samples.metadata.file_imports.success.description")
+      click_on I18n.t("shared.samples.metadata.file_imports.success.ok_button")
 
-      assert_no_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
+      assert_no_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
 
       visit namespace_project_sample_url(group, project, sample)
-      assert_text I18n.t('projects.samples.show.tabs.metadata')
-      click_on I18n.t('projects.samples.show.tabs.metadata')
-      assert_selector 'div#sample-metadata'
-      assert_selector 'table tbody tr', count: 3
-      assert_selector 'table tbody tr:first-child td:nth-child(2)', text: 'metadatafield1'
-      assert_selector 'table tbody tr:first-child td:nth-child(3)', text: 'value1'
+      assert_text I18n.t("projects.samples.show.tabs.metadata")
+      click_on I18n.t("projects.samples.show.tabs.metadata")
+      assert_selector "div#sample-metadata"
+      assert_selector "table tbody tr", count: 3
+      assert_selector "table tbody tr:first-child td:nth-child(2)", text: "metadatafield1"
+      assert_selector "table tbody tr:first-child td:nth-child(3)", text: "value1"
       ### VERIFY END ###
     end
 
-    test 'should import metadata without ignore empty values' do
+    test "should import metadata without ignore empty values" do
       group = groups(:subgroup_twelve_a)
       project = projects(:project29)
       sample = samples(:sample32)
       visit group_samples_url(group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 3, count: 3, locale: @user.locale)))
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]',
-                  Rails.root.join('test/fixtures/files/metadata/contains_empty_values_with_puid.csv')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]",
+                  Rails.root.join("test/fixtures/files/metadata/contains_empty_values_with_puid.csv")
 
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield1'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield2'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield3'
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield1"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield2"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield3"
 
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield2'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield3'
-      uncheck 'Ignore empty values'
-      click_on I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      assert_selector "ul#selected-list li", exact_text: "metadatafield1"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield2"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield3"
+      uncheck "Ignore empty values"
+      click_on I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
 
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
-      assert_text I18n.t('shared.samples.metadata.file_imports.success.description')
-      click_on I18n.t('shared.samples.metadata.file_imports.success.ok_button')
+      assert_text I18n.t("shared.samples.metadata.file_imports.success.description")
+      click_on I18n.t("shared.samples.metadata.file_imports.success.ok_button")
 
-      assert_no_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
+      assert_no_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
       visit namespace_project_sample_url(group, project, sample)
-      assert_text I18n.t('projects.samples.show.tabs.metadata')
-      click_on I18n.t('projects.samples.show.tabs.metadata')
+      assert_text I18n.t("projects.samples.show.tabs.metadata")
+      click_on I18n.t("projects.samples.show.tabs.metadata")
 
-      assert_selector 'div#sample-metadata'
-      assert_selector 'table tbody tr', count: 2
-      assert_no_text 'metadatafield1'
+      assert_selector "div#sample-metadata"
+      assert_selector "table tbody tr", count: 2
+      assert_no_text "metadatafield1"
       ### VERIFY END ###
     end
 
-    test 'should not import metadata with duplicate header errors' do
+    test "should not import metadata with duplicate header errors" do
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]', Rails.root.join('test/fixtures/files/metadata/duplicate_headers.csv')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]", Rails.root.join("test/fixtures/files/metadata/duplicate_headers.csv")
 
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield1'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield2'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield3'
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield1"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield2"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield3"
 
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield2'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield3'
-      assert_selector 'ul#selected-list li', count: 4
-      click_on I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      assert_selector "ul#selected-list li", exact_text: "metadatafield1"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield2"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield3"
+      assert_selector "ul#selected-list li", count: 4
+      click_on I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
 
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
 
-      assert_text I18n.t('services.spreadsheet_import.duplicate_column_names')
+      assert_text I18n.t("services.spreadsheet_import.duplicate_column_names")
       ### VERIFY END ###
     end
 
-    test 'should not import metadata with missing metadata row errors' do
+    test "should not import metadata with missing metadata row errors" do
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
 
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]', Rails.root.join('test/fixtures/files/metadata/missing_metadata_rows.csv')
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]", Rails.root.join("test/fixtures/files/metadata/missing_metadata_rows.csv")
 
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield1'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield2'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield3'
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield1"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield2"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield3"
 
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield2'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield3'
-      assert_selector 'ul#selected-list li', count: 3
-      click_on I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      assert_selector "ul#selected-list li", exact_text: "metadatafield1"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield2"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield3"
+      assert_selector "ul#selected-list li", count: 3
+      click_on I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
 
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
 
-      assert_text I18n.t('services.spreadsheet_import.missing_data_row')
+      assert_text I18n.t("services.spreadsheet_import.missing_data_row")
       ### VERIFY END ###
     end
 
-    test 'should not import metadata with missing metadata column errors' do
+    test "should not import metadata with missing metadata column errors" do
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]', Rails.root.join('test/fixtures/files/metadata/missing_metadata_columns.csv')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]", Rails.root.join("test/fixtures/files/metadata/missing_metadata_columns.csv")
 
-      assert_text I18n.t('shared.samples.metadata.file_imports.form_fields.no_valid_metadata')
-      assert_button I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button'), disabled: true
+      assert_text I18n.t("shared.samples.metadata.file_imports.form_fields.no_valid_metadata")
+      assert_button I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button"), disabled: true
     end
 
-    test 'should partially import metadata with missing sample errors' do
+    test "should partially import metadata with missing sample errors" do
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.all')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.all")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
-      assert_selector '#samples-table table thead tr th', count: 10
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]',
-                  Rails.root.join('test/fixtures/files/metadata/mixed_project_samples_with_puid.csv')
+      assert_selector "#samples-table table thead tr th", count: 10
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]",
+                  Rails.root.join("test/fixtures/files/metadata/mixed_project_samples_with_puid.csv")
 
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield1'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield2'
-      assert_no_selector 'ul#available-list li', exact_text: 'metadatafield3'
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield1"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield2"
+      assert_no_selector "ul#available-list li", exact_text: "metadatafield3"
 
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield2'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield3'
-      assert_selector 'ul#selected-list li', count: 3
-      click_on I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      assert_selector "ul#selected-list li", exact_text: "metadatafield1"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield2"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield3"
+      assert_selector "ul#selected-list li", count: 3
+      click_on I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
 
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
 
-      assert_text I18n.t('shared.samples.metadata.file_imports.errors.description')
-      click_on I18n.t('shared.samples.metadata.file_imports.errors.ok_button')
+      assert_text I18n.t("shared.samples.metadata.file_imports.errors.description")
+      click_on I18n.t("shared.samples.metadata.file_imports.errors.ok_button")
 
-      assert_no_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
+      assert_no_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
 
       # verify page has finished loading
       assert_no_selector 'html[aria-busy="true"]'
-      assert_selector '#samples-table table thead tr th', count: 11
+      assert_selector "#samples-table table thead tr th", count: 11
       ### VERIFY END ###
     end
 
-    test 'should not import metadata with analysis values' do
+    test "should not import metadata with analysis values" do
       group = groups(:group_twelve)
       visit group_samples_url(group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 4, count: 4, locale: @user.locale)))
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.all')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.all")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
-      assert_selector '#samples-table table thead tr th', count: 8
-      assert_selector '#samples-table table tbody tr:last-child td:nth-child(7)', text: 'value1'
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]',
-                  Rails.root.join('test/fixtures/files/metadata/contains_analysis_values_with_puid.csv')
+      assert_selector "#samples-table table thead tr th", count: 8
+      assert_selector "#samples-table table tbody tr:last-child td:nth-child(7)", text: "value1"
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]",
+                  Rails.root.join("test/fixtures/files/metadata/contains_analysis_values_with_puid.csv")
 
-      assert_no_selector 'ul#available-list li'
+      assert_no_selector "ul#available-list li"
 
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield3'
-      assert_selector 'ul#selected-list li', count: 2
-      click_on I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      assert_selector "ul#selected-list li", exact_text: "metadatafield1"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield3"
+      assert_selector "ul#selected-list li", count: 2
+      click_on I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
 
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
 
-      assert_text I18n.t('shared.samples.metadata.file_imports.errors.description')
-      click_on I18n.t('shared.samples.metadata.file_imports.errors.ok_button')
+      assert_text I18n.t("shared.samples.metadata.file_imports.errors.description")
+      click_on I18n.t("shared.samples.metadata.file_imports.errors.ok_button")
 
-      assert_no_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_no_selector '#samples-table table tbody tr:last-child td:nth-child(7)', text: '10'
-      assert_selector '#samples-table table tbody tr:last-child td:nth-child(7)', text: 'value1'
+      assert_no_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_no_selector "#samples-table table tbody tr:last-child td:nth-child(7)", text: "10"
+      assert_selector "#samples-table table tbody tr:last-child td:nth-child(7)", text: "value1"
       ### VERIFY END ###
     end
 
-    test 'should not import metadata from ignored header values' do
+    test "should not import metadata from ignored header values" do
       visit group_samples_url(@group)
 
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.all')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.all")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
       # description and project_puid metadata headers do not exist
-      assert_selector '#samples-table table thead tr th', count: 10
-      assert_selector '#samples-table table thead th', exact_text: 'METADATAFIELD1'
-      assert_no_selector '#samples-table table thead th', exact_text: 'METADATAFIELD3'
-      assert_no_selector '#samples-table table thead th', exact_text: 'DESCRIPTION'
-      assert_no_selector '#samples-table table thead th', exact_text: 'PROJECT_PUID'
+      assert_selector "#samples-table table thead tr th", count: 10
+      assert_selector "#samples-table table thead th", exact_text: "METADATAFIELD1"
+      assert_no_selector "#samples-table table thead th", exact_text: "METADATAFIELD3"
+      assert_no_selector "#samples-table table thead th", exact_text: "DESCRIPTION"
+      assert_no_selector "#samples-table table thead th", exact_text: "PROJECT_PUID"
 
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      attach_file 'file_import[file]', Rails.root.join('test/fixtures/files/metadata/contains_ignored_headers.csv')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      attach_file "file_import[file]", Rails.root.join("test/fixtures/files/metadata/contains_ignored_headers.csv")
 
-      assert_no_selector 'ul#available-list li'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield2'
-      assert_selector 'ul#selected-list li', exact_text: 'metadatafield3'
-      assert_selector 'ul#selected-list li', count: 3
-      assert_no_selector 'li', exact_text: 'description'
-      assert_no_selector 'li', exact_text: 'project_puid'
-      click_on I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      assert_no_selector "ul#available-list li"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield1"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield2"
+      assert_selector "ul#selected-list li", exact_text: "metadatafield3"
+      assert_selector "ul#selected-list li", count: 3
+      assert_no_selector "li", exact_text: "description"
+      assert_no_selector "li", exact_text: "project_puid"
+      click_on I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
 
-      assert_text I18n.t('shared.samples.metadata.file_imports.success.description')
-      click_on I18n.t('shared.samples.metadata.file_imports.success.ok_button')
+      assert_text I18n.t("shared.samples.metadata.file_imports.success.description")
+      click_on I18n.t("shared.samples.metadata.file_imports.success.ok_button")
 
-      assert_no_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
+      assert_no_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
       # verify page has finished loading
       assert_no_selector 'html[aria-busy="true"]'
 
-      assert_selector '#samples-table table thead tr th', count: 11
-      assert_selector '#samples-table table thead th', exact_text: 'METADATAFIELD3'
-      assert_no_selector '#samples-table table thead th', exact_text: 'DESCRIPTION'
-      assert_no_selector '#samples-table table thead th', exact_text: 'PROJECT_PUID'
+      assert_selector "#samples-table table thead tr th", count: 11
+      assert_selector "#samples-table table thead th", exact_text: "METADATAFIELD3"
+      assert_no_selector "#samples-table table thead th", exact_text: "DESCRIPTION"
+      assert_no_selector "#samples-table table thead th", exact_text: "PROJECT_PUID"
       ### VERIFY END ###
     end
 
-    test 'verify metadata columns are hidden and unhidden during file selection' do
+    test "verify metadata columns are hidden and unhidden during file selection" do
       ### SETUP START ###
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
@@ -693,57 +693,57 @@ module Groups
       ### SETUP END ###
 
       ### ACTIONS AND VERIFY START ###
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
       # find metadataColumns div container
       metadata_columns_element = find('div[data-metadata--file-import-target="metadataColumns"]', visible: :all)
       # verify by default it's hidden and has aria-hidden="true"
-      assert_equal 'true', metadata_columns_element['aria-hidden']
+      assert_equal "true", metadata_columns_element["aria-hidden"]
       assert_no_selector 'div[data-metadata--file-import-target="metadataColumns"]'
 
       # verify after uploading file, metadata columns are shown and aria-hidden is removed
-      attach_file 'file_import[file]', Rails.root.join('test/fixtures/files/metadata/valid.xlsx')
-      assert_not metadata_columns_element['aria-hidden']
+      attach_file "file_import[file]", Rails.root.join("test/fixtures/files/metadata/valid.xlsx")
+      assert_not metadata_columns_element["aria-hidden"]
       assert_selector 'div[data-metadata--file-import-target="metadataColumns"]'
 
       # remove file and verify metadataColumns is hidden and aria-hidden="true" is re-added
-      attach_file 'file_import[file]', nil
-      assert_equal 'true', metadata_columns_element['aria-hidden']
+      attach_file "file_import[file]", nil
+      assert_equal "true", metadata_columns_element["aria-hidden"]
       assert_no_selector 'div[data-metadata--file-import-target="metadataColumns"]'
       ### ACTIONS AND VERIFY END ###
     end
 
-    test 'dialog close button is hidden during metadata import' do
+    test "dialog close button is hidden during metadata import" do
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_metadata')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_metadata")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
       # dialog close button available when selecting params
-      assert_selector 'button.dialog--close'
+      assert_selector "button.dialog--close"
 
-      attach_file 'file_import[file]', Rails.root.join('test/fixtures/files/metadata/valid_with_puid.csv')
-      click_on I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+      attach_file "file_import[file]", Rails.root.join("test/fixtures/files/metadata/valid_with_puid.csv")
+      click_on I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
       # dialog button hidden while importing
-      assert_no_selector 'button.dialog--close'
-      perform_enqueued_jobs only: [::Samples::MetadataImportJob]
+      assert_no_selector "button.dialog--close"
+      perform_enqueued_jobs only: [ ::Samples::MetadataImportJob ]
       assert_performed_jobs 1
       ### VERIFY END ###
     end
 
-    test 'can update metadata value that is not from an analysis' do
+    test "can update metadata value that is not from an analysis" do
       ### SETUP START ###
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
 
-      assert_selector 'table thead tr th', count: 6
+      assert_selector "table thead tr th", count: 6
 
       fill_in placeholder: I18n.t(:'groups.samples.table_filter.search.placeholder'), with: @sample1.name
       find('input[data-test-selector="search-field-input"]').send_keys(:return)
@@ -752,41 +752,41 @@ module Groups
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.all')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.all")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
-      assert_selector 'table thead tr th', count: 10
+      assert_selector "table thead tr th", count: 10
 
-      within '.table-container' do |div|
-        div.scroll_to div.find('table thead th:nth-child(7)')
+      within ".table-container" do |div|
+        div.scroll_to div.find("table thead th:nth-child(7)")
       end
       ### SETUP END ###
 
       ### ACTIONS START ###
       assert_selector 'table tbody tr:first-child td:nth-child(7)[contenteditable="true"]'
-      find('table tbody tr:first-child td:nth-child(7)').click
-      find('table tbody tr:first-child td:nth-child(7)').send_keys('value2')
-      find('table tbody tr:first-child td:nth-child(7)').send_keys(:return)
+      find("table tbody tr:first-child td:nth-child(7)").click
+      find("table tbody tr:first-child td:nth-child(7)").send_keys("value2")
+      find("table tbody tr:first-child td:nth-child(7)").send_keys(:return)
       ### ACTIONS END ###
 
       ### VERIFY START ###
-      assert_selector 'table tbody tr:first-child td:nth-child(7)[contenteditable="true"]', text: 'value2'
+      assert_selector 'table tbody tr:first-child td:nth-child(7)[contenteditable="true"]', text: "value2"
 
-      assert_text I18n.t('samples.editable_cell.update_success')
+      assert_text I18n.t("samples.editable_cell.update_success")
 
-      assert_no_selector 'dialog[open]'
-      assert_no_selector 'dialog button',
-                         text: I18n.t('shared.samples.metadata.editing_field_cell.dialog.confirm_button')
-      assert_no_selector 'dialog button',
-                         text: I18n.t('shared.samples.metadata.editing_field_cell.dialog.discard_button')
+      assert_no_selector "dialog[open]"
+      assert_no_selector "dialog button",
+                         text: I18n.t("shared.samples.metadata.editing_field_cell.dialog.confirm_button")
+      assert_no_selector "dialog button",
+                         text: I18n.t("shared.samples.metadata.editing_field_cell.dialog.discard_button")
       ### VERIFY END ###
     end
 
-    test 'project analysts should not be able to edit samples' do
+    test "project analysts should not be able to edit samples" do
       ### SETUP START ###
       login_as users(:ryan_doe)
       visit group_samples_url(@group)
@@ -794,14 +794,14 @@ module Groups
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
 
       # toggle metadata on for samples table
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.all')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.all")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
-      assert_selector 'table thead tr th', count: 10
+      assert_selector "table thead tr th", count: 10
 
       fill_in placeholder: I18n.t(:'projects.samples.table_filter.search.placeholder'), with: @sample28.name
       find('input[data-test-selector="search-field-input"]').send_keys(:return)
@@ -817,7 +817,7 @@ module Groups
       ### VERIFY END ###
     end
 
-    test 'should import sample including missing project puid if static project selected' do
+    test "should import sample including missing project puid if static project selected" do
       ### SETUP START ###
       project2 = projects(:project2)
       visit group_samples_url(@group)
@@ -825,37 +825,37 @@ module Groups
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
 
-      assert_selector 'table tbody tr', count: 20
-      assert_selector 'td', exact_text: 'Project 1 Sample 1'
-      assert_no_selector 'td', exact_text: 'my new sample 1'
-      assert_no_selector 'td', exact_text: 'my new sample 2'
+      assert_selector "table tbody tr", count: 20
+      assert_selector "td", exact_text: "Project 1 Sample 1"
+      assert_no_selector "td", exact_text: "my new sample 1"
+      assert_no_selector "td", exact_text: "my new sample 2"
       ### SETUP END ###
 
       ### ACTIONS START ###
       # start import
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_samples')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
-      attach_file('spreadsheet_import[file]',
-                  Rails.root.join('test/fixtures/files/batch_sample_import/group/missing_puid.csv'))
-      find('input.select2-input').click
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_samples")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
+      attach_file("spreadsheet_import[file]",
+                  Rails.root.join("test/fixtures/files/batch_sample_import/group/missing_puid.csv"))
+      find("input.select2-input").click
       find("li[data-value='#{project2.id}']").click
 
-      click_on I18n.t('shared.samples.spreadsheet_imports.dialog.submit_button')
+      click_on I18n.t("shared.samples.spreadsheet_imports.dialog.submit_button")
       ### ACTIONS END ###
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
-      perform_enqueued_jobs only: [::Samples::BatchSampleImportJob]
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
+      perform_enqueued_jobs only: [ ::Samples::BatchSampleImportJob ]
       assert_performed_jobs 1
 
       # success msg
-      assert_text I18n.t('shared.samples.spreadsheet_imports.success.description')
+      assert_text I18n.t("shared.samples.spreadsheet_imports.success.description")
 
-      click_on I18n.t('shared.samples.spreadsheet_imports.success.ok_button')
+      click_on I18n.t("shared.samples.spreadsheet_imports.success.ok_button")
 
-      assert_no_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
+      assert_no_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
 
       # refresh to see new samples
       visit group_samples_url(@group)
@@ -863,102 +863,102 @@ module Groups
                                                      from: 1, to: 20, count: 28, locale: @user.locale)))
 
       # sample 2 with blank spreadsheet project puid added to static project
-      assert_selector 'table tbody tr:first-child td:nth-child(2)', text: 'my new sample 2'
-      assert_selector 'table tbody tr:first-child td:nth-child(3)', text: 'INXT_PRJ_AAAAAAAAAB'
+      assert_selector "table tbody tr:first-child td:nth-child(2)", text: "my new sample 2"
+      assert_selector "table tbody tr:first-child td:nth-child(3)", text: "INXT_PRJ_AAAAAAAAAB"
       # sample 1 with valid spreadsheet project puid added to said project
-      assert_selector 'table tbody tr:nth-child(2) td:nth-child(2)', text: 'my new sample 1'
-      assert_selector 'table tbody tr:nth-child(2) td:nth-child(3)', text: 'INXT_PRJ_AAAAAAAAAA'
+      assert_selector "table tbody tr:nth-child(2) td:nth-child(2)", text: "my new sample 1"
+      assert_selector "table tbody tr:nth-child(2) td:nth-child(3)", text: "INXT_PRJ_AAAAAAAAAA"
       ### VERIFY END ###
     end
 
-    test 'should import samples with metadata that have whitespaces' do
+    test "should import samples with metadata that have whitespaces" do
       ### SETUP START ###
       visit group_samples_url(@group)
 
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 20
-      assert_selector 'td', exact_text: 'Project 1 Sample 1'
-      assert_no_selector 'td', exact_text: 'my new sample 1'
-      assert_no_selector 'td', exact_text: 'my new sample 2'
+      assert_selector "table tbody tr", count: 20
+      assert_selector "td", exact_text: "Project 1 Sample 1"
+      assert_no_selector "td", exact_text: "my new sample 1"
+      assert_no_selector "td", exact_text: "my new sample 2"
 
       # toggle metadata on for samples table
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.all')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.all")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
-      assert_selector '#samples-table table thead tr th', count: 10
+      assert_selector "#samples-table table thead tr th", count: 10
       ### SETUP END ###
 
       ### ACTIONS START ###
       # start import
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_samples')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
-      attach_file('spreadsheet_import[file]',
-                  Rails.root.join('test/fixtures/files/batch_sample_import/group/valid_with_whitespaces.csv'))
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_samples")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
+      attach_file("spreadsheet_import[file]",
+                  Rails.root.join("test/fixtures/files/batch_sample_import/group/valid_with_whitespaces.csv"))
 
-      assert_no_selector 'ul#available-list li'
+      assert_no_selector "ul#available-list li"
 
-      assert_selector 'ul#selected-list li', exact_text: 'metadata field 1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata field 2'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata field 3'
-      assert_selector 'ul#selected-list li', count: 3
+      assert_selector "ul#selected-list li", exact_text: "metadata field 1"
+      assert_selector "ul#selected-list li", exact_text: "metadata field 2"
+      assert_selector "ul#selected-list li", exact_text: "metadata field 3"
+      assert_selector "ul#selected-list li", count: 3
 
       # click on "metadata field 1" and then remove it
-      find('li', exact_text: 'metadata field 1').click
+      find("li", exact_text: "metadata field 1").click
 
-      click_button I18n.t('common.actions.remove')
+      click_button I18n.t("common.actions.remove")
 
       # verify only "metadata field 1" was removed
 
-      assert_selector 'ul#available-list li', exact_text: 'metadata field 1'
-      assert_selector 'ul#available-list li', count: 1
+      assert_selector "ul#available-list li", exact_text: "metadata field 1"
+      assert_selector "ul#available-list li", count: 1
 
-      assert_no_selector 'ul#selected-list li', exact_text: 'metadata field 1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata field 2'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata field 3'
-      assert_selector 'ul#selected-list li', count: 2
+      assert_no_selector "ul#selected-list li", exact_text: "metadata field 1"
+      assert_selector "ul#selected-list li", exact_text: "metadata field 2"
+      assert_selector "ul#selected-list li", exact_text: "metadata field 3"
+      assert_selector "ul#selected-list li", count: 2
 
-      click_on I18n.t('shared.samples.spreadsheet_imports.dialog.submit_button')
+      click_on I18n.t("shared.samples.spreadsheet_imports.dialog.submit_button")
       ### ACTIONS END ###
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
-      perform_enqueued_jobs only: [::Samples::BatchSampleImportJob]
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
+      perform_enqueued_jobs only: [ ::Samples::BatchSampleImportJob ]
       assert_performed_jobs 1
 
       # success msg
-      assert_text I18n.t('shared.samples.spreadsheet_imports.success.description')
-      click_on I18n.t('shared.samples.spreadsheet_imports.success.ok_button')
+      assert_text I18n.t("shared.samples.spreadsheet_imports.success.description")
+      click_on I18n.t("shared.samples.spreadsheet_imports.success.ok_button")
 
-      assert_no_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
+      assert_no_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
 
       # refresh to see new samples
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 28, locale: @user.locale)))
       # 2 new metadata fields added
-      assert_selector '#samples-table table thead tr th',
+      assert_selector "#samples-table table thead tr th",
                       count: 12
       # added 2 new samples
-      assert_selector '#samples-table table tbody tr:first-child td:nth-child(2)', text: 'my new sample 2'
-      assert_selector '#samples-table table tbody tr:first-child td:nth-child(3)', text: 'INXT_PRJ_AAAAAAAAAA'
-      assert_selector '#samples-table table tbody tr:nth-child(2) td:nth-child(2)', text: 'my new sample 1'
-      assert_selector '#samples-table table tbody tr:nth-child(2) td:nth-child(3)', text: 'INXT_PRJ_AAAAAAAAAA'
+      assert_selector "#samples-table table tbody tr:first-child td:nth-child(2)", text: "my new sample 2"
+      assert_selector "#samples-table table tbody tr:first-child td:nth-child(3)", text: "INXT_PRJ_AAAAAAAAAA"
+      assert_selector "#samples-table table tbody tr:nth-child(2) td:nth-child(2)", text: "my new sample 1"
+      assert_selector "#samples-table table tbody tr:nth-child(2) td:nth-child(3)", text: "INXT_PRJ_AAAAAAAAAA"
 
       # verify metadata fields 2 and 3 added, not 1
-      assert_selector 'th', exact_text: 'METADATA FIELD 2'
-      assert_selector 'th', exact_text: 'METADATA FIELD 3'
-      assert_no_text 'METADATA FIELD 1'
+      assert_selector "th", exact_text: "METADATA FIELD 2"
+      assert_selector "th", exact_text: "METADATA FIELD 3"
+      assert_no_text "METADATA FIELD 1"
       ### VERIFY END ###
     end
 
-    test 'should disable select inputs if file is unselected' do
+    test "should disable select inputs if file is unselected" do
       ### SETUP START ###
       visit group_samples_url(@group)
 
@@ -968,34 +968,34 @@ module Groups
 
       ### ACTIONS AND VERIFY START ###
       # start import
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_samples')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_samples")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
       # verify initial disabled states of select inputs
-      assert_select I18n.t('shared.samples.spreadsheet_imports.dialog.sample_name_column'), disabled: true
-      assert_select I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column'), disabled: true
-      assert_select I18n.t('shared.samples.spreadsheet_imports.dialog.project_puid_column'), disabled: true
-      attach_file('spreadsheet_import[file]',
-                  Rails.root.join('test/fixtures/files/batch_sample_import/group/valid.csv'))
+      assert_select I18n.t("shared.samples.spreadsheet_imports.dialog.sample_name_column"), disabled: true
+      assert_select I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column"), disabled: true
+      assert_select I18n.t("shared.samples.spreadsheet_imports.dialog.project_puid_column"), disabled: true
+      attach_file("spreadsheet_import[file]",
+                  Rails.root.join("test/fixtures/files/batch_sample_import/group/valid.csv"))
 
       # select inputs no longer disabled after file uploaded
-      assert_select I18n.t('shared.samples.spreadsheet_imports.dialog.sample_name_column'), disabled: false
-      assert_select I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column'), disabled: false
-      assert_select I18n.t('shared.samples.spreadsheet_imports.dialog.project_puid_column'), disabled: false
+      assert_select I18n.t("shared.samples.spreadsheet_imports.dialog.sample_name_column"), disabled: false
+      assert_select I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column"), disabled: false
+      assert_select I18n.t("shared.samples.spreadsheet_imports.dialog.project_puid_column"), disabled: false
 
-      attach_file('spreadsheet_import[file]', nil)
+      attach_file("spreadsheet_import[file]", nil)
       # verify select inputs are re-disabled after file is unselected
-      assert_select I18n.t('shared.samples.spreadsheet_imports.dialog.sample_name_column'), disabled: true
-      assert_select I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column'), disabled: true
-      assert_select I18n.t('shared.samples.spreadsheet_imports.dialog.project_puid_column'), disabled: true
+      assert_select I18n.t("shared.samples.spreadsheet_imports.dialog.sample_name_column"), disabled: true
+      assert_select I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column"), disabled: true
+      assert_select I18n.t("shared.samples.spreadsheet_imports.dialog.project_puid_column"), disabled: true
       # verify blank values still exist
-      assert_text I18n.t('shared.samples.spreadsheet_imports.dialog.select_sample_name_column')
-      assert_text I18n.t('shared.samples.spreadsheet_imports.dialog.select_sample_description_column')
-      assert_text I18n.t('shared.samples.spreadsheet_imports.dialog.select_project_puid_column')
+      assert_text I18n.t("shared.samples.spreadsheet_imports.dialog.select_sample_name_column")
+      assert_text I18n.t("shared.samples.spreadsheet_imports.dialog.select_sample_description_column")
+      assert_text I18n.t("shared.samples.spreadsheet_imports.dialog.select_project_puid_column")
       ### ACTIONS AND VERIFY END ###
     end
 
-    test 'pagy overflow redirects to first page' do
+    test "pagy overflow redirects to first page" do
       group = groups(:group_seventeen)
       sample = samples(:bulk_sample19)
 
@@ -1003,7 +1003,7 @@ module Groups
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 200, locale: @user.locale)))
       # rows
-      assert_selector '#samples-table table tbody tr', count: 20
+      assert_selector "#samples-table table tbody tr", count: 20
 
       assert_link exact_text: I18n.t(:'components.viral.pagy.pagination_component.next')
       assert_no_link exact_text: I18n.t(:'components.viral.pagy.pagination_component.previous')
@@ -1013,10 +1013,10 @@ module Groups
       assert_no_selector 'html[aria-busy="true"]'
 
       # verifies navigation to page
-      assert_selector 'h1', text: I18n.t('groups.samples.index.title')
+      assert_selector "h1", text: I18n.t("groups.samples.index.title")
 
       # rows
-      assert_selector '#samples-table table tbody tr', count: 20
+      assert_selector "#samples-table table tbody tr", count: 20
 
       # Search for PUID
       fill_in placeholder: I18n.t(:'groups.samples.table_filter.search.placeholder'), with: sample.puid
@@ -1026,222 +1026,222 @@ module Groups
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
-      assert_selector '#samples-table table tbody tr', count: 11
-      assert_selector '#samples-table table tbody tr:first-child th:first-child', text: sample.puid
-      assert_selector '#samples-table table tbody tr:first-child td:nth-child(2)', text: sample.name
+      assert_selector "#samples-table table tbody tr", count: 11
+      assert_selector "#samples-table table tbody tr:first-child th:first-child", text: sample.puid
+      assert_selector "#samples-table table tbody tr:first-child td:nth-child(2)", text: sample.name
     end
 
-    test 'batch sample import metadata fields listing' do
+    test "batch sample import metadata fields listing" do
       ### SETUP START ###
       visit group_samples_url(@group)
 
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 20
+      assert_selector "table tbody tr", count: 20
       ### SETUP END ###
 
       ### ACTIONS AND VERIFY START ###
       # start import
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_samples')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_samples")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
       # metadata sortable lists hidden
-      assert_no_selector 'ul#available-list'
-      assert_no_selector 'ul#selected-list'
-      attach_file('spreadsheet_import[file]',
-                  Rails.root.join('test/fixtures/files/batch_sample_import/group/with_metadata_valid.csv'))
+      assert_no_selector "ul#available-list"
+      assert_no_selector "ul#selected-list"
+      attach_file("spreadsheet_import[file]",
+                  Rails.root.join("test/fixtures/files/batch_sample_import/group/with_metadata_valid.csv"))
       # metadata sortable lists no longer hidden
-      assert_selector 'ul#available-list'
-      assert_selector 'ul#selected-list'
+      assert_selector "ul#available-list"
+      assert_selector "ul#selected-list"
 
-      assert_no_selector 'ul#available-list li'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata2'
-      assert_selector 'ul#selected-list li', count: 2
+      assert_no_selector "ul#available-list li"
+      assert_selector "ul#selected-list li", exact_text: "metadata1"
+      assert_selector "ul#selected-list li", exact_text: "metadata2"
+      assert_selector "ul#selected-list li", count: 2
 
       # unselect description and have it appear within metadata
-      select I18n.t('shared.samples.spreadsheet_imports.dialog.select_sample_description_column'),
-             from: I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column')
+      select I18n.t("shared.samples.spreadsheet_imports.dialog.select_sample_description_column"),
+             from: I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column")
 
-      assert_no_selector 'ul#available-list li'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata2'
-      assert_selector 'ul#selected-list li', exact_text: 'description'
-      assert_selector 'ul#selected-list li', count: 3
+      assert_no_selector "ul#available-list li"
+      assert_selector "ul#selected-list li", exact_text: "metadata1"
+      assert_selector "ul#selected-list li", exact_text: "metadata2"
+      assert_selector "ul#selected-list li", exact_text: "description"
+      assert_selector "ul#selected-list li", count: 3
 
       # move all metadata to available list
-      find('li', exact_text: 'metadata1').click
-      find('li', exact_text: 'metadata2').click
-      find('li', exact_text: 'description').click
+      find("li", exact_text: "metadata1").click
+      find("li", exact_text: "metadata2").click
+      find("li", exact_text: "description").click
 
-      click_button I18n.t('common.actions.remove')
+      click_button I18n.t("common.actions.remove")
 
-      assert_no_selector 'ul#selected-list li'
-      assert_selector 'ul#available-list li', exact_text: 'metadata1'
-      assert_selector 'ul#available-list li', exact_text: 'metadata2'
-      assert_selector 'ul#available-list li', exact_text: 'description'
-      assert_selector 'ul#available-list li', count: 3
+      assert_no_selector "ul#selected-list li"
+      assert_selector "ul#available-list li", exact_text: "metadata1"
+      assert_selector "ul#available-list li", exact_text: "metadata2"
+      assert_selector "ul#available-list li", exact_text: "description"
+      assert_selector "ul#available-list li", count: 3
 
       # re-select description which removes it from metadata listing
-      select 'description',
-             from: I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column')
+      select "description",
+             from: I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column")
 
-      assert_no_selector 'ul#selected-list li'
-      assert_selector 'ul#available-list li', exact_text: 'metadata1'
-      assert_selector 'ul#available-list li', exact_text: 'metadata2'
-      assert_no_selector 'ul#available-list li', exact_text: 'description'
-      assert_selector 'ul#available-list li', count: 2
+      assert_no_selector "ul#selected-list li"
+      assert_selector "ul#available-list li", exact_text: "metadata1"
+      assert_selector "ul#available-list li", exact_text: "metadata2"
+      assert_no_selector "ul#available-list li", exact_text: "description"
+      assert_selector "ul#available-list li", count: 2
       # unselect description and have to re-added to selected listing
-      select I18n.t('shared.samples.spreadsheet_imports.dialog.select_sample_description_column'),
-             from: I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column')
+      select I18n.t("shared.samples.spreadsheet_imports.dialog.select_sample_description_column"),
+             from: I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column")
 
-      assert_selector 'ul#selected-list li', exact_text: 'description'
-      assert_selector 'ul#selected-list li', count: 1
-      assert_selector 'ul#available-list li', exact_text: 'metadata1'
-      assert_selector 'ul#available-list li', exact_text: 'metadata2'
-      assert_selector 'ul#available-list li', count: 2
+      assert_selector "ul#selected-list li", exact_text: "description"
+      assert_selector "ul#selected-list li", count: 1
+      assert_selector "ul#available-list li", exact_text: "metadata1"
+      assert_selector "ul#available-list li", exact_text: "metadata2"
+      assert_selector "ul#available-list li", count: 2
       ### ACTIONS AND VERIFY END ###
     end
 
-    test 'batch sample import metadata fields listing does not render if no metadata fields' do
+    test "batch sample import metadata fields listing does not render if no metadata fields" do
       ### SETUP START ###
       visit group_samples_url(@group)
 
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 20
+      assert_selector "table tbody tr", count: 20
       ### SETUP END ###
 
       ### ACTIONS AND VERIFY START ###
       # start import
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_samples')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_samples")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
       # metadata sortable lists hidden
-      assert_no_selector 'ul#available-list'
-      assert_no_selector 'ul#selected-list'
-      attach_file('spreadsheet_import[file]',
-                  Rails.root.join('test/fixtures/files/batch_sample_import/group/valid.csv'))
+      assert_no_selector "ul#available-list"
+      assert_no_selector "ul#selected-list"
+      attach_file("spreadsheet_import[file]",
+                  Rails.root.join("test/fixtures/files/batch_sample_import/group/valid.csv"))
       # metadata sortable lists still hidden
-      assert_no_selector 'ul#available-list'
-      assert_no_selector 'ul#selected-list'
+      assert_no_selector "ul#available-list"
+      assert_no_selector "ul#selected-list"
 
-      select I18n.t('shared.samples.spreadsheet_imports.dialog.select_sample_description_column'),
-             from: I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column')
+      select I18n.t("shared.samples.spreadsheet_imports.dialog.select_sample_description_column"),
+             from: I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column")
 
       # metadata sortable lists renders now that description header is available
-      assert_selector 'ul#available-list'
-      assert_selector 'ul#selected-list'
+      assert_selector "ul#available-list"
+      assert_selector "ul#selected-list"
 
-      assert_selector 'ul#selected-list li', exact_text: 'description'
-      assert_selector 'ul#selected-list li', count: 1
+      assert_selector "ul#selected-list li", exact_text: "description"
+      assert_selector "ul#selected-list li", count: 1
 
-      select 'description',
-             from: I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column')
+      select "description",
+             from: I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column")
 
-      assert_no_selector 'ul#available-list'
-      assert_no_selector 'ul#selected-list'
+      assert_no_selector "ul#available-list"
+      assert_no_selector "ul#selected-list"
       ### ACTIONS AND VERIFY END ###
     end
 
-    test 'batch sample import with partial metadata fields' do
+    test "batch sample import with partial metadata fields" do
       ### SETUP START ###
       visit group_samples_url(@group)
 
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 26, locale: @user.locale)))
-      assert_selector 'table tbody tr', count: 20
+      assert_selector "table tbody tr", count: 20
       ### SETUP END ###
 
       ### ACTIONS START ###
       # start import
-      click_button I18n.t('shared.samples.actions_dropdown.label')
-      click_button I18n.t('shared.samples.actions_dropdown.import_samples')
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
-      assert_no_selector 'ul#available-list'
-      assert_no_selector 'ul#selected-list'
-      attach_file('spreadsheet_import[file]',
-                  Rails.root.join('test/fixtures/files/batch_sample_import/group/with_metadata_valid.csv'))
-      assert_selector 'ul#available-list'
-      assert_selector 'ul#selected-list'
+      click_button I18n.t("shared.samples.actions_dropdown.label")
+      click_button I18n.t("shared.samples.actions_dropdown.import_samples")
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
+      assert_no_selector "ul#available-list"
+      assert_no_selector "ul#selected-list"
+      attach_file("spreadsheet_import[file]",
+                  Rails.root.join("test/fixtures/files/batch_sample_import/group/with_metadata_valid.csv"))
+      assert_selector "ul#available-list"
+      assert_selector "ul#selected-list"
 
-      assert_no_selector 'ul#available-list li'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata1'
-      assert_selector 'ul#selected-list li', exact_text: 'metadata2'
-      assert_selector 'ul#selected-list li', count: 2
+      assert_no_selector "ul#available-list li"
+      assert_selector "ul#selected-list li", exact_text: "metadata1"
+      assert_selector "ul#selected-list li", exact_text: "metadata2"
+      assert_selector "ul#selected-list li", count: 2
       # make metadata selections so one metadata field is in available and one is in selected
-      find('li', exact_text: 'metadata1').click
-      find('li', exact_text: 'metadata2').click
+      find("li", exact_text: "metadata1").click
+      find("li", exact_text: "metadata2").click
 
-      click_button I18n.t('common.actions.remove')
+      click_button I18n.t("common.actions.remove")
 
-      assert_no_selector 'ul#selected-list li'
-      assert_selector 'ul#available-list li', exact_text: 'metadata1'
-      assert_selector 'ul#available-list li', exact_text: 'metadata2'
-      assert_selector 'ul#available-list li', count: 2
+      assert_no_selector "ul#selected-list li"
+      assert_selector "ul#available-list li", exact_text: "metadata1"
+      assert_selector "ul#available-list li", exact_text: "metadata2"
+      assert_selector "ul#available-list li", count: 2
 
-      select 'metadata1',
-             from: I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column')
+      select "metadata1",
+             from: I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column")
 
-      select 'description',
-             from: I18n.t('shared.samples.spreadsheet_imports.dialog.sample_description_column')
+      select "description",
+             from: I18n.t("shared.samples.spreadsheet_imports.dialog.sample_description_column")
 
-      assert_selector 'ul#selected-list li', exact_text: 'metadata1'
-      assert_selector 'ul#selected-list li', count: 1
-      assert_selector 'ul#available-list li', exact_text: 'metadata2'
-      assert_selector 'ul#available-list li', count: 1
-      click_on I18n.t('shared.samples.spreadsheet_imports.dialog.submit_button')
+      assert_selector "ul#selected-list li", exact_text: "metadata1"
+      assert_selector "ul#selected-list li", count: 1
+      assert_selector "ul#available-list li", exact_text: "metadata2"
+      assert_selector "ul#available-list li", count: 1
+      click_on I18n.t("shared.samples.spreadsheet_imports.dialog.submit_button")
       ### ACTIONS END ###
 
       ### VERIFY START ###
-      assert_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
-      assert_text I18n.t('shared.progress_bar.in_progress')
-      perform_enqueued_jobs only: [::Samples::BatchSampleImportJob]
+      assert_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
+      assert_text I18n.t("shared.progress_bar.in_progress")
+      perform_enqueued_jobs only: [ ::Samples::BatchSampleImportJob ]
       assert_performed_jobs 1
 
       # success msg
-      assert_text I18n.t('shared.samples.spreadsheet_imports.success.description')
+      assert_text I18n.t("shared.samples.spreadsheet_imports.success.description")
 
-      click_on I18n.t('shared.samples.spreadsheet_imports.success.ok_button')
+      click_on I18n.t("shared.samples.spreadsheet_imports.success.ok_button")
 
-      assert_no_selector 'h1.dialog--title', text: I18n.t('shared.samples.spreadsheet_imports.dialog.title')
+      assert_no_selector "h1.dialog--title", text: I18n.t("shared.samples.spreadsheet_imports.dialog.title")
 
       # refresh to see new samples
       visit group_samples_url(@group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 28, locale: @user.locale)))
-      assert_selector 'table thead tr th', count: 6
+      assert_selector "table thead tr th", count: 6
 
-      click_button I18n.t('shared.samples.metadata_templates.label')
-      click_button I18n.t('shared.samples.metadata_templates.fields.all')
+      click_button I18n.t("shared.samples.metadata_templates.label")
+      click_button I18n.t("shared.samples.metadata_templates.fields.all")
 
       if has_selector?('div[data-test-selector="spinner"]', wait: 0.25.seconds)
         assert_no_selector 'div[data-test-selector="spinner"]'
       end
 
       # only metadata1 imported and not metadata2
-      assert_selector 'table thead tr th', count: 11
-      assert_selector 'table thead tr th:nth-child(8)', text: 'METADATA1'
-      assert_no_selector 'tr', exact_text: 'METADATA2'
+      assert_selector "table thead tr th", count: 11
+      assert_selector "table thead tr th:nth-child(8)", text: "METADATA1"
+      assert_no_selector "tr", exact_text: "METADATA2"
 
-      assert_selector 'table tbody tr:first-child td:nth-child(2)', text: 'my new sample 2'
-      assert_selector 'table tbody tr:first-child td:nth-child(8)', text: 'c'
+      assert_selector "table tbody tr:first-child td:nth-child(2)", text: "my new sample 2"
+      assert_selector "table tbody tr:first-child td:nth-child(8)", text: "c"
 
-      assert_selector 'table tbody tr:nth-child(2) td:nth-child(2)', text: 'my new sample 1'
-      assert_selector 'table tbody tr:nth-child(2) td:nth-child(8)', text: 'a'
+      assert_selector "table tbody tr:nth-child(2) td:nth-child(2)", text: "my new sample 1"
+      assert_selector "table tbody tr:nth-child(2) td:nth-child(8)", text: "a"
     end
 
-    test 'group without projects should not render sample actions dropdown' do
+    test "group without projects should not render sample actions dropdown" do
       group = groups(:group_seven)
       ### SETUP START ###
       visit group_samples_url(group)
 
-      assert_no_selector 'table'
-      assert_selector 'div.empty_state_message'
-      assert_text I18n.t('groups.samples.table.no_associated_samples')
-      assert_text I18n.t('groups.samples.table.no_samples')
+      assert_no_selector "table"
+      assert_selector "div.empty_state_message"
+      assert_text I18n.t("groups.samples.table.no_associated_samples")
+      assert_text I18n.t("groups.samples.table.no_samples")
 
-      assert_no_selector 'button', text: I18n.t(:'shared.samples.actions_dropdown.label')
+      assert_no_selector "button", text: I18n.t(:'shared.samples.actions_dropdown.label')
     end
   end
 end

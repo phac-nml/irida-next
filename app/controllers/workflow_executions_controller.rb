@@ -15,9 +15,9 @@ class WorkflowExecutionsController < ApplicationController
       redirect_to workflow_executions_path
     else
       render turbo_stream: turbo_stream.update(
-        'samples_dialog',
-        partial: 'error_dialog',
-        locals: { message: t('.error_message'),
+        "samples_dialog",
+        partial: "error_dialog",
+        locals: { message: t(".error_message"),
                   errors: @workflow_execution.errors.full_messages, open: true }
       ), status: :unprocessable_content
     end
@@ -67,17 +67,17 @@ class WorkflowExecutionsController < ApplicationController
 
   def context_crumbs
     @context_crumbs =
-      [{
-        name: I18n.t('shared.workflow_executions.index.title'),
+      [ {
+        name: I18n.t("shared.workflow_executions.index.title"),
         path: workflow_executions_path
-      }]
-    return unless action_name == 'show' && !@workflow_execution.nil?
+      } ]
+    return unless action_name == "show" && !@workflow_execution.nil?
 
     @context_crumbs +=
-      [{
+      [ {
         name: @workflow_execution.name.presence || @workflow_execution.id,
         path: workflow_execution_path(@workflow_execution)
-      }]
+      } ]
   end
 
   def redirect_path
@@ -108,20 +108,20 @@ class WorkflowExecutionsController < ApplicationController
   end
 
   def destroy_multiple_paths
-    @list_path = list_workflow_executions_path(list_class: 'workflow_execution')
+    @list_path = list_workflow_executions_path(list_class: "workflow_execution")
     @destroy_path = destroy_multiple_workflow_executions_path
   end
 
   def cancel_multiple_paths
-    @list_path = list_workflow_executions_path(list_class: 'workflow_execution')
+    @list_path = list_workflow_executions_path(list_class: "workflow_execution")
     @cancel_path = cancel_multiple_workflow_executions_path
   end
 
   def page_title
     case action_name
-    when 'index'
+    when "index"
       @title = t(:'general.default_sidebar.workflows').to_s
-    when 'show'
+    when "show"
       @title = @workflow_execution.name.presence || @workflow_execution.id
     end
   end

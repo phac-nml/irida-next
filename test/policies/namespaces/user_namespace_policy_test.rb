@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Namespaces
   class UserNamespacePolicyTest < ActiveSupport::TestCase
@@ -10,11 +10,11 @@ module Namespaces
       @policy = Namespaces::UserNamespacePolicy.new(@project.namespace, user: @user)
     end
 
-    test '#create?' do
+    test "#create?" do
       assert @policy.apply(:create?)
     end
 
-    test '#transfer_into_namespace?' do
+    test "#transfer_into_namespace?" do
       assert @policy.apply(:transfer_into_namespace?)
     end
   end

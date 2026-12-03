@@ -8,7 +8,7 @@ module Integrations
       class Client < Integrations::Ga4ghWesApi::V1::ApiRequester
         def service_info
           get(
-            endpoint: 'service-info'
+            endpoint: "service-info"
           )
         end
 
@@ -18,7 +18,7 @@ module Integrations
         # @param page_token [String] Optional
         def list_runs(**params)
           get(
-            endpoint: 'runs',
+            endpoint: "runs",
             params:
           )
         end
@@ -36,16 +36,16 @@ module Integrations
         # @param workflow_attachment [Array of strings <binary>] Not implimented in V1
         def run_workflow(**params)
           # spec requires empty parameters be defined as empty strings
-          base_params = { workflow_params: '',
-                          workflow_type: '',
-                          workflow_type_version: '',
-                          tags: '',
-                          workflow_engine: '',
-                          workflow_engine_version: '',
-                          workflow_engine_parameters: '',
-                          workflow_url: '' }
+          base_params = { workflow_params: "",
+                          workflow_type: "",
+                          workflow_type_version: "",
+                          tags: "",
+                          workflow_engine: "",
+                          workflow_engine_version: "",
+                          workflow_engine_parameters: "",
+                          workflow_url: "" }
           post(
-            endpoint: 'runs',
+            endpoint: "runs",
             data: base_params.merge(params)
           )
         end
@@ -99,11 +99,11 @@ module Integrations
         # Runs a md5 hash check. The method is used for testing connection with server api
         def run_test_nextflow_md5_job
           run_workflow(
-            workflow_type: 'NFL',
-            workflow_type_version: 'DSL2',
-            workflow_engine: 'nextflow',
-            workflow_engine_version: '24.10.3',
-            workflow_url: 'https://github.com/jb-adams/md5-nf',
+            workflow_type: "NFL",
+            workflow_type_version: "DSL2",
+            workflow_engine: "nextflow",
+            workflow_engine_version: "24.10.3",
+            workflow_url: "https://github.com/jb-adams/md5-nf",
             workflow_params: { file_int: 3 }.to_json
           )
         end

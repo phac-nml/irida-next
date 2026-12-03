@@ -71,7 +71,7 @@ module WorkflowExecutions
       missing_params.each do |name|
         @workflow_execution.errors.add(
           :base,
-          I18n.t('workflow_executions.create.required_workflow_param_blank', property: name)
+          I18n.t("workflow_executions.create.required_workflow_param_blank", property: name)
         )
       end
     end
@@ -126,7 +126,7 @@ module WorkflowExecutions
     # the only ones a legitimate graphql submission should be able to set). The samplesheet `input`
     # param is excluded as it's generated during preparation and never rendered as a form field.
     def renderable_workflow_param_names
-      workflow.workflow_params.values.flat_map { |definition| definition[:properties].keys } - [:input]
+      workflow.workflow_params.values.flat_map { |definition| definition[:properties].keys } - [ :input ]
     end
 
     def coerce_workflow_params!(sanitized_params, properties)
@@ -161,11 +161,11 @@ module WorkflowExecutions
 
     def sanitize_workflow_param(property, value)
       case property[:type]
-      when 'integer'
+      when "integer"
         value.to_i
-      when 'number'
+      when "number"
         value.to_f
-      when 'boolean'
+      when "boolean"
         ActiveModel::Type::Boolean.new.cast(value)
       else
         value
@@ -177,13 +177,13 @@ module WorkflowExecutions
       max_samples = workflow_execution.workflow.maximum_samples
       if @samples_count < min_samples
         workflow_execution.errors.add(:base,
-                                      I18n.t('shared.workflow_executions.sample_limits.min_samples_required',
+                                      I18n.t("shared.workflow_executions.sample_limits.min_samples_required",
                                              min_samples: min_samples))
       end
       return unless max_samples.positive? && (@samples_count > max_samples)
 
       workflow_execution.errors.add(:base,
-                                    I18n.t('shared.workflow_executions.sample_limits.max_samples_exceeded',
+                                    I18n.t("shared.workflow_executions.sample_limits.max_samples_exceeded",
                                            max_samples: max_samples))
     end
 
@@ -201,14 +201,14 @@ module WorkflowExecutions
 
       @workflow_execution.errors.add(
         :base,
-        I18n.t('workflow_executions.create.unauthorized_samples', sample_ids: unauthorized_sample_ids.join(', '))
+        I18n.t("workflow_executions.create.unauthorized_samples", sample_ids: unauthorized_sample_ids.join(", "))
       )
     end
 
     def create_activities
       return unless @workflow_execution.submitter.automation_bot?
 
-      @workflow_execution.namespace.create_activity key: 'workflow_execution.automated_workflow.launch',
+      @workflow_execution.namespace.create_activity key: "workflow_execution.automated_workflow.launch",
                                                     owner: current_user,
                                                     parameters:
                                                     {
@@ -222,7 +222,7 @@ module WorkflowExecutions
     end
 
     def autoset_samplesheet_params
-      has_sample_name_param = @samplesheet_properties.properties.key?('sample_name')
+      has_sample_name_param = @samplesheet_properties.properties.key?("sample_name")
       @samplesheet_params = samples_workflow_execution_attributes.each_slice(1000).flat_map do |batch|
         build_samplesheet_batch(batch, has_sample_name_param)
       end
@@ -247,7 +247,7 @@ module WorkflowExecutions
 
     def validate_samplesheet_params
       file_cell_properties = @samplesheet_properties.properties.select do |_property, entry|
-        Irida::Nextflow::Samplesheet::Properties::FILE_CELL_TYPES.include?(entry['cell_type'])
+        Irida::Nextflow::Samplesheet::Properties::FILE_CELL_TYPES.include?(entry["cell_type"])
       end
 
       @samplesheet_params.each_slice(1000) do |batch|
@@ -285,13 +285,13 @@ module WorkflowExecutions
       return unless valid_sample_attachment_or_add_error?(attachment, sample_id, property, sample_puid)
       return if valid_file_format?(attachment, entry)
 
-      add_file_cell_error('attachment_format_error', property:, sample_puid:, file_format: entry['pattern'])
+      add_file_cell_error("attachment_format_error", property:, sample_puid:, file_format: entry["pattern"])
     end
 
     def missing_optional_value?(value, entry, property, sample_puid)
       return false if value.present?
 
-      add_file_cell_error('blank_error', property:, sample_puid:) if entry['required']
+      add_file_cell_error("blank_error", property:, sample_puid:) if entry["required"]
       true
     end
 
@@ -299,29 +299,29 @@ module WorkflowExecutions
       gid = GlobalID.parse(value)
       return gid if gid
 
-      add_file_cell_error('attachment_gid_error', property:, sample_puid:)
+      add_file_cell_error("attachment_gid_error", property:, sample_puid:)
       nil
     end
 
     def valid_sample_attachment_or_add_error?(attachment, sample_id, property, sample_puid)
       return true if valid_sample_attachment?(attachment, sample_id)
 
-      add_file_cell_error('sample_attachment_error', property:, sample_puid:)
+      add_file_cell_error("sample_attachment_error", property:, sample_puid:)
       false
     end
 
     def valid_sample_attachment?(attachment, sample_id)
-      attachment.present? && attachment.attachable_id == sample_id && attachment.attachable_type == 'Sample'
+      attachment.present? && attachment.attachable_id == sample_id && attachment.attachable_type == "Sample"
     end
 
     def valid_file_format?(attachment, entry)
-      case entry['cell_type']
-      when 'fastq_cell'
+      case entry["cell_type"]
+      when "fastq_cell"
         attachment.fastq?
-      when 'file_cell'
-        return true unless entry['pattern']
+      when "file_cell"
+        return true unless entry["pattern"]
 
-        attachment.filename.to_s.match?(entry['pattern'])
+        attachment.filename.to_s.match?(entry["pattern"])
       else
         true
       end

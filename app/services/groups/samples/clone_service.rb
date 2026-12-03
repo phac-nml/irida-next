@@ -12,7 +12,7 @@ module Groups
       def clone_samples(sample_ids, broadcast_target)
         @cloned_samples_data = { project_data: {}, group_data: [] }
         cloned_sample_ids = {}
-        filtered_samples = filter_sample_ids(sample_ids, 'clone')
+        filtered_samples = filter_sample_ids(sample_ids, "clone")
         total_sample_count = filtered_samples.count
         filtered_samples.each.with_index(1) do |sample, index|
           cloned_sample = clone_sample(sample)
@@ -35,9 +35,9 @@ module Groups
                                                                      sample_puid: sample.puid,
                                                                      clone_puid: cloned_puid }
         else
-          @cloned_samples_data[:project_data][old_project_puid] = [{ sample_name: sample.name,
+          @cloned_samples_data[:project_data][old_project_puid] = [ { sample_name: sample.name,
                                                                      sample_puid: sample.puid,
-                                                                     clone_puid: cloned_puid }]
+                                                                     clone_puid: cloned_puid } ]
         end
         @cloned_samples_data[:group_data] << { sample_name: sample.name, sample_puid: sample.puid,
                                                clone_puid: cloned_puid, source_project_name: sample.project.name,
@@ -64,16 +64,16 @@ module Groups
         ext_details = ExtendedDetail.create!(details: { cloned_samples_count:,
                                                         cloned_samples_data: @cloned_samples_data[:group_data] })
 
-        activity = @namespace.create_activity key: 'group.samples.clone',
+        activity = @namespace.create_activity key: "group.samples.clone",
                                               owner: current_user,
                                               parameters:
                                           {
                                             cloned_samples_count:,
-                                            action: 'group_sample_clone'
+                                            action: "group_sample_clone"
                                           }
 
         activity.create_activity_extended_detail(extended_detail_id: ext_details.id,
-                                                 activity_type: 'group_sample_clone')
+                                                 activity_type: "group_sample_clone")
       end
     end
   end

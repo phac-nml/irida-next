@@ -8,8 +8,8 @@ module Projects
 
       def new
         authorize! @project, to: :update_sample?
-        render turbo_stream: turbo_stream.update('sample_modal',
-                                                 partial: 'new_metadata_modal',
+        render turbo_stream: turbo_stream.update("sample_modal",
+                                                 partial: "new_metadata_modal",
                                                  locals: {
                                                    open: true,
                                                    sample: @sample
@@ -18,8 +18,8 @@ module Projects
 
       def edit
         authorize! @project, to: :update_sample?
-        render turbo_stream: turbo_stream.update('sample_modal',
-                                                 partial: 'update_metadata_modal',
+        render turbo_stream: turbo_stream.update("sample_modal",
+                                                 partial: "update_metadata_modal",
                                                  locals: {
                                                    open: true,
                                                    sample: @sample,
@@ -35,14 +35,14 @@ module Projects
         respond_to do |format|
           if metadata[:deleted].any?
             format.turbo_stream do
-              render status: :ok, locals: { type: 'success',
-                                            message: t('.success',
+              render status: :ok, locals: { type: "success",
+                                            message: t(".success",
                                                        deleted_key: metadata[:deleted][0]) }
             end
           else
             format.turbo_stream do
               render status: :unprocessable_content,
-                     locals: { type: 'error', message: t('.error') }
+                     locals: { type: "error", message: t(".error") }
             end
           end
         end
@@ -55,7 +55,7 @@ module Projects
       end
 
       def deletion_params
-        params.expect(sample: [{ metadata: {} }])
+        params.expect(sample: [ { metadata: {} } ])
       end
     end
   end

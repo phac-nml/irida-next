@@ -21,11 +21,11 @@ module Samples
 
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'import_spreadsheet_dialog_content',
-          partial: 'shared/samples/spreadsheet_imports/errors',
+          target: "import_spreadsheet_dialog_content",
+          partial: "shared/samples/spreadsheet_imports/errors",
           locals: {
             type: :alert,
-            message: I18n.t('shared.samples.spreadsheet_imports.errors.description'),
+            message: I18n.t("shared.samples.spreadsheet_imports.errors.description"),
             errors: errors
           }
         )
@@ -34,8 +34,8 @@ module Samples
 
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'import_spreadsheet_dialog_content',
-          partial: 'shared/samples/spreadsheet_imports/errors',
+          target: "import_spreadsheet_dialog_content",
+          partial: "shared/samples/spreadsheet_imports/errors",
           locals: {
             type: :alert,
             errors: errors
@@ -59,8 +59,8 @@ module Samples
 
       Turbo::StreamsChannel.broadcast_replace_to(
         broadcast_target,
-        target: 'import_spreadsheet_dialog_content',
-        partial: 'shared/samples/spreadsheet_imports/success',
+        target: "import_spreadsheet_dialog_content",
+        partial: "shared/samples/spreadsheet_imports/success",
         locals: { problems: }
       )
     end

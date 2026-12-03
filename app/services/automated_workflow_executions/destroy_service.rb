@@ -17,11 +17,11 @@ module AutomatedWorkflowExecutions
 
       return unless @automated_workflow_execution.destroyed?
 
-      @automated_workflow_execution.namespace.create_activity key: 'namespaces_project_namespace.automated_pipeline.destroy', # rubocop:disable Layout/LineLength
+      @automated_workflow_execution.namespace.create_activity key: "namespaces_project_namespace.automated_pipeline.destroy", # rubocop:disable Layout/LineLength
                                                               owner: current_user,
                                                               parameters: {
                                                                 automated_pipeline_id: @automated_workflow_execution.id,
-                                                                action: 'automated_pipeline_destroy'
+                                                                action: "automated_pipeline_destroy"
                                                               }
     end
   end

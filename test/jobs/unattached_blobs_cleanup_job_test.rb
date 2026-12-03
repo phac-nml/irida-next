@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class UnattachedBlobsCleanupJobTest < ActiveJob::TestCase
   def setup
@@ -10,11 +10,11 @@ class UnattachedBlobsCleanupJobTest < ActiveJob::TestCase
 
   def make_unattached_blob
     ActiveStorage::Blob.create_before_direct_upload!(
-      filename: 'missing.file', byte_size: 404, checksum: 'Y33CgI35hFoI6p+WBXYl+A=='
+      filename: "missing.file", byte_size: 404, checksum: "Y33CgI35hFoI6p+WBXYl+A=="
     )
   end
 
-  test 'valid blobs are unattached pretest' do
+  test "valid blobs are unattached pretest" do
     blob1 = make_unattached_blob
     blob2 = make_unattached_blob
     blob3 = make_unattached_blob
@@ -25,7 +25,7 @@ class UnattachedBlobsCleanupJobTest < ActiveJob::TestCase
     assert_equal 3, ActiveStorage::Blob.unattached.where(created_at: ..(Date.yesterday.midnight - 1)).count
   end
 
-  test 'deletion after default 1 day' do
+  test "deletion after default 1 day" do
     blob1 = make_unattached_blob
 
     # go forward 2 days
@@ -50,7 +50,7 @@ class UnattachedBlobsCleanupJobTest < ActiveJob::TestCase
     assert(id_list.include?(blob3.id))
   end
 
-  test 'deletion after specified 14 days' do
+  test "deletion after specified 14 days" do
     blob1 = make_unattached_blob
 
     # go forward 2 days
@@ -75,7 +75,7 @@ class UnattachedBlobsCleanupJobTest < ActiveJob::TestCase
     assert(id_list.include?(blob3.id))
   end
 
-  test 'deletion multiple' do
+  test "deletion multiple" do
     blob1 = make_unattached_blob
 
     # go forward 2 days
@@ -100,27 +100,27 @@ class UnattachedBlobsCleanupJobTest < ActiveJob::TestCase
     assert(id_list.include?(blob3.id))
   end
 
-  test 'invalid argument string' do
+  test "invalid argument string" do
     assert_raise(Exception) do
-      UnattachedBlobsCleanupJob.perform_now(days_old: 'this is not a number')
+      UnattachedBlobsCleanupJob.perform_now(days_old: "this is not a number")
     end
   end
 
-  test 'invalid argument negative' do
+  test "invalid argument negative" do
     assert_raise(Exception) do
       UnattachedBlobsCleanupJob.perform_now(days_old: -1)
     end
   end
 
-  test 'invalid argument zero' do
+  test "invalid argument zero" do
     assert_raise(Exception) do
       UnattachedBlobsCleanupJob.perform_now(days_old: 0)
     end
   end
 
-  test 'invalid argument int as string' do
+  test "invalid argument int as string" do
     assert_raise(Exception) do
-      UnattachedBlobsCleanupJob.perform_now(days_old: '1')
+      UnattachedBlobsCleanupJob.perform_now(days_old: "1")
     end
   end
 end

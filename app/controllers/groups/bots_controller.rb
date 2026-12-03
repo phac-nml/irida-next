@@ -19,11 +19,11 @@ module Groups
     def context_crumbs
       super
       case action_name
-      when 'index'
-        @context_crumbs += [{
-          name: t('groups.bots.index.title'),
+      when "index"
+        @context_crumbs += [ {
+          name: t("groups.bots.index.title"),
           path: group_bots_path
-        }]
+        } ]
       end
     end
 
@@ -40,7 +40,7 @@ module Groups
     end
 
     def page_title
-      @title = [t(:'groups.sidebar.bot_accounts'), group_title].join(' · ')
+      @title = [ t(:'groups.sidebar.bot_accounts'), group_title ].join(" · ")
     end
   end
 end

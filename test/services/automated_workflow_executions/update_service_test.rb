@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AutomatedWorkflowExecutions
   class UpdateServiceTest < ActiveSupport::TestCase
@@ -9,15 +9,15 @@ module AutomatedWorkflowExecutions
       @automated_workflow_execution = automated_workflow_executions(:valid_automated_workflow_execution)
     end
 
-    test 'update automated workflow execution with valid params' do
-      valid_params = { workflow_params: { assembler: 'experimental' } }
+    test "update automated workflow execution with valid params" do
+      valid_params = { workflow_params: { assembler: "experimental" } }
 
-      assert_changes -> { @automated_workflow_execution.workflow_params['assembler'] }, to: 'experimental' do
+      assert_changes -> { @automated_workflow_execution.workflow_params["assembler"] }, to: "experimental" do
         AutomatedWorkflowExecutions::UpdateService.new(@automated_workflow_execution, @user, valid_params).execute
       end
     end
 
-    test 'update automated workflow execution with invalid params' do
+    test "update automated workflow execution with invalid params" do
       invalid_params = { metadata: {} }
 
       assert_no_changes -> { @automated_workflow_execution } do
@@ -25,11 +25,11 @@ module AutomatedWorkflowExecutions
       end
 
       assert_includes @automated_workflow_execution.errors[:metadata],
-                      'object at root is missing required properties: pipeline_id, workflow_version'
+                      "object at root is missing required properties: pipeline_id, workflow_version"
     end
 
-    test 'update automated workflow execution with incorrect permissions' do
-      valid_params = { workflow_params: { assembler: 'experimental' } }
+    test "update automated workflow execution with incorrect permissions" do
+      valid_params = { workflow_params: { assembler: "experimental" } }
 
       exception = assert_raises(ActionPolicy::Unauthorized) do
         AutomatedWorkflowExecutions::UpdateService.new(@automated_workflow_execution, users(:michelle_doe),

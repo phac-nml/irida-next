@@ -18,7 +18,7 @@ module LastUsedIpConcern
     return if ip_address.private?
 
     if last_used_ip_addresses.empty?
-      personal_access_token.update(last_used_ips: [ip_address])
+      personal_access_token.update(last_used_ips: [ ip_address ])
     else
       unless last_used_ip_addresses.include?(ip_address)
         last_used_ip_addresses.shift if last_used_ip_addresses.length >= last_used_ips_limit

@@ -26,7 +26,7 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
   def show
     authorize! @data_export, to: :read_export?
 
-    return if @data_export.manifest.empty? || @data_export.export_type == 'linelist'
+    return if @data_export.manifest.empty? || @data_export.export_type == "linelist"
 
     @manifest = JSON.parse(@data_export.manifest)
   end
@@ -45,20 +45,20 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
 
     if @data_export.errors.any?
       render status: :unprocessable_content,
-             locals: { type: 'alert', message: error_message(@data_export, exclude: [:basename]),
-                       export_type: data_export_params['export_type'],
+             locals: { type: "alert", message: error_message(@data_export, exclude: [ :basename ]),
+                       export_type: data_export_params["export_type"],
                        data_export: @data_export,
                        keep_dialog_open: keep_dialog_open?(@data_export) }
     else
-      flash[:success] = t('.success', name: @data_export.name || @data_export.id)
+      flash[:success] = t(".success", name: @data_export.name || @data_export.id)
       redirect_to data_export_path(@data_export), status: :see_other
     end
   end
 
   def redirect
-    if params['identifier'].include?('INXT_SAM')
+    if params["identifier"].include?("INXT_SAM")
       redirect_to_sample
-    elsif params['identifier'].include?('INXT_PRJ')
+    elsif params["identifier"].include?("INXT_PRJ")
       redirect_to_project
     else
       redirect_to_workflow_execution
@@ -71,10 +71,10 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
       format.turbo_stream do
         if @data_export.persisted?
           render status: :unprocessable_content,
-                 locals: { type: 'alert',
-                           message: t('.error', name: @data_export.name || @data_export.id) }
+                 locals: { type: "alert",
+                           message: t(".error", name: @data_export.name || @data_export.id) }
         else
-          flash[:success] = t('.success', name: @data_export.name || @data_export.id)
+          flash[:success] = t(".success", name: @data_export.name || @data_export.id)
           redirect_to data_exports_path
         end
       end
@@ -85,20 +85,20 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
 
   def export_dialog_render_method
     return :render_analysis_single_workflow_export_dialog if analysis_single_workflow_export_dialog?
-    return :render_linelist_export_dialog if params[:export_type] == 'linelist'
+    return :render_linelist_export_dialog if params[:export_type] == "linelist"
 
     :render_sample_or_analysis_export_dialog
   end
 
   def analysis_single_workflow_export_dialog?
-    params[:export_type] == 'analysis' && params[:single_workflow]
+    params[:export_type] == "analysis" && params[:single_workflow]
   end
 
   def render_analysis_single_workflow_export_dialog
     render(
       turbo_stream: turbo_stream.update(
-        'export_dialog',
-        partial: 'new_single_analysis_export_dialog',
+        "export_dialog",
+        partial: "new_single_analysis_export_dialog",
         locals: new_locals
       ),
       status: :ok
@@ -108,7 +108,7 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
   def render_linelist_export_dialog
     linelist_dialog = render_to_string(DataExports::LinelistExportDialogComponent.new(**new_locals))
     render(
-      turbo_stream: turbo_stream.update('samples_dialog', linelist_dialog),
+      turbo_stream: turbo_stream.update("samples_dialog", linelist_dialog),
       status: :ok
     )
   end
@@ -116,7 +116,7 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
   def render_sample_or_analysis_export_dialog
     render(
       turbo_stream: turbo_stream.update(
-        params[:export_type] == 'analysis' ? 'export_dialog' : 'samples_dialog',
+        params[:export_type] == "analysis" ? "export_dialog" : "samples_dialog",
         partial: "new_#{params[:export_type]}_export_dialog",
         locals: new_locals
       ),
@@ -125,13 +125,13 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
   end
 
   def set_default_sort
-    @q.sorts = 'created_at desc' if @q.sorts.empty?
+    @q.sorts = "created_at desc" if @q.sorts.empty?
   end
 
   def data_export_params
-    permitted_attributes = [:name, :export_type, :email_notification,
-                            { export_parameters: [:linelist_format, :namespace_id, :analysis_type,
-                                                  { ids: [], metadata_fields: [], attachment_formats: [] }] }]
+    permitted_attributes = [ :name, :export_type, :email_notification,
+                            { export_parameters: [ :linelist_format, :namespace_id, :analysis_type,
+                                                  { ids: [], metadata_fields: [], attachment_formats: [] } ] } ]
     permitted_attributes.insert(1, :basename) if Flipper.enabled?(:data_export_custom_basename, current_user)
 
     params.expect(data_export: permitted_attributes)
@@ -150,7 +150,7 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
   end
 
   def namespace
-    return unless params[:export_type] == 'linelist'
+    return unless params[:export_type] == "linelist"
 
     @namespace = Namespace.find(params.expect(:namespace_id))
   end
@@ -162,38 +162,38 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
   def set_tab_variables
     requested_tab = params[:tab]
 
-    @tab = if requested_tab == 'preview' && preview_tab_available?
-             'preview'
-           else
-             'summary'
-           end
+    @tab = if requested_tab == "preview" && preview_tab_available?
+             "preview"
+    else
+             "summary"
+    end
 
-    @tab_index = @tab == 'preview' ? 1 : 0
+    @tab_index = @tab == "preview" ? 1 : 0
   end
 
   def context_crumbs
     @context_crumbs =
-      [{
-        name: I18n.t('data_exports.index.title'),
+      [ {
+        name: I18n.t("data_exports.index.title"),
         path: data_exports_path
-      }]
-    return unless action_name == 'show'
+      } ]
+    return unless action_name == "show"
 
     @context_crumbs +=
-      [{
+      [ {
         name: @data_export.id,
         path: data_export_path(@data_export)
-      }]
+      } ]
   end
 
   def new_locals
     case params[:export_type]
-    when 'analysis'
+    when "analysis"
       analysis_locals
-    when 'sample'
+    when "sample"
       { open: true, namespace_id: params[:namespace_id], formats: Attachment::FORMAT_REGEX.keys.sort,
         data_export: @data_export, selected: false }
-    when 'linelist'
+    when "linelist"
       templates = metadata_templates_ancestral.map do |template|
         { id: template.id, name: template.name, fields: template.fields }
       end
@@ -206,8 +206,8 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
 
   def analysis_locals
     local = { open: true,
-              analysis_type: params['analysis_type'],
-              namespace_id: %w[group project].include?(params['analysis_type']) ? params[:namespace_id] : nil,
+              analysis_type: params["analysis_type"],
+              namespace_id: %w[group project].include?(params["analysis_type"]) ? params[:namespace_id] : nil,
               data_export: @data_export,
               selected: false }
     if params[:single_workflow]
@@ -218,24 +218,24 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
   end
 
   def redirect_to_sample
-    sample = Sample.find_by(puid: params['identifier'])
+    sample = Sample.find_by(puid: params["identifier"])
     project = Project.find(sample.project_id)
     namespace = project.namespace.parent
-    redirect_to namespace_project_sample_path(namespace, project, sample, tab: 'files')
+    redirect_to namespace_project_sample_path(namespace, project, sample, tab: "files")
   end
 
   def redirect_to_project
-    project = Namespace.find_by(puid: params['identifier']).project
+    project = Namespace.find_by(puid: params["identifier"]).project
     redirect_to namespace_project_path(project.parent, project)
   end
 
   def redirect_to_workflow_execution
-    workflow_execution = WorkflowExecution.find_by(id: params['identifier'])
+    workflow_execution = WorkflowExecution.find_by(id: params["identifier"])
     if workflow_execution.submitter == current_user
       redirect_to workflow_execution_path(workflow_execution)
     else
       namespace = workflow_execution.namespace
-      if namespace.type == 'Group'
+      if namespace.type == "Group"
         redirect_to group_workflow_execution_path(namespace, workflow_execution)
       else
         redirect_to namespace_project_workflow_execution_path(namespace.parent, namespace.project, workflow_execution)
@@ -245,17 +245,17 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
 
   def page_title
     @title = case action_name
-             when 'index'
+    when "index"
                t(:'general.default_sidebar.data_exports').to_s
-             when 'show'
+    when "show"
                "#{t('activerecord.models.data_export.one')}: #{@data_export.name.presence || @data_export.id}"
-             else
+    else
                t(:'general.default_sidebar.data_exports')
-             end
+    end
   end
 
   def preview_tab_available?
-    @data_export.manifest.present? && @data_export.status == 'ready' && @data_export.export_type != 'linelist'
+    @data_export.manifest.present? && @data_export.status == "ready" && @data_export.export_type != "linelist"
   end
 
   def max_data_export_size_exceeded?(data_export)

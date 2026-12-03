@@ -92,7 +92,7 @@ module Namespaces
         route_path = Route.arel_table[:path]
 
         Namespace.joins(:route)
-                 .where(route_path.matches_any([full_path, "#{full_path}/%"]))
+                 .where(route_path.matches_any([ full_path, "#{full_path}/%" ]))
                  .where(type: types)
       end
 

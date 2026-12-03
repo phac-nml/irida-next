@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require 'active_job/continuation/test_helper'
-require 'test_helper'
-require 'test_helpers/faraday_test_helpers'
-require 'webmock/minitest'
+require "active_job/continuation/test_helper"
+require "test_helper"
+require "test_helpers/faraday_test_helpers"
+require "webmock/minitest"
 
 module WorkflowExecutions
   class WorkflowExecutionStatusJobTest < ActiveJob::TestCase
@@ -18,7 +18,7 @@ module WorkflowExecutions
       @workflow_execution.create_logidze_snapshot!
       @stubs = faraday_test_adapter_stubs
 
-      test_schema_body = Rails.root.join('test/fixtures/files/nextflow/nextflow_schema.json').read
+      test_schema_body = Rails.root.join("test/fixtures/files/nextflow/nextflow_schema.json").read
 
       file_contents_at_impl = lambda do |_sha, _path|
         test_schema_body
@@ -38,17 +38,17 @@ module WorkflowExecutions
       Irida::PipelineRepository.singleton_class.send(:define_method, :mirror_repo, @original_mirror_repo_method)
     end
 
-    test 'successful job execution' do
+    test "successful job execution" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'COMPLETE'
+              state: "COMPLETE"
             }
           ]
         end
@@ -64,17 +64,17 @@ module WorkflowExecutions
       assert_no_enqueued_emails
     end
 
-    test 'job execution still queued after status check' do
+    test "job execution still queued after status check" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'QUEUED'
+              state: "QUEUED"
             }
           ]
         end
@@ -91,47 +91,47 @@ module WorkflowExecutions
       assert_no_enqueued_emails
     end
 
-    test 'job execution from queued to complete' do
+    test "job execution from queued to complete" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 4)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'QUEUED'
+              state: "QUEUED"
             }
           ]
         end
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'QUEUED'
+              state: "QUEUED"
             }
           ]
         end
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'RUNNING'
+              state: "RUNNING"
             }
           ]
         end
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'COMPLETE'
+              state: "COMPLETE"
             }
           ]
         end
@@ -148,7 +148,7 @@ module WorkflowExecutions
       assert_no_enqueued_emails
     end
 
-    test 'repeated connection errors' do
+    test "repeated connection errors" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 6)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
@@ -162,15 +162,15 @@ module WorkflowExecutions
         @stubs.get(endpoint) do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'COMPLETE'
+              state: "COMPLETE"
             }
           ]
         end
 
-        perform_enqueued_jobs(only: [WorkflowExecutionStatusJob]) do
+        perform_enqueued_jobs(only: [ WorkflowExecutionStatusJob ]) do
           WorkflowExecutionStatusJob.perform_later(@workflow_execution)
         end
       end
@@ -182,7 +182,7 @@ module WorkflowExecutions
       assert_no_enqueued_emails
     end
 
-    test 'repeated api exception errors' do
+    test "repeated api exception errors" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 3)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
@@ -194,10 +194,10 @@ module WorkflowExecutions
         @stubs.get(endpoint) do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'COMPLETE'
+              state: "COMPLETE"
             }
           ]
         end
@@ -215,10 +215,10 @@ module WorkflowExecutions
       assert @workflow_execution.http_error_code == 400
 
       assert_enqueued_emails 1
-      assert_enqueued_email_with PipelineMailer, :error_user_email, args: [@workflow_execution]
+      assert_enqueued_email_with PipelineMailer, :error_user_email, args: [ @workflow_execution ]
     end
 
-    test 'api exception error then a success' do
+    test "api exception error then a success" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 2)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
@@ -228,15 +228,15 @@ module WorkflowExecutions
         @stubs.get(endpoint) do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'COMPLETE'
+              state: "COMPLETE"
             }
           ]
         end
 
-        perform_enqueued_jobs(only: [WorkflowExecutionStatusJob]) do
+        perform_enqueued_jobs(only: [ WorkflowExecutionStatusJob ]) do
           WorkflowExecutionStatusJob.perform_later(@workflow_execution)
         end
       end
@@ -248,17 +248,17 @@ module WorkflowExecutions
       assert_no_enqueued_emails
     end
 
-    test 'system error job execution' do
+    test "system error job execution" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'SYSTEM_ERROR'
+              state: "SYSTEM_ERROR"
             }
           ]
         end
@@ -272,10 +272,10 @@ module WorkflowExecutions
       assert @workflow_execution.reload.error?
 
       assert_enqueued_emails 1
-      assert_enqueued_email_with PipelineMailer, :error_user_email, args: [@workflow_execution]
+      assert_enqueued_email_with PipelineMailer, :error_user_email, args: [ @workflow_execution ]
     end
 
-    test 'execution where namespace is removed before status is run' do
+    test "execution where namespace is removed before status is run" do
       workflow_execution = workflow_executions(:workflow_execution_missing_namespace)
       workflow_execution.create_logidze_snapshot!
 
@@ -290,7 +290,7 @@ module WorkflowExecutions
       assert_no_enqueued_emails
     end
 
-    test 'execution where run_id is missing' do
+    test "execution where run_id is missing" do
       workflow_execution = workflow_executions(:workflow_execution_missing_run_id)
       workflow_execution.create_logidze_snapshot!
 
@@ -303,7 +303,7 @@ module WorkflowExecutions
       assert workflow_execution.reload.error?
     end
 
-    test 'already canceling workflow should return early' do
+    test "already canceling workflow should return early" do
       workflow_execution = workflow_executions(:irida_next_example_canceling)
 
       WorkflowExecutionStatusJob.perform_later(workflow_execution)
@@ -314,7 +314,7 @@ module WorkflowExecutions
       assert_enqueued_jobs(0, except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'already canceled workflow should return early' do
+    test "already canceled workflow should return early" do
       workflow_execution = workflow_executions(:irida_next_example_canceled)
       workflow_execution.create_logidze_snapshot!
 
@@ -326,17 +326,17 @@ module WorkflowExecutions
       assert_enqueued_jobs(0, except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'successful job execution service returned canceled' do
+    test "successful job execution service returned canceled" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'CANCELED'
+              state: "CANCELED"
             }
           ]
         end
@@ -351,7 +351,7 @@ module WorkflowExecutions
       assert_no_enqueued_emails
     end
 
-    test 'min_run_time with running state should delay status check' do
+    test "min_run_time with running state should delay status check" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
       @workflow_execution.create_logidze_snapshot!
 
@@ -359,10 +359,10 @@ module WorkflowExecutions
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'RUNNING'
+              state: "RUNNING"
             }
           ]
         end
@@ -380,17 +380,17 @@ module WorkflowExecutions
       end
     end
 
-    test 'min_run_time with non-running state should proceed normally' do
+    test "min_run_time with non-running state should proceed normally" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'COMPLETE'
+              state: "COMPLETE"
             }
           ]
         end
@@ -413,11 +413,11 @@ module WorkflowExecutions
       assert @workflow_execution.reload.completing?
     end
 
-    test 'workflow execution exceeds maximum runtime should queue cancellation job' do
+    test "workflow execution exceeds maximum runtime should queue cancellation job" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
       # Set up pipeline schema to get max_runtime
       @pipeline_schema_file_dir = "#{ActiveStorage::Blob.service.root}/pipelines"
-      Irida::Pipelines.new(pipeline_config_file: 'test/config/pipelines/pipelines.json',
+      Irida::Pipelines.new(pipeline_config_file: "test/config/pipelines/pipelines.json",
                            pipeline_schema_file_dir: @pipeline_schema_file_dir)
 
       workflow_execution = workflow_executions(:irida_next_example_running)
@@ -427,10 +427,10 @@ module WorkflowExecutions
         @stubs.get("/runs/#{workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'RUNNING'
+              state: "RUNNING"
             }
           ]
         end
@@ -447,11 +447,11 @@ module WorkflowExecutions
       assert_enqueued_jobs(1, only: WorkflowExecutionCancelationJob)
     end
 
-    test 'workflow execution which hasn\'t exceeded maximum runtime should proceed normally' do
+    test "workflow execution which hasn't exceeded maximum runtime should proceed normally" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
       # Set up pipeline schema to get max_runtime
       @pipeline_schema_file_dir = "#{ActiveStorage::Blob.service.root}/pipelines"
-      Irida::Pipelines.new(pipeline_config_file: 'test/config/pipelines/pipelines.json',
+      Irida::Pipelines.new(pipeline_config_file: "test/config/pipelines/pipelines.json",
                            pipeline_schema_file_dir: @pipeline_schema_file_dir)
 
       workflow_execution = workflow_executions(:irida_next_example_running)
@@ -461,10 +461,10 @@ module WorkflowExecutions
         @stubs.get("/runs/#{workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'RUNNING'
+              state: "RUNNING"
             }
           ]
         end
@@ -479,17 +479,17 @@ module WorkflowExecutions
     end
 
     # Example test case using RSpec/TestUnit
-    test 'status job resumes from the correct step' do
+    test "status job resumes from the correct step" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.get("/runs/#{@workflow_execution.run_id}/status") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             {
               run_id: @workflow_execution.run_id,
-              state: 'COMPLETE'
+              state: "COMPLETE"
             }
           ]
         end

@@ -8,14 +8,14 @@ module Viral
 
       renders_many :actions
 
-      def initialize(title_id: nil, title: '', subtitle: nil, **system_arguments)
+      def initialize(title_id: nil, title: "", subtitle: nil, **system_arguments)
         @title = title
         @title_id = title_id
         @subtitle = subtitle
         @system_arguments = system_arguments
         @system_arguments[:classes] = class_names(
           @system_arguments[:classes],
-          'p-4'
+          "p-4"
         )
       end
 

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class WorkflowExecutionsDestroyJobTest < ActiveJob::TestCase
   def setup
@@ -9,13 +9,13 @@ class WorkflowExecutionsDestroyJobTest < ActiveJob::TestCase
     @workflow_execution3 = workflow_executions(:irida_next_example_canceled_DELETE)
   end
 
-  test 'valid workflow executions pretest' do
+  test "valid workflow executions pretest" do
     assert @workflow_execution1.valid?
     assert @workflow_execution2.valid?
     assert @workflow_execution3.valid?
   end
 
-  test 'deletion after default 7 days' do
+  test "deletion after default 7 days" do
     assert_nil @workflow_execution1.deleted_at
     @workflow_execution1.destroy
     assert_not_nil @workflow_execution1.deleted_at
@@ -30,7 +30,7 @@ class WorkflowExecutionsDestroyJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'deletion after specified 4 days' do
+  test "deletion after specified 4 days" do
     assert_nil @workflow_execution1.deleted_at
     @workflow_execution1.destroy
     assert_not_nil @workflow_execution1.deleted_at
@@ -45,7 +45,7 @@ class WorkflowExecutionsDestroyJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'deletion multiple' do
+  test "deletion multiple" do
     assert_nil @workflow_execution1.deleted_at
     assert_nil @workflow_execution2.deleted_at
     assert_nil @workflow_execution3.deleted_at
@@ -65,27 +65,27 @@ class WorkflowExecutionsDestroyJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'invalid argument string' do
+  test "invalid argument string" do
     assert_raise(Exception) do
-      WorkflowExecutionsDestroyJob.perform_now(days_old: 'this is not a number')
+      WorkflowExecutionsDestroyJob.perform_now(days_old: "this is not a number")
     end
   end
 
-  test 'invalid argument negative' do
+  test "invalid argument negative" do
     assert_raise(Exception) do
       WorkflowExecutionsDestroyJob.perform_now(days_old: -1)
     end
   end
 
-  test 'invalid argument zero' do
+  test "invalid argument zero" do
     assert_raise(Exception) do
       WorkflowExecutionsDestroyJob.perform_now(days_old: 0)
     end
   end
 
-  test 'invalid argument int as string' do
+  test "invalid argument int as string" do
     assert_raise(Exception) do
-      WorkflowExecutionsDestroyJob.perform_now(days_old: '1')
+      WorkflowExecutionsDestroyJob.perform_now(days_old: "1")
     end
   end
 end

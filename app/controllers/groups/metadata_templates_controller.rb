@@ -12,7 +12,7 @@ module Groups
 
     def metadata_template_params
       defaults = { fields: [] }
-      params.expect(metadata_template: [:name, :description, { fields: [] }]).reverse_merge(defaults)
+      params.expect(metadata_template: [ :name, :description, { fields: [] } ]).reverse_merge(defaults)
     end
 
     protected
@@ -24,11 +24,11 @@ module Groups
     def context_crumbs
       super
       case action_name
-      when 'index'
-        @context_crumbs += [{
-          name: t('groups.metadata_templates.index.title'),
+      when "index"
+        @context_crumbs += [ {
+          name: t("groups.metadata_templates.index.title"),
           path: group_metadata_templates_path
-        }]
+        } ]
       end
     end
 
@@ -41,7 +41,7 @@ module Groups
     end
 
     def page_title
-      @title = [t(:'groups.sidebar.metadata_templates'), group_title].join(' · ')
+      @title = [ t(:'groups.sidebar.metadata_templates'), group_title ].join(" · ")
     end
   end
 end

@@ -11,8 +11,8 @@ module Projects
 
         def new
           authorize! @sample.project, to: :update_sample?
-          render turbo_stream: turbo_stream.update('sample_modal',
-                                                   partial: 'modal',
+          render turbo_stream: turbo_stream.update("sample_modal",
+                                                   partial: "modal",
                                                    locals: {
                                                      open: true,
                                                      sample: @sample
@@ -38,7 +38,7 @@ module Projects
         end
 
         def deletion_params
-          params.expect(sample: [{ metadata: {} }])
+          params.expect(sample: [ { metadata: {} } ])
         end
 
         def get_destroy_status(deleted_keys)
@@ -55,15 +55,15 @@ module Projects
           messages = []
 
           if deleted_keys.one?
-            messages << { type: 'success',
-                          message: t('projects.samples.metadata.deletions.destroy.single_success',
+            messages << { type: "success",
+                          message: t("projects.samples.metadata.deletions.destroy.single_success",
                                      deleted_key: deleted_keys[0]) }
           elsif deleted_keys.any?
-            messages << { type: 'success',
-                          message: t('projects.samples.metadata.deletions.destroy.multi_success',
-                                     deleted_keys: deleted_keys.join(', ')) }
+            messages << { type: "success",
+                          message: t("projects.samples.metadata.deletions.destroy.multi_success",
+                                     deleted_keys: deleted_keys.join(", ")) }
           end
-          messages << { type: 'error', message: error_message(@sample) } if @sample.errors.any?
+          messages << { type: "error", message: error_message(@sample) } if @sample.errors.any?
           messages
         end
       end

@@ -38,14 +38,14 @@ module Groups
     def context_crumbs
       super
       @context_crumbs +=
-        [{
+        [ {
           name: t(:'groups.sidebar.files'),
           path: group_attachments_path(@group)
-        }]
+        } ]
     end
 
     def page_title
-      @title = [t(:'groups.sidebar.files'), group_title].join(' · ')
+      @title = [ t(:'groups.sidebar.files'), group_title ].join(" · ")
     end
   end
 end

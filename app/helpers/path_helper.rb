@@ -6,9 +6,9 @@ module PathHelper
     parsed = URI.parse(url)
     query = if parsed.query
               CGI.parse(parsed.query)
-            else
+    else
               {}
-            end
+    end
 
     params.each do |param, value|
       query[param] = value if value.present?

@@ -35,8 +35,8 @@ class ApplicationController < ActionController::Base
     Logidze.with_responsible(current_user&.id, transactional: false, &)
   end
 
-  def not_found(err_msg = 'Resource not found')
-    @title = I18n.t('layouts.application.browser_page_titles.page_not_found')
+  def not_found(err_msg = "Resource not found")
+    @title = I18n.t("layouts.application.browser_page_titles.page_not_found")
     if defined?(err_msg.message)
       match_data = err_msg.message.match(/Couldn't find (\w+) with 'id'=(\d+)/)
       if match_data
@@ -45,9 +45,9 @@ class ApplicationController < ActionController::Base
       end
     end
     respond_to do |format|
-      format.html { render 'shared/error/not_found', status: :not_found, layout: 'application' }
+      format.html { render "shared/error/not_found", status: :not_found, layout: "application" }
       format.turbo_stream do
-        render 'shared/error/not_found', status: :not_found, locals: { type: 'alert', message: err_msg }
+        render "shared/error/not_found", status: :not_found, locals: { type: "alert", message: err_msg }
       end
     end
   end
@@ -57,8 +57,8 @@ class ApplicationController < ActionController::Base
   end
 
   rescue_from ActionPolicy::Unauthorized do |exception|
-    @title = I18n.t('layouts.application.browser_page_titles.unauthorized')
-    render 'shared/error/not_authorized', status: :unauthorized, layout: 'application', locals: {
+    @title = I18n.t("layouts.application.browser_page_titles.unauthorized")
+    render "shared/error/not_authorized", status: :unauthorized, layout: "application", locals: {
       authorization_message: exception.result.message
     }
   end

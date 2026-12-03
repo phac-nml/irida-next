@@ -27,28 +27,28 @@ module Irida
       end
 
       def descriptions(locale: I18n.locale)
-        feature_config.transform_values { |config| localized_value(config['description'], locale) }
+        feature_config.transform_values { |config| localized_value(config["description"], locale) }
       end
 
       private
 
       def feature_config
-        FLIPPER_FEATURE_CONFIG.fetch('features')
+        FLIPPER_FEATURE_CONFIG.fetch("features")
       end
 
       def entry(key, config, locale)
         {
           key: key,
-          name: localized_value(config['name'], locale),
-          description: localized_value(config['description'], locale),
-          admin_manageable: config['admin_manageable'] == true
+          name: localized_value(config["name"], locale),
+          description: localized_value(config["description"], locale),
+          admin_manageable: config["admin_manageable"] == true
         }
       end
 
       def localized_value(value, locale)
         return value unless value.is_a?(Hash)
 
-        value[locale.to_s].presence || value['en']
+        value[locale.to_s].presence || value["en"]
       end
     end
   end

@@ -15,7 +15,7 @@ module Attachments
       end
 
       def destroy_path
-        if @namespace.type == 'Group'
+        if @namespace.type == "Group"
           helpers.group_attachment_path(id: @attachment.id)
         else
           helpers.namespace_project_attachment_path(id: @attachment.id)

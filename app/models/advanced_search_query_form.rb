@@ -26,7 +26,7 @@ class AdvancedSearchQueryForm
   attribute :column, :string
   attribute :direction, :string
   attribute :sort, :string
-  attribute :scope, default: -> {}
+  attribute :scope, default: -> { }
   attribute :advanced_query, :boolean, default: false
   attribute :request, default: -> { { params: {} } }
 
@@ -91,7 +91,7 @@ class AdvancedSearchQueryForm
   private
 
   def allowed_sort_columns
-    self.class.allowed_sort_columns_attribute + [column].select { |c| c&.start_with?('metadata.') }
+    self.class.allowed_sort_columns_attribute + [ column ].select { |c| c&.start_with?("metadata.") }
   end
 
   def filter_column

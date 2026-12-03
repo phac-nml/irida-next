@@ -22,18 +22,18 @@ module Activities
                    class: active_link_classes,
                    title:
                      t(
-                       'components.activity.subgroups.link_descriptive_text',
+                       "components.activity.subgroups.link_descriptive_text",
                        subgroup_puid: @activity[:transferred_group_puid]
                      ),
-                   'aria-label' =>
+                   "aria-label" =>
                      t(
-                       'components.activity.subgroups.link_descriptive_text',
+                       "components.activity.subgroups.link_descriptive_text",
                        subgroup_puid: @activity[:transferred_group_puid]
                      )
                  )
-               else
+        else
                  highlighted_text(@activity[:transferred_group_puid])
-               end
+        end
 
         if existing_group_namespace?
           t(

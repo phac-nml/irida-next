@@ -9,9 +9,9 @@ module AdvancedSearchHelper
   def advanced_search_params(groups)
     groups_attributes = groups.each_with_index.to_h do |conditions, group_index|
       conditions_attributes = conditions.each_with_index.to_h do |condition, condition_index|
-        [condition_index.to_s, condition]
+        [ condition_index.to_s, condition ]
       end
-      [group_index.to_s, { conditions_attributes: }]
+      [ group_index.to_s, { conditions_attributes: } ]
     end
 
     { q: { groups_attributes: } }

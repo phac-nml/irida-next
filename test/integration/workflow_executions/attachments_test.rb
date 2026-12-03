@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module WorkflowExecutions
   class AttachmentsTest < ActionDispatch::IntegrationTest
@@ -14,129 +14,129 @@ module WorkflowExecutions
       @assembly_attachment = attachments(:samples_workflow_execution_completed_output_attachment)
     end
 
-    test 'default sort indicator matches query results when created_at and updated_at diverge' do
+    test "default sort indicator matches query results when created_at and updated_at diverge" do
       # @summary_attachment created first but touched most recently;
       # @assembly_attachment created most recently but touched first.
       @summary_attachment.update!(created_at: 2.days.ago, updated_at: 1.hour.ago)
       @assembly_attachment.update!(created_at: 1.hour.ago, updated_at: 2.days.ago)
 
-      get workflow_execution_path(@workflow_execution, tab: 'files')
+      get workflow_execution_path(@workflow_execution, tab: "files")
 
       assert_response :success
-      assert_sort_state(6, 'descending')
+      assert_sort_state(6, "descending")
       assert_first_rows_include(@assembly_attachment.puid, @summary_attachment.puid,
-                                row_scope: '#attachments-table-body')
+                                row_scope: "#attachments-table-body")
     end
 
-    test 'advanced search filters workflow execution attachments by format metadata field' do
-      get workflow_execution_path(@workflow_execution, tab: 'files'),
+    test "advanced search filters workflow execution attachments by format metadata field" do
+      get workflow_execution_path(@workflow_execution, tab: "files"),
           params: advanced_search_params(
-            [[{ field: 'metadata.format', operator: '=', value: @assembly_attachment.metadata['format'] }]]
+            [ [ { field: "metadata.format", operator: "=", value: @assembly_attachment.metadata["format"] } ] ]
           )
 
       assert_response :success
-      assert_select '#attachments-table-body' do
-        assert_select 'tr', count: 1
+      assert_select "#attachments-table-body" do
+        assert_select "tr", count: 1
         assert_select "tr##{dom_id(@assembly_attachment)}"
         assert_select "tr##{dom_id(@summary_attachment)}", count: 0
       end
     end
 
-    test 'advanced search filters workflow execution attachments by compression metadata field' do
-      get workflow_execution_path(@workflow_execution, tab: 'files'),
+    test "advanced search filters workflow execution attachments by compression metadata field" do
+      get workflow_execution_path(@workflow_execution, tab: "files"),
           params: advanced_search_params(
-            [[{ field: 'metadata.compression', operator: '=', value: @assembly_attachment.metadata['compression'] }]]
+            [ [ { field: "metadata.compression", operator: "=", value: @assembly_attachment.metadata["compression"] } ] ]
           )
 
       assert_response :success
-      assert_select '#attachments-table-body' do
-        assert_select 'tr', count: 1
+      assert_select "#attachments-table-body" do
+        assert_select "tr", count: 1
         assert_select "tr##{dom_id(@assembly_attachment)}"
         assert_select "tr##{dom_id(@summary_attachment)}", count: 0
       end
     end
 
-    test 'advanced search filters workflow execution attachments by filename' do
-      get workflow_execution_path(@workflow_execution, tab: 'files'),
+    test "advanced search filters workflow execution attachments by filename" do
+      get workflow_execution_path(@workflow_execution, tab: "files"),
           params: advanced_search_params(
-            [[{ field: 'filename', operator: 'contains',
-                value: @assembly_attachment.file.filename.to_s.split('.').first }]]
+            [ [ { field: "filename", operator: "contains",
+                value: @assembly_attachment.file.filename.to_s.split(".").first } ] ]
           )
 
       assert_response :success
-      assert_select '#attachments-table-body' do
-        assert_select 'tr', count: 1
+      assert_select "#attachments-table-body" do
+        assert_select "tr", count: 1
         assert_select "tr##{dom_id(@assembly_attachment)}"
         assert_select "tr##{dom_id(@summary_attachment)}", count: 0
       end
     end
 
-    test 'advanced search filters workflow execution attachments by puid' do
-      get workflow_execution_path(@workflow_execution, tab: 'files'),
+    test "advanced search filters workflow execution attachments by puid" do
+      get workflow_execution_path(@workflow_execution, tab: "files"),
           params: advanced_search_params(
-            [[{ field: 'id', operator: '=', value: @assembly_attachment.puid }]]
+            [ [ { field: "id", operator: "=", value: @assembly_attachment.puid } ] ]
           )
 
       assert_response :success
-      assert_select '#attachments-table-body' do
-        assert_select 'tr', count: 1
+      assert_select "#attachments-table-body" do
+        assert_select "tr", count: 1
         assert_select "tr##{dom_id(@assembly_attachment)}"
         assert_select "tr##{dom_id(@summary_attachment)}", count: 0
       end
     end
 
-    test 'advanced search filters workflow execution attachments by byte size' do
-      get workflow_execution_path(@workflow_execution, tab: 'files'),
+    test "advanced search filters workflow execution attachments by byte size" do
+      get workflow_execution_path(@workflow_execution, tab: "files"),
           params: advanced_search_params(
-            [[{ field: 'byte_size', operator: '>=', value: '0' }]]
+            [ [ { field: "byte_size", operator: ">=", value: "0" } ] ]
           )
 
       assert_response :success
-      assert_select '#attachments-table-body' do
-        assert_select 'tr', count: 2
+      assert_select "#attachments-table-body" do
+        assert_select "tr", count: 2
         assert_select "tr##{dom_id(@assembly_attachment)}"
         assert_select "tr##{dom_id(@summary_attachment)}"
       end
     end
 
-    test 'advanced search filters workflow execution attachments using multiple conditions in a group' do
-      get workflow_execution_path(@workflow_execution, tab: 'files'),
+    test "advanced search filters workflow execution attachments using multiple conditions in a group" do
+      get workflow_execution_path(@workflow_execution, tab: "files"),
           params: advanced_search_params(
-            [[{ field: 'metadata.format', operator: '=', value: @assembly_attachment.metadata['format'] },
-              { field: 'metadata.compression', operator: '=', value: @assembly_attachment.metadata['compression'] }]]
+            [ [ { field: "metadata.format", operator: "=", value: @assembly_attachment.metadata["format"] },
+              { field: "metadata.compression", operator: "=", value: @assembly_attachment.metadata["compression"] } ] ]
           )
 
       assert_response :success
-      assert_select '#attachments-table-body' do
-        assert_select 'tr', count: 1
+      assert_select "#attachments-table-body" do
+        assert_select "tr", count: 1
         assert_select "tr##{dom_id(@assembly_attachment)}"
         assert_select "tr##{dom_id(@summary_attachment)}", count: 0
       end
     end
 
-    test 'advanced search with no results displays correctly' do
-      get workflow_execution_path(@workflow_execution, tab: 'files'),
+    test "advanced search with no results displays correctly" do
+      get workflow_execution_path(@workflow_execution, tab: "files"),
           params: advanced_search_params(
-            [[{ field: 'metadata.format', operator: '=', value: 'nonexistent_format' }]]
+            [ [ { field: "metadata.format", operator: "=", value: "nonexistent_format" } ] ]
           )
 
       assert_response :success
-      assert_select '#attachments-table-body' do
-        assert_select 'tr', count: 0
+      assert_select "#attachments-table-body" do
+        assert_select "tr", count: 0
       end
     end
 
-    test 'accessing workflow execution files tab on invalid page causes pagy overflow redirect' do
+    test "accessing workflow execution files tab on invalid page causes pagy overflow redirect" do
       assert_pagy_range_error_redirects_to_first_page(
-        workflow_execution_path(@workflow_execution), params: { tab: 'files' },
+        workflow_execution_path(@workflow_execution), params: { tab: "files" },
                                                       redirect_path: workflow_execution_path(@workflow_execution)
       )
     end
 
-    test 'accessing workflow execution files tab with an invalid limit redirects to the first page ' \
-         'with the default limit' do
+    test "accessing workflow execution files tab with an invalid limit redirects to the first page " \
+         "with the default limit" do
       assert_pagy_limit_error_redirects_to_default_limit(
-        workflow_execution_path(@workflow_execution), '50abc', params: { tab: 'files' }
+        workflow_execution_path(@workflow_execution), "50abc", params: { tab: "files" }
       )
     end
   end

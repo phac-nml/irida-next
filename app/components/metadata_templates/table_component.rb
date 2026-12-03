@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 module MetadataTemplates
   # Component for rendering a table of metadata templates
@@ -20,8 +20,8 @@ module MetadataTemplates
 
     def wrapper_arguments
       {
-        tag: 'div',
-        classes: class_names('relative overflow-x-auto')
+        tag: "div",
+        classes: class_names("relative overflow-x-auto")
       }
     end
 

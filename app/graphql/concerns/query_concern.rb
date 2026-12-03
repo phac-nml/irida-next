@@ -11,7 +11,7 @@ module QueryConcern
     params.merge!(sort: "#{order_by.field} #{order_by.direction || :asc}") if order_by.present?
 
     if project_id
-      params.merge!({ project_ids: [project_id] })
+      params.merge!({ project_ids: [ project_id ] })
     elsif group_id
       params.merge!(samples_by_group_scope(context:, group_id:))
     else
@@ -28,10 +28,10 @@ module QueryConcern
 
   def advanced_search_params(filter:)
     { groups_attributes: filter[:advanced_search].map.with_index do |group, group_index|
-      [group_index,
+      [ group_index,
        { conditions_attributes: group.map.with_index do |condition, condition_index|
-         [condition_index, condition]
-       end.to_h }]
+         [ condition_index, condition ]
+       end.to_h } ]
     end.to_h }
   end
 

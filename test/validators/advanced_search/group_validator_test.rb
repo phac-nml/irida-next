@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AdvancedSearch
   class GroupValidatorTest < ActiveSupport::TestCase
@@ -68,31 +68,31 @@ module AdvancedSearch
       end
     end
 
-    test 'allows structurally empty search with no groups' do
+    test "allows structurally empty search with no groups" do
       record = DummyRecord.new(groups: [])
 
       assert record.valid?
     end
 
-    test 'rejects empty search with single empty group' do
+    test "rejects empty search with single empty group" do
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: '', operator: '', value: '')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "", operator: "", value: "") ]) ]
       )
 
       assert_not record.valid?
       assert record.errors.added?(:base, :invalid)
     end
 
-    test 'rejects structurally empty search with groups but no conditions' do
-      record = DummyRecord.new(groups: [DummyGroup.new(conditions: [])])
+    test "rejects structurally empty search with groups but no conditions" do
+      record = DummyRecord.new(groups: [ DummyGroup.new(conditions: []) ])
 
       assert_not record.valid?
       assert record.errors.added?(:base, :invalid)
     end
 
-    test 'rejects invalid field names and bubbles up group/record errors' do
+    test "rejects invalid field names and bubbles up group/record errors" do
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'bad_field', operator: '=', value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "bad_field", operator: "=", value: "x") ]) ]
       )
 
       assert_not record.valid?
@@ -104,17 +104,17 @@ module AdvancedSearch
       assert condition.errors.added?(:field, :not_a_metadata)
     end
 
-    test 'accepts metadata.* fields' do
+    test "accepts metadata.* fields" do
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.custom', operator: '=', value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.custom", operator: "=", value: "x") ]) ]
       )
 
       assert record.valid?
     end
 
-    test 'validates blank field/operator/value for non-exists operators' do
+    test "validates blank field/operator/value for non-exists operators" do
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name', operator: '=', value: '')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name", operator: "=", value: "") ]) ]
       )
 
       assert_not record2.valid?
@@ -122,17 +122,17 @@ module AdvancedSearch
       assert condition.errors.added?(:value, :blank)
     end
 
-    test 'allows blank value for exists/not_exists operators' do
+    test "allows blank value for exists/not_exists operators" do
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name', operator: 'exists', value: '')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name", operator: "exists", value: "") ]) ]
       )
 
       assert record.valid?
     end
 
-    test 'treats blank arrays as blank value' do
+    test "treats blank arrays as blank value" do
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name', operator: 'in', value: [nil, ''])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name", operator: "in", value: [ nil, "" ]) ]) ]
       )
 
       assert_not record.valid?
@@ -140,154 +140,154 @@ module AdvancedSearch
       assert condition.errors.added?(:value, :blank)
     end
 
-    test 'validates all standard text field dropdown operators when metadata operators are enabled' do
+    test "validates all standard text field dropdown operators when metadata operators are enabled" do
       Flipper.enable(:advanced_search_metadata_operators)
 
       {
-        '=' => 'sample',
-        '!=' => 'sample',
-        '<=' => '10',
-        '>=' => '10',
-        'contains' => 'sam',
-        'not_contains' => 'zzz',
-        'exists' => '',
-        'not_exists' => '',
-        'in' => %w[sample other],
-        'not_in' => %w[sample other],
-        'starts_with' => 'sam',
-        'ends_with' => 'ple',
-        'between' => %w[a z]
+        "=" => "sample",
+        "!=" => "sample",
+        "<=" => "10",
+        ">=" => "10",
+        "contains" => "sam",
+        "not_contains" => "zzz",
+        "exists" => "",
+        "not_exists" => "",
+        "in" => %w[sample other],
+        "not_in" => %w[sample other],
+        "starts_with" => "sam",
+        "ends_with" => "ple",
+        "between" => %w[a z]
       }.each do |operator, value|
-        assert_valid_condition(field: 'name', operator:, value:)
+        assert_valid_condition(field: "name", operator:, value:)
       end
     ensure
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'validates all standard enum field dropdown operators' do
+    test "validates all standard enum field dropdown operators" do
       {
-        '=' => 'active',
-        '!=' => 'archived',
-        'in' => %w[active archived],
-        'not_in' => %w[active archived]
+        "=" => "active",
+        "!=" => "archived",
+        "in" => %w[active archived],
+        "not_in" => %w[active archived]
       }.each do |operator, value|
-        assert_valid_condition(field: 'state', operator:, value:)
+        assert_valid_condition(field: "state", operator:, value:)
       end
     end
 
-    test 'validates all numeric field dropdown operators' do
+    test "validates all numeric field dropdown operators" do
       {
-        '=' => '10',
-        '!=' => '10',
-        '<=' => '10',
-        '>=' => '10',
-        'in' => %w[10 20],
-        'not_in' => %w[10 20],
-        'between' => %w[10 20]
+        "=" => "10",
+        "!=" => "10",
+        "<=" => "10",
+        ">=" => "10",
+        "in" => %w[10 20],
+        "not_in" => %w[10 20],
+        "between" => %w[10 20]
       }.each do |operator, value|
-        assert_valid_condition(field: 'byte_size', operator:, value:)
+        assert_valid_condition(field: "byte_size", operator:, value:)
       end
     end
 
-    test 'validates all date field dropdown operators' do
+    test "validates all date field dropdown operators" do
       {
-        '=' => '2024-01-01',
-        '!=' => '2024-01-01',
-        '<=' => '2024-01-01',
-        '>=' => '2024-01-01',
-        'exists' => '',
-        'not_exists' => '',
-        'between' => %w[2024-01-01 2024-12-31]
+        "=" => "2024-01-01",
+        "!=" => "2024-01-01",
+        "<=" => "2024-01-01",
+        ">=" => "2024-01-01",
+        "exists" => "",
+        "not_exists" => "",
+        "between" => %w[2024-01-01 2024-12-31]
       }.each do |operator, value|
-        assert_valid_condition(field: 'created_at', operator:, value:)
+        assert_valid_condition(field: "created_at", operator:, value:)
       end
     end
 
-    test 'validates all metadata enum dropdown operators' do
+    test "validates all metadata enum dropdown operators" do
       Flipper.enable(:advanced_search_metadata_operators)
 
       {
-        'text_equals' => 'assembly',
-        'text_not_equals' => 'assembly',
-        'text_in' => %w[assembly pe],
-        'text_not_in' => %w[assembly pe]
+        "text_equals" => "assembly",
+        "text_not_equals" => "assembly",
+        "text_in" => %w[assembly pe],
+        "text_not_in" => %w[assembly pe]
       }.each do |operator, value|
-        assert_valid_condition(field: 'metadata.sample_type', operator:, value:)
+        assert_valid_condition(field: "metadata.sample_type", operator:, value:)
       end
     ensure
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'validates metadata text field dropdown operators' do
+    test "validates metadata text field dropdown operators" do
       Flipper.enable(:advanced_search_metadata_operators)
 
       {
-        'text_equals' => 'sample',
-        'text_not_equals' => 'sample',
-        'text_contains' => 'sam',
-        'text_not_contains' => 'zzz',
-        'text_in' => %w[sample other],
-        'text_not_in' => %w[sample other],
-        'text_starts_with' => 'sam',
-        'text_ends_with' => 'ple',
-        'text_between' => %w[a z]
+        "text_equals" => "sample",
+        "text_not_equals" => "sample",
+        "text_contains" => "sam",
+        "text_not_contains" => "zzz",
+        "text_in" => %w[sample other],
+        "text_not_in" => %w[sample other],
+        "text_starts_with" => "sam",
+        "text_ends_with" => "ple",
+        "text_between" => %w[a z]
       }.each do |operator, value|
-        assert_valid_condition(field: 'metadata.custom_text', operator:, value:)
+        assert_valid_condition(field: "metadata.custom_text", operator:, value:)
       end
     ensure
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'validates metadata numeric field dropdown operators' do
+    test "validates metadata numeric field dropdown operators" do
       Flipper.enable(:advanced_search_metadata_operators)
 
       {
-        'numeric_equals' => '10',
-        'numeric_not_equals' => '10',
-        'numeric_less_than_equals' => '10',
-        'numeric_greater_than_equals' => '10',
-        'numeric_exists' => '',
-        'numeric_not_exists' => '',
-        'numeric_between' => %w[10 20]
+        "numeric_equals" => "10",
+        "numeric_not_equals" => "10",
+        "numeric_less_than_equals" => "10",
+        "numeric_greater_than_equals" => "10",
+        "numeric_exists" => "",
+        "numeric_not_exists" => "",
+        "numeric_between" => %w[10 20]
       }.each do |operator, value|
-        assert_valid_condition(field: 'metadata.custom_number', operator:, value:)
+        assert_valid_condition(field: "metadata.custom_number", operator:, value:)
       end
     ensure
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'validates metadata date field dropdown operators' do
+    test "validates metadata date field dropdown operators" do
       Flipper.enable(:advanced_search_metadata_operators)
 
       {
-        'date_equals' => '2024-01-01',
-        'date_not_equals' => '2024-01-01',
-        'date_less_than_equals' => '2024-01-01',
-        'date_greater_than_equals' => '2024-01-01',
-        'date_exists' => '',
-        'date_not_exists' => '',
-        'date_between' => %w[2024-01-01 2024-12-31]
+        "date_equals" => "2024-01-01",
+        "date_not_equals" => "2024-01-01",
+        "date_less_than_equals" => "2024-01-01",
+        "date_greater_than_equals" => "2024-01-01",
+        "date_exists" => "",
+        "date_not_exists" => "",
+        "date_between" => %w[2024-01-01 2024-12-31]
       }.each do |operator, value|
-        assert_valid_condition(field: 'metadata.custom_date', operator:, value:)
+        assert_valid_condition(field: "metadata.custom_date", operator:, value:)
       end
     ensure
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'validates metadata existence dropdown operators' do
+    test "validates metadata existence dropdown operators" do
       Flipper.enable(:advanced_search_metadata_operators)
 
       %w[exists not_exists].each do |operator|
-        assert_valid_condition(field: 'metadata.custom_field', operator:, value: '')
+        assert_valid_condition(field: "metadata.custom_field", operator:, value: "")
       end
     ensure
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'restricts date operators for date fields' do
+    test "restricts date operators for date fields" do
       record1 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: 'contains',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "contains",
+                                                                value: "x") ]) ]
       )
 
       assert_not record1.valid?
@@ -295,8 +295,8 @@ module AdvancedSearch
       assert condition1.errors.added?(:operator, :not_a_date_operator)
 
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: 'not_contains',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "not_contains",
+                                                                value: "x") ]) ]
       )
 
       assert_not record2.valid?
@@ -304,8 +304,8 @@ module AdvancedSearch
       assert condition2.errors.added?(:operator, :not_a_date_operator)
 
       record3 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: 'starts_with',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "starts_with",
+                                                                value: "x") ]) ]
       )
 
       assert_not record3.valid?
@@ -313,8 +313,8 @@ module AdvancedSearch
       assert condition3.errors.added?(:operator, :not_a_date_operator)
 
       record4 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: 'ends_with',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "ends_with",
+                                                                value: "x") ]) ]
       )
 
       assert_not record4.valid?
@@ -322,8 +322,8 @@ module AdvancedSearch
       assert condition4.errors.added?(:operator, :not_a_date_operator)
 
       record5 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: 'in',
-                                                                value: ['x'])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "in",
+                                                                value: [ "x" ]) ]) ]
       )
 
       assert_not record5.valid?
@@ -331,8 +331,8 @@ module AdvancedSearch
       assert condition5.errors.added?(:operator, :not_a_date_operator)
 
       record6 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: 'not_in',
-                                                                value: ['x'])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "not_in",
+                                                                value: [ "x" ]) ]) ]
       )
 
       assert_not record6.valid?
@@ -340,10 +340,10 @@ module AdvancedSearch
       assert condition6.errors.added?(:operator, :not_a_date_operator)
     end
 
-    test 'validates date format for date fields' do
+    test "validates date format for date fields" do
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: '=',
-                                                                value: '2024-13-40')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "=",
+                                                                value: "2024-13-40") ]) ]
       )
 
       assert_not record.valid?
@@ -351,8 +351,8 @@ module AdvancedSearch
       assert condition.errors.added?(:value, :not_a_date)
 
       record1 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: '=',
-                                                                value: 'a')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "=",
+                                                                value: "a") ]) ]
       )
 
       assert_not record1.valid?
@@ -360,8 +360,8 @@ module AdvancedSearch
       assert condition1.errors.added?(:value, :not_a_date)
 
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: '=',
-                                                                value: '2024-12-17')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "=",
+                                                                value: "2024-12-17") ]) ]
       )
 
       assert record2.valid?
@@ -369,8 +369,8 @@ module AdvancedSearch
       Flipper.enable(:advanced_search_metadata_operators)
 
       record3 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: '=',
-                                                                value: '2024-13-40')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "=",
+                                                                value: "2024-13-40") ]) ]
       )
 
       assert_not record3.valid?
@@ -378,8 +378,8 @@ module AdvancedSearch
       assert condition3.errors.added?(:value, :not_a_date)
 
       record4 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: '=',
-                                                                value: 'a')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "=",
+                                                                value: "a") ]) ]
       )
 
       assert_not record4.valid?
@@ -387,8 +387,8 @@ module AdvancedSearch
       assert condition4.errors.added?(:value, :not_a_date)
 
       record5 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at', operator: '=',
-                                                                value: '2024-12-17')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at", operator: "=",
+                                                                value: "2024-12-17") ]) ]
       )
 
       assert record5.valid?
@@ -396,10 +396,10 @@ module AdvancedSearch
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'treats *_date fields as date fields' do
+    test "treats *_date fields as date fields" do
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.custom_date', operator: 'contains',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.custom_date", operator: "contains",
+                                                                value: "x") ]) ]
       )
 
       assert_not record.valid?
@@ -407,8 +407,8 @@ module AdvancedSearch
       assert condition.errors.added?(:operator, :not_a_date_operator)
 
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.custom_date', operator: '=',
-                                                                value: '2024-99-99')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.custom_date", operator: "=",
+                                                                value: "2024-99-99") ]) ]
       )
 
       assert_not record2.valid?
@@ -416,17 +416,17 @@ module AdvancedSearch
       assert condition2.errors.added?(:value, :not_a_date)
 
       record3 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.custom_date', operator: '=',
-                                                                value: '2024-12-17')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.custom_date", operator: "=",
+                                                                value: "2024-12-17") ]) ]
       )
 
       assert record3.valid?
     end
 
-    test 'validates numeric values for comparison operators' do
+    test "validates numeric values for comparison operators" do
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.count', operator: '>=',
-                                                                value: 'nope')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.count", operator: ">=",
+                                                                value: "nope") ]) ]
       )
 
       assert_not record.valid?
@@ -434,12 +434,12 @@ module AdvancedSearch
       assert condition.errors.added?(:value, :not_a_number)
     end
 
-    test 'enforces unique field conditions except for a valid combinable pair' do
+    test "enforces unique field conditions except for a valid combinable pair" do
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [
-                                  DummyCondition.new(field: 'name', operator: '=', value: 'a'),
-                                  DummyCondition.new(field: 'name', operator: '!=', value: 'b')
-                                ])]
+        groups: [ DummyGroup.new(conditions: [
+                                  DummyCondition.new(field: "name", operator: "=", value: "a"),
+                                  DummyCondition.new(field: "name", operator: "!=", value: "b")
+                                ]) ]
       )
 
       assert_not record.valid?
@@ -447,20 +447,20 @@ module AdvancedSearch
       assert second.errors.added?(:field, :taken)
 
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [
-                                  DummyCondition.new(field: 'created_at', operator: '>=', value: '2024-01-01'),
-                                  DummyCondition.new(field: 'created_at', operator: '<=', value: '2024-12-31')
-                                ])]
+        groups: [ DummyGroup.new(conditions: [
+                                  DummyCondition.new(field: "created_at", operator: ">=", value: "2024-01-01"),
+                                  DummyCondition.new(field: "created_at", operator: "<=", value: "2024-12-31")
+                                ]) ]
       )
 
       assert record2.valid?
 
       record3 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [
-                                  DummyCondition.new(field: 'created_at', operator: '>=', value: '2024-01-01'),
-                                  DummyCondition.new(field: 'created_at', operator: '<=', value: '2024-12-31'),
-                                  DummyCondition.new(field: 'created_at', operator: '=', value: '2024-06-01')
-                                ])]
+        groups: [ DummyGroup.new(conditions: [
+                                  DummyCondition.new(field: "created_at", operator: ">=", value: "2024-01-01"),
+                                  DummyCondition.new(field: "created_at", operator: "<=", value: "2024-12-31"),
+                                  DummyCondition.new(field: "created_at", operator: "=", value: "2024-06-01")
+                                ]) ]
       )
 
       assert_not record3.valid?
@@ -468,11 +468,11 @@ module AdvancedSearch
       assert third.errors.added?(:field, :taken)
     end
 
-    test 'validates numeric values for metadata numeric operators' do
+    test "validates numeric values for metadata numeric operators" do
       Flipper.enable(:advanced_search_metadata_operators)
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.count', operator: 'numeric_equals',
-                                                                value: 'not_a_number')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.count", operator: "numeric_equals",
+                                                                value: "not_a_number") ]) ]
       )
 
       assert_not record.valid?
@@ -482,11 +482,11 @@ module AdvancedSearch
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'validates date values for metadata date operators' do
+    test "validates date values for metadata date operators" do
       Flipper.enable(:advanced_search_metadata_operators)
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.count', operator: 'date_not_equals',
-                                                                value: 'not_a_date')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.count", operator: "date_not_equals",
+                                                                value: "not_a_date") ]) ]
       )
 
       assert_not record.valid?
@@ -496,40 +496,40 @@ module AdvancedSearch
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'validates metadata gteq and lteq operators' do
+    test "validates metadata gteq and lteq operators" do
       Flipper.enable(:advanced_search_metadata_operators)
 
       record1 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [
-                                  DummyCondition.new(field: 'metadata.date_of_birth', operator: 'date_less_than_equals',
-                                                     value: '2024-01-01'),
-                                  DummyCondition.new(field: 'metadata.date_of_birth',
-                                                     operator: 'date_greater_than_equals', value: '2024-12-31')
-                                ])]
+        groups: [ DummyGroup.new(conditions: [
+                                  DummyCondition.new(field: "metadata.date_of_birth", operator: "date_less_than_equals",
+                                                     value: "2024-01-01"),
+                                  DummyCondition.new(field: "metadata.date_of_birth",
+                                                     operator: "date_greater_than_equals", value: "2024-12-31")
+                                ]) ]
       )
 
       assert record1.valid?
 
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [
-                                  DummyCondition.new(field: 'metadata.age', operator: 'numeric_less_than_equals',
-                                                     value: '1'),
-                                  DummyCondition.new(field: 'metadata.age', operator: 'numeric_greater_than_equals',
-                                                     value: '100')
-                                ])]
+        groups: [ DummyGroup.new(conditions: [
+                                  DummyCondition.new(field: "metadata.age", operator: "numeric_less_than_equals",
+                                                     value: "1"),
+                                  DummyCondition.new(field: "metadata.age", operator: "numeric_greater_than_equals",
+                                                     value: "100")
+                                ]) ]
       )
 
       assert record2.valid?
 
       record3 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [
-                                  DummyCondition.new(field: 'metadata.age', operator: 'numeric_less_than_equals',
-                                                     value: '1'),
-                                  DummyCondition.new(field: 'metadata.age', operator: 'numeric_greater_than_equals',
-                                                     value: '100'),
-                                  DummyCondition.new(field: 'metadata.age', operator: 'numeric_equals',
-                                                     value: '59')
-                                ])]
+        groups: [ DummyGroup.new(conditions: [
+                                  DummyCondition.new(field: "metadata.age", operator: "numeric_less_than_equals",
+                                                     value: "1"),
+                                  DummyCondition.new(field: "metadata.age", operator: "numeric_greater_than_equals",
+                                                     value: "100"),
+                                  DummyCondition.new(field: "metadata.age", operator: "numeric_equals",
+                                                     value: "59")
+                                ]) ]
       )
 
       assert_not record3.valid?
@@ -537,12 +537,12 @@ module AdvancedSearch
       assert third.errors.added?(:field, :taken)
 
       record4 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [
-                                  DummyCondition.new(field: 'metadata.age', operator: 'numeric_less_than_equals',
-                                                     value: '1'),
-                                  DummyCondition.new(field: 'metadata.age', operator: 'date_greater_than_equals',
-                                                     value: '2026-01-01')
-                                ])]
+        groups: [ DummyGroup.new(conditions: [
+                                  DummyCondition.new(field: "metadata.age", operator: "numeric_less_than_equals",
+                                                     value: "1"),
+                                  DummyCondition.new(field: "metadata.age", operator: "date_greater_than_equals",
+                                                     value: "2026-01-01")
+                                ]) ]
       )
 
       assert_not record4.valid?
@@ -552,13 +552,13 @@ module AdvancedSearch
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'operators with advanced_search_disable_standard_operators_for_metadata_in_graphql feature flag enabled' do
+    test "operators with advanced_search_disable_standard_operators_for_metadata_in_graphql feature flag enabled" do
       Flipper.enable(:advanced_search_metadata_operators)
 
       # standard operators still work on metadata field
       record1 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field', operator: '=',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field", operator: "=",
+                                                                value: "x") ]) ]
       )
 
       assert record1.valid?
@@ -566,8 +566,8 @@ module AdvancedSearch
 
       # metadata operator works as expected on metadata field
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field', operator: 'TEXT_EQUALS',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field", operator: "TEXT_EQUALS",
+                                                                value: "x") ]) ]
       )
 
       assert record2.valid?
@@ -575,8 +575,8 @@ module AdvancedSearch
 
       # metadata operator cannot be used on standard field
       record3 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name', operator: 'TEXT_EQUALS',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name", operator: "TEXT_EQUALS",
+                                                                value: "x") ]) ]
       )
 
       assert_not record3.valid?
@@ -588,8 +588,8 @@ module AdvancedSearch
       # standard operators cannot be used on metadata field with
       # advanced_search_disable_standard_operators_for_metadata_in_graphql enabled
       record4 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field', operator: '=',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field", operator: "=",
+                                                                value: "x") ]) ]
       )
 
       assert_not record4.valid?
@@ -600,8 +600,8 @@ module AdvancedSearch
       # metadata operator works as expected on metadata field with
       # advanced_search_disable_standard_operators_for_metadata_in_graphql enabled
       record5 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field', operator: 'TEXT_EQUALS',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field", operator: "TEXT_EQUALS",
+                                                                value: "x") ]) ]
       )
 
       assert record5.valid?
@@ -610,8 +610,8 @@ module AdvancedSearch
       # metadata operator still cannot be used on standard field with
       # advanced_search_disable_standard_operators_for_metadata_in_graphql enabled
       record6 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name', operator: 'TEXT_EQUALS',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name", operator: "TEXT_EQUALS",
+                                                                value: "x") ]) ]
       )
 
       assert_not record6.valid?
@@ -623,12 +623,12 @@ module AdvancedSearch
       Flipper.disable(:advanced_search_disable_standard_operators_for_metadata_in_graphql)
     end
 
-    test 'standard operators work as expected with advanced_search_disable_standard_operators_for_metadata_in_graphql enabled but not advanced_search_metadata_operators' do # rubocop:disable Layout/LineLength
+    test "standard operators work as expected with advanced_search_disable_standard_operators_for_metadata_in_graphql enabled but not advanced_search_metadata_operators" do # rubocop:disable Layout/LineLength
       Flipper.enable(:advanced_search_disable_standard_operators_for_metadata_in_graphql)
       # standard operators works on metadata
       record1 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field', operator: '=',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field", operator: "=",
+                                                                value: "x") ]) ]
       )
 
       assert record1.valid?
@@ -636,8 +636,8 @@ module AdvancedSearch
 
       # standard operators works on standard field
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name', operator: '=',
-                                                                value: 'x')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name", operator: "=",
+                                                                value: "x") ]) ]
       )
 
       assert record2.valid?
@@ -646,12 +646,12 @@ module AdvancedSearch
       Flipper.disable(:advanced_search_disable_standard_operators_for_metadata_in_graphql)
     end
 
-    test 'invalid between queries' do
+    test "invalid between queries" do
       Flipper.enable(:advanced_search_metadata_operators)
       # non-date value for date operator and attaching error to from_value
       record1 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field', operator: 'date_between',
-                                                                value: %w[a 2026-01-01])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field", operator: "date_between",
+                                                                value: %w[a 2026-01-01]) ]) ]
       )
 
       assert_not record1.valid?
@@ -660,9 +660,9 @@ module AdvancedSearch
 
       # non-numeric value for numeric operator and attaching error to to_value
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field',
-                                                                operator: 'numeric_between',
-                                                                value: %w[1 a])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
+                                                                operator: "numeric_between",
+                                                                value: %w[1 a]) ]) ]
       )
 
       assert_not record2.valid?
@@ -671,9 +671,9 @@ module AdvancedSearch
 
       # not an array error
       record3 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name',
-                                                                operator: 'between',
-                                                                value: 'a')])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name",
+                                                                operator: "between",
+                                                                value: "a") ]) ]
       )
 
       assert_not record3.valid?
@@ -682,9 +682,9 @@ module AdvancedSearch
 
       # not two value array error
       record4 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name',
-                                                                operator: 'between',
-                                                                value: ['a'])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name",
+                                                                operator: "between",
+                                                                value: [ "a" ]) ]) ]
       )
 
       assert_not record4.valid?
@@ -693,9 +693,9 @@ module AdvancedSearch
 
       # blank values
       record5 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name',
-                                                                operator: 'between',
-                                                                value: ['', '  '])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name",
+                                                                operator: "between",
+                                                                value: [ "", "  " ]) ]) ]
       )
 
       assert_not record5.valid?
@@ -704,9 +704,9 @@ module AdvancedSearch
       assert condition5.errors.added?(:to_value, :blank)
 
       record6 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name',
-                                                                operator: 'between',
-                                                                value: %w[b a])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name",
+                                                                operator: "between",
+                                                                value: %w[b a]) ]) ]
       )
 
       assert_not record6.valid?
@@ -715,9 +715,9 @@ module AdvancedSearch
       assert condition6.errors.added?(:to_value, :lower_than_from)
 
       record7 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'name',
-                                                                operator: 'between',
-                                                                value: %w[1.1 1])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name",
+                                                                operator: "between",
+                                                                value: %w[1.1 1]) ]) ]
       )
 
       assert_not record7.valid?
@@ -726,9 +726,9 @@ module AdvancedSearch
       assert condition7.errors.added?(:to_value, :lower_than_from)
 
       record8 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'created_at',
-                                                                operator: 'between',
-                                                                value: %w[2020-01-02 2020-01-01])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at",
+                                                                operator: "between",
+                                                                value: %w[2020-01-02 2020-01-01]) ]) ]
       )
 
       assert_not record8.valid?
@@ -737,9 +737,9 @@ module AdvancedSearch
       assert condition8.errors.added?(:to_value, :lower_than_from)
 
       record9 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field',
-                                                                operator: 'numeric_between',
-                                                                value: %w[100.1 100])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
+                                                                operator: "numeric_between",
+                                                                value: %w[100.1 100]) ]) ]
       )
 
       assert_not record9.valid?
@@ -748,9 +748,9 @@ module AdvancedSearch
       assert condition9.errors.added?(:to_value, :lower_than_from)
 
       record10 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field',
-                                                                operator: 'date_between',
-                                                                value: %w[2024-01-02 2024-01-01])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
+                                                                operator: "date_between",
+                                                                value: %w[2024-01-02 2024-01-01]) ]) ]
       )
 
       assert_not record10.valid?
@@ -759,9 +759,9 @@ module AdvancedSearch
       assert condition10.errors.added?(:to_value, :lower_than_from)
 
       record11 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field',
-                                                                operator: 'date_between',
-                                                                value: ['abc', ''])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
+                                                                operator: "date_between",
+                                                                value: [ "abc", "" ]) ]) ]
       )
 
       assert_not record11.valid?
@@ -770,9 +770,9 @@ module AdvancedSearch
       assert condition11.errors.added?(:to_value, :blank)
 
       record12 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field',
-                                                                operator: 'numeric_between',
-                                                                value: ['', '2020-01-01'])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
+                                                                operator: "numeric_between",
+                                                                value: [ "", "2020-01-01" ]) ]) ]
       )
 
       assert_not record12.valid?
@@ -783,20 +783,20 @@ module AdvancedSearch
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
-    test 'between operators with different cases' do
+    test "between operators with different cases" do
       Flipper.enable(:advanced_search_metadata_operators)
       # Z comes before a unless .downcased
       record1 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field', operator: 'between',
-                                                                value: %w[a Z])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field", operator: "between",
+                                                                value: %w[a Z]) ]) ]
       )
 
       assert record1.valid?
 
       record2 = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field: 'metadata.test_field',
-                                                                operator: 'text_between',
-                                                                value: %w[a Z])])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
+                                                                operator: "text_between",
+                                                                value: %w[a Z]) ]) ]
       )
 
       assert record2.valid?
@@ -808,7 +808,7 @@ module AdvancedSearch
 
     def assert_valid_condition(field:, operator:, value:)
       record = DummyRecord.new(
-        groups: [DummyGroup.new(conditions: [DummyCondition.new(field:, operator:, value:)])]
+        groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field:, operator:, value:) ]) ]
       )
 
       error_message = "Expected #{field} with #{operator} to be valid, but got: " \

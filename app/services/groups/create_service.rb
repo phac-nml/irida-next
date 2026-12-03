@@ -21,7 +21,7 @@ module Groups
         group.save
 
         if group.persisted?
-          @group.create_activity key: 'group.create',
+          @group.create_activity key: "group.create",
                                  owner: current_user
           if group.parent.nil?
             Members::CreateService.new(current_user, group, {
@@ -30,12 +30,12 @@ module Groups
                                        }).execute
 
           else
-            @group.parent.create_activity key: 'group.subgroups.create',
+            @group.parent.create_activity key: "group.subgroups.create",
                                           owner: current_user,
                                           parameters: {
                                             created_group_id: @group.id,
                                             created_group_puid: @group.puid,
-                                            action: 'group_subgroup_create'
+                                            action: "group_subgroup_create"
                                           }
           end
         end

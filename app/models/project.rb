@@ -10,8 +10,8 @@ class Project < ApplicationRecord
   after_destroy :destroy_namespace
   after_commit :propagate_samples_count_change, if: :saved_change_to_samples_count?
 
-  belongs_to :creator, class_name: 'User'
-  belongs_to :namespace, autosave: true, class_name: 'Namespaces::ProjectNamespace'
+  belongs_to :creator, class_name: "User"
+  belongs_to :namespace, autosave: true, class_name: "Namespaces::ProjectNamespace"
 
   has_many :samples, inverse_of: :project, dependent: :destroy
 
@@ -30,7 +30,7 @@ class Project < ApplicationRecord
   ransack_alias :name, :namespace_name
   ransack_alias :puid, :namespace_puid
 
-  scope :include_route, -> { includes(namespace: [{ parent: :route }, :route]) }
+  scope :include_route, -> { includes(namespace: [ { parent: :route }, :route ]) }
 
   def to_param
     path

@@ -9,10 +9,10 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   belongs_to :user
   belongs_to :namespace, autosave: true
-  belongs_to :created_by, class_name: 'User'
+  belongs_to :created_by, class_name: "User"
 
   belongs_to :group, optional: true, foreign_key: :namespace_id # rubocop:disable Rails/InverseOf
-  belongs_to :project_namespace, optional: true, foreign_key: :namespace_id, class_name: 'Namespaces::ProjectNamespace' # rubocop:disable Rails/InverseOf
+  belongs_to :project_namespace, optional: true, foreign_key: :namespace_id, class_name: "Namespaces::ProjectNamespace" # rubocop:disable Rails/InverseOf
 
   validates :access_level, presence: true
   validates :access_level, inclusion: { in: proc { AccessLevel.all_values_with_owner } }
@@ -36,7 +36,7 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
                                         where(namespace:).or(where(namespace: namespace.parent&.self_and_ancestors))
                                       }
 
-  scope :not_expired, -> { where('expires_at IS NULL OR expires_at > ?', Time.zone.now.beginning_of_day) }
+  scope :not_expired, -> { where("expires_at IS NULL OR expires_at > ?", Time.zone.now.beginning_of_day) }
 
   scope :without_automation_bots, lambda {
                                     joins(:user).where.not(
@@ -81,8 +81,8 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       if effective_namespace_group_link.nil?
         AccessLevel::NO_ACCESS
       else
-        [effective_namespace_group_link.group_access_level,
-         Member.effective_access_level(effective_namespace_group_link&.group, user)].min
+        [ effective_namespace_group_link.group_access_level,
+         Member.effective_access_level(effective_namespace_group_link&.group, user) ].min
       end
     end
 
@@ -98,9 +98,9 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       managers = if member
                    User.human_users.where(id: manager_memberships.select(:user_id), locale:)
                        .and(User.where.not(id: member.user.id)).distinct
-                 else
+      else
                    User.human_users.where(id: manager_memberships.select(:user_id), locale:).distinct
-                 end
+      end
       manager_emails = managers.pluck(:email)
 
       if namespace.parent&.user_namespace? && (namespace.parent&.owner&.locale == locale.to_s)
@@ -123,7 +123,7 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
     end
 
     def with_access_level(access_level)
-      raise ArgumentError, 'access_level must be provided' if access_level.nil?
+      raise ArgumentError, "access_level must be provided" if access_level.nil?
 
       where(access_level: access_level)
     end
@@ -133,13 +133,13 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
     # Only Groups and Projects should have members
     return if %w[Group Project].include?(namespace.type)
 
-    errors.add(namespace.type, 'namespace cannot have members')
+    errors.add(namespace.type, "namespace cannot have members")
   end
 
   def higher_access_level_than_group
     return unless highest_group_member && access_level.present? && highest_group_member.access_level > access_level
 
-    errors.add(:access_level, I18n.t('activerecord.errors.models.member.attributes.access_level.invalid',
+    errors.add(:access_level, I18n.t("activerecord.errors.models.member.attributes.access_level.invalid",
                                      user: user.email,
                                      access_level: AccessLevel.human_access(highest_group_member.access_level),
                                      group_name: highest_group_member.group.name))
@@ -164,7 +164,7 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
                            access_level: Member::AccessLevel::OWNER).any?
 
     errors.add(:base,
-               I18n.t('activerecord.errors.models.member.destroy.last_member',
+               I18n.t("activerecord.errors.models.member.destroy.last_member",
                       namespace_type: namespace.class.model_name.human))
     throw :abort
   end
@@ -197,16 +197,16 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
       def access_level_options
         {
-          I18n.t('activerecord.models.member.access_level.guest') => GUEST,
-          I18n.t('activerecord.models.member.access_level.uploader') => UPLOADER,
-          I18n.t('activerecord.models.member.access_level.analyst') => ANALYST,
-          I18n.t('activerecord.models.member.access_level.maintainer') => MAINTAINER
+          I18n.t("activerecord.models.member.access_level.guest") => GUEST,
+          I18n.t("activerecord.models.member.access_level.uploader") => UPLOADER,
+          I18n.t("activerecord.models.member.access_level.analyst") => ANALYST,
+          I18n.t("activerecord.models.member.access_level.maintainer") => MAINTAINER
         }
       end
 
       def access_level_options_owner
         access_level_options.merge(
-          I18n.t('activerecord.models.member.access_level.owner') => OWNER
+          I18n.t("activerecord.models.member.access_level.owner") => OWNER
         )
       end
 
@@ -228,11 +228,11 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       end
 
       def manageable
-        [MAINTAINER, OWNER]
+        [ MAINTAINER, OWNER ]
       end
 
       def accessible
-        [GUEST, UPLOADER, ANALYST, MAINTAINER, OWNER]
+        [ GUEST, UPLOADER, ANALYST, MAINTAINER, OWNER ]
       end
     end
   end

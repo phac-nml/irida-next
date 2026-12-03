@@ -25,9 +25,9 @@ class SamplePolicy < ApplicationPolicy
     namespace = options[:namespace]
     minimum_access_level = if options.key?(:minimum_access_level)
                              options[:minimum_access_level]
-                           else
+    else
                              Member::AccessLevel::GUEST
-                           end
+    end
 
     next relation.none unless Member.effective_access_level(namespace, user) >= minimum_access_level
 

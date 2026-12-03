@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'view_component_test_case'
+require "view_component_test_case"
 
 module Groups
   class SubgroupActivityComponentTest < ViewComponentTestCase
@@ -12,75 +12,75 @@ module Groups
       @subgroup = groups(:subgroup1)
     end
 
-    test 'create subgroup activity' do
+    test "create subgroup activity" do
       activities = @group.human_readable_activity(@group.retrieve_group_activity)
 
       assert_equal(1, activities.count do |activity|
-        activity[:key].include?('group.subgroups.create')
+        activity[:key].include?("group.subgroups.create")
       end)
 
       activity_to_render = activities.find do |a|
-        a[:key] == 'activity.group.subgroups.create_html'
+        a[:key] == "activity.group.subgroups.create_html"
       end
 
       render_inline Activities::Groups::SubgroupActivityComponent.new(activity: activity_to_render)
 
       assert_text strip_tags(
-        I18n.t('activity.group.subgroups.create_html', user: 'System',
+        I18n.t("activity.group.subgroups.create_html", user: "System",
                                                        href: @subgroup.puid)
       )
-      assert_selector 'a',
+      assert_selector "a",
                       text: @subgroup.puid
     end
 
-    test 'remove subgroup activity' do
+    test "remove subgroup activity" do
       ::Groups::DestroyService.new(@subgroup, @user).execute
 
       activities = @group.human_readable_activity(@group.retrieve_group_activity)
 
       assert_equal(1, activities.count do |activity|
-        activity[:key].include?('group.subgroups.destroy')
+        activity[:key].include?("group.subgroups.destroy")
       end)
 
       activity_to_render = activities.find do |a|
-        a[:key] == 'activity.group.subgroups.destroy_html'
+        a[:key] == "activity.group.subgroups.destroy_html"
       end
 
       render_inline Activities::Groups::SubgroupActivityComponent.new(activity: activity_to_render)
 
       assert_text strip_tags(
-        I18n.t('activity.group.subgroups.destroy_html', user: @user.email,
+        I18n.t("activity.group.subgroups.destroy_html", user: @user.email,
                                                         href: @subgroup.puid)
       )
-      assert_selector 'span',
+      assert_selector "span",
                       text: @subgroup.puid
     end
 
-    test 'create subgroup and then soft delete activity' do
+    test "create subgroup and then soft delete activity" do
       ::Groups::DestroyService.new(@subgroup, @user).execute
 
       activities = @group.human_readable_activity(@group.retrieve_group_activity)
 
       assert_equal(1, activities.count do |activity|
-        activity[:key].include?('group.subgroups.create')
+        activity[:key].include?("group.subgroups.create")
       end)
 
       activity_to_render = activities.find do |a|
-        a[:key] == 'activity.group.subgroups.create_html'
+        a[:key] == "activity.group.subgroups.create_html"
       end
 
       render_inline Activities::Groups::SubgroupActivityComponent.new(activity: activity_to_render)
 
       assert_text strip_tags(
-        I18n.t('activity.group.subgroups.create_html', user: 'System',
+        I18n.t("activity.group.subgroups.create_html", user: "System",
                                                        href: @subgroup.puid)
       )
 
-      assert_selector 'span',
+      assert_selector "span",
                       text: @subgroup.puid
     end
 
-    test 'create subgroup and then transfer to another parent group activity' do
+    test "create subgroup and then transfer to another parent group activity" do
       group2 = groups(:group_two)
       transfer_form = ::Groups::TransferForm.new({ new_parent_id: group2.id }
       .merge(group: @subgroup))
@@ -89,25 +89,25 @@ module Groups
       activities = @group.human_readable_activity(@group.retrieve_group_activity)
 
       assert_equal(1, activities.count do |activity|
-        activity[:key].include?('group.subgroups.create')
+        activity[:key].include?("group.subgroups.create")
       end)
 
       assert_equal(1, activities.count do |activity|
-        activity[:key].include?('group.transfer_out')
+        activity[:key].include?("group.transfer_out")
       end)
 
       activity_to_render = activities.find do |a|
-        a[:key] == 'activity.group.subgroups.create_html'
+        a[:key] == "activity.group.subgroups.create_html"
       end
 
       render_inline Activities::Groups::SubgroupActivityComponent.new(activity: activity_to_render)
 
       assert_text strip_tags(
-        I18n.t('activity.group.subgroups.create_html', user: 'System',
+        I18n.t("activity.group.subgroups.create_html", user: "System",
                                                        href: @subgroup.puid)
       )
 
-      assert_selector 'a',
+      assert_selector "a",
                       text: @subgroup.puid
     end
   end

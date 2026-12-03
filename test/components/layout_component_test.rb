@@ -1,34 +1,34 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class LayoutComponentTest < ViewComponent::TestCase
-  test 'renders layout with sidebar and body' do
+  test "renders layout with sidebar and body" do
     user = users(:john_doe)
 
-    with_request_url '/-/projects' do
+    with_request_url "/-/projects" do
       render_inline LayoutComponent.new(user:) do |layout|
         layout.with_sidebar do |sidebar|
-          sidebar.with_header(label: I18n.t('general.default_sidebar.title'))
-          sidebar.with_section(title: 'Navigation') do |section|
+          sidebar.with_header(label: I18n.t("general.default_sidebar.title"))
+          sidebar.with_section(title: "Navigation") do |section|
             section.with_item(label: I18n.t(:'general.default_sidebar.projects'),
-                              url: '/-/projects',
+                              url: "/-/projects",
                               selected: true)
             section.with_item(label: I18n.t(:'general.default_sidebar.groups'),
-                              url: '/-/groups')
+                              url: "/-/groups")
           end
         end
-        layout.with_body { 'Hello, World!' }
+        layout.with_body { "Hello, World!" }
         layout.with_language_selection(user: user)
       end
 
       # Verify main content link for accessibility
-      assert_link I18n.t('components.layout.main_content_link'),
+      assert_link I18n.t("components.layout.main_content_link"),
                   count: 1,
-                  href: '#main-content'
+                  href: "#main-content"
 
       # Verify sidebar structure
-      assert_selector 'nav#sidebar' do
+      assert_selector "nav#sidebar" do
         # Check for the presence of navigation items rather than specific text
         # This is more resilient to changes in the exact text content
 
@@ -43,113 +43,113 @@ class LayoutComponentTest < ViewComponent::TestCase
       end
 
       # Verify main content
-      assert_selector '.content', text: 'Hello, World!'
+      assert_selector ".content", text: "Hello, World!"
       assert_selector 'main#main-content[tabindex="0"]'
 
       # Verify language selection
-      assert_button I18n.t('locales.en')
+      assert_button I18n.t("locales.en")
     end
   end
 
-  test 'renders with collapsed sidebar when specified' do
+  test "renders with collapsed sidebar when specified" do
     user = users(:john_doe)
 
     render_inline LayoutComponent.new(user: user) do |layout|
       layout.with_sidebar(collapsed_by_default: true) do |sidebar|
-        sidebar.with_header(label: 'Collapsible Sidebar')
+        sidebar.with_header(label: "Collapsible Sidebar")
       end
-      layout.with_body { 'Content' }
+      layout.with_body { "Content" }
     end
 
     # The layout controller might be on the nav or a parent element
     assert_selector '[data-controller~="layout"]'
   end
 
-  test 'renders with pipelines disabled' do
+  test "renders with pipelines disabled" do
     user = users(:john_doe)
 
     render_inline LayoutComponent.new(user: user) do |layout|
       layout.with_sidebar(pipelines_enabled: false) do |sidebar|
-        sidebar.with_header(label: 'No Pipelines')
+        sidebar.with_header(label: "No Pipelines")
       end
-      layout.with_body { 'Content' }
+      layout.with_body { "Content" }
     end
 
-    assert_selector 'nav#sidebar'
+    assert_selector "nav#sidebar"
   end
 
-  test 'renders with custom sidebar classes' do
+  test "renders with custom sidebar classes" do
     user = users(:john_doe)
 
     render_inline LayoutComponent.new(user: user) do |layout|
       layout.with_sidebar do |sidebar|
-        sidebar.with_header(label: 'Custom Sidebar')
-        sidebar.with_section(title: 'Section') do |section|
-          section.with_item(label: 'Test', url: '/test')
+        sidebar.with_header(label: "Custom Sidebar")
+        sidebar.with_section(title: "Section") do |section|
+          section.with_item(label: "Test", url: "/test")
         end
       end
-      layout.with_body { 'Content' }
+      layout.with_body { "Content" }
     end
 
     # Verify the sidebar renders with content
-    assert_selector 'nav#sidebar'
+    assert_selector "nav#sidebar"
   end
 
-  test 'renders with multiple sections in sidebar' do
+  test "renders with multiple sections in sidebar" do
     user = users(:john_doe)
 
     render_inline LayoutComponent.new(user: user) do |layout|
       layout.with_sidebar do |sidebar|
-        sidebar.with_header(label: 'Multi-Section')
+        sidebar.with_header(label: "Multi-Section")
 
-        sidebar.with_section(title: 'Section 1') do |section|
-          section.with_item(label: 'Item 1', url: '/item1')
+        sidebar.with_section(title: "Section 1") do |section|
+          section.with_item(label: "Item 1", url: "/item1")
         end
 
-        sidebar.with_section(title: 'Section 2') do |section|
-          section.with_item(label: 'Item 2', url: '/item2')
+        sidebar.with_section(title: "Section 2") do |section|
+          section.with_item(label: "Item 2", url: "/item2")
         end
       end
-      layout.with_body { 'Content' }
+      layout.with_body { "Content" }
     end
 
-    assert_selector 'h3', text: 'Section 1'
-    assert_selector 'h3', text: 'Section 2'
-    assert_selector 'a[href="/item1"]', text: 'Item 1'
-    assert_selector 'a[href="/item2"]', text: 'Item 2'
+    assert_selector "h3", text: "Section 1"
+    assert_selector "h3", text: "Section 2"
+    assert_selector 'a[href="/item1"]', text: "Item 1"
+    assert_selector 'a[href="/item2"]', text: "Item 2"
   end
 
-  test 'renders global site banners when configured' do
+  test "renders global site banners when configured" do
     user = users(:john_doe)
 
     SiteBanner.create!(
       style: :danger,
-      messages: { en: 'System outage', fr: 'Panne du systeme' }
+      messages: { en: "System outage", fr: "Panne du systeme" }
     )
 
     render_inline LayoutComponent.new(user: user) do |layout|
       layout.with_sidebar do |sidebar|
-        sidebar.with_header(label: 'Header')
+        sidebar.with_header(label: "Header")
       end
-      layout.with_body { 'Content' }
+      layout.with_body { "Content" }
     end
 
     assert_selector '[role="status"][aria-live="polite"]'
-    assert_selector '.alert-component', count: 1
-    assert_text 'System outage'
+    assert_selector ".alert-component", count: 1
+    assert_text "System outage"
   end
 
-  test 'site banners reflect locale for i18n support' do
+  test "site banners reflect locale for i18n support" do
     user = users(:john_doe)
     SiteBanner.create!(
       style: :info,
-      messages: { en: 'English', fr: 'Français' }
+      messages: { en: "English", fr: "Français" }
     )
 
     en_banner = I18n.with_locale(:en) { LayoutComponent.new(user:).site_banner }
     fr_banner = I18n.with_locale(:fr) { LayoutComponent.new(user:).site_banner }
 
-    assert_equal 'English', en_banner[:message]
-    assert_equal 'Français', fr_banner[:message]
+    assert_equal "English", en_banner[:message]
+    assert_equal "Français", fr_banner[:message]
   end
 end

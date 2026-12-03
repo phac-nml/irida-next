@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AutomatedWorkflowExecutions
   class LaunchServiceTest < ActiveSupport::TestCase
@@ -9,12 +9,12 @@ module AutomatedWorkflowExecutions
       @automated_workflow_execution = automated_workflow_executions(:projectA_automated_workflow_execution_one)
       @sample = samples(:sampleB)
       @automation_bot = users(:projectA_automation_bot)
-      @pe_attachment_pair = { 'forward' => attachments(:attachmentPEFWD1), 'reverse' => attachments(:attachmentPEREV1) }
+      @pe_attachment_pair = { "forward" => attachments(:attachmentPEFWD1), "reverse" => attachments(:attachmentPEREV1) }
     end
 
-    test 'logs when the workflow execution is rejected' do
+    test "logs when the workflow execution is rejected" do
       rejected = WorkflowExecution.new
-      rejected.errors.add(:base, 'Workflow parameter reference is required')
+      rejected.errors.add(:base, "Workflow parameter reference is required")
       WorkflowExecutions::CreateService.any_instance.stubs(:execute).returns(rejected)
       Rails.logger.expects(:warn).with(
         includes("#{@automated_workflow_execution.id} failed to launch for sample #{@sample.puid}")
@@ -24,22 +24,22 @@ module AutomatedWorkflowExecutions
                                                      @automation_bot).execute
     end
 
-    test 'creates workflow execution with valid arguments' do
+    test "creates workflow execution with valid arguments" do
       assert_difference -> { WorkflowExecution.count } => 1 do
         AutomatedWorkflowExecutions::LaunchService.new(@automated_workflow_execution, @sample, @pe_attachment_pair,
                                                        @automation_bot).execute
       end
     end
 
-    test 'returns false if workflow is not valid' do
+    test "returns false if workflow is not valid" do
       @invalid_automated_workflow_execution = AutomatedWorkflowExecution.new(
         namespace_id: namespaces_project_namespaces(:projectA_namespace).id,
         created_by_id: users(:jeff_doe).id,
         metadata: {
-          workflow_name: 'phac-nml/iridanextexample',
-          workflow_version: 'invalid'
+          workflow_name: "phac-nml/iridanextexample",
+          workflow_version: "invalid"
         },
-        workflow_params: { assembler: 'stub' },
+        workflow_params: { assembler: "stub" },
         email_notification: false,
         update_samples: false
       )
@@ -53,7 +53,7 @@ module AutomatedWorkflowExecutions
       end
     end
 
-    test 'doesn\'t create workflow execution with invalid project bot' do
+    test "doesn't create workflow execution with invalid project bot" do
       exception = assert_raises(ActionPolicy::Unauthorized) do
         AutomatedWorkflowExecutions::LaunchService.new(@automated_workflow_execution, @sample, @pe_attachment_pair,
                                                        users(:project1_automation_bot)).execute
@@ -67,15 +67,15 @@ module AutomatedWorkflowExecutions
                    exception.result.message
     end
 
-    test 'sets the name in the created workflow execution to samples puid if automated workflow execution doesn\'t have a name' do # rubocop:disable Layout/LineLength
+    test "sets the name in the created workflow execution to samples puid if automated workflow execution doesn't have a name" do # rubocop:disable Layout/LineLength
       workflow_execution = AutomatedWorkflowExecutions::LaunchService.new(@automated_workflow_execution, @sample,
                                                                           @pe_attachment_pair,
                                                                           @automation_bot).execute
       assert_equal "#{@sample.name} (#{@sample.puid})", workflow_execution.name
     end
 
-    test 'sets the name in the created workflow execution to automated workflow execution name plus samples puid if automated workflow execution has a name' do # rubocop:disable Layout/LineLength
-      @automated_workflow_execution.name = 'Prefix'
+    test "sets the name in the created workflow execution to automated workflow execution name plus samples puid if automated workflow execution has a name" do # rubocop:disable Layout/LineLength
+      @automated_workflow_execution.name = "Prefix"
       workflow_execution = AutomatedWorkflowExecutions::LaunchService.new(@automated_workflow_execution, @sample,
                                                                           @pe_attachment_pair,
                                                                           @automation_bot).execute

@@ -37,8 +37,8 @@ class Route < ApplicationRecord
   def split_path_parts
     paths = []
 
-    path.split('/').each_with_index do |_part, index|
-      paths << path.split('/')[0..index].join('/')
+    path.split("/").each_with_index do |_part, index|
+      paths << path.split("/")[0..index].join("/")
     end
 
     paths

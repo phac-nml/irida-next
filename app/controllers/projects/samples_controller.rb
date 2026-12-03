@@ -67,7 +67,7 @@ module Projects
       @sample = ::Samples::CreateService.new(current_user, @project, sample_params).execute
 
       if @sample.persisted?
-        flash[:success] = t('.success')
+        flash[:success] = t(".success")
         redirect_to namespace_project_sample_path(id: @sample.id)
       else
         render :new, status: :unprocessable_content
@@ -77,7 +77,7 @@ module Projects
     def update
       respond_to do |format|
         if ::Samples::UpdateService.new(@sample, current_user, sample_params).execute
-          flash[:success] = t('.success')
+          flash[:success] = t(".success")
           format.html { redirect_to namespace_project_sample_path(id: @sample.id) }
         else
           format.html { render :edit, status: :unprocessable_content }
@@ -101,22 +101,22 @@ module Projects
     end
 
     def set_tab_variables
-      @tab = params.fetch(:tab, 'files')
+      @tab = params.fetch(:tab, "files")
       @tab_index = case @tab
-                   when 'metadata'
+      when "metadata"
                      1
-                   when 'history'
+      when "history"
                      2
-                   else
+      else
                      0
-                   end
+      end
     end
 
     def load_tab_data
       case @tab
-      when 'metadata'
+      when "metadata"
         @sample_metadata = @sample.metadata_with_provenance
-      when 'history'
+      when "history"
         @log_data = @sample.log_data_without_changes
       else
         list_sample_attachments
@@ -162,22 +162,22 @@ module Projects
     def context_crumbs
       super
       @context_crumbs +=
-        [{
-          name: I18n.t('projects.samples.index.title'),
+        [ {
+          name: I18n.t("projects.samples.index.title"),
           path: namespace_project_samples_path
-        }]
-      return unless action_name == 'show' && !@sample.nil?
+        } ]
+      return unless action_name == "show" && !@sample.nil?
 
       @context_crumbs +=
-        [{
+        [ {
           name: @sample.puid,
           path: namespace_project_sample_path(id: @sample.id)
-        }]
+        } ]
     end
 
     def layout_fixed
       super
-      return unless action_name == 'index'
+      return unless action_name == "index"
 
       @fixed = false
     end
@@ -202,11 +202,11 @@ module Projects
 
       @search_params = search_params
 
-      metadata_fields(@search_params['metadata_template'])
+      metadata_fields(@search_params["metadata_template"])
 
       advanced_search_fields(@project.namespace)
 
-      @query = Sample::Query.new(@search_params.except('metadata_template').merge({ project_ids: [@project.id],
+      @query = Sample::Query.new(@search_params.except("metadata_template").merge({ project_ids: [ @project.id ],
                                                                                     request: }))
     end
 
@@ -249,8 +249,8 @@ module Projects
       )
 
       if !updated_params.key?(:sort) ||
-         (updated_params[:metadata_template] == 'none' && updated_params[:sort]&.match?(/metadata_/))
-        updated_params[:sort] = 'updated_at desc'
+         (updated_params[:metadata_template] == "none" && updated_params[:sort]&.match?(/metadata_/))
+        updated_params[:sort] = "updated_at desc"
         update_store(search_key, updated_params)
       end
       updated_params
@@ -258,16 +258,16 @@ module Projects
 
     def page_title
       case action_name
-      when 'new'
-        @title = [t(:'projects.samples.new.title'), project_title].join(' · ')
-      when 'edit'
-        @title = [t(:'projects.samples.edit.title'),
-                  "#{t(:'activerecord.models.sample.one')}: #{@sample.name} (#{@sample.puid})"].join(' · ')
-      when 'show'
+      when "new"
+        @title = [ t(:'projects.samples.new.title'), project_title ].join(" · ")
+      when "edit"
+        @title = [ t(:'projects.samples.edit.title'),
+                  "#{t(:'activerecord.models.sample.one')}: #{@sample.name} (#{@sample.puid})" ].join(" · ")
+      when "show"
         @tab = params[:tab]
         @title = "#{t(:'activerecord.models.sample.one')}: #{@sample.name} (#{@sample.puid})"
       else
-        @title = [t(:'activerecord.models.sample.other'), project_title].join(' · ')
+        @title = [ t(:'activerecord.models.sample.other'), project_title ].join(" · ")
       end
     end
   end

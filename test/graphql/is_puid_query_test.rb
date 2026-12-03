@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class PuidQueryTest < ActiveSupport::TestCase
   PUID_QUERY_TRUE = <<~GRAPHQL
@@ -19,25 +19,25 @@ class PuidQueryTest < ActiveSupport::TestCase
     @user = users(:john_doe)
   end
 
-  test 'is puid query should return true' do
+  test "is puid query should return true" do
     result = IridaSchema.execute(PUID_QUERY_TRUE, context: { current_user: @user }, variables: {})
 
-    assert_nil result['errors'], 'should work and have no errors.'
+    assert_nil result["errors"], "should work and have no errors."
 
-    data = result['data']
+    data = result["data"]
 
-    assert_not_empty data, 'puid type should work'
-    assert data['isPuid']
+    assert_not_empty data, "puid type should work"
+    assert data["isPuid"]
   end
 
-  test 'is puid query should return false' do
+  test "is puid query should return false" do
     result = IridaSchema.execute(PUID_QUERY_FALSE, context: { current_user: @user }, variables: {})
 
-    assert_nil result['errors'], 'should work and have no errors.'
+    assert_nil result["errors"], "should work and have no errors."
 
-    data = result['data']
+    data = result["data"]
 
-    assert_not_empty data, 'puid type should work'
-    assert_not data['isPuid']
+    assert_not_empty data, "puid type should work"
+    assert_not data["isPuid"]
   end
 end

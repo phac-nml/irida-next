@@ -40,7 +40,7 @@ module WorkflowExecutions
         if state.nil?
           state = :error
           Rails.logger.error(
-            I18n.t('activerecord.errors.models.workflow_execution.invalid_job_state', job_name: self.class.name)
+            I18n.t("activerecord.errors.models.workflow_execution.invalid_job_state", job_name: self.class.name)
           )
         end
       else

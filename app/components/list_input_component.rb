@@ -11,11 +11,11 @@ class ListInputComponent < Component
   end
 
   def input_arguments
-    { tag: 'input' }.deep_merge(@input_arguments).tap do |args|
-      args[:type] = 'text'
+    { tag: "input" }.deep_merge(@input_arguments).tap do |args|
+      args[:type] = "text"
       args[:name] = @list_input_form_name
       args[:autofocus] = true
-      args[:classes] = class_names(args[:classes], 'bg-transparent! border-none grow')
+      args[:classes] = class_names(args[:classes], "bg-transparent! border-none grow")
       args[:aria] ||= {}
       args[:aria][:label] = t(:'components.list_input.description')
       args[:data] ||= {}
@@ -24,7 +24,7 @@ class ListInputComponent < Component
         paste->list-input#handlePaste
         turbo:morph-element->list-input#idempotentConnect
       '
-      args[:data][:'list-input-target'] = 'input'
+      args[:data][:'list-input-target'] = "input"
     end
   end
 end

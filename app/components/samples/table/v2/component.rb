@@ -29,30 +29,30 @@ module Samples
 
           # use rpartition to split on the first space encountered from the right side
           # this allows us to sort by metadata fields which contain spaces
-          @sort_key, _space, @sort_direction = (search_params['sort'] || '').rpartition(' ')
+          @sort_key, _space, @sort_direction = (search_params["sort"] || "").rpartition(" ")
 
           @columns = columns
         end
 
         def data_grid_arguments
           base_args = @system_arguments.dup
-          base_args[:id] = 'samples-table'
+          base_args[:id] = "samples-table"
           base_args[:class] = class_names(
             base_args[:class],
-            'samples-data-grid',
-            'table-container',
-            '@2xl:flex',
-            '@2xl:flex-col',
-            '@3xl:shrink',
-            '@3xl:min-h-0'
+            "samples-data-grid",
+            "table-container",
+            "@2xl:flex",
+            "@2xl:flex-col",
+            "@3xl:shrink",
+            "@3xl:min-h-0"
           )
           base_args[:data] ||= {}
-          base_args[:data][:'samples-table-version'] = 'v2'
+          base_args[:data][:'samples-table-version'] = "v2"
           base_args
         end
 
         def data_grid_label(column)
-          return I18n.t('samples.table_component.namespaces.puid') if column.to_s == 'namespaces.puid'
+          return I18n.t("samples.table_component.namespaces.puid") if column.to_s == "namespaces.puid"
 
           I18n.t("samples.table_component.#{column}")
         end
@@ -79,7 +79,7 @@ module Samples
         end
 
         def highlight_term
-          @search_params[:name_or_puid_i_cont] || @search_params['name_or_puid_i_cont']
+          @search_params[:name_or_puid_i_cont] || @search_params["name_or_puid_i_cont"]
         end
 
         def empty_state?
@@ -100,12 +100,12 @@ module Samples
 
         def column_renderers(_sample)
           {
-            'puid' => :render_puid_column,
-            'name' => :render_name_column,
-            'namespaces.puid' => :render_project_puid_column,
-            'created_at' => :render_created_at_column,
-            'updated_at' => :render_updated_at_column,
-            'attachments_updated_at' => :render_attachments_updated_at_column
+            "puid" => :render_puid_column,
+            "name" => :render_name_column,
+            "namespaces.puid" => :render_project_puid_column,
+            "created_at" => :render_created_at_column,
+            "updated_at" => :render_updated_at_column,
+            "attachments_updated_at" => :render_attachments_updated_at_column
           }
         end
 
@@ -116,14 +116,14 @@ module Samples
               highlight_term,
               highlighter: '<mark class="pathogen-data-grid__highlight">\\1</mark>'
             ),
-            class: 'pathogen-data-grid__value pathogen-data-grid__value--mono'
+            class: "pathogen-data-grid__value pathogen-data-grid__value--mono"
           )
         end
 
         def render_name_column(_column, sample)
           helpers.link_to(
             helpers.sample_path(sample),
-            class: 'pathogen-data-grid__link pathogen-data-grid__link--sample'
+            class: "pathogen-data-grid__link pathogen-data-grid__link--sample"
           ) do
             helpers.highlight(
               sample.name,
@@ -139,7 +139,7 @@ module Samples
           helpers.link_to(
             sample.project.puid,
             helpers.namespace_project_samples_path(sample.project.namespace.parent, sample.project),
-            class: 'pathogen-data-grid__link pathogen-data-grid__link--project'
+            class: "pathogen-data-grid__link pathogen-data-grid__link--project"
           )
         end
 
@@ -165,7 +165,7 @@ module Samples
 
         def columns
           columns = %i[puid name]
-          columns << 'namespaces.puid' if @namespace.is_a?(Group)
+          columns << "namespaces.puid" if @namespace.is_a?(Group)
           columns += %i[created_at updated_at attachments_updated_at]
           columns
         end

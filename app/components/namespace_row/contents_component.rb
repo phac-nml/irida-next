@@ -29,7 +29,7 @@ module NamespaceRow
     }.freeze
 
     EMPTY_ARRAY = [].freeze
-    TOP_FRAME_LINK_DATA = { turbo_frame: '_top' }.freeze
+    TOP_FRAME_LINK_DATA = { turbo_frame: "_top" }.freeze
 
     def avatar_icon
       if @namespace.group_namespace?
@@ -45,7 +45,7 @@ module NamespaceRow
     # @return [String] space-joined list of base and variant classes
     def count_pill_classes(kind)
       variant_classes = VARIANT_COUNT_PILL_CLASSES[kind.to_sym] || EMPTY_ARRAY
-      (BASE_COUNT_PILL_CLASSES + variant_classes).join(' ')
+      (BASE_COUNT_PILL_CLASSES + variant_classes).join(" ")
     end
 
     def top_frame_link_data

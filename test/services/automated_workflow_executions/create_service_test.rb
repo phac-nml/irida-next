@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AutomatedWorkflowExecutions
   class CreateServiceTest < ActiveSupport::TestCase
@@ -10,12 +10,12 @@ module AutomatedWorkflowExecutions
       @project_namespace = @project.namespace
     end
 
-    test 'create automated workflow execution with valid params and authorized namespace' do
+    test "create automated workflow execution with valid params and authorized namespace" do
       valid_params = {
         namespace: @project_namespace,
-        metadata: { pipeline_id: 'phac-nml/iridanextexample',
-                    workflow_version: '1.0.2' },
-        workflow_params: { assembler: 'stub' },
+        metadata: { pipeline_id: "phac-nml/iridanextexample",
+                    workflow_version: "1.0.2" },
+        workflow_params: { assembler: "stub" },
         email_notification: true,
         update_samples: true
       }
@@ -25,11 +25,11 @@ module AutomatedWorkflowExecutions
       end
     end
 
-    test 'create automated workflow execution with invalid params and authorized namespace' do
+    test "create automated workflow execution with invalid params and authorized namespace" do
       invalid_params = {
         namespace: @project_namespace,
-        metadata: { pipeline_id: 'phac-nml/iridanextexample' },
-        workflow_params: { assembler: 'stub' },
+        metadata: { pipeline_id: "phac-nml/iridanextexample" },
+        workflow_params: { assembler: "stub" },
         email_notification: true,
         update_samples: true
       }
@@ -38,15 +38,15 @@ module AutomatedWorkflowExecutions
         @new_awe = AutomatedWorkflowExecutions::CreateService.new(@user, invalid_params).execute
       end
 
-      assert_includes @new_awe.errors[:metadata], 'object at root is missing required properties: workflow_version'
+      assert_includes @new_awe.errors[:metadata], "object at root is missing required properties: workflow_version"
     end
 
-    test 'create automated workflow execution with valid params but unauthorized namespace' do
+    test "create automated workflow execution with valid params but unauthorized namespace" do
       valid_params = {
         namespace: @project_namespace,
-        metadata: { pipeline_id: 'phac-nml/iridanextexample',
-                    workflow_version: '1.0.2' },
-        workflow_params: { assembler: 'stub' },
+        metadata: { pipeline_id: "phac-nml/iridanextexample",
+                    workflow_version: "1.0.2" },
+        workflow_params: { assembler: "stub" },
         email_notification: true,
         update_samples: true
       }

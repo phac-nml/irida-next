@@ -40,8 +40,8 @@ module ShareActions # rubocop:disable Metrics/ModuleLength
           render status: :ok,
                  locals: { namespace_group_link: @created_namespace_group_link,
                            access_levels: @access_levels,
-                           type: 'success',
-                           message: t('concerns.share_actions.create.success',
+                           type: "success",
+                           message: t("concerns.share_actions.create.success",
                                       namespace_name: @created_namespace_group_link.namespace.human_name,
                                       group_name: @created_namespace_group_link.group.human_name) }
         end
@@ -51,7 +51,7 @@ module ShareActions # rubocop:disable Metrics/ModuleLength
         format.turbo_stream do
           render status: :unprocessable_content,
                  locals: { namespace_group_link: @created_namespace_group_link,
-                           type: 'alert',
+                           type: "alert",
                            message: error_message(@created_namespace_group_link) }
         end
       end
@@ -66,23 +66,23 @@ module ShareActions # rubocop:disable Metrics/ModuleLength
       if @namespace_group_link
         if @namespace_group_link.deleted?
           format.turbo_stream do
-            render status: :ok, locals: { namespace_group_link: @namespace_group_link, type: 'success',
-                                          message: t('concerns.share_actions.destroy.success',
+            render status: :ok, locals: { namespace_group_link: @namespace_group_link, type: "success",
+                                          message: t("concerns.share_actions.destroy.success",
                                                      namespace_name: @namespace.human_name,
                                                      group_name: @namespace_group_link.group.human_name) }
           end
         else
           format.turbo_stream do
             render status: :unprocessable_content,
-                   locals: { namespace_group_link: @namespace_group_link, type: 'alert',
+                   locals: { namespace_group_link: @namespace_group_link, type: "alert",
                              message: error_message(@namespace_group_link) }
           end
         end
       else
         format.turbo_stream do
           render status: :bad_request,
-                 locals: { type: 'alert',
-                           message: t('concerns.share_actions.destroy.error') }
+                 locals: { type: "alert",
+                           message: t("concerns.share_actions.destroy.error") }
         end
       end
     end
@@ -105,8 +105,8 @@ module ShareActions # rubocop:disable Metrics/ModuleLength
         format.turbo_stream do
           render status: :ok, locals: { namespace_group_link: @namespace_group_link,
                                         access_levels: @access_levels,
-                                        type: 'success',
-                                        message: t('concerns.share_actions.update.success',
+                                        type: "success",
+                                        message: t("concerns.share_actions.update.success",
                                                    namespace_name: @namespace.human_name,
                                                    group_name: @namespace_group_link.group.human_name) }
         end
@@ -157,6 +157,6 @@ module ShareActions # rubocop:disable Metrics/ModuleLength
   end
 
   def set_default_sort
-    @q.sorts = 'group_name asc' if @q.sorts.empty?
+    @q.sorts = "group_name asc" if @q.sorts.empty?
   end
 end

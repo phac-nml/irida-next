@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 module Members
   # Component for rendering a table of members
@@ -22,14 +22,14 @@ module Members
 
     def wrapper_arguments
       {
-        tag: 'div',
-        classes: class_names('table-container relative overflow-x-auto')
+        tag: "div",
+        classes: class_names("table-container relative overflow-x-auto")
       }
     end
 
     def row_arguments(member)
-      { tag: 'tr' }.tap do |args|
-        args[:classes] = class_names('bg-white dark:bg-slate-800', 'border-b border-slate-200 dark:border-slate-700')
+      { tag: "tr" }.tap do |args|
+        args[:classes] = class_names("bg-white dark:bg-slate-800", "border-b border-slate-200 dark:border-slate-700")
         args[:id] = dom_id(member)
       end
     end
@@ -40,25 +40,25 @@ module Members
 
     def current_user_is_member
       if @namespace.group_namespace?
-        'groups/members/current_user_is_member'
+        "groups/members/current_user_is_member"
       else
-        'projects/members/current_user_is_member'
+        "projects/members/current_user_is_member"
       end
     end
 
     def current_user_is_not_member
       if @namespace.group_namespace?
-        'groups/members/current_user_is_not_member'
+        "groups/members/current_user_is_not_member"
       else
-        'projects/members/current_user_is_not_member'
+        "projects/members/current_user_is_not_member"
       end
     end
 
     def edit_member
       if @namespace.group_namespace?
-        'groups/members/edit'
+        "groups/members/edit"
       else
-        'projects/members/edit'
+        "projects/members/edit"
       end
     end
 

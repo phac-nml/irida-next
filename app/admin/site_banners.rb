@@ -14,7 +14,7 @@ ActiveAdmin.register SiteBanner do # rubocop:disable Metrics/BlockLength
     column :enabled
     column :style
     I18n.available_locales.each do |locale|
-      column I18n.t('active_admin.site_banners.message_for', locale_code: locale) do |site_banner|
+      column I18n.t("active_admin.site_banners.message_for", locale_code: locale) do |site_banner|
         truncate(site_banner.messages[locale.to_s].to_s, length: 80)
       end
     end
@@ -32,7 +32,7 @@ ActiveAdmin.register SiteBanner do # rubocop:disable Metrics/BlockLength
       row :enabled
       row :style
       I18n.available_locales.each do |locale|
-        row I18n.t('active_admin.site_banners.message_for', locale_code: locale) do |site_banner|
+        row I18n.t("active_admin.site_banners.message_for", locale_code: locale) do |site_banner|
           site_banner.messages[locale.to_s]
         end
       end
@@ -49,11 +49,11 @@ ActiveAdmin.register SiteBanner do # rubocop:disable Metrics/BlockLength
       f.input :style, as: :select, collection: SiteBanner.styles.keys
     end
 
-    f.inputs I18n.t('active_admin.site_banners.messages_fieldset') do
+    f.inputs I18n.t("active_admin.site_banners.messages_fieldset") do
       I18n.available_locales.each do |locale|
         f.input :messages,
                 as: :text,
-                label: I18n.t('active_admin.site_banners.message_for', locale_code: locale),
+                label: I18n.t("active_admin.site_banners.message_for", locale_code: locale),
                 wrapper_html: { id: "site_banner_message_#{locale}_input" },
                 input_html: {
                   id: "site_banner_message_#{locale}",
@@ -70,12 +70,12 @@ ActiveAdmin.register SiteBanner do # rubocop:disable Metrics/BlockLength
   member_action :disable, method: :patch do
     resource.update!(enabled: false)
 
-    redirect_to resource_path(resource), notice: I18n.t('active_admin.site_banners.disabled')
+    redirect_to resource_path(resource), notice: I18n.t("active_admin.site_banners.disabled")
   end
 
   member_action :enable, method: :patch do
     if resource.update(enabled: true)
-      redirect_to resource_path(resource), notice: I18n.t('active_admin.site_banners.enabled')
+      redirect_to resource_path(resource), notice: I18n.t("active_admin.site_banners.enabled")
     else
       redirect_to resource_path(resource), alert: resource.errors.full_messages.to_sentence
     end
@@ -86,7 +86,7 @@ ActiveAdmin.register SiteBanner do # rubocop:disable Metrics/BlockLength
 
     link_to action[:label],
             action[:path],
-            class: 'action-item-button',
+            class: "action-item-button",
             method: :patch,
             data: { confirm: action[:confirm] }
   end
@@ -96,7 +96,7 @@ ActiveAdmin.register SiteBanner do # rubocop:disable Metrics/BlockLength
 
     link_to action[:label],
             action[:path],
-            class: 'action-item-button',
+            class: "action-item-button",
             method: :patch,
             data: { confirm: action[:confirm] }
   end
@@ -107,15 +107,15 @@ ActiveAdmin.register SiteBanner do # rubocop:disable Metrics/BlockLength
     def toggle_action_for(site_banner)
       if site_banner.enabled?
         {
-          label: I18n.t('active_admin.site_banners.disable'),
+          label: I18n.t("active_admin.site_banners.disable"),
           path: disable_admin_site_banner_path(site_banner),
-          confirm: I18n.t('active_admin.site_banners.disable_confirm')
+          confirm: I18n.t("active_admin.site_banners.disable_confirm")
         }
       else
         {
-          label: I18n.t('active_admin.site_banners.enable'),
+          label: I18n.t("active_admin.site_banners.enable"),
           path: enable_admin_site_banner_path(site_banner),
-          confirm: I18n.t('active_admin.site_banners.enable_confirm')
+          confirm: I18n.t("active_admin.site_banners.enable_confirm")
         }
       end
     end

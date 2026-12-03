@@ -24,15 +24,15 @@ module Profiles
       type = params[:type]
 
       @personal_access_tokens = case type
-                                when 'active'
+      when "active"
                                   @active_access_tokens
-                                when 'expired'
+      when "expired"
                                   @expired_access_tokens
-                                when 'revoked'
+      when "revoked"
                                   @revoked_access_tokens
-                                else
+      else
                                   @expiring_access_tokens
-                                end
+      end
       pat_translations(type)
     end
 
@@ -51,9 +51,9 @@ module Profiles
           format.turbo_stream do
             error_msg = if @personal_access_token.errors[:base].any?
                           error_message(@personal_access_token)
-                        else
+            else
                           t(:'general.form.error_notification')
-                        end
+            end
             render status: :unprocessable_content, locals: { personal_access_token: @personal_access_token,
                                                              new_personal_access_token: nil,
                                                              message: error_msg }
@@ -69,7 +69,7 @@ module Profiles
       @personal_access_token.revoke!
       respond_to do |format|
         format.turbo_stream do
-          render locals: { message: t('.success', name: @personal_access_token.name) }
+          render locals: { message: t(".success", name: @personal_access_token.name) }
         end
       end
     end
@@ -101,7 +101,7 @@ module Profiles
     end
 
     def personal_access_token_params
-      params.expect(personal_access_token: [:name, :expires_at, { scopes: [] }])
+      params.expect(personal_access_token: [ :name, :expires_at, { scopes: [] } ])
     end
 
     def active_access_tokens

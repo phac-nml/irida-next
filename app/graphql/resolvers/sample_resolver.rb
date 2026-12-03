@@ -5,7 +5,7 @@ module Resolvers
   class SampleResolver < BaseResolver
     argument :puid, GraphQL::Types::ID,
              required: true,
-             description: 'Persistent Unique Identifier of the sample. For example, `INXT_SAM_AAAAAAAAAA`.'
+             description: "Persistent Unique Identifier of the sample. For example, `INXT_SAM_AAAAAAAAAA`."
 
     type Types::SampleType, null: true
 

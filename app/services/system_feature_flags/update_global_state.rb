@@ -38,7 +38,7 @@ module SystemFeatureFlags
       # Defensive: transaction rollback restores DB state, but this ensures
       # Flipper's in-memory cache is consistent with the database.
       restore_feature_state!(feature_key, @feature_state_before_mutation) unless @feature_state_before_mutation.nil?
-      log_mutation_failure('Unable to change global experimental feature state', e)
+      log_mutation_failure("Unable to change global experimental feature state", e)
       failure(:mutation_failed, feature_key:)
     end
 
@@ -51,7 +51,7 @@ module SystemFeatureFlags
     end
 
     def apply_target_state!
-      if target_state == 'enabled'
+      if target_state == "enabled"
         Flipper.enable(feature_key.to_sym)
       else
         Flipper.disable(feature_key.to_sym)

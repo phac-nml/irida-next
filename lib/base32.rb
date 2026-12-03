@@ -7,7 +7,7 @@ module Base32
   class EncodingError < StandardError
   end
 
-  ALPHABET = [*('A'..'Z'), *('2'..'7')].freeze
+  ALPHABET = [ *("A".."Z"), *("2".."7") ].freeze
 
   def encode32(number, length)
     return if number.nil? || number.negative? || length.nil? || !length.positive?

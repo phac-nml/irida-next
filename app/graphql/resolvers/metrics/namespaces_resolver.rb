@@ -4,13 +4,13 @@ module Resolvers
   module Metrics
     # Namespace Resolver
     class NamespacesResolver < BaseResolver
-      graphql_name 'MetricsNamespacesResolver'
+      graphql_name "MetricsNamespacesResolver"
       type Types::Metrics::NamespaceWithMetricsType.connection_type, null: true
 
-      argument :namespace_type, [GraphQL::Types::String],
+      argument :namespace_type, [ GraphQL::Types::String ],
                required: false,
-               description: 'Type of namespaces to get metrics for',
-               default_value: [Group.sti_name, Namespaces::UserNamespace.sti_name]
+               description: "Type of namespaces to get metrics for",
+               default_value: [ Group.sti_name, Namespaces::UserNamespace.sti_name ]
 
       argument :top_level_only, GraphQL::Types::Boolean,
                required: false,
@@ -20,7 +20,7 @@ module Resolvers
 
       argument :full_path, GraphQL::Types::ID,
                required: false,
-               description: 'Full path of the namespace. For example, `pathogen/surveillance`.',
+               description: "Full path of the namespace. For example, `pathogen/surveillance`.",
                default_value: nil
 
       argument :puid, GraphQL::Types::ID,
@@ -40,7 +40,7 @@ module Resolvers
           namespace = Namespace.find_by_full_path(full_path) # rubocop:disable Rails/DynamicFindBy
           return [] unless namespace && namespace_type.include?(namespace.type)
 
-          [namespace]
+          [ namespace ]
         else
           params = { type: namespace_type }
           params.merge!(puid: puid) if puid

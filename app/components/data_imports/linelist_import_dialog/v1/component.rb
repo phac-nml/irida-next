@@ -11,7 +11,7 @@ module DataImports
         end
 
         def call
-          render(partial: 'shared/samples/metadata/file_imports/dialog',
+          render(partial: "shared/samples/metadata/file_imports/dialog",
                  locals: { broadcast_target: @broadcast_target, url: @url })
         end
       end

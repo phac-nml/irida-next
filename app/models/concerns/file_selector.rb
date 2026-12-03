@@ -5,23 +5,23 @@ module FileSelector
   extend ActiveSupport::Concern
 
   def file_selector_fastq_files(property, pattern, pe_only)
-    fastq_files = query_fastq_files(property == 'fastq_1' ? 'forward' : 'reverse', pattern,
-                                    property == 'fastq_1' && !pe_only)
+    fastq_files = query_fastq_files(property == "fastq_1" ? "forward" : "reverse", pattern,
+                                    property == "fastq_1" && !pe_only)
     return unless fastq_files
 
     fastq_files.map do |file|
-      file_attributes(file, 'file_selector')
+      file_attributes(file, "file_selector")
     end
   end
 
   def file_selector_other_files(pattern)
     other_files = if pattern
                     query_files_by_pattern(pattern)
-                  else
+    else
                     query_non_fastq_files
-                  end
+    end
     other_files.map do |file|
-      file_attributes(file, 'file_selector')
+      file_attributes(file, "file_selector")
     end
   end
 
@@ -35,7 +35,7 @@ module FileSelector
       id: file.id
     }
 
-    return attributes unless format == 'file_selector'
+    return attributes unless format == "file_selector"
 
     attributes.merge({
                        byte_size: file.byte_size,
@@ -65,6 +65,6 @@ module FileSelector
 
   # query all non-fastq files when no pattern is specified.
   def query_non_fastq_files
-    attachments.where(Attachment.metadata_arel_node('format').not_eq('fastq')).recent
+    attachments.where(Attachment.metadata_arel_node("format").not_eq("fastq")).recent
   end
 end

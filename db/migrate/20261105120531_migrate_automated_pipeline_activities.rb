@@ -3,8 +3,8 @@
 # Migrates automated pipeline activities under workflow executions to activities under automated pipeline.
 class MigrateAutomatedPipelineActivities < ActiveRecord::Migration[8.1]
   def change
-    activities = PublicActivity::Activity.where(key: ['workflow_execution.automated_workflow.create',
-                                                      'workflow_execution.automated_workflow.destroy'])
+    activities = PublicActivity::Activity.where(key: [ 'workflow_execution.automated_workflow.create',
+                                                      'workflow_execution.automated_workflow.destroy' ])
 
     activities.each do |activity|
       activity.parameters = {

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class NamespacePathValidatorTest < ActiveSupport::TestCase
   class ValidationRecord
@@ -14,71 +14,71 @@ class NamespacePathValidatorTest < ActiveSupport::TestCase
   end
 
   setup do
-    @validator = NamespacePathValidator.new(attributes: [:path])
+    @validator = NamespacePathValidator.new(attributes: [ :path ])
   end
 
-  test 'accepts a blank path' do
+  test "accepts a blank path" do
     record = validation_record(nil)
 
-    validate(record, '')
+    validate(record, "")
 
     assert_empty record.errors
   end
 
-  test 'rejects a path with an invalid format' do
-    record = validation_record('bad path')
+  test "rejects a path with an invalid format" do
+    record = validation_record("bad path")
 
-    validate(record, 'bad path')
+    validate(record, "bad path")
 
     assert record.errors.added?(:path, :invalid_format)
   end
 
-  test 'accepts a valid root namespace path' do
-    record = validation_record('project-1')
+  test "accepts a valid root namespace path" do
+    record = validation_record("project-1")
 
-    validate(record, 'project-1')
-
-    assert_empty record.errors
-  end
-
-  test 'accepts a valid nested namespace path' do
-    record = validation_record('group-1/project-1')
-
-    validate(record, 'project-1')
+    validate(record, "project-1")
 
     assert_empty record.errors
   end
 
-  test 'does not validate a reserved path as available' do
-    record = validation_record('api')
+  test "accepts a valid nested namespace path" do
+    record = validation_record("group-1/project-1")
 
-    validate(record, 'api')
+    validate(record, "project-1")
 
-    assert record.errors.added?(:path, :reserved_value, value: 'api')
+    assert_empty record.errors
   end
 
-  test 'skips reserved path validation when the full path is unavailable' do
+  test "does not validate a reserved path as available" do
+    record = validation_record("api")
+
+    validate(record, "api")
+
+    assert record.errors.added?(:path, :reserved_value, value: "api")
+  end
+
+  test "skips reserved path validation when the full path is unavailable" do
     record = validation_record(nil)
 
-    validate(record, 'api')
+    validate(record, "api")
 
     assert_empty record.errors
   end
 
-  test 'exposes the namespace path regular expressions' do
-    assert_match NamespacePathValidator.format_regex, 'project-1'
-    assert_match NamespacePathValidator.path_regex, 'group-1/project-1/'
-    assert NamespacePathValidator.valid_path?('group-1/project-1')
-    assert_not NamespacePathValidator.valid_path?('api')
+  test "exposes the namespace path regular expressions" do
+    assert_match NamespacePathValidator.format_regex, "project-1"
+    assert_match NamespacePathValidator.path_regex, "group-1/project-1/"
+    assert NamespacePathValidator.valid_path?("group-1/project-1")
+    assert_not NamespacePathValidator.valid_path?("api")
   end
 
-  test 'rejects namespace paths with leading or trailing slashes' do
-    assert_not NamespacePathValidator.valid_path?('/group-1/project-1')
-    assert_not NamespacePathValidator.valid_path?('group-1/project-1/')
+  test "rejects namespace paths with leading or trailing slashes" do
+    assert_not NamespacePathValidator.valid_path?("/group-1/project-1")
+    assert_not NamespacePathValidator.valid_path?("group-1/project-1/")
   end
 
-  test 'rejects namespace paths with unsupported characters' do
-    assert_not NamespacePathValidator.valid_path?('group-1/project@1')
+  test "rejects namespace paths with unsupported characters" do
+    assert_not NamespacePathValidator.valid_path?("group-1/project@1")
   end
 
   private

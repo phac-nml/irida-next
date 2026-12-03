@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'active_job/continuation/test_helper'
-require 'test_helper'
-require 'test_helpers/faraday_test_helpers'
+require "active_job/continuation/test_helper"
+require "test_helper"
+require "test_helpers/faraday_test_helpers"
 
 module WorkflowExecutions
   class WorkflowExecutionSubmissionJobTest < ActiveJob::TestCase
@@ -19,15 +19,15 @@ module WorkflowExecutions
       Faraday.default_connection = nil
     end
 
-    test 'successful job execution' do
+    test "successful job execution" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
-      test_run_id = '123'
+      test_run_id = "123"
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
-        @stubs.post('/runs') do |_env|
+        @stubs.post("/runs") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: test_run_id }
           ]
         end
@@ -44,15 +44,15 @@ module WorkflowExecutions
       assert_equal test_run_id, @workflow_execution.run_id
     end
 
-    test 'successful job execution with interrupt' do
+    test "successful job execution with interrupt" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
-      test_run_id = '123'
+      test_run_id = "123"
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
-        @stubs.post('/runs') do |_env|
+        @stubs.post("/runs") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: test_run_id }
           ]
         end
@@ -78,12 +78,12 @@ module WorkflowExecutions
       assert_equal test_run_id, @workflow_execution.run_id
     end
 
-    test 'repeated connection errors' do
+    test "repeated connection errors" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 6)
-      test_run_id = '123'
+      test_run_id = "123"
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
-        endpoint = '/runs'
+        endpoint = "/runs"
         @stubs.post(endpoint) { |_env| raise Faraday::ConnectionFailed }
         @stubs.post(endpoint) { |_env| raise Faraday::ConnectionFailed }
         @stubs.post(endpoint) { |_env| raise Faraday::ConnectionFailed }
@@ -93,7 +93,7 @@ module WorkflowExecutions
         @stubs.post(endpoint) do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: test_run_id }
           ]
         end
@@ -108,11 +108,11 @@ module WorkflowExecutions
       assert @workflow_execution.reload.submitted?
     end
 
-    test 'repeated api exception errors' do
+    test "repeated api exception errors" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 3)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
-        endpoint = '/runs'
+        endpoint = "/runs"
         @stubs.post(endpoint) { |_env| raise Faraday::BadRequestError }
         @stubs.post(endpoint) { |_env| raise Faraday::BadRequestError }
         @stubs.post(endpoint) { |_env| raise Faraday::BadRequestError }
@@ -129,18 +129,18 @@ module WorkflowExecutions
       assert @workflow_execution.http_error_code == 400
     end
 
-    test 'api exception error then a success' do
+    test "api exception error then a success" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 2)
-      test_run_id = '123'
+      test_run_id = "123"
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
-        endpoint = '/runs'
+        endpoint = "/runs"
         @stubs.post(endpoint) { |_env| raise Faraday::BadRequestError }
         # a success after 1 failed attempt
         @stubs.post(endpoint) do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: test_run_id }
           ]
         end
@@ -155,7 +155,7 @@ module WorkflowExecutions
       assert @workflow_execution.reload.submitted?
     end
 
-    test 'not completing job execution' do
+    test "not completing job execution" do
       workflow_execution = workflow_executions(:irida_next_example_submitted)
 
       perform_enqueued_jobs(only: WorkflowExecutionSubmissionJob) do
@@ -169,14 +169,14 @@ module WorkflowExecutions
     end
 
     # This test is a unique case where the error is expected to be caught by the status job at a later point
-    test 'job execution succeeded despite WES returning nil run_id' do
+    test "job execution succeeded despite WES returning nil run_id" do
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
-        @stubs.post('/runs') do |_env|
+        @stubs.post("/runs") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: nil }
           ]
         end

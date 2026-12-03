@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'application_system_test_case'
+require "application_system_test_case"
 
 module WorkflowExecutions
   class SubmissionsTest < ApplicationSystemTestCase
@@ -50,7 +50,7 @@ module WorkflowExecutions
       Project.reset_counters(project.id, :samples)
     end
 
-    test 'samplesheet attachment selection behavior' do
+    test "samplesheet attachment selection behavior" do
       attachment_b = attachments(:attachmentB)
       attachment_d = attachments(:attachmentD)
       ### SETUP START ###
@@ -66,20 +66,20 @@ module WorkflowExecutions
       click_on I18n.t(:'projects.samples.index.workflows.button_sr')
 
       # select workflow
-      assert_selector 'h1.dialog--title',
+      assert_selector "h1.dialog--title",
                       text: I18n.t(:'workflow_executions.submissions.pipeline_selection.title')
-      click_button 'phac-nml/iridanextexample', match: :first
+      click_button "phac-nml/iridanextexample", match: :first
       ### SETUP END ###
 
       # verify samples samplesheet loaded
-      assert_selector 'h1.dialog--title',
-                      text: I18n.t('workflow_executions.submissions.create.title',
-                                   workflow: 'phac-nml/iridanextexample')
+      assert_selector "h1.dialog--title",
+                      text: I18n.t("workflow_executions.submissions.create.title",
+                                   workflow: "phac-nml/iridanextexample")
       # TEST 1: Verify autoselected attachments
       # verify auto selected attachments
       assert_link "#{@sample_a.id}_fastq_1_file_link", text: @attachment_c.file.filename.to_s
       assert_link "#{@sample_a.id}_fastq_2_file_link",
-                  text: I18n.t('components.nextflow.samplesheet.file_cell_component.no_selected_file')
+                  text: I18n.t("components.nextflow.samplesheet.file_cell_component.no_selected_file")
       assert_link "#{@sample_b.id}_fastq_1_file_link", text: @attachment_fwd3.file.filename.to_s
       assert_link "#{@sample_b.id}_fastq_2_file_link", text: @attachment_rev3.file.filename.to_s
 
@@ -87,16 +87,16 @@ module WorkflowExecutions
       click_link "#{@sample_b.id}_fastq_1_file_link"
 
       # verify file selector rendered
-      assert_selector '#file_selector_form_dialog'
-      within('#file_selector_form_dialog') do
-        assert_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_selector "#file_selector_form_dialog"
+      within("#file_selector_form_dialog") do
+        assert_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
         # select new attachment
         find("#attachment_id_#{@attachment_fwd2.id}").click
-        click_button I18n.t('workflow_executions.file_selector.file_selector_dialog.submit_button')
+        click_button I18n.t("workflow_executions.file_selector.file_selector_dialog.submit_button")
       end
 
       # verify file selector dialog closed
-      assert_no_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_no_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
       # both attachment fwd and rev3 were replaced with fwd and rev2
       assert_link "#{@sample_b.id}_fastq_1_file_link", text: @attachment_fwd2.file.filename.to_s
       assert_link "#{@sample_b.id}_fastq_2_file_link", text: @attachment_rev2.file.filename.to_s
@@ -107,21 +107,21 @@ module WorkflowExecutions
       click_link "#{@sample_b.id}_fastq_1_file_link"
 
       # verify file selector rendered
-      assert_selector '#file_selector_form_dialog'
-      within('#file_selector_form_dialog') do
-        assert_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_selector "#file_selector_form_dialog"
+      within("#file_selector_form_dialog") do
+        assert_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
         # select new attachment
         find("#attachment_id_#{attachment_d.id}").click
-        click_button I18n.t('workflow_executions.file_selector.file_selector_dialog.submit_button')
+        click_button I18n.t("workflow_executions.file_selector.file_selector_dialog.submit_button")
       end
 
       # verify file selector dialog closed
-      assert_no_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_no_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
 
       # fastq_1 field changed to single-end fastq file, fastq_2 autopopulates to no selected file
       assert_link "#{@sample_b.id}_fastq_1_file_link", text: attachment_d.file.filename.to_s
       assert_link "#{@sample_b.id}_fastq_2_file_link",
-                  text: I18n.t('components.nextflow.samplesheet.file_cell_component.no_selected_file')
+                  text: I18n.t("components.nextflow.samplesheet.file_cell_component.no_selected_file")
       assert_no_text @attachment_fwd3.file.filename.to_s
       assert_no_text @attachment_rev3.file.filename.to_s
 
@@ -129,16 +129,16 @@ module WorkflowExecutions
       click_link "#{@sample_a.id}_fastq_1_file_link"
 
       # verify file selector rendered
-      assert_selector '#file_selector_form_dialog'
-      within('#file_selector_form_dialog') do
-        assert_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_selector "#file_selector_form_dialog"
+      within("#file_selector_form_dialog") do
+        assert_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
         # select new attachment
         find("#attachment_id_#{attachment_b.id}").click
-        click_button I18n.t('workflow_executions.file_selector.file_selector_dialog.submit_button')
+        click_button I18n.t("workflow_executions.file_selector.file_selector_dialog.submit_button")
       end
     end
 
-    test 'data retained in samplesheet after data and page change' do
+    test "data retained in samplesheet after data and page change" do
       ### SETUP START ###
       user = users(:john_doe)
       login_as user
@@ -152,29 +152,29 @@ module WorkflowExecutions
 
       ### ACTIONS START ###
       # select samples
-      click_button I18n.t('common.controls.select_all')
+      click_button I18n.t("common.controls.select_all")
       assert_selector 'input[name="sample_ids[]"]:checked', count: 20
 
-      assert_text 'Samples: 20'
-      assert_selector 'strong[data-selection-target="selected"]', text: '20'
+      assert_text "Samples: 20"
+      assert_selector 'strong[data-selection-target="selected"]', text: "20"
 
       # launch workflow execution dialog
       click_on I18n.t(:'projects.samples.index.workflows.button_sr')
 
-      assert_selector '#dialog'
-      assert_selector 'h1.dialog--title',
+      assert_selector "#dialog"
+      assert_selector "h1.dialog--title",
                       text: I18n.t(:'workflow_executions.submissions.pipeline_selection.title')
-      assert_button text: 'phac-nml/iridanextexample', count: 3
-      click_button 'phac-nml/iridanextexample', match: :first
+      assert_button text: "phac-nml/iridanextexample", count: 3
+      click_button "phac-nml/iridanextexample", match: :first
 
       # verify dialog rendered
-      assert_selector 'h1.dialog--title',
-                      text: I18n.t('workflow_executions.submissions.create.title',
-                                   workflow: 'phac-nml/iridanextexample')
+      assert_selector "h1.dialog--title",
+                      text: I18n.t("workflow_executions.submissions.create.title",
+                                   workflow: "phac-nml/iridanextexample")
       assert_no_selector "a[id='#{@sample22.id}_fastq_2_file_link']"
       # navigate to page 4
-      select '4', from: I18n.t('components.nextflow.samplesheet_component.page_selection.aria_label')
-      assert_selector 'select[data-action="change->nextflow--v2--samplesheet#pageSelected"]', text: '4'
+      select "4", from: I18n.t("components.nextflow.samplesheet_component.page_selection.aria_label")
+      assert_selector 'select[data-action="change->nextflow--v2--samplesheet#pageSelected"]', text: "4"
 
       # verify attachment to test initially has a selection
       assert_selector "a[id='#{@sample22.id}_fastq_2_file_link']",
@@ -183,38 +183,38 @@ module WorkflowExecutions
 
       # select 'No file' option
       # verify file selector rendered
-      assert_selector '#file_selector_form_dialog'
-      within('#file_selector_form_dialog') do
-        assert_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_selector "#file_selector_form_dialog"
+      within("#file_selector_form_dialog") do
+        assert_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
         # verify no file option exists in non-required field
-        assert_selector '#attachment_id_no_attachment'
-        find('#attachment_id_no_attachment').click
-        click_button I18n.t('workflow_executions.file_selector.file_selector_dialog.submit_button')
+        assert_selector "#attachment_id_no_attachment"
+        find("#attachment_id_no_attachment").click
+        click_button I18n.t("workflow_executions.file_selector.file_selector_dialog.submit_button")
       end
       ### ACTIONS END ###
 
       ### VERIFY START ###
       # file selection is now no file selected
       assert_selector "a[id='#{@sample22.id}_fastq_2_file_link']",
-                      text: I18n.t('components.nextflow.samplesheet.file_cell_component.no_selected_file')
+                      text: I18n.t("components.nextflow.samplesheet.file_cell_component.no_selected_file")
       # previously selected file no longer exists in table
       assert_no_text rev_attachment.file.filename.to_s
       # change page
-      click_button I18n.t('components.nextflow.samplesheet_component.previous')
-      assert_selector 'select[data-action="change->nextflow--v2--samplesheet#pageSelected"]', text: '3'
+      click_button I18n.t("components.nextflow.samplesheet_component.previous")
+      assert_selector 'select[data-action="change->nextflow--v2--samplesheet#pageSelected"]', text: "3"
       assert_no_selector "a[id='#{@sample22.id}_fastq_2_file_link']"
 
       # navigate back to original page
-      click_button I18n.t('components.nextflow.samplesheet_component.next')
-      assert_selector 'select[data-action="change->nextflow--v2--samplesheet#pageSelected"]', text: '4'
+      click_button I18n.t("components.nextflow.samplesheet_component.next")
+      assert_selector 'select[data-action="change->nextflow--v2--samplesheet#pageSelected"]', text: "4"
       # verify attachment selection is still 'No file' and original attachment does not exist in table
       assert_selector "a[id='#{@sample22.id}_fastq_2_file_link']",
-                      text: I18n.t('components.nextflow.samplesheet.file_cell_component.no_selected_file')
+                      text: I18n.t("components.nextflow.samplesheet.file_cell_component.no_selected_file")
       assert_no_text rev_attachment.file.filename.to_s
       ### VERIFY END ###
     end
 
-    test 'samplesheet metadata selection changes samplesheet values and retained after workflow submission' do
+    test "samplesheet metadata selection changes samplesheet values and retained after workflow submission" do
       ### SETUP START ###
       user = users(:john_doe)
       namespace = groups(:group_twelve)
@@ -223,13 +223,13 @@ module WorkflowExecutions
       sample35 = samples(:sample35)
       # required mlst.json file for gasclustering submission
       sample33.attachments.create!(
-        file: Rails.root.join('test/fixtures/files/s.mlst.json')
+        file: Rails.root.join("test/fixtures/files/s.mlst.json")
       )
       sample34.attachments.create!(
-        file: Rails.root.join('test/fixtures/files/s.mlst.json')
+        file: Rails.root.join("test/fixtures/files/s.mlst.json")
       )
       sample35.attachments.create!(
-        file: Rails.root.join('test/fixtures/files/s.mlst.json')
+        file: Rails.root.join("test/fixtures/files/s.mlst.json")
       )
       login_as user
 
@@ -248,70 +248,70 @@ module WorkflowExecutions
       # launch workflow execution dialog
       click_on I18n.t(:'projects.samples.index.workflows.button_sr')
 
-      assert_selector 'h1.dialog--title',
+      assert_selector "h1.dialog--title",
                       text: I18n.t(:'workflow_executions.submissions.pipeline_selection.title')
-      assert_button text: 'phac-nml/gasclustering'
-      click_button 'phac-nml/gasclustering'
+      assert_button text: "phac-nml/gasclustering"
+      click_button "phac-nml/gasclustering"
       ### SETUP END ###
 
       ### ACTIONS AND VERIFY START ###
-      assert_selector 'h1', text: 'phac-nml/gasclustering'
-      find('input#workflow_execution_name').fill_in with: 'test-workflow'
+      assert_selector "h1", text: "phac-nml/gasclustering"
+      find("input#workflow_execution_name").fill_in with: "test-workflow"
 
       # check default metadata dropdown selected values
-      assert_selector '#field-metadata_1', text: 'metadata_1'
-      assert_selector '#field-metadata_2', text: 'metadata_2'
+      assert_selector "#field-metadata_1", text: "metadata_1"
+      assert_selector "#field-metadata_2", text: "metadata_2"
 
-      assert_selector "td[id='#{sample33.id}_metadata_1'] input[type='text']", text: ''
-      assert_selector "td[id='#{sample34.id}_metadata_1'] input[type='text']", text: ''
-      assert_selector "td[id='#{sample35.id}_metadata_1'] input[type='text']", text: ''
-      assert_selector "td[id='#{sample33.id}_metadata_2'] input[type='text']", text: ''
-      assert_selector "td[id='#{sample34.id}_metadata_2'] input[type='text']", text: ''
-      assert_selector "td[id='#{sample35.id}_metadata_2'] input[type='text']", text: ''
+      assert_selector "td[id='#{sample33.id}_metadata_1'] input[type='text']", text: ""
+      assert_selector "td[id='#{sample34.id}_metadata_1'] input[type='text']", text: ""
+      assert_selector "td[id='#{sample35.id}_metadata_1'] input[type='text']", text: ""
+      assert_selector "td[id='#{sample33.id}_metadata_2'] input[type='text']", text: ""
+      assert_selector "td[id='#{sample34.id}_metadata_2'] input[type='text']", text: ""
+      assert_selector "td[id='#{sample35.id}_metadata_2'] input[type='text']", text: ""
 
       # change metadata_1 and metadata_2 option selection
-      select 'metadatafield1', from: 'metadata_1'
+      select "metadatafield1", from: "metadata_1"
 
-      find('input#samplesheet-filter').fill_in with: sample34.name
-      find('input#samplesheet-filter').send_keys :enter
+      find("input#samplesheet-filter").fill_in with: sample34.name
+      find("input#samplesheet-filter").send_keys :enter
 
       # assert previous metadata selection is retained for sample34 after filtering
-      assert_selector "td[id='#{sample34.id}_metadata_1'] span", text: sample34.metadata['metadatafield1']
+      assert_selector "td[id='#{sample34.id}_metadata_1'] span", text: sample34.metadata["metadatafield1"]
 
       # select metadata field and verify sample34's respective metadata value is loaded in
-      select 'metadatafield2', from: 'metadata_2'
-      assert_selector '#field-metadata_2', text: 'metadatafield2'
-      assert_selector "td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata['metadatafield2']
+      select "metadatafield2", from: "metadata_2"
+      assert_selector "#field-metadata_2", text: "metadatafield2"
+      assert_selector "td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata["metadatafield2"]
 
       # undo filter and verify other samples' metadata is loaded and retained
-      find('input#samplesheet-filter').fill_in with: ''
-      find('input#samplesheet-filter').send_keys :enter
+      find("input#samplesheet-filter").fill_in with: ""
+      find("input#samplesheet-filter").send_keys :enter
       # check new metadata dropdown selected values
-      assert_selector '#field-metadata_1', text: 'metadatafield1'
-      assert_selector '#field-metadata_2', text: 'metadatafield2'
+      assert_selector "#field-metadata_1", text: "metadatafield1"
+      assert_selector "#field-metadata_2", text: "metadatafield2"
 
       # check metadata values of samples
-      assert_selector "td[id='#{sample33.id}_metadata_1'] span", text: sample33.metadata['metadatafield1']
-      assert_selector "td[id='#{sample34.id}_metadata_1'] span", text: sample34.metadata['metadatafield1']
+      assert_selector "td[id='#{sample33.id}_metadata_1'] span", text: sample33.metadata["metadatafield1"]
+      assert_selector "td[id='#{sample34.id}_metadata_1'] span", text: sample34.metadata["metadatafield1"]
       # sample contains no metadata value for this field, stays as text input
-      assert_selector "td[id='#{sample35.id}_metadata_1'] input[type='text']", text: ''
+      assert_selector "td[id='#{sample35.id}_metadata_1'] input[type='text']", text: ""
 
-      assert_selector "td[id='#{sample33.id}_metadata_2'] span", text: sample33.metadata['metadatafield2']
-      assert_selector "td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata['metadatafield2']
+      assert_selector "td[id='#{sample33.id}_metadata_2'] span", text: sample33.metadata["metadatafield2"]
+      assert_selector "td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata["metadatafield2"]
       # sample contains no metadata value for this field, stays as text input
-      assert_selector "td[id='#{sample35.id}_metadata_2'] input[type='text']", text: ''
+      assert_selector "td[id='#{sample35.id}_metadata_2'] input[type='text']", text: ""
 
       # submit pipeline
       click_button I18n.t(:'workflow_executions.submissions.create.submit')
 
       # verify redirection to workflow executions page
-      assert_selector 'h1', text: I18n.t(:'shared.workflow_executions.index.title')
+      assert_selector "h1", text: I18n.t(:'shared.workflow_executions.index.title')
 
       # click the submitted workflow execution from above
-      find('table tbody tr:first-child th:first-child a').click
+      find("table tbody tr:first-child th:first-child a").click
 
       # verify show page
-      assert_selector 'h1', text: 'test-workflow'
+      assert_selector "h1", text: "test-workflow"
 
       assert_text I18n.t(:'workflow_executions.show.tabs.params')
       # click parameters tab
@@ -321,41 +321,41 @@ module WorkflowExecutions
                               "::input[@disabled and @value='%<parameter_value>s']"
 
       # verify new parameter values
-      assert_selector :xpath, format(parameter_input_xpath, parameter_name: '--metadata_1_header',
-                                                            parameter_value: 'metadatafield1')
+      assert_selector :xpath, format(parameter_input_xpath, parameter_name: "--metadata_1_header",
+                                                            parameter_value: "metadatafield1")
 
-      assert_selector :xpath, format(parameter_input_xpath, parameter_name: '--metadata_2_header',
-                                                            parameter_value: 'metadatafield2')
+      assert_selector :xpath, format(parameter_input_xpath, parameter_name: "--metadata_2_header",
+                                                            parameter_value: "metadatafield2")
 
       # verify samplesheet values
       click_button I18n.t(:'workflow_executions.show.tabs.samplesheet')
-      assert_selector 'table'
+      assert_selector "table"
 
-      within 'table tbody tr', text: sample33.puid do
-        assert_selector 'td:nth-child(4)', text: sample33.metadata['metadatafield1']
-        assert_selector 'td:nth-child(5)', text: sample33.metadata['metadatafield2']
+      within "table tbody tr", text: sample33.puid do
+        assert_selector "td:nth-child(4)", text: sample33.metadata["metadatafield1"]
+        assert_selector "td:nth-child(5)", text: sample33.metadata["metadatafield2"]
         (6..11).each do |i|
-          assert_selector "td:nth-child(#{i})", text: ''
+          assert_selector "td:nth-child(#{i})", text: ""
         end
       end
 
-      within 'table tbody tr', text: sample34.puid do
-        assert_selector 'td:nth-child(4)', text: sample34.metadata['metadatafield1']
-        assert_selector 'td:nth-child(5)', text: sample34.metadata['metadatafield2']
+      within "table tbody tr", text: sample34.puid do
+        assert_selector "td:nth-child(4)", text: sample34.metadata["metadatafield1"]
+        assert_selector "td:nth-child(5)", text: sample34.metadata["metadatafield2"]
         (6..11).each do |i|
-          assert_selector "td:nth-child(#{i})", text: ''
+          assert_selector "td:nth-child(#{i})", text: ""
         end
       end
 
-      within 'table tbody tr', text: sample35.puid do
+      within "table tbody tr", text: sample35.puid do
         (4..11).each do |i|
-          assert_selector "td:nth-child(#{i})", text: ''
+          assert_selector "td:nth-child(#{i})", text: ""
         end
       end
       ### ACTIONS AND VERIFY END ###
     end
 
-    test 'default and changed file selection data retained after workflow submitted' do
+    test "default and changed file selection data retained after workflow submitted" do
       # tests submission of file data from default selection, PE file selection change and non-PE file selection change
       ### SETUP START ###
       sample_c = samples(:sampleC)
@@ -374,23 +374,23 @@ module WorkflowExecutions
 
       click_on I18n.t(:'projects.samples.index.workflows.button_sr')
 
-      assert_selector 'h1.dialog--title', text: I18n.t(:'workflow_executions.submissions.pipeline_selection.title')
-      assert_button text: 'phac-nml/iridanextexample', count: 3
-      click_button 'phac-nml/iridanextexample', match: :first
+      assert_selector "h1.dialog--title", text: I18n.t(:'workflow_executions.submissions.pipeline_selection.title')
+      assert_button text: "phac-nml/iridanextexample", count: 3
+      click_button "phac-nml/iridanextexample", match: :first
       ### SETUP END ###
 
       ### ACTIONS AND VERIFY START ###
       # verify samples samplesheet loaded
-      assert_selector 'h1.dialog--title',
-                      text: I18n.t('workflow_executions.submissions.create.title',
-                                   workflow: 'phac-nml/iridanextexample')
-      assert_selector 'label', text: I18n.t('components.nextflow.samplesheet_component.label', sample_count: 3)
+      assert_selector "h1.dialog--title",
+                      text: I18n.t("workflow_executions.submissions.create.title",
+                                   workflow: "phac-nml/iridanextexample")
+      assert_selector "label", text: I18n.t("components.nextflow.samplesheet_component.label", sample_count: 3)
 
-      fill_in 'workflow_execution_name', with: 'a_new_workflow'
+      fill_in "workflow_execution_name", with: "a_new_workflow"
       # verify auto selected attachments
       assert_link "#{@sample_a.id}_fastq_1_file_link", text: @attachment_c.file.filename.to_s
       assert_link "#{@sample_a.id}_fastq_2_file_link",
-                  text: I18n.t('components.nextflow.samplesheet.file_cell_component.no_selected_file')
+                  text: I18n.t("components.nextflow.samplesheet.file_cell_component.no_selected_file")
       assert_link "#{@sample_b.id}_fastq_1_file_link", text: @attachment_fwd3.file.filename.to_s
       assert_link "#{@sample_b.id}_fastq_2_file_link", text: @attachment_rev3.file.filename.to_s
       assert_link "#{sample_c.id}_fastq_1_file_link", text: attachment_fwd6.file.filename.to_s
@@ -399,68 +399,68 @@ module WorkflowExecutions
       # select non-pe file
       click_link "#{@sample_b.id}_fastq_1_file_link"
       # verify file selector rendered
-      assert_selector '#file_selector_form_dialog'
-      within('#file_selector_form_dialog') do
-        assert_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_selector "#file_selector_form_dialog"
+      within("#file_selector_form_dialog") do
+        assert_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
         # select new attachment
         find("#attachment_id_#{attachment_d.id}").click
-        click_button I18n.t('workflow_executions.file_selector.file_selector_dialog.submit_button')
+        click_button I18n.t("workflow_executions.file_selector.file_selector_dialog.submit_button")
       end
       # verify file selector dialog closed
-      assert_no_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_no_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
 
       # fastq_1 field changed to single-end fastq file, fastq_2 autopopulates to no selected file
       assert_link "#{@sample_b.id}_fastq_1_file_link", text: attachment_d.file.filename.to_s
       assert_link "#{@sample_b.id}_fastq_2_file_link",
-                  text: I18n.t('components.nextflow.samplesheet.file_cell_component.no_selected_file')
+                  text: I18n.t("components.nextflow.samplesheet.file_cell_component.no_selected_file")
 
       # select different PE file
       click_link "#{sample_c.id}_fastq_1_file_link"
       # verify file selector rendered
-      assert_selector '#file_selector_form_dialog'
-      within('#file_selector_form_dialog') do
-        assert_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_selector "#file_selector_form_dialog"
+      within("#file_selector_form_dialog") do
+        assert_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
         # select new attachment
         find("#attachment_id_#{attachment_fwd5.id}").click
-        click_button I18n.t('workflow_executions.file_selector.file_selector_dialog.submit_button')
+        click_button I18n.t("workflow_executions.file_selector.file_selector_dialog.submit_button")
       end
       # verify file selector dialog closed
-      assert_no_selector 'h1', text: I18n.t('workflow_executions.file_selector.file_selector_dialog.select_file')
+      assert_no_selector "h1", text: I18n.t("workflow_executions.file_selector.file_selector_dialog.select_file")
 
       # fastq_1 field changed to auto-selects fastq_2 to rev PE file
       assert_link "#{sample_c.id}_fastq_1_file_link", text: attachment_fwd5.file.filename.to_s
       assert_link "#{sample_c.id}_fastq_2_file_link", text: attachment_rev5.file.filename.to_s
 
-      click_button I18n.t('workflow_executions.submissions.create.submit')
+      click_button I18n.t("workflow_executions.submissions.create.submit")
 
-      assert_selector 'h1', text: I18n.t('shared.workflow_executions.index.title')
+      assert_selector "h1", text: I18n.t("shared.workflow_executions.index.title")
       current_workflow = WorkflowExecution.last
-      assert_equal 'a_new_workflow', current_workflow.name
-      assert_selector 'table tbody tr:first-child th:first-child', text: current_workflow.id
-      assert_selector 'table tbody tr:first-child td:nth-child(2)', text: current_workflow.name
+      assert_equal "a_new_workflow", current_workflow.name
+      assert_selector "table tbody tr:first-child th:first-child", text: current_workflow.id
+      assert_selector "table tbody tr:first-child td:nth-child(2)", text: current_workflow.name
       click_link current_workflow.id
 
-      assert_selector 'h1', text: current_workflow.name
+      assert_selector "h1", text: current_workflow.name
       click_button I18n.t(:'workflow_executions.show.tabs.samplesheet')
 
-      within 'table tbody tr', text: @sample_a.puid do
-        assert_selector 'td:nth-child(2)', text: @attachment_c.file.filename.to_s
-        assert_selector 'td:nth-child(3)', text: ''
+      within "table tbody tr", text: @sample_a.puid do
+        assert_selector "td:nth-child(2)", text: @attachment_c.file.filename.to_s
+        assert_selector "td:nth-child(3)", text: ""
       end
 
-      within 'table tbody tr', text: @sample_b.puid do
-        assert_selector 'td:nth-child(2)', text: attachment_d.file.filename.to_s
-        assert_selector 'td:nth-child(3)', text: ''
+      within "table tbody tr", text: @sample_b.puid do
+        assert_selector "td:nth-child(2)", text: attachment_d.file.filename.to_s
+        assert_selector "td:nth-child(3)", text: ""
       end
 
-      within 'table tbody tr', text: sample_c.puid do
-        assert_selector 'td:nth-child(2)', text: attachment_fwd5.file.filename.to_s
-        assert_selector 'td:nth-child(3)', text: attachment_rev5.file.filename.to_s
+      within "table tbody tr", text: sample_c.puid do
+        assert_selector "td:nth-child(2)", text: attachment_fwd5.file.filename.to_s
+        assert_selector "td:nth-child(3)", text: attachment_rev5.file.filename.to_s
       end
       ### ACTIONS AND VERIFY END ###
     end
 
-    test 'chunked samples request' do
+    test "chunked samples request" do
       ### SETUP START ###
       user = users(:chunked_samples_doe)
       project = projects(:projectChunkedSamples)
@@ -473,7 +473,7 @@ module WorkflowExecutions
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
                                                      from: 1, to: 20, count: 1002, locale: user.locale)))
       # select samples
-      click_button I18n.t('common.controls.select_all')
+      click_button I18n.t("common.controls.select_all")
 
       assert_selector 'input[name="sample_ids[]"]:checked', count: 20
       assert_selector 'strong[data-selection-target="selected"]', text: 1002
@@ -481,30 +481,30 @@ module WorkflowExecutions
       # launch workflow execution dialog
       click_on I18n.t(:'projects.samples.index.workflows.button_sr')
 
-      assert_selector 'h1.dialog--title',
+      assert_selector "h1.dialog--title",
                       text: I18n.t(:'workflow_executions.submissions.pipeline_selection.title')
-      assert_button text: 'phac-nml/iridanextexample', count: 3
-      click_button 'phac-nml/iridanextexample', match: :first
+      assert_button text: "phac-nml/iridanextexample", count: 3
+      click_button "phac-nml/iridanextexample", match: :first
       ### SETUP END ###
 
       ### VERIFY START ###
-      assert_selector 'dialog h1', text: 'phac-nml/iridanextexample'
-      assert_selector 'label', text: I18n.t('components.nextflow.samplesheet_component.label', sample_count: 1002)
+      assert_selector "dialog h1", text: "phac-nml/iridanextexample"
+      assert_selector "label", text: I18n.t("components.nextflow.samplesheet_component.label", sample_count: 1002)
 
       # strip tags removes space before "Samplesheet" in:
       # "...nts for %{count} samples, this may take a bit of time. Samplesheet is ready."
       # so we have to re-add the space for the assertion
       expected_text = strip_tags(
-        I18n.t('components.nextflow_component.loading_complete.alert_message_html', count: 1002)
+        I18n.t("components.nextflow_component.loading_complete.alert_message_html", count: 1002)
       )
-      expected_text[expected_text.index('.')] = '. '
-      if has_selector?('div', text: I18n.t('components.nextflow_component.loading_samplesheet', count: 1002),
+      expected_text[expected_text.index(".")] = ". "
+      if has_selector?("div", text: I18n.t("components.nextflow_component.loading_samplesheet", count: 1002),
                               wait: 0.25.seconds)
-        assert_no_selector 'div',
-                           text: I18n.t('components.nextflow_component.loading_samplesheet', count: 1002)
+        assert_no_selector "div",
+                           text: I18n.t("components.nextflow_component.loading_samplesheet", count: 1002)
 
         assert_text expected_text
-        assert_selector '#pagination-page-selector option', count: 201
+        assert_selector "#pagination-page-selector option", count: 201
       end
 
       ### VERIFY END ###

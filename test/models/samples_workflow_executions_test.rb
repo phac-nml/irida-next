@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class SamplesWorkflowExecutionsTest < ActiveSupport::TestCase
   def setup
@@ -10,11 +10,11 @@ class SamplesWorkflowExecutionsTest < ActiveSupport::TestCase
       samples_workflow_executions(:samples_workflow_executions_mismatch_file_id)
   end
 
-  test 'valid samples workflow executions' do
+  test "valid samples workflow executions" do
     assert @samples_workflow_executions_valid.valid?
   end
 
-  test 'requires a sample when creating a samples workflow execution' do
+  test "requires a sample when creating a samples workflow execution" do
     samples_workflow_execution = SamplesWorkflowExecution.new(
       workflow_execution: workflow_executions(:workflow_execution_valid)
     )
@@ -23,12 +23,12 @@ class SamplesWorkflowExecutionsTest < ActiveSupport::TestCase
     assert_includes samples_workflow_execution.errors[:sample], "can't be blank"
   end
 
-  test 'invalid mismatch puid' do
+  test "invalid mismatch puid" do
     samples_workflow_executions_invalid_mismatch_sample_puid = SamplesWorkflowExecution.new(
       sample_id: samples(:sample1).id,
       workflow_execution_id: workflow_executions(:workflow_execution_valid).id,
       samplesheet_params: {
-        sample: 'INXT_SAM_AAAAAAAAAB',
+        sample: "INXT_SAM_AAAAAAAAAB",
         fastq_1: attachments(:attachment1).id # rubocop:disable Naming/VariableNumber
       }
     )
@@ -41,12 +41,12 @@ class SamplesWorkflowExecutionsTest < ActiveSupport::TestCase
     assert_equal expected_error, samples_workflow_executions_invalid_mismatch_sample_puid.errors.full_messages[0]
   end
 
-  test 'invalid no sample puid' do
+  test "invalid no sample puid" do
     samples_workflow_executions_invalid_no_sample_puid = SamplesWorkflowExecution.new(
       sample_id: samples(:sample1).id,
       workflow_execution_id: workflow_executions(:workflow_execution_valid).id,
       samplesheet_params: {
-        sample: '',
+        sample: "",
         fastq_1: attachments(:attachment1).id # rubocop:disable Naming/VariableNumber
       }
     )
@@ -59,12 +59,12 @@ class SamplesWorkflowExecutionsTest < ActiveSupport::TestCase
     assert_equal expected_error, samples_workflow_executions_invalid_no_sample_puid.errors.full_messages[0]
   end
 
-  test 'invalid file id' do
+  test "invalid file id" do
     samples_workflow_executions_invalid_file_id = SamplesWorkflowExecution.new(
       sample_id: samples(:sample1).id,
       workflow_execution_id: workflow_executions(:workflow_execution_valid).id,
       samplesheet_params: {
-        sample: 'INXT_SAM_AAAAAAAAAA',
+        sample: "INXT_SAM_AAAAAAAAAA",
         fastq_1: 12_345 # rubocop:disable Naming/VariableNumber
       }
     )
@@ -80,12 +80,12 @@ class SamplesWorkflowExecutionsTest < ActiveSupport::TestCase
     )
   end
 
-  test 'invalid file format for fastq cell' do
+  test "invalid file format for fastq cell" do
     samples_workflow_executions_invalid_file_format = SamplesWorkflowExecution.new(
       sample_id: samples(:sample3).id,
       workflow_execution_id: workflow_executions(:workflow_execution_valid).id,
       samplesheet_params: {
-        sample: 'INXT_SAM_AAAAAAAAAA',
+        sample: "INXT_SAM_AAAAAAAAAA",
         fastq_2: attachments(:attachment3).to_global_id.to_s # rubocop:disable Naming/VariableNumber
       }
     )
@@ -100,12 +100,12 @@ class SamplesWorkflowExecutionsTest < ActiveSupport::TestCase
                     expected_error
   end
 
-  test 'invalid file format for file cell' do
+  test "invalid file format for file cell" do
     samples_workflow_executions_invalid_file_format_non_fastq = SamplesWorkflowExecution.new(
       sample_id: samples(:sample3).id,
       workflow_execution_id: workflow_executions(:workflow_execution_gasclustering).id,
       samplesheet_params: {
-        sample: 'INXT_SAM_AAAAAAAAAA',
+        sample: "INXT_SAM_AAAAAAAAAA",
         mlst_alleles: attachments(:attachment3).to_global_id.to_s
       }
     )
@@ -121,7 +121,7 @@ class SamplesWorkflowExecutionsTest < ActiveSupport::TestCase
                     expected_error
   end
 
-  test 'mismatch file id' do
+  test "mismatch file id" do
     assert_not @samples_workflow_executions_mismatch_file_id.valid?
     assert_not_nil @samples_workflow_executions_mismatch_file_id.errors
     expected_error =

@@ -8,11 +8,11 @@ class CancelButtonComponentPreview < ViewComponent::Preview
 
   # @label As link
   def with_href
-    render(CancelButtonComponent.new(href: '#'))
+    render(CancelButtonComponent.new(href: "#"))
   end
 
   # @label Custom label
   def with_custom_label
-    render(CancelButtonComponent.new(label: 'Go back'))
+    render(CancelButtonComponent.new(label: "Go back"))
   end
 end

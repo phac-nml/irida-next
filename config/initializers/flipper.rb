@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-FLIPPER_FEATURE_CONFIG = YAML.safe_load(Rails.root.join('config/features.yml').read)
+FLIPPER_FEATURE_CONFIG = YAML.safe_load(Rails.root.join("config/features.yml").read)
 
 Rails.application.configure do
-  config.flipper.memoize = ->(request) { !request.path.start_with?('/assets') }
+  config.flipper.memoize = ->(request) { !request.path.start_with?("/assets") }
 end
 
 Rails.application.reloader.to_prepare do # rubocop:disable Metrics/BlockLength
@@ -22,14 +22,14 @@ Rails.application.reloader.to_prepare do # rubocop:disable Metrics/BlockLength
     # Make sure that each feature we reference in code is present in the UI, as long as we have a Database already
     added_flippers = []
     begin
-      FLIPPER_FEATURE_CONFIG['features'].each do |feature, feature_config|
+      FLIPPER_FEATURE_CONFIG["features"].each do |feature, feature_config|
         unless Flipper.exist?(feature)
           Flipper.add(feature)
           added_flippers.push(feature)
         end
 
         # Default features to enable for test and those explicitly set for development
-        if Rails.env.test? || (Rails.env.development? && feature_config['enable_in_development'])
+        if Rails.env.test? || (Rails.env.development? && feature_config["enable_in_development"])
           Flipper.enable(feature)
         end
       end
@@ -37,7 +37,7 @@ Rails.application.reloader.to_prepare do # rubocop:disable Metrics/BlockLength
       unless added_flippers.empty?
         Rails.logger.info "The following feature flippers were added: #{added_flippers.join(', ')}"
       end
-      removed_features = Flipper.features.collect(&:name) - FLIPPER_FEATURE_CONFIG['features'].keys
+      removed_features = Flipper.features.collect(&:name) - FLIPPER_FEATURE_CONFIG["features"].keys
       unless removed_features.empty?
         Rails.logger.warn "Consider removing features no longer in config/features.yml: #{removed_features.join(', ')}"
       end

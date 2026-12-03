@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-require 'test_helper'
-require 'webmock/minitest'
-require 'mocha/minitest'
+require "test_helper"
+require "webmock/minitest"
+require "mocha/minitest"
 
 class PipelinesTest < ActiveSupport::TestCase
   setup do
     @original_mirror_repo_method = Irida::PipelineRepository.method(:mirror_repo)
     @pipeline_schema_file_dir = "#{ActiveStorage::Blob.service.root}/pipelines"
-    @test_schema_body = Rails.root.join('test/fixtures/files/nextflow/nextflow_schema.json').read
+    @test_schema_body = Rails.root.join("test/fixtures/files/nextflow/nextflow_schema.json").read
 
     schema_body = @test_schema_body
     file_contents_at_impl = lambda do |_sha, _path|
@@ -23,7 +23,7 @@ class PipelinesTest < ActiveSupport::TestCase
 
     Irida::PipelineRepository.singleton_class.send(:define_method, :mirror_repo, @mirror_repo_impl)
 
-    @pipelines = Irida::Pipelines.new(pipeline_config_file: 'test/config/pipelines/pipelines.json',
+    @pipelines = Irida::Pipelines.new(pipeline_config_file: "test/config/pipelines/pipelines.json",
                                       pipeline_schema_file_dir: @pipeline_schema_file_dir)
   end
 
@@ -32,59 +32,59 @@ class PipelinesTest < ActiveSupport::TestCase
     Irida::PipelineRepository.singleton_class.send(:define_method, :mirror_repo, @original_mirror_repo_method)
   end
 
-  test 'registers pipelines' do
+  test "registers pipelines" do
     assert_not @pipelines.pipelines.empty?
 
-    workflow = @pipelines.find_pipeline_by('phac-nml/iridanextexample', '1.0.2')
+    workflow = @pipelines.find_pipeline_by("phac-nml/iridanextexample", "1.0.2")
     assert_not_nil workflow
 
-    workflow = @pipelines.find_pipeline_by('phac-nml/iridanextexample', '1.0.1')
+    workflow = @pipelines.find_pipeline_by("phac-nml/iridanextexample", "1.0.1")
     assert_not_nil workflow
 
-    workflow = @pipelines.find_pipeline_by('phac-nml/iridanextexample', '1.0.0')
+    workflow = @pipelines.find_pipeline_by("phac-nml/iridanextexample", "1.0.0")
     assert_not_nil workflow
   end
 
-  test 'automatable pipelines' do
-    assert_not @pipelines.pipelines('automatable').empty?
+  test "automatable pipelines" do
+    assert_not @pipelines.pipelines("automatable").empty?
 
-    assert @pipelines.pipelines('automatable')['phac-nml/iridanextexample_1.0.2']
-    assert_not @pipelines.pipelines('automatable')['phac-nml/iridanextexample_1.0.1']
-    assert_not @pipelines.pipelines('automatable')['phac-nml/iridanextexample_1.0.0']
+    assert @pipelines.pipelines("automatable")["phac-nml/iridanextexample_1.0.2"]
+    assert_not @pipelines.pipelines("automatable")["phac-nml/iridanextexample_1.0.1"]
+    assert_not @pipelines.pipelines("automatable")["phac-nml/iridanextexample_1.0.0"]
   end
 
-  test 'executable pipelines' do
-    assert_not @pipelines.pipelines('executable').empty?
+  test "executable pipelines" do
+    assert_not @pipelines.pipelines("executable").empty?
 
-    assert @pipelines.pipelines('executable')['phac-nml/iridanextexample_1.0.2']
-    assert @pipelines.pipelines('executable')['phac-nml/iridanextexample_1.0.1']
-    assert_not @pipelines.pipelines('executable')['phac-nml/iridanextexample_1.0.0']
+    assert @pipelines.pipelines("executable")["phac-nml/iridanextexample_1.0.2"]
+    assert @pipelines.pipelines("executable")["phac-nml/iridanextexample_1.0.1"]
+    assert_not @pipelines.pipelines("executable")["phac-nml/iridanextexample_1.0.0"]
   end
 
-  test 'fail on trying to get new etag for cached pipeline' do
+  test "fail on trying to get new etag for cached pipeline" do
     # Pre-create the cached schema files so they exist before trying to fetch new ones
     schema_body = @test_schema_body
-    cached_path = File.join(@pipeline_schema_file_dir, 'github.com/phac-nml/iridanextexample', '1.0.2')
-    FileUtils.mkdir_p(File.join(cached_path, 'assets'))
-    File.write(File.join(cached_path, 'nextflow_schema.json'), schema_body)
-    File.write(File.join(cached_path, 'assets', 'schema_input.json'), schema_body)
+    cached_path = File.join(@pipeline_schema_file_dir, "github.com/phac-nml/iridanextexample", "1.0.2")
+    FileUtils.mkdir_p(File.join(cached_path, "assets"))
+    File.write(File.join(cached_path, "nextflow_schema.json"), schema_body)
+    File.write(File.join(cached_path, "assets", "schema_input.json"), schema_body)
 
     # Mock Rails.logger.error to capture the call
-    Rails.logger.expects(:error).with('Pipeline phac-nml/iridanextexample_1.0.2 could not be updated').once
+    Rails.logger.expects(:error).with("Pipeline phac-nml/iridanextexample_1.0.2 could not be updated").once
 
     # Override the mock to raise an exception for this test (simulating fetch failure)
     mirror_repo_impl = lambda do |_uri, _repo_dir|
-      raise Git::Error, 'Failed to clone'
+      raise Git::Error, "Failed to clone"
     end
 
     Irida::PipelineRepository.singleton_class.send(:define_method, :mirror_repo, mirror_repo_impl)
 
     pipeline_refresh = Irida::Pipelines.new(
-      pipeline_config_file: 'test/config/pipelines_fail_to_get_etag_for_cached_pipeline/pipelines.json',
+      pipeline_config_file: "test/config/pipelines_fail_to_get_etag_for_cached_pipeline/pipelines.json",
       pipeline_schema_file_dir: @pipeline_schema_file_dir
     )
 
-    pl = pipeline_refresh.pipelines['phac-nml/iridanextexample_1.0.2']
+    pl = pipeline_refresh.pipelines["phac-nml/iridanextexample_1.0.2"]
     assert_not_nil pl
     assert_not pl.executable
   ensure
@@ -92,24 +92,24 @@ class PipelinesTest < ActiveSupport::TestCase
     Irida::PipelineRepository.singleton_class.send(:define_method, :mirror_repo, @mirror_repo_impl)
   end
 
-  test 'raises exception and logs error on git repo not accessible' do
+  test "raises exception and logs error on git repo not accessible" do
     # Mock Rails.logger.error to capture the call
-    Rails.logger.expects(:error).with('Pipeline phac-nml/iridanextexample_1.0.2 could not be registered').once
+    Rails.logger.expects(:error).with("Pipeline phac-nml/iridanextexample_1.0.2 could not be registered").once
 
     # Override the clone_repo to raise a 503 error
     mirror_repo_impl = lambda do |_uri, _repo_dir|
-      raise Irida::Pipelines::PipelinesInvalidUrlException.new('503', false)
+      raise Irida::Pipelines::PipelinesInvalidUrlException.new("503", false)
     end
 
     Irida::PipelineRepository.singleton_class.send(:define_method, :mirror_repo, mirror_repo_impl)
 
     pipelines = Irida::Pipelines.new(
-      pipeline_config_file: 'test/config/pipelines_fail_to_get_etag_for_cached_pipeline/pipelines.json',
+      pipeline_config_file: "test/config/pipelines_fail_to_get_etag_for_cached_pipeline/pipelines.json",
       pipeline_schema_file_dir: @pipeline_schema_file_dir
     )
 
     # For non-cached, the pipeline should not be registered
-    assert_nil pipelines.pipelines['phac-nml/iridanextexample_1.0.2']
+    assert_nil pipelines.pipelines["phac-nml/iridanextexample_1.0.2"]
   ensure
     # Restore the original mock
     Irida::PipelineRepository.singleton_class.send(:define_method, :mirror_repo, @mirror_repo_impl)

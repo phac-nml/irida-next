@@ -52,10 +52,10 @@ module Projects
                                           project_puid: project.namespace.puid,
                                           old_namespace: @old_namespace.puid,
                                           new_namespace: @new_namespace.puid,
-                                          action: 'project_namespace_transfer'
+                                          action: "project_namespace_transfer"
                                         }
 
-      @old_namespace.create_activity key: 'group.projects.transfer_out',
+      @old_namespace.create_activity key: "group.projects.transfer_out",
                                      owner: current_user,
                                      parameters:
                                      {
@@ -63,12 +63,12 @@ module Projects
                                        project_puid: project.namespace.puid,
                                        old_namespace: @old_namespace.puid,
                                        new_namespace: @new_namespace.puid,
-                                       action: 'project_namespace_transfer'
+                                       action: "project_namespace_transfer"
                                      }
 
       return unless @new_namespace.group_namespace?
 
-      @new_namespace.create_activity key: 'group.projects.transfer_in',
+      @new_namespace.create_activity key: "group.projects.transfer_in",
                                      owner: current_user,
                                      parameters:
                                      {
@@ -76,7 +76,7 @@ module Projects
                                        project_puid: project.namespace.puid,
                                        old_namespace: @old_namespace.puid,
                                        new_namespace: @new_namespace.puid,
-                                       action: 'project_namespace_transfer'
+                                       action: "project_namespace_transfer"
                                      }
     end
 

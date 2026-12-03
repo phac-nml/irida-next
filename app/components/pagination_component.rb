@@ -16,7 +16,7 @@ class PaginationComponent < Component
   def link_arguments
     if @link_arguments.empty?
       { data: {
-        turbo_stream: 'true'
+        turbo_stream: "true"
       } }
     else
       @link_arguments

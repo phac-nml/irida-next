@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class ProjectPolicyTest < ActiveSupport::TestCase
   def setup
@@ -10,7 +10,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     @details = {}
   end
 
-  test '#read?' do
+  test "#read?" do
     assert @policy.apply(:read?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -21,7 +21,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert policy.apply(:read?)
   end
 
-  test '#edit?' do
+  test "#edit?" do
     assert @policy.apply(:edit?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -32,7 +32,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:edit?)
   end
 
-  test '#new?' do
+  test "#new?" do
     assert @policy.apply(:new?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -43,7 +43,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert policy.apply(:new?)
   end
 
-  test '#update?' do
+  test "#update?" do
     assert @policy.apply(:update?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -54,7 +54,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:update?)
   end
 
-  test '#activity?' do
+  test "#activity?" do
     assert @policy.apply(:activity?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -65,7 +65,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert policy.apply(:activity?)
   end
 
-  test '#destroy?' do
+  test "#destroy?" do
     assert @policy.apply(:destroy?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -76,7 +76,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert policy.apply(:destroy?)
   end
 
-  test '#transfer?' do
+  test "#transfer?" do
     assert @policy.apply(:transfer?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -87,7 +87,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:transfer?)
   end
 
-  test '#sample_listing?' do
+  test "#sample_listing?" do
     assert @policy.apply(:sample_listing?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -98,7 +98,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert policy.apply(:sample_listing?)
   end
 
-  test '#create_sample?' do
+  test "#create_sample?" do
     assert @policy.apply(:create_sample?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -109,7 +109,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:create_sample?)
   end
 
-  test '#update_sample?' do
+  test "#update_sample?" do
     assert @policy.apply(:update_sample?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -120,7 +120,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:update_sample?)
   end
 
-  test '#transfer_sample?' do
+  test "#transfer_sample?" do
     assert @policy.apply(:transfer_sample?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -131,7 +131,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:transfer_sample?)
   end
 
-  test '#destroy_sample?' do
+  test "#destroy_sample?" do
     assert @policy.apply(:destroy_sample?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -142,7 +142,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:destroy_sample?)
   end
 
-  test '#read_sample?' do
+  test "#read_sample?" do
     assert @policy.apply(:read_sample?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -153,7 +153,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert policy.apply(:read_sample?)
   end
 
-  test '#transfer_sample_into_project?' do
+  test "#transfer_sample_into_project?" do
     assert @policy.apply(:transfer_sample_into_project?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -164,7 +164,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:transfer_sample_into_project?)
   end
 
-  test '#clone_sample?' do
+  test "#clone_sample?" do
     assert @policy.apply(:clone_sample?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -175,7 +175,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:clone_sample?)
   end
 
-  test '#clone_sample_into_project?' do
+  test "#clone_sample_into_project?" do
     assert @policy.apply(:clone_sample_into_project?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -185,7 +185,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
 
     assert_not policy.apply(:clone_sample_into_project?)
   end
-  test '#export_data?' do
+  test "#export_data?" do
     assert @policy.apply(:export_data?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -196,7 +196,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:export_data?)
   end
 
-  test '#submit_workflow?' do
+  test "#submit_workflow?" do
     assert @policy.apply(:submit_workflow?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -207,7 +207,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:submit_workflow?)
   end
 
-  test '#view_history?' do
+  test "#view_history?" do
     assert @policy.apply(:view_history?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -218,7 +218,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert policy.apply(:view_history?)
   end
 
-  test '#view_attachments?' do
+  test "#view_attachments?" do
     assert @policy.apply(:view_attachments?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -229,7 +229,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert policy.apply(:view_attachments?)
   end
 
-  test '#create_attachment?' do
+  test "#create_attachment?" do
     assert @policy.apply(:create_attachment?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -240,7 +240,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:create_attachment?)
   end
 
-  test '#destroy_attachment?' do
+  test "#destroy_attachment?" do
     assert @policy.apply(:destroy_attachment?)
 
     @project.namespace.archived_at = Time.zone.now
@@ -251,7 +251,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:destroy_attachment?)
   end
 
-  test 'scope' do
+  test "scope" do
     scoped_projects = @policy.apply_scope(Project, type: :relation)
     # John Doe has access to 33 projects. 32 through his namespace
     # and projects under groups in which he is a member plus a project
@@ -269,7 +269,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_equal 23, scoped_projects.count
   end
 
-  test 'scope archived projects' do
+  test "scope archived projects" do
     scoped_projects = @policy.apply_scope(Project, type: :relation)
     # John Doe has access to 33 projects. 32 through his namespace
     # and projects under groups in which he is a member plus a project
@@ -287,7 +287,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_equal 1, scoped_projects.count
   end
 
-  test 'scope expired memberships' do
+  test "scope expired memberships" do
     group_member = members(:group_one_member_john_doe)
     group_member.expires_at = 10.days.ago.to_date
     group_member.save(validate: false)
@@ -338,7 +338,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     )
   end
 
-  test 'manageable scope' do
+  test "manageable scope" do
     scoped_projects = @policy.apply_scope(Project, type: :relation, name: :manageable)
 
     # John Doe has manageable access to just projects under his namespace
@@ -355,7 +355,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_equal 1, scoped_projects.count
   end
 
-  test 'manageable scope expired memberships' do
+  test "manageable scope expired memberships" do
     group_member = members(:group_one_member_john_doe)
     group_member.expires_at = 10.days.ago.to_date
     group_member.save(validate: false)
@@ -395,7 +395,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project1_namespace).name)
   end
 
-  test 'named scope with modify access to namespace via a namespace group link ' do
+  test "named scope with modify access to namespace via a namespace group link " do
     user = users(:private_joan)
     policy = ProjectPolicy.new(user:)
     scoped_projects = policy.apply_scope(Project, type: :relation, name: :manageable)
@@ -437,7 +437,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_equal expected_projects.flatten.sort, actual_projects.flatten.sort
   end
 
-  test 'relation scope with direct linked projects' do
+  test "relation scope with direct linked projects" do
     user = users(:user27)
     policy = ProjectPolicy.new(user:)
     scoped_projects = policy.apply_scope(Project, type: :relation)
@@ -450,7 +450,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert scoped_projects_names.include?(namespaces_project_namespaces(:projectFoxtrotSubgroupA_namespace).name)
   end
 
-  test 'manageable scope with direct linked projects' do
+  test "manageable scope with direct linked projects" do
     user = users(:user27)
     policy = ProjectPolicy.new(user:)
 
@@ -464,7 +464,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_not scoped_projects_names.include?(namespaces_project_namespaces(:projectFoxtrotSubgroupA_namespace).name)
   end
 
-  test 'Correct access level through group linked to project can submit workflow' do
+  test "Correct access level through group linked to project can submit workflow" do
     # User has analyst access to project through a namespace group link
 
     user = users(:user30)
@@ -479,7 +479,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_equal true, policy.submit_workflow?
   end
 
-  test 'group_projects scope includes linked projects and projects from linked groups' do
+  test "group_projects scope includes linked projects and projects from linked groups" do
     user = users(:private_ryan)
     group = groups(:group_alpha)
     policy = ProjectPolicy.new(group, user:)
@@ -495,7 +495,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert scoped_projects.include?(projects(:projectCharlie))
   end
 
-  test 'project_samples_transferable scope includes all manageable projects for an owner' do
+  test "project_samples_transferable scope includes all manageable projects for an owner" do
     user = users(:user27)
     policy = ProjectPolicy.new(user:)
 
@@ -509,7 +509,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_equal manageable_scoped_projects.count, scoped_projects.count
   end
 
-  test 'project_samples_transferable scope includes all manageable projects under a top-level group for a maintainer' do
+  test "project_samples_transferable scope includes all manageable projects under a top-level group for a maintainer" do
     user = users(:joan_doe)
     group = groups(:group_one)
     policy = ProjectPolicy.new(user:)
@@ -528,8 +528,8 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert_equal manageable_scoped_projects.count, scoped_projects.count
   end
 
-  test 'project_samples_transferable scope returns an empty relation for a user with ' \
-       'maintainer access on a personal project' do
+  test "project_samples_transferable scope returns an empty relation for a user with " \
+       "maintainer access on a personal project" do
     user = users(:joan_doe)
     project = namespaces_project_namespaces(:john_doe_project4_namespace)
     policy = ProjectPolicy.new(user:)
@@ -540,7 +540,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     assert scoped_projects.empty?
   end
 
-  test 'personal scope returns only projects under the user\'s personal namespace' do
+  test "personal scope returns only projects under the user's personal namespace" do
     user = users(:john_doe)
     policy = ProjectPolicy.new(user:)
 
@@ -551,7 +551,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     end
   end
 
-  test 'group_projects scope returns empty relation for a user without access to the group' do
+  test "group_projects scope returns empty relation for a user without access to the group" do
     user = users(:john_doe)
     group = groups(:group_two)
     policy = ProjectPolicy.new(user:)

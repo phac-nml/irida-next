@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'view_component_test_case'
+require "view_component_test_case"
 
 module DataExports
   module LinelistExportDialog
@@ -15,7 +15,7 @@ module DataExports
           Current.user = nil
         end
 
-        test 'renders graphql worker data attributes' do
+        test "renders graphql worker data attributes" do
           project = projects(:project1)
 
           render_inline(
@@ -34,7 +34,7 @@ module DataExports
           assert_selector "[data-linelist-export-sample-graphql-id-prefix-value='gid://#{GlobalID.app}/Sample/']"
         end
 
-        test 'renders metadata sortable lists' do
+        test "renders metadata sortable lists" do
           project = projects(:project1)
 
           render_inline(
@@ -47,13 +47,13 @@ module DataExports
           )
 
           assert_selector "[data-controller='sortable-lists--v1--two-lists-selection']"
-          assert_selector 'ul#available-list li', text: 'metadatafield1'
-          assert_selector 'ul#available-list li', text: 'metadatafield2'
-          assert_selector 'ul#selected-list'
+          assert_selector "ul#available-list li", text: "metadatafield1"
+          assert_selector "ul#available-list li", text: "metadatafield2"
+          assert_selector "ul#selected-list"
           assert_no_selector "input[type='checkbox'][name='data_export[export_parameters][metadata_fields][]']"
         end
 
-        test 'renders enabled xlsx format option' do
+        test "renders enabled xlsx format option" do
           project = projects(:project1)
 
           render_inline(
@@ -66,10 +66,10 @@ module DataExports
           )
 
           assert_selector "input#linelist-format-xlsx[type='radio'][value='xlsx']"
-          assert_no_selector 'input#linelist-format-xlsx[disabled]'
+          assert_no_selector "input#linelist-format-xlsx[disabled]"
         end
 
-        test 'renders optional custom filename input' do
+        test "renders optional custom filename input" do
           project = projects(:project1)
           Flipper.stubs(:enabled?).with(:data_export_custom_basename, @user).returns(true)
 
@@ -82,11 +82,11 @@ module DataExports
             )
           )
 
-          assert_selector 'label', text: I18n.t('data_exports.new_linelist_export_dialog.basename_label')
+          assert_selector "label", text: I18n.t("data_exports.new_linelist_export_dialog.basename_label")
           assert_selector "input[data-linelist-export-target='basename']"
         end
 
-        test 'does not render custom filename input when the feature is disabled' do
+        test "does not render custom filename input when the feature is disabled" do
           project = projects(:project1)
           Flipper.stubs(:enabled?).with(:data_export_custom_basename, @user).returns(false)
 

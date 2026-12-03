@@ -18,9 +18,9 @@ class MoveGroupLinkActivitiesToNamespace < ActiveRecord::Migration[7.2]
 
       namespace_key = if namespace.group_namespace?
                         'group'
-                      else
+      else
                         'namespaces_project_namespace'
-                      end
+      end
 
       activity.key = "#{namespace_key}.#{activity.key}"
       activity.trackable_type = 'Namespace'
@@ -33,11 +33,11 @@ class MoveGroupLinkActivitiesToNamespace < ActiveRecord::Migration[7.2]
 
       action = if activity.key.include?('create')
                  'group_link_create'
-               elsif activity.key.include?('destroy')
+      elsif activity.key.include?('destroy')
                  'group_link_destroy'
-               else
+      else
                  'group_link_update'
-               end
+      end
 
       activity.parameters[:action] = action
       activity.save!
@@ -46,19 +46,19 @@ class MoveGroupLinkActivitiesToNamespace < ActiveRecord::Migration[7.2]
 
       activity_key = if activity.parameters[:action] == 'group_link_create'
                        'group.namespace_group_link.created'
-                     elsif activity.parameters[:action] == 'group_link_destroy'
+      elsif activity.parameters[:action] == 'group_link_destroy'
                        'group.namespace_group_link.destroyed'
-                     else
+      else
                        'group.namespace_group_link.updated'
-                     end
+      end
 
       action_type = if activity.parameters[:action] == 'group_link_create'
                       'group_link_created'
-                    elsif activity.parameters[:action] == 'group_link_destroyed'
+      elsif activity.parameters[:action] == 'group_link_destroyed'
                       'group_link_destroyed'
-                    else
+      else
                       'group_link_updated'
-                    end
+      end
 
       # Create group link activity in the group activities
       PublicActivity::Activity.create!(trackable_type: 'Namespace', trackable_id: group_link.group.id,

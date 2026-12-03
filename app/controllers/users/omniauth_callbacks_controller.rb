@@ -8,14 +8,14 @@ module Users
 
     def all
       locale = locale_from_omniauth_origin
-      @user = User.from_omniauth(request.env['omniauth.auth'], locale: locale)
+      @user = User.from_omniauth(request.env["omniauth.auth"], locale: locale)
 
       if @user.persisted?
         sign_in_and_redirect @user, event: :authentication # this will throw if @user is not activated
         set_flash_message(:notice, :success, kind: action_kind, locale: locale)
       else
         # Removing extra and credentials as it can overflow some session stores
-        session['devise.omniauth_data'] = request.env['omniauth.auth'].except(:extra, :credentials)
+        session["devise.omniauth_data"] = request.env["omniauth.auth"].except(:extra, :credentials)
         failure
       end
     end
@@ -38,8 +38,8 @@ module Users
     end
 
     def locale_from_omniauth_origin
-      if request.env['omniauth.origin'] =~ URI::DEFAULT_PARSER.make_regexp
-        ::Rack::Utils.parse_query(URI(request.env['omniauth.origin']).query)['locale'] || I18n.default_locale
+      if request.env["omniauth.origin"] =~ URI::DEFAULT_PARSER.make_regexp
+        ::Rack::Utils.parse_query(URI(request.env["omniauth.origin"]).query)["locale"] || I18n.default_locale
       else
         I18n.default_locale
       end

@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  test 'project members index' do
+  test "project members index" do
     sign_in users(:john_doe)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
@@ -15,17 +15,17 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
 
     assert_response :success
 
-    w3c_validate 'Project Members Page'
+    w3c_validate "Project Members Page"
   end
 
-  test 'project members index invalid route get' do
+  test "project members index invalid route get" do
     sign_in users(:john_doe)
 
-    get namespace_project_members_path(namespace_id: 'test-group-not-exists', project_id: 'test-proj-not-exists')
+    get namespace_project_members_path(namespace_id: "test-group-not-exists", project_id: "test-proj-not-exists")
     assert_response :not_found
   end
 
-  test 'project members new' do
+  test "project members new" do
     sign_in users(:john_doe)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
@@ -35,14 +35,14 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'project members new invalid route get' do
+  test "project members new invalid route get" do
     sign_in users(:john_doe)
 
-    get new_namespace_project_member_path(namespace_id: 'test-group-not-exists', project_id: 'test-proj-not-exists')
+    get new_namespace_project_member_path(namespace_id: "test-group-not-exists", project_id: "test-proj-not-exists")
     assert_response :not_found
   end
 
-  test 'project members create' do
+  test "project members create" do
     sign_in users(:john_doe)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
@@ -63,19 +63,19 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'project members create invalid route post' do
+  test "project members create invalid route post" do
     sign_in users(:john_doe)
     user = users(:jane_doe)
 
-    post namespace_project_members_path(namespace_id: 'does-not-exist', project_id: 'does-not-exist'),
+    post namespace_project_members_path(namespace_id: "does-not-exist", project_id: "does-not-exist"),
          params: { member: { user_id: user.id,
-                             namespace_id: 'does-not-exist',
+                             namespace_id: "does-not-exist",
                              created_by_id: users(:john_doe).id,
                              access_level: Member::AccessLevel::OWNER } }
     assert_response :not_found
   end
 
-  test 'project members destroy' do
+  test "project members destroy" do
     sign_in users(:john_doe)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
@@ -90,15 +90,15 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test 'project members destroy invalid route delete' do
+  test "project members destroy invalid route delete" do
     sign_in users(:john_doe)
 
     project_member = members(:project_two_member_james_doe)
-    delete namespace_project_member_path('not-exists', 'not-exists', project_member)
+    delete namespace_project_member_path("not-exists", "not-exists", project_member)
     assert_response :not_found
   end
 
-  test 'project members create invalid' do
+  test "project members create invalid" do
     sign_in users(:john_doe)
     user = users(:jane_doe)
     namespace = namespaces_user_namespaces(:john_doe_namespace)
@@ -113,7 +113,7 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'project members destroy member with owner role when current user has a maintainer role for project' do
+  test "project members destroy member with owner role when current user has a maintainer role for project" do
     # Joan Doe has a maintainer role for john_doe_project2
     sign_in users(:joan_doe)
 
@@ -122,14 +122,14 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     # James Doe has an owner role for john_doe_project2
     project_member = members(:project_two_member_james_doe)
 
-    assert_no_changes -> { [project.namespace.project_members].count } do
+    assert_no_changes -> { [ project.namespace.project_members ].count } do
       delete namespace_project_member_path(namespace, project, project_member, format: :turbo_stream)
     end
 
     assert_response :unprocessable_content
   end
 
-  test 'project members create with maintainer role' do
+  test "project members create with maintainer role" do
     user = users(:joan_doe)
     sign_in user
 
@@ -150,7 +150,7 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'update project member access role with current user as owner' do
+  test "update project member access role with current user as owner" do
     sign_in users(:john_doe)
 
     project = projects(:project22)
@@ -169,7 +169,7 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'update project member access role with current user as maintainer' do
+  test "update project member access role with current user as maintainer" do
     sign_in users(:micha_doe)
 
     project = projects(:project22)
@@ -188,7 +188,7 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'update project member access role to lower level than group' do
+  test "update project member access role to lower level than group" do
     sign_in users(:john_doe)
 
     project = projects(:project22)
@@ -209,7 +209,7 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'update project member access role to non existent access level' do
+  test "update project member access role to non existent access level" do
     sign_in users(:john_doe)
 
     project = projects(:project22)

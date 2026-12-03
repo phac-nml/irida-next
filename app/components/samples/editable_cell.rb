@@ -9,7 +9,7 @@ module Samples
       @autofocus = autofocus
       @system_arguments = system_arguments
       @system_arguments[:data] ||= {}
-      @system_arguments[:data][:'editable-cell-target'] = 'editableCell'
+      @system_arguments[:data][:'editable-cell-target'] = "editableCell"
     end
   end
 end

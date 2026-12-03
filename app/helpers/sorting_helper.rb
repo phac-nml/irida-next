@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 # Ransack Sorting Helper
 module SortingHelper
@@ -10,8 +10,8 @@ module SortingHelper
     true
   end
 
-  def sorting_item(dropdown, ransack_obj, field, dir, prefix = nil, data: { turbo: true, turbo_action: 'replace' }) # rubocop:disable Metrics/ParameterLists
-    label = t(format('components.ransack.sort_dropdown_component.sorting.%<field>s_%<dir>s', field:, dir:))
+  def sorting_item(dropdown, ransack_obj, field, dir, prefix = nil, data: { turbo: true, turbo_action: "replace" }) # rubocop:disable Metrics/ParameterLists
+    label = t(format("components.ransack.sort_dropdown_component.sorting.%<field>s_%<dir>s", field:, dir:))
     dropdown.with_item(label: label,
                        url: sorting_url(ransack_obj, field, dir:),
                        icon_name: active_sort?(ransack_obj, field, dir) ? :check : :blank,
@@ -22,7 +22,7 @@ module SortingHelper
 
   def add_aria_current(ransack_obj, field, dir)
     if active_sort?(ransack_obj, field, dir)
-      { 'aria-current': 'page' }
+      { 'aria-current': "page" }
     else
       {}
     end
@@ -34,13 +34,13 @@ module SortingHelper
               sort_url(ransack_obj,
                        field).to_s
             else
-              sort_url(ransack_obj, format('%<field>s %<dir>s', field:, dir:)).to_s
+              sort_url(ransack_obj, format("%<field>s %<dir>s", field:, dir:)).to_s
             end
-          else
+    else
             url_for(Ransack::Helpers::FormHelper::SortLink.new(ransack_obj, field, { dir: },
                                                                params.except(:q)).url_options)
-          end
-    url.include?('.turbo_stream') ? url.gsub!('.turbo_stream', '') : url
+    end
+    url.include?(".turbo_stream") ? url.gsub!(".turbo_stream", "") : url
   end
 
   # 🔍 Generates ARIA sort attributes for table column headers
@@ -58,6 +58,6 @@ module SortingHelper
   def aria_sort(column, sort_key, sort_direction)
     return {} unless sort_key.present? && sort_key == column.to_s
 
-    { 'aria-sort': sort_direction == 'desc' ? 'descending' : 'ascending' }
+    { 'aria-sort': sort_direction == "desc" ? "descending" : "ascending" }
   end
 end

@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'json'
-require 'uri'
-require 'git'
-require 'tmpdir'
-require 'irida/pipeline'
-require 'irida/pipeline_repository'
+require "json"
+require "uri"
+require "git"
+require "tmpdir"
+require "irida/pipeline"
+require "irida/pipeline_repository"
 
 module Irida
   # Class that reads a workflow config file and registers the available pipelines
@@ -21,26 +21,26 @@ module Irida
         @previously_fetched = previously_fetched
       end
     end
-    PIPELINES_JSON_SCHEMA = Rails.root.join('config/schemas/pipelines_schema.json')
-    UNKNOWN_PIPELINE_ENTRY = { 'name' => 'UNKNOWN WORKFLOW', 'description' => 'UNKNOWN WORKFLOW' }.freeze
-    UNKNOWN_PIPELINE_VERSION = { 'executable' => false }.freeze
+    PIPELINES_JSON_SCHEMA = Rails.root.join("config/schemas/pipelines_schema.json")
+    UNKNOWN_PIPELINE_ENTRY = { "name" => "UNKNOWN WORKFLOW", "description" => "UNKNOWN WORKFLOW" }.freeze
+    UNKNOWN_PIPELINE_VERSION = { "executable" => false }.freeze
 
     class_attribute :instance
 
     def initialize(**params)
-      @pipeline_config_file = params.fetch(:pipeline_config_file, 'config/pipelines/pipelines.json')
-      @pipeline_schema_file_dir = params.fetch(:pipeline_schema_file_dir, 'private/pipelines')
-      @pipeline_repo_dir = params.fetch(:pipeline_repo_dir, 'private/pipeline_repos')
+      @pipeline_config_file = params.fetch(:pipeline_config_file, "config/pipelines/pipelines.json")
+      @pipeline_schema_file_dir = params.fetch(:pipeline_schema_file_dir, "private/pipelines")
+      @pipeline_repo_dir = params.fetch(:pipeline_repo_dir, "private/pipeline_repos")
       @pipelines = {}
 
       register_pipelines
     end
 
-    def pipelines(type = 'available')
+    def pipelines(type = "available")
       case type
-      when 'executable'
+      when "executable"
         @pipelines.select { |_key, pipeline| pipeline.executable? }
-      when 'automatable'
+      when "automatable"
         @pipelines.select { |_key, pipeline| pipeline.automatable? && pipeline.executable? }
       else
         @pipelines
@@ -54,7 +54,7 @@ module Irida
 
       Pipeline.new(pipeline_id,
                    UNKNOWN_PIPELINE_ENTRY,
-                   { 'name' => version }.merge(UNKNOWN_PIPELINE_VERSION),
+                   { "name" => version }.merge(UNKNOWN_PIPELINE_VERSION),
                    nil,
                    nil,
                    unknown: true)
@@ -68,7 +68,7 @@ module Irida
       data = read_json_config
 
       data.each do |pipeline_id, entry|
-        entry['versions'].each do |version|
+        entry["versions"].each do |version|
           next if @pipelines.key?("#{pipeline_id}_#{version['name']}")
 
           pipeline = create_pipeline(pipeline_id, entry, version)
@@ -78,14 +78,14 @@ module Irida
     end
 
     def create_pipeline(pipeline_id, entry, version)
-      uri = URI.parse(entry['url'])
+      uri = URI.parse(entry["url"])
       nextflow_schema_location, schema_input_location = mirror_and_prepare_schema_locations(uri, version)
 
       Pipeline.new(pipeline_id, entry, version, nextflow_schema_location, schema_input_location)
     rescue PipelinesInvalidUrlException => e
       if e.previously_fetched # log error and mark pipeline as non executable
         Rails.logger.error("Pipeline #{pipeline_id}_#{version['name']} could not be updated")
-        version['executable'] = false
+        version["executable"] = false
         Pipeline.new(pipeline_id, entry, version, nil, nil)
       else # log error and skip this pipeline
         Rails.logger.error("Pipeline #{pipeline_id}_#{version['name']} could not be registered")
@@ -97,26 +97,26 @@ module Irida
       pipeline_repo_dir = pipeline_repo_dir_for(uri)
       pipeline_repo = PipelineRepository.mirror_repo(uri, pipeline_repo_dir)
 
-      nextflow_schema_location = copy_schema_file(pipeline_repo, uri, version, 'nextflow_schema')
-      schema_input_location = copy_schema_file(pipeline_repo, uri, version, 'schema_input')
+      nextflow_schema_location = copy_schema_file(pipeline_repo, uri, version, "nextflow_schema")
+      schema_input_location = copy_schema_file(pipeline_repo, uri, version, "schema_input")
 
-      [nextflow_schema_location, schema_input_location]
+      [ nextflow_schema_location, schema_input_location ]
     rescue Git::Error => e
       previously_fetched = pipeline_schema_files_exist?(uri, version)
-      raise PipelinesInvalidUrlException.new('404', previously_fetched), e.message
+      raise PipelinesInvalidUrlException.new("404", previously_fetched), e.message
     end
 
     def pipeline_repo_dir_for(uri)
-      path = uri.path.sub(%r{\A/}, '')
-      path += '.git' unless path.end_with?('.git')
+      path = uri.path.sub(%r{\A/}, "")
+      path += ".git" unless path.end_with?(".git")
 
       Rails.root.join(@pipeline_repo_dir, path)
     end
 
     def pipeline_schema_files_exist?(uri, version)
-      pipeline_schema_files_path = File.join(@pipeline_schema_file_dir, uri.path.sub(%r{\A/}, ''), version['name'])
-      File.exist?(File.join(pipeline_schema_files_path, 'nextflow_schema.json')) ||
-        File.exist?(File.join(pipeline_schema_files_path, 'assets', 'schema_input.json'))
+      pipeline_schema_files_path = File.join(@pipeline_schema_file_dir, uri.path.sub(%r{\A/}, ""), version["name"])
+      File.exist?(File.join(pipeline_schema_files_path, "nextflow_schema.json")) ||
+        File.exist?(File.join(pipeline_schema_files_path, "assets", "schema_input.json"))
     end
 
     # read in the json pipeline config
@@ -132,10 +132,10 @@ module Irida
     end
 
     def copy_schema_file(repo, uri, version, type)
-      filename = type == 'nextflow_schema' ? "#{type}.json" : "assets/#{type}.json"
-      contents = repo.file_contents_at(version['name'], filename)
+      filename = type == "nextflow_schema" ? "#{type}.json" : "assets/#{type}.json"
+      contents = repo.file_contents_at(version["name"], filename)
 
-      pipeline_schema_files_path = File.join(@pipeline_schema_file_dir, uri.path.sub(%r{\A/}, ''), version['name'])
+      pipeline_schema_files_path = File.join(@pipeline_schema_file_dir, uri.path.sub(%r{\A/}, ""), version["name"])
       schema_location = Rails.root.join(pipeline_schema_files_path, filename)
 
       write_schema_file(contents, schema_location)

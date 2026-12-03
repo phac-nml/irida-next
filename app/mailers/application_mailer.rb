@@ -2,6 +2,6 @@
 
 # Application Mailer
 class ApplicationMailer < ActionMailer::Base
-  prepend_view_path Rails.root.join('app/views/mailers')
-  layout 'mailer'
+  prepend_view_path Rails.root.join("app/views/mailers")
+  layout "mailer"
 end

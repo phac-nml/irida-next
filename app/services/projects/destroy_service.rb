@@ -10,22 +10,22 @@ module Projects
 
       create_activities if project.namespace.deleted?
 
-      return unless project.namespace.deleted? && @project.parent.type == 'Group'
+      return unless project.namespace.deleted? && @project.parent.type == "Group"
 
       project.namespace.update_metadata_summary_by_namespace_deletion
     end
 
     def create_activities
-      @project.namespace.create_activity key: 'namespaces_project_namespace.destroy',
+      @project.namespace.create_activity key: "namespaces_project_namespace.destroy",
                                          owner: current_user
 
       return unless @project.namespace.parent.group_namespace?
 
-      @project.namespace.parent.create_activity key: 'group.projects.destroy',
+      @project.namespace.parent.create_activity key: "group.projects.destroy",
                                                 owner: current_user,
                                                 parameters: {
                                                   project_puid: @project.namespace.puid,
-                                                  action: 'group_project_destroy'
+                                                  action: "group_project_destroy"
                                                 }
     end
   end

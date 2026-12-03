@@ -26,12 +26,12 @@ module AdvancedSearch
 
       def condition_numeric_between(scope, node, value)
         casted_node = Arel::Nodes::NamedFunction.new(
-          'CAST',
-          [node.as(Arel::Nodes::SqlLiteral.new('DOUBLE PRECISION'))]
+          "CAST",
+          [ node.as(Arel::Nodes::SqlLiteral.new("DOUBLE PRECISION")) ]
         )
         # cast to text first so the regex guard also works on genuinely numeric columns (e.g. bigint),
         # where `~` has no direct operator support.
-        text_node = Arel::Nodes::NamedFunction.new('CAST', [node.as(Arel::Nodes::SqlLiteral.new('TEXT'))])
+        text_node = Arel::Nodes::NamedFunction.new("CAST", [ node.as(Arel::Nodes::SqlLiteral.new("TEXT")) ])
 
         scope.where(text_node.matches_regexp('^-?\\d+(\\.\\d+)?$').and(
                       casted_node.between(value[0].to_f..value[1].to_f)
@@ -40,15 +40,15 @@ module AdvancedSearch
 
       def condition_date_between(scope, node, value)
         casted_node = Arel::Nodes::NamedFunction.new(
-          'DATE',
-          [node]
+          "DATE",
+          [ node ]
         )
 
         scope.where(casted_node.between(value[0]..value[1]))
       end
 
       def condition_text_between(scope, node, value)
-        lower_node = Arel::Nodes::NamedFunction.new('LOWER', [node])
+        lower_node = Arel::Nodes::NamedFunction.new("LOWER", [ node ])
 
         scope.where(lower_node.between(
                       value[0].downcase..value[1].downcase

@@ -13,7 +13,7 @@ module Bots
 
       is_automation_bot = HasUserType::AUTOMATION_BOT_USER_TYPES.include?(bot_type)
 
-      bot_text = is_automation_bot ? 'automation_bot' : "bot_#{format('%03d', current_count + 1)}"
+      bot_text = is_automation_bot ? "automation_bot" : "bot_#{format('%03d', current_count + 1)}"
 
       set_default_params(bot_text, bot_type, current_count)
     end

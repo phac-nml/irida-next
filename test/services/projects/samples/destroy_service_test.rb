@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Projects
   module Samples
@@ -20,17 +20,17 @@ module Projects
         @sample34 = samples(:sample34)
       end
 
-      test 'destroy sample with correct permissions' do
+      test "destroy sample with correct permissions" do
         assert_difference -> { Sample.count } => -1 do
-          Projects::Samples::DestroyService.new(@project.namespace, @user, { sample_ids: [@sample1.id] }).execute
+          Projects::Samples::DestroyService.new(@project.namespace, @user, { sample_ids: [ @sample1.id ] }).execute
         end
       end
 
-      test 'destroy sample with incorrect permissions' do
+      test "destroy sample with incorrect permissions" do
         @user = users(:joan_doe)
 
         exception = assert_raises(ActionPolicy::Unauthorized) do
-          Projects::Samples::DestroyService.new(@project.namespace, @user, { sample_ids: [@sample1.id] }).execute
+          Projects::Samples::DestroyService.new(@project.namespace, @user, { sample_ids: [ @sample1.id ] }).execute
         end
 
         assert_equal ProjectPolicy, exception.policy
@@ -40,50 +40,50 @@ module Projects
                      exception.result.message
       end
 
-      test 'valid authorization to destroy sample' do
+      test "valid authorization to destroy sample" do
         assert_authorized_to(:destroy_sample?, @sample1.project, with: ProjectPolicy,
                                                                  context: { user: @user }) do
           Projects::Samples::DestroyService.new(
-            @project.namespace, @user, { sample_ids: [@sample1.id] }
+            @project.namespace, @user, { sample_ids: [ @sample1.id ] }
           ).execute
         end
       end
 
-      test 'metadata summary updated after single sample deletion' do
+      test "metadata summary updated after single sample deletion" do
         # Reference group/projects descendants tree:
         # group12 < subgroup12b (project30 > sample 33)
         #    |
         #    ---- < subgroup12a (project29 > sample 32) < subgroup12aa (project31 > sample34 + 35)
-        assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @project31.namespace.metadata_summary)
-        assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12aa.metadata_summary)
-        assert_equal({ 'metadatafield1' => 2, 'metadatafield2' => 2 }, @subgroup12a.metadata_summary)
-        assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12b.metadata_summary)
-        assert_equal({ 'metadatafield1' => 3, 'metadatafield2' => 3 }, @group12.metadata_summary)
+        assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @project31.namespace.metadata_summary)
+        assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12aa.metadata_summary)
+        assert_equal({ "metadatafield1" => 2, "metadatafield2" => 2 }, @subgroup12a.metadata_summary)
+        assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12b.metadata_summary)
+        assert_equal({ "metadatafield1" => 3, "metadatafield2" => 3 }, @group12.metadata_summary)
 
         assert_no_changes -> { @subgroup12b.reload.metadata_summary } do
-          Projects::Samples::DestroyService.new(@project31.namespace, @user, { sample_ids: [@sample34] }).execute
+          Projects::Samples::DestroyService.new(@project31.namespace, @user, { sample_ids: [ @sample34 ] }).execute
         end
 
         assert_equal({}, @project31.namespace.reload.metadata_summary)
         assert_equal({}, @subgroup12aa.reload.metadata_summary)
-        assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12a.reload.metadata_summary)
-        assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12b.reload.metadata_summary)
-        assert_equal({ 'metadatafield1' => 2, 'metadatafield2' => 2 }, @group12.reload.metadata_summary)
+        assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12a.reload.metadata_summary)
+        assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12b.reload.metadata_summary)
+        assert_equal({ "metadatafield1" => 2, "metadatafield2" => 2 }, @group12.reload.metadata_summary)
       end
 
-      test 'multiple destroy with multiple samples and correct permissions' do
+      test "multiple destroy with multiple samples and correct permissions" do
         assert_difference -> { Sample.count } => -3 do
           Projects::Samples::DestroyService.new(@project.namespace, @user,
-                                                { sample_ids: [@sample1.id, @sample2.id, @sample30.id] }).execute
+                                                { sample_ids: [ @sample1.id, @sample2.id, @sample30.id ] }).execute
         end
       end
 
-      test 'destroy samples with incorrect permissions' do
+      test "destroy samples with incorrect permissions" do
         user = users(:joan_doe)
 
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Projects::Samples::DestroyService.new(@project.namespace, user,
-                                                { sample_ids: [@sample1.id, @sample2.id, @sample30.id] }).execute
+                                                { sample_ids: [ @sample1.id, @sample2.id, @sample30.id ] }).execute
         end
 
         assert_equal ProjectPolicy, exception.policy
@@ -93,15 +93,15 @@ module Projects
                      exception.result.message
       end
 
-      test 'metadata summary updated after multiple sample deletion' do
+      test "metadata summary updated after multiple sample deletion" do
         project = projects(:snvphyl_project)
         group = project.namespace.parent
         sample1 = samples(:snvphyl_sample1)
         sample2 = samples(:snvphyl_sample2)
 
         starting_metadata_summary = {
-          'metadata_1' => 2, 'metadata_2' => 2, 'metadata_3' => 2, 'metadata_4' => 2,
-          'metadata_5' => 2, 'metadata_6' => 2, 'metadata_7' => 2, 'metadata_8' => 2
+          "metadata_1" => 2, "metadata_2" => 2, "metadata_3" => 2, "metadata_4" => 2,
+          "metadata_5" => 2, "metadata_6" => 2, "metadata_7" => 2, "metadata_8" => 2
         }
 
         assert_equal(starting_metadata_summary, project.namespace.metadata_summary)
@@ -110,7 +110,7 @@ module Projects
         assert_difference -> { group.reload.samples_count } => -2,
                           -> { project.reload.samples.size } => -2 do
           Projects::Samples::DestroyService.new(
-            project.namespace, users(:snvphyl_user), { sample_ids: [sample1.id, sample2.id] }
+            project.namespace, users(:snvphyl_user), { sample_ids: [ sample1.id, sample2.id ] }
           ).execute
         end
 
@@ -118,7 +118,7 @@ module Projects
         assert_equal({}, group.metadata_summary)
       end
 
-      test 'samples count updated after single sample deletion' do
+      test "samples count updated after single sample deletion" do
         # Reference group/projects descendants tree:
         # group12 < subgroup12b (project30 > sample 33)
         #    |
@@ -129,11 +129,11 @@ module Projects
                           -> { @subgroup12a.reload.samples_count } => -1,
                           -> { @subgroup12b.reload.samples_count } => 0,
                           -> { @group12.reload.samples_count } => -1 do
-          Projects::Samples::DestroyService.new(@project31.namespace, @user, { sample_ids: [@sample34.id] }).execute
+          Projects::Samples::DestroyService.new(@project31.namespace, @user, { sample_ids: [ @sample34.id ] }).execute
         end
       end
 
-      test 'samples count updated after multiple sample deletion' do
+      test "samples count updated after multiple sample deletion" do
         # Reference group/projects descendants tree:
         # group12 < subgroup12b (project30 > sample 33)
         #    |
@@ -147,21 +147,21 @@ module Projects
                           -> { @subgroup12b.reload.samples_count } => 0,
                           -> { @group12.reload.samples_count } => -2 do
           Projects::Samples::DestroyService.new(@project31.namespace, @user,
-                                                { sample_ids: [@sample34.id, sample35.id] }).execute
+                                                { sample_ids: [ @sample34.id, sample35.id ] }).execute
         end
       end
 
-      test 'stores deletion reason in project sample deletion activity details' do
+      test "stores deletion reason in project sample deletion activity details" do
         Flipper.enable(:sample_deletion_reason)
-        reason = 'Duplicate data cleanup'
+        reason = "Duplicate data cleanup"
 
         Projects::Samples::DestroyService.new(@project.namespace, @user,
-                                              { sample_ids: [@sample1.id], reason: reason }).execute
+                                              { sample_ids: [ @sample1.id ], reason: reason }).execute
 
         deleted_sample = Sample.only_deleted.find(@sample1.id)
 
         activity = PublicActivity::Activity.where(
-          key: 'namespaces_project_namespace.samples.destroy_multiple_with_reason',
+          key: "namespaces_project_namespace.samples.destroy_multiple_with_reason",
           trackable: @project.namespace
         ).order(created_at: :desc).first
 
@@ -170,15 +170,15 @@ module Projects
         Flipper.disable(:sample_deletion_reason)
       end
 
-      test 'does not destroy samples with active workflow execution' do
+      test "does not destroy samples with active workflow execution" do
         Flipper.enable(:prevent_sample_deletions_and_transfers_with_active_workflows)
 
         assert_no_difference -> { Sample.count } do
-          Projects::Samples::DestroyService.new(@project.namespace, @user, { sample_ids: [@sample1.id] }).execute
+          Projects::Samples::DestroyService.new(@project.namespace, @user, { sample_ids: [ @sample1.id ] }).execute
         end
 
         assert_includes @project.namespace.errors.full_messages,
-                        I18n.t('services.samples.destroy.active_workflow_executions',
+                        I18n.t("services.samples.destroy.active_workflow_executions",
                                sample_puids: @sample1.puid)
 
         Flipper.disable(:prevent_sample_deletions_and_transfers_with_active_workflows)

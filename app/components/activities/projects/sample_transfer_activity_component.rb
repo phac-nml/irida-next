@@ -30,18 +30,18 @@ module Activities
                    class: active_link_classes,
                    title:
                      t(
-                       'components.activity.samples.transfer.link_descriptive_text',
+                       "components.activity.samples.transfer.link_descriptive_text",
                        project_puid: namespace_puid(namespace)
                      ),
-                   'aria-label' =>
+                   "aria-label" =>
                      t(
-                       'components.activity.samples.transfer.link_descriptive_text',
+                       "components.activity.samples.transfer.link_descriptive_text",
                        project_puid: namespace_puid(namespace)
                      )
                  )
-               else
+        else
                  highlighted_text(namespace_puid(namespace))
-               end
+        end
 
         t(@activity[:key], user: @activity[:user], href: href,
                            transferred_samples_count: highlighted_text(@activity[:transferred_samples_count]))

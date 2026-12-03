@@ -38,7 +38,7 @@ module Samples
     def pre_transfer_check
       @new_project = Project.find_by(id: @new_project_id)
       if @new_project.nil?
-        raise TransferServiceV2::TransferError, I18n.t('services.samples.transfer.invalid_new_project')
+        raise TransferServiceV2::TransferError, I18n.t("services.samples.transfer.invalid_new_project")
       end
 
       @service.authorize_transfer(@new_project, @sample_ids)
@@ -52,7 +52,7 @@ module Samples
 
       @service.update_progress_bar(5, 100, @broadcast_target)
 
-      transferrable_samples = @service.filter_sample_ids(@sample_ids, 'transfer', false)
+      transferrable_samples = @service.filter_sample_ids(@sample_ids, "transfer", false)
       project_sample_ids_to_transfer = @service.organize_samples_by_project(transferrable_samples)
 
       @service.perform_transfer_with_lock(
@@ -94,20 +94,20 @@ module Samples
       if @namespace.errors.empty?
         Turbo::StreamsChannel.broadcast_replace_to(
           @broadcast_target,
-          target: 'transfer_samples_dialog_content',
-          partial: 'shared/samples/success',
+          target: "transfer_samples_dialog_content",
+          partial: "shared/samples/success",
           locals: {
-            message: I18n.t('samples.transfers.create.success')
+            message: I18n.t("samples.transfers.create.success")
           }
         )
       elsif @namespace.errors.include?(:samples)
         errors = @namespace.errors.messages_for(:samples)
         Turbo::StreamsChannel.broadcast_replace_to(
           @broadcast_target,
-          target: 'transfer_samples_dialog_content',
-          partial: 'shared/samples/errors',
+          target: "transfer_samples_dialog_content",
+          partial: "shared/samples/errors",
           locals: {
-            message: I18n.t('samples.transfers.create.error'),
+            message: I18n.t("samples.transfers.create.error"),
             errors: errors
           }
         )
@@ -115,10 +115,10 @@ module Samples
         errors = @namespace.errors.full_messages_for(:base)
         Turbo::StreamsChannel.broadcast_replace_to(
           @broadcast_target,
-          target: 'transfer_samples_dialog_content',
-          partial: 'shared/samples/errors',
+          target: "transfer_samples_dialog_content",
+          partial: "shared/samples/errors",
           locals: {
-            message: I18n.t('samples.transfers.create.no_samples_transferred_error'),
+            message: I18n.t("samples.transfers.create.no_samples_transferred_error"),
             errors: errors
           }
         )

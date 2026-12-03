@@ -1,12 +1,12 @@
 # frozen_string_literal: true
 
-require 'view_component_test_case'
+require "view_component_test_case"
 
 module DataImports
   module LinelistImportDialog
     module V1
       class ComponentTest < ViewComponentTestCase
-        test 'default' do
+        test "default" do
           broadcast_target = "metadata_import_#{SecureRandom.uuid}"
           group = groups(:group_one)
           url = Rails.application.routes.url_helpers.group_samples_file_import_path(group_id: group.id)
@@ -18,14 +18,14 @@ module DataImports
             )
           )
 
-          assert_selector 'h1', text: I18n.t('shared.samples.metadata.file_imports.dialog.title')
+          assert_selector "h1", text: I18n.t("shared.samples.metadata.file_imports.dialog.title")
           assert_selector "form[action='#{url}'][method='post']" do
             assert_selector "input[type='hidden'][name='broadcast_target'][value='#{broadcast_target}']", visible: false
             assert_selector "input[type='file'][name='file_import[file]'][data-direct-upload-url]"
             assert_selector "select[name='file_import[sample_id_column]']"
             assert_selector "input[type='checkbox'][name='file_import[ignore_empty_values]']"
             assert_selector "button[type='submit'][disabled]",
-                            text: I18n.t('shared.samples.metadata.file_imports.form_fields.submit_button')
+                            text: I18n.t("shared.samples.metadata.file_imports.form_fields.submit_button")
           end
         end
       end

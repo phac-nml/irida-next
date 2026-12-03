@@ -45,7 +45,7 @@ module Mutations
 
     def attachment_status_and_errors(files_attached:, file_blob_id_list:)
       # initialize status hash such that all blob ids given by user are included
-      status = Hash[*file_blob_id_list.collect { |v| [v, nil] }.flatten]
+      status = Hash[*file_blob_id_list.collect { |v| [ v, nil ] }.flatten]
       user_errors = []
 
       files_attached.each do |attachment|
@@ -55,7 +55,7 @@ module Mutations
         else
           status[id] = :error
           attachment.errors.each do |error|
-            user_errors.append({ path: ['attachment', id], message: error.message })
+            user_errors.append({ path: [ "attachment", id ], message: error.message })
           end
         end
       end
@@ -69,17 +69,17 @@ module Mutations
         next unless value.nil?
 
         status[id] = :error
-        user_errors.append({ path: ['blob_id', id],
-                             message: 'Blob id could not be processed. Blob id is invalid or file is missing.' })
+        user_errors.append({ path: [ "blob_id", id ],
+                             message: "Blob id could not be processed. Blob id is invalid or file is missing." })
       end
 
-      [status, user_errors]
+      [ status, user_errors ]
     end
 
     def get_errors_from_object(object, base_path)
       object.errors.map do |error|
         {
-          path: [base_path, error.attribute.to_s.camelize(:lower)],
+          path: [ base_path, error.attribute.to_s.camelize(:lower) ],
           message: error.message
         }
       end

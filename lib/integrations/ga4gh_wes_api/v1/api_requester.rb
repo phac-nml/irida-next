@@ -20,11 +20,11 @@ module Integrations
         def initialize(conn: nil, url: nil)
           @conn = if !conn.nil?
                     conn
-                  elsif !url.nil?
+          elsif !url.nil?
                     Integrations::Ga4ghWesApi::V1::ApiConnection.new(url).conn
-                  else
+          else
                     Integrations::Ga4ghWesApi::V1::ApiConnection.new.conn
-                  end
+          end
         end
 
         private
@@ -46,7 +46,7 @@ module Integrations
         end
 
         def handle_response(response)
-          if response.headers['content-type'] == 'application/json'
+          if response.headers["content-type"] == "application/json"
             response.body&.deep_symbolize_keys
           else
             response.body

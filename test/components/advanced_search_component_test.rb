@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class AdvancedSearchComponentTest < ViewComponent::TestCase
   setup do
@@ -12,7 +12,7 @@ class AdvancedSearchComponentTest < ViewComponent::TestCase
     Current.user = nil
   end
 
-  test 'version resolver selects the v2 implementation when the flag is enabled' do
+  test "version resolver selects the v2 implementation when the flag is enabled" do
     Flipper.enable(:advanced_search_v2, @user)
 
     assert_equal :v2, AdvancedSearchComponent::VERSION_RESOLVER.call
@@ -20,7 +20,7 @@ class AdvancedSearchComponentTest < ViewComponent::TestCase
                  AdvancedSearchComponent::IMPLEMENTATIONS[:v2]
   end
 
-  test 'version resolver selects the v1 implementation when the flag is disabled' do
+  test "version resolver selects the v1 implementation when the flag is disabled" do
     Flipper.disable(:advanced_search_v2, @user)
 
     assert_equal :v1, AdvancedSearchComponent::VERSION_RESOLVER.call

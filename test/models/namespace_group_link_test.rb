@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class NamespaceGroupLinkTest < ActiveSupport::TestCase
   def setup
@@ -9,83 +9,83 @@ class NamespaceGroupLinkTest < ActiveSupport::TestCase
     @group_to_share = groups(:david_doe_group_four)
   end
 
-  test 'group to group link is valid' do
+  test "group to group link is valid" do
     group_group_link = namespace_group_links(:namespace_group_link5)
 
     assert group_group_link.valid?
   end
 
-  test 'group link expiration can be unset' do
+  test "group link expiration can be unset" do
     namespace_group_link = namespace_group_links(:namespace_group_link28)
     namespace_group_link.expires_at = nil
     assert namespace_group_link.valid?
   end
 
-  test 'cannot create multiple group to group links with the same groups' do
+  test "cannot create multiple group to group links with the same groups" do
     group_group_link = NamespaceGroupLink.new(group_id: @group_to_share.id, namespace_id: @group.id,
                                               group_access_level: Member::AccessLevel::ANALYST)
 
     assert_not group_group_link.save
 
     assert group_group_link.errors.full_messages_for(:group_id).first.include?(
-      I18n.t('activerecord.errors.models.namespace_group_link.attributes.group_id.taken')
+      I18n.t("activerecord.errors.models.namespace_group_link.attributes.group_id.taken")
     )
   end
 
-  test 'cannot create self to self group links' do
+  test "cannot create self to self group links" do
     group_group_link = NamespaceGroupLink.new(group_id: @group_to_share.id, namespace_id: @group_to_share.id,
                                               group_access_level: Member::AccessLevel::ANALYST)
 
     assert_not group_group_link.save
     assert group_group_link.errors.full_messages_for(:group_id).include?(
-      I18n.t('activerecord.errors.models.namespace_group_link.attributes.group_id.comparison',
+      I18n.t("activerecord.errors.models.namespace_group_link.attributes.group_id.comparison",
              group_id: @group_to_share.id)
     )
   end
 
-  test '#validates access level out of range' do
+  test "#validates access level out of range" do
     group_group_link = NamespaceGroupLink.new(group_id: @group_to_share.id, namespace_id: @group.id,
                                               group_access_level: Member::AccessLevel::ANALYST + 100_000)
 
     assert_not group_group_link.save
 
     assert group_group_link.errors.full_messages_for(:group_access_level).first.include?(
-      I18n.t('activerecord.errors.models.namespace_group_link.attributes.group_access_level.inclusion')
+      I18n.t("activerecord.errors.models.namespace_group_link.attributes.group_access_level.inclusion")
     )
   end
 
-  test '#validates invalid group to share' do
+  test "#validates invalid group to share" do
     group_group_link = NamespaceGroupLink.new(group_id: nil, namespace_id: @group.id,
                                               group_access_level: Member::AccessLevel::ANALYST)
 
     assert_not group_group_link.save
     assert group_group_link.errors.full_messages.include?(
-      I18n.t('activerecord.errors.models.namespace_group_link.attributes.group_id.blank')
+      I18n.t("activerecord.errors.models.namespace_group_link.attributes.group_id.blank")
     )
   end
 
-  test '#validates invalid group to share with' do
+  test "#validates invalid group to share with" do
     group_group_link = NamespaceGroupLink.new(group_id: @group_to_share.id, namespace_id: nil,
                                               group_access_level: Member::AccessLevel::ANALYST)
 
     assert_not group_group_link.save
     assert group_group_link.errors.full_messages.include?(
-      I18n.t('activerecord.errors.models.namespace_group_link.attributes.namespace_id.blank')
+      I18n.t("activerecord.errors.models.namespace_group_link.attributes.namespace_id.blank")
     )
   end
 
-  test '#validates the namespace type is either Group or Project' do
+  test "#validates the namespace type is either Group or Project" do
     group_group_link = NamespaceGroupLink.new(group_id: @group_to_share.id, namespace_id: @user.id,
                                               group_access_level: Member::AccessLevel::ANALYST)
 
     assert_not group_group_link.save
 
     assert group_group_link.errors.messages.values.flatten.include?(
-      I18n.t('activerecord.errors.models.namespace_group_link.attributes.namespace_type.inclusion')
+      I18n.t("activerecord.errors.models.namespace_group_link.attributes.namespace_type.inclusion")
     )
   end
 
-  test '#scope for_namespace_and_ancestors returns the correct collection' do
+  test "#scope for_namespace_and_ancestors returns the correct collection" do
     group_group_link = namespace_group_links(:namespace_group_link2)
 
     namespace = group_group_link.namespace
@@ -101,7 +101,7 @@ class NamespaceGroupLinkTest < ActiveSupport::TestCase
     assert_same_unique_elements(namespace_group_links, shared_with_group_links)
   end
 
-  test 'set_namespace_type' do
+  test "set_namespace_type" do
     namespace_group_link = NamespaceGroupLink.new
     namespace = namespaces_project_namespaces(:project20_namespace)
 
@@ -117,7 +117,7 @@ class NamespaceGroupLinkTest < ActiveSupport::TestCase
     assert_equal namespace.type, namespace_group_link.namespace_type
   end
 
-  test 'send_access_revoked_emails' do
+  test "send_access_revoked_emails" do
     group_group_link = namespace_group_links(:namespace_group_link5)
 
     assert_enqueued_emails 3 do
@@ -128,19 +128,19 @@ class NamespaceGroupLinkTest < ActiveSupport::TestCase
         manager_emails = Member.manager_emails(group_group_link.namespace, locale, Member::AccessLevel::OWNER)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_revoked_user_email,
-                                     args: [user_emails, group_group_link.group,
-                                            group_group_link.namespace, locale]
+                                     args: [ user_emails, group_group_link.group,
+                                            group_group_link.namespace, locale ]
         end
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_revoked_manager_email,
-                                   args: [manager_emails, group_group_link.group,
-                                          group_group_link.namespace, locale]
+                                   args: [ manager_emails, group_group_link.group,
+                                          group_group_link.namespace, locale ]
       end
     end
   end
 
-  test 'send_access_granted_emails' do
+  test "send_access_granted_emails" do
     group_group_link = namespace_group_links(:namespace_group_link5)
 
     assert_enqueued_emails 3 do
@@ -151,14 +151,14 @@ class NamespaceGroupLinkTest < ActiveSupport::TestCase
         manager_emails = Member.manager_emails(group_group_link.namespace, locale, Member::AccessLevel::OWNER)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_granted_user_email,
-                                     args: [user_emails, group_group_link.group,
-                                            group_group_link.namespace, locale]
+                                     args: [ user_emails, group_group_link.group,
+                                            group_group_link.namespace, locale ]
         end
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_granted_manager_email,
-                                   args: [manager_emails, group_group_link.group,
-                                          group_group_link.namespace, locale]
+                                   args: [ manager_emails, group_group_link.group,
+                                          group_group_link.namespace, locale ]
       end
     end
   end

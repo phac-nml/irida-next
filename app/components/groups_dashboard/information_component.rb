@@ -14,7 +14,7 @@ module GroupsDashboard
     end
 
     def group_description
-      group.description.presence || t('components.groups_dashboard.information_component.no_description')
+      group.description.presence || t("components.groups_dashboard.information_component.no_description")
     end
   end
 end

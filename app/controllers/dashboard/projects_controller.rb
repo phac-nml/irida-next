@@ -22,7 +22,7 @@ module Dashboard
     private
 
     def build_ransack_query(all_projects)
-      if params[:personal] == 'true'
+      if params[:personal] == "true"
         all_projects.ransack(params[:personal_projects_q], search_key: :personal_projects_q)
       else
         all_projects.ransack(params[:all_projects_q], search_key: :all_projects_q)
@@ -30,16 +30,16 @@ module Dashboard
     end
 
     def set_tab_variables
-      @tab = params[:personal] == 'true' ? 'personal' : 'all'
-      @tab_index = @tab == 'personal' ? 1 : 0
+      @tab = params[:personal] == "true" ? "personal" : "all"
+      @tab_index = @tab == "personal" ? 1 : 0
     end
 
     def set_default_sort
-      @q.sorts = 'updated_at desc' if @q.sorts.empty?
+      @q.sorts = "updated_at desc" if @q.sorts.empty?
     end
 
     def authorized_projects(finder_params)
-      if finder_params[:personal] == 'true'
+      if finder_params[:personal] == "true"
         authorized_scope(Project, type: :relation, as: :personal)
       else
         authorized_scope(Project, type: :relation)

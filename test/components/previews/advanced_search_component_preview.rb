@@ -6,14 +6,14 @@ class AdvancedSearchComponentPreview < ViewComponent::Preview
       groups: [
         Sample::SearchGroup.new(
           conditions: [
-            Sample::SearchCondition.new(field: 'metadata.country', operator: '=', value: 'Canada'),
-            Sample::SearchCondition.new(field: 'metadata.collection_date', operator: '>=', value: '2024-01-01'),
-            Sample::SearchCondition.new(field: 'metadata.collection_date', operator: '<=', value: '2024-12-01')
+            Sample::SearchCondition.new(field: "metadata.country", operator: "=", value: "Canada"),
+            Sample::SearchCondition.new(field: "metadata.collection_date", operator: ">=", value: "2024-01-01"),
+            Sample::SearchCondition.new(field: "metadata.collection_date", operator: "<=", value: "2024-12-01")
           ]
         ),
         Sample::SearchGroup.new(
           conditions: [
-            Sample::SearchCondition.new(field: 'metadata.outbreak_code', operator: '=', value: '2406MLGX6-1')
+            Sample::SearchCondition.new(field: "metadata.outbreak_code", operator: "=", value: "2406MLGX6-1")
           ]
         )
       ]
@@ -36,14 +36,14 @@ class AdvancedSearchComponentPreview < ViewComponent::Preview
       metadata_fields: %w[age country collection_date food subject_type outbreak_code].sort
     )
 
-    render_with_template(template: 'advanced_search_component_preview/default', locals: {
+    render_with_template(template: "advanced_search_component_preview/default", locals: {
                            search: search,
                            advanced_search_fields: fields
                          })
   end
 
   def workflow
-    render_with_template(template: 'advanced_search_component_preview/default', locals: {
+    render_with_template(template: "advanced_search_component_preview/default", locals: {
                            search: workflow_search,
                            advanced_search_fields: workflow_fields
                          })
@@ -54,14 +54,14 @@ class AdvancedSearchComponentPreview < ViewComponent::Preview
       groups: [
         Sample::SearchGroup.new(
           conditions: [
-            Sample::SearchCondition.new(field: 'metadata.country', operator: '=', value: 'Canada'),
-            Sample::SearchCondition.new(field: 'metadata.collection_date', operator: '>=', value: '2024-01-01'),
-            Sample::SearchCondition.new(field: 'metadata.collection_date', operator: '<=', value: '2024-12-01')
+            Sample::SearchCondition.new(field: "metadata.country", operator: "=", value: "Canada"),
+            Sample::SearchCondition.new(field: "metadata.collection_date", operator: ">=", value: "2024-01-01"),
+            Sample::SearchCondition.new(field: "metadata.collection_date", operator: "<=", value: "2024-12-01")
           ]
         ),
         Sample::SearchGroup.new(
           conditions: [
-            Sample::SearchCondition.new(field: 'metadata.outbreak_code', operator: '=', value: '2406MLGX6-1')
+            Sample::SearchCondition.new(field: "metadata.outbreak_code", operator: "=", value: "2406MLGX6-1")
           ]
         )
       ]
@@ -71,7 +71,7 @@ class AdvancedSearchComponentPreview < ViewComponent::Preview
       metadata_fields: %w[age country collection_date food subject_type outbreak_code].sort
     )
 
-    render_with_template(template: 'advanced_search_component_preview/v2', locals: {
+    render_with_template(template: "advanced_search_component_preview/v2", locals: {
                            search: search,
                            advanced_search_fields: fields
                          })
@@ -84,14 +84,14 @@ class AdvancedSearchComponentPreview < ViewComponent::Preview
       metadata_fields: %w[age country collection_date food subject_type outbreak_code].sort
     )
 
-    render_with_template(template: 'advanced_search_component_preview/v2', locals: {
+    render_with_template(template: "advanced_search_component_preview/v2", locals: {
                            search: search,
                            advanced_search_fields: fields
                          })
   end
 
   def v2_workflow
-    render_with_template(template: 'advanced_search_component_preview/v2', locals: {
+    render_with_template(template: "advanced_search_component_preview/v2", locals: {
                            search: workflow_search,
                            advanced_search_fields: workflow_fields
                          })
@@ -101,13 +101,13 @@ class AdvancedSearchComponentPreview < ViewComponent::Preview
     search = Sample::Query.new(
       groups: [
         Sample::SearchGroup.new(
-          conditions: [Sample::SearchCondition.new(field: 'metadata.country', operator: 'in', value: %w[Canada Mexico])]
+          conditions: [ Sample::SearchCondition.new(field: "metadata.country", operator: "in", value: %w[Canada Mexico]) ]
         )
       ]
     )
     fields = AdvancedSearch::Fields.for_samples(sample_fields: %w[name], metadata_fields: %w[country])
 
-    render_with_template(template: 'advanced_search_component_preview/v2', locals: {
+    render_with_template(template: "advanced_search_component_preview/v2", locals: {
                            search: search,
                            advanced_search_fields: fields
                          })
@@ -117,7 +117,7 @@ class AdvancedSearchComponentPreview < ViewComponent::Preview
     search = Sample::Query.new(
       groups: [
         Sample::SearchGroup.new(
-          conditions: [Sample::SearchCondition.new(field: 'metadata.country', operator: '=', value: 'Canada')]
+          conditions: [ Sample::SearchCondition.new(field: "metadata.country", operator: "=", value: "Canada") ]
         )
       ]
     )
@@ -136,8 +136,8 @@ class AdvancedSearchComponentPreview < ViewComponent::Preview
       groups: [
         WorkflowExecution::SearchGroup.new(
           conditions: [
-            WorkflowExecution::SearchCondition.new(field: 'state', operator: '=', value: 'completed'),
-            WorkflowExecution::SearchCondition.new(field: 'metadata.pipeline_id', operator: '=', value: 'assembly')
+            WorkflowExecution::SearchCondition.new(field: "state", operator: "=", value: "completed"),
+            WorkflowExecution::SearchCondition.new(field: "metadata.pipeline_id", operator: "=", value: "assembly")
           ]
         )
       ]

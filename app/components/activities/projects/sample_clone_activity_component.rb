@@ -30,18 +30,18 @@ module Activities
                    class: active_link_classes,
                    title:
                      t(
-                       'components.activity.samples.clone.link_descriptive_text',
+                       "components.activity.samples.clone.link_descriptive_text",
                        project_puid: namespace_puid(namespace)
                      ),
-                   'aria-label' =>
+                   "aria-label" =>
                      t(
-                       'components.activity.samples.clone.link_descriptive_text',
+                       "components.activity.samples.clone.link_descriptive_text",
                        project_puid: namespace_puid(namespace)
                      )
                  )
-               else
+        else
                  highlighted_text(namespace_puid(namespace))
-               end
+        end
 
         t(@activity[:key], user: @activity[:user], href: href,
                            cloned_samples_count: highlighted_text(@activity[:cloned_samples_count]))

@@ -13,10 +13,10 @@ module Activities
           ),
           class: active_link_classes,
           title:
-            t('components.activity.automated_pipelines.index.link_descriptive_text',
+            t("components.activity.automated_pipelines.index.link_descriptive_text",
               automated_pipeline_id: @activity[:automated_pipeline_id]),
-          'aria-label' =>
-            t('components.activity.automated_pipelines.index.link_descriptive_text',
+          "aria-label" =>
+            t("components.activity.automated_pipelines.index.link_descriptive_text",
               automated_pipeline_id: @activity[:automated_pipeline_id])
         )
 

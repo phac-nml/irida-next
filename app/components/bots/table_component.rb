@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 module Bots
   # Component for rendering the PersonalAccessTokens tables

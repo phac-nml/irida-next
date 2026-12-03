@@ -6,7 +6,7 @@ module Resolvers
     class SamplesCountResolver < BaseResolver
       argument :direct_only, GraphQL::Types::Boolean,
                required: false,
-               description: 'Whether to only include samples from projects that directly belong to this namespace.',
+               description: "Whether to only include samples from projects that directly belong to this namespace.",
                default_value: false
 
       def resolve(direct_only:)

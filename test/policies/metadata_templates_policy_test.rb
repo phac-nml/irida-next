@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class MetadataTemplatePolicyTest < ActiveSupport::TestCase
   def setup
@@ -11,7 +11,7 @@ class MetadataTemplatePolicyTest < ActiveSupport::TestCase
     @details = {}
   end
 
-  test '#destroy_metadata_template?' do
+  test "#destroy_metadata_template?" do
     assert @policy.apply(:destroy_metadata_template?)
 
     user = users(:ryan_doe)
@@ -25,7 +25,7 @@ class MetadataTemplatePolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:destroy_metadata_template?)
   end
 
-  test '#update_metadata_template?' do
+  test "#update_metadata_template?" do
     assert @policy.apply(:update_metadata_template?)
 
     user = users(:ryan_doe)
@@ -39,7 +39,7 @@ class MetadataTemplatePolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:update_metadata_template?)
   end
 
-  test 'scope' do
+  test "scope" do
     policy = MetadataTemplatePolicy.new(user: @user)
     scoped_templates = policy.apply_scope(MetadataTemplate, type: :relation,
                                                             scope_options: { namespace: @group_namespace })

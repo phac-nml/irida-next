@@ -3,10 +3,10 @@
 # Helper to render a Nextflow pipeline form
 module NextflowHelper
   def form_input(container, name, property, instance, describedby: nil)
-    value = instance.present? ? instance['workflow_params'][name.to_s] : property[:default]
+    value = instance.present? ? instance["workflow_params"][name.to_s] : property[:default]
     options = {
-      class: 'workflow-parameter-input',
-      aria: { required: property[:required] ? 'true' : nil, describedby: }
+      class: "workflow-parameter-input",
+      aria: { required: property[:required] ? "true" : nil, describedby: }
     }
 
     if property[:enum].present?
@@ -15,7 +15,7 @@ module NextflowHelper
       return container.select(name, property[:enum], select_options, options)
     end
 
-    data = { 'metadata-header-name': name.to_s.remove('_header') } if metadata_header?(name.to_s)
+    data = { 'metadata-header-name': name.to_s.remove("_header") } if metadata_header?(name.to_s)
     container.text_field(name, **options, value:, pattern: property[:pattern], data:)
   end
 
@@ -27,7 +27,7 @@ module NextflowHelper
     if !property.key?(:enum) || property[:enum].include?(original_value)
       original_value
     else
-      original_value = '' if original_value.blank?
+      original_value = "" if original_value.blank?
       index = property[:enum].find_index { |(_label, value)| value == original_value }
       index.nil? ? original_value : property[:enum][index][0]
     end

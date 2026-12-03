@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'application_system_test_case'
+require "application_system_test_case"
 
 class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
   def setup
@@ -10,17 +10,17 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     Flipper.enable(:advanced_search_with_auto_complete)
   end
 
-  [true, false].each do |autocomplete|
+  [ true, false ].each do |autocomplete|
     test "condition removal focuses the surviving fieldset with autocomplete=#{autocomplete}" do
       Flipper.public_send(autocomplete ? :enable : :disable, :advanced_search_with_auto_complete)
 
-      [0, 1, 2].each do |index|
-        visit('rails/view_components/advanced_search_component/default')
+      [ 0, 1, 2 ].each do |index|
+        visit("rails/view_components/advanced_search_component/default")
         within 'div[data-controller-connected="true"]' do
-          click_button I18n.t('components.advanced_search_component.title')
+          click_button I18n.t("components.advanced_search_component.title")
         end
 
-        within 'dialog' do
+        within "dialog" do
           group = first("fieldset[data-advanced-search--v1-target='groupsContainer']")
           within group do
             selector = "fieldset[data-advanced-search--v1-target='conditionsContainer']"
@@ -35,12 +35,12 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
 
             assert_selector selector, count: 2
             assert_selector "#{selector}:focus"
-            assert survivor.matches_css?(':focus')
-            assert_equal '-1', survivor[:tabindex]
-            assert_equal 'solid', page.evaluate_script('getComputedStyle(document.activeElement).outlineStyle')
-            legend = I18n.t('components.advanced_search_component.condition', index: [index + 1, 2].min)
+            assert survivor.matches_css?(":focus")
+            assert_equal "-1", survivor[:tabindex]
+            assert_equal "solid", page.evaluate_script("getComputedStyle(document.activeElement).outlineStyle")
+            legend = I18n.t("components.advanced_search_component.condition", index: [ index + 1, 2 ].min)
             assert_selector "#{selector}:focus legend", text: legend
-            assert_equal 'false', survivor.find("input[role='combobox']")['aria-expanded'] if autocomplete
+            assert_equal "false", survivor.find("input[role='combobox']")["aria-expanded"] if autocomplete
 
             survivor.send_keys(:tab)
             field_selector = autocomplete ? "input[role='combobox']" : "select[name$='[field]']"
@@ -51,16 +51,16 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     end
   end
 
-  test 'default' do
-    visit('rails/view_components/advanced_search_component/default')
+  test "default" do
+    visit("rails/view_components/advanced_search_component/default")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_accessible
 
-        assert_text I18n.t('components.advanced_search_component.rules.standard_operators')
+        assert_text I18n.t("components.advanced_search_component.rules.standard_operators")
         assert_selector "fieldset[data-advanced-search--v1-target='groupsContainer']", count: 2
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           assert_selector "fieldset[data-advanced-search--v1-target='conditionsContainer']", count: 3
@@ -72,31 +72,31 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
         within first("div[data-controller='combobox--v1']") do
           combobox = find("input[role='combobox']")
           combobox.click
-          combobox.set('', clear: :backspace)
-          assert_selector "div[role='option']", text: I18n.t('samples.table_component.name'), count: 1
-          assert_selector "div[role='option']", text: I18n.t('samples.table_component.puid'), count: 1
-          assert_selector "div[role='option']", text: I18n.t('samples.table_component.created_at'), count: 1
-          assert_selector "div[role='option']", text: I18n.t('samples.table_component.updated_at'), count: 2
-          assert_selector "div[role='option']", text: I18n.t('samples.table_component.attachments_updated_at'),
+          combobox.set("", clear: :backspace)
+          assert_selector "div[role='option']", text: I18n.t("samples.table_component.name"), count: 1
+          assert_selector "div[role='option']", text: I18n.t("samples.table_component.puid"), count: 1
+          assert_selector "div[role='option']", text: I18n.t("samples.table_component.created_at"), count: 1
+          assert_selector "div[role='option']", text: I18n.t("samples.table_component.updated_at"), count: 2
+          assert_selector "div[role='option']", text: I18n.t("samples.table_component.attachments_updated_at"),
                                                 count: 1
           assert_selector "div[role='presentation']",
-                          text: I18n.t('components.advanced_search_component.operation.metadata_fields'),
+                          text: I18n.t("components.advanced_search_component.operation.metadata_fields"),
                           count: 1
         end
 
         within first("select[name$='[operator]']") do
-          assert_text I18n.t('components.advanced_search_component.operations.standard.equals')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.not_equals')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.less_than')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.greater_than')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.contains')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.does_not_contain')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.exists')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.not_exists')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.in')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.not_in')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.starts_with')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.ends_with')
+          assert_text I18n.t("components.advanced_search_component.operations.standard.equals")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.not_equals")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.less_than")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.greater_than")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.contains")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.does_not_contain")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.exists")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.not_exists")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.in")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.not_in")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.starts_with")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.ends_with")
         end
 
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
@@ -123,71 +123,71 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     end
   end
 
-  test 'operators with feature flag' do
+  test "operators with feature flag" do
     Flipper.enable(:advanced_search_metadata_operators)
-    visit('rails/view_components/advanced_search_component/default')
+    visit("rails/view_components/advanced_search_component/default")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_accessible
 
-        assert_text I18n.t('components.advanced_search_component.rules.metadata_operators')
+        assert_text I18n.t("components.advanced_search_component.rules.metadata_operators")
         within first("select[name$='[operator]']") do
-          assert_no_text I18n.t('components.advanced_search_component.operations.standard.equals')
-          assert_no_text I18n.t('components.advanced_search_component.operations.standard.not_equals')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.exists')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.not_exists')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_equals')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_not_equals')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_contains')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_not_contains') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_in')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_not_in')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_starts_with') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_ends_with')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_between')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.numeric.numeric_equals') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.numeric.numeric_not_equals') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.numeric.numeric_less_than_equals') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.numeric.numeric_greater_than_equals') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.numeric.numeric_exists') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.numeric.numeric_not_exists') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.numeric.numeric_between') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.date.date_equals')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.date.date_not_equals')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.date.date_less_than_equals') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.date.date_greater_than_equals') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.date.date_exists')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.date.date_not_exists')
-          assert_text I18n.t('components.advanced_search_component.operations.metadata.operations.date.date_between')
+          assert_no_text I18n.t("components.advanced_search_component.operations.standard.equals")
+          assert_no_text I18n.t("components.advanced_search_component.operations.standard.not_equals")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.exists")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.not_exists")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_equals")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_not_equals")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_contains")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_not_contains") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_in")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_not_in")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_starts_with") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_ends_with")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_between")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.numeric.numeric_equals") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.numeric.numeric_not_equals") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.numeric.numeric_less_than_equals") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.numeric.numeric_greater_than_equals") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.numeric.numeric_exists") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.numeric.numeric_not_exists") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.numeric.numeric_between") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.date.date_equals")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.date.date_not_equals")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.date.date_less_than_equals") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.date.date_greater_than_equals") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.date.date_exists")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.date.date_not_exists")
+          assert_text I18n.t("components.advanced_search_component.operations.metadata.operations.date.date_between")
         end
 
         within first("div[data-controller='combobox--v1']") do
           combobox = find("input[role='combobox']")
           combobox.click
-          combobox.set('', clear: :backspace)
-          combobox.fill_in with: 'Sample Name'
+          combobox.set("", clear: :backspace)
+          combobox.fill_in with: "Sample Name"
           combobox.send_keys(:return)
         end
 
         within first("select[name$='[operator]']") do
-          assert_no_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_equals')
-          assert_no_text I18n.t('components.advanced_search_component.operations.metadata.operations.text.text_not_equals') # rubocop:disable Layout/LineLength
-          assert_text I18n.t('components.advanced_search_component.operations.standard.equals')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.not_equals')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.less_than')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.greater_than')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.contains')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.does_not_contain')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.exists')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.not_exists')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.in')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.not_in')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.starts_with')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.ends_with')
-          assert_text I18n.t('components.advanced_search_component.operations.standard.between')
+          assert_no_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_equals")
+          assert_no_text I18n.t("components.advanced_search_component.operations.metadata.operations.text.text_not_equals") # rubocop:disable Layout/LineLength
+          assert_text I18n.t("components.advanced_search_component.operations.standard.equals")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.not_equals")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.less_than")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.greater_than")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.contains")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.does_not_contain")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.exists")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.not_exists")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.in")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.not_in")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.starts_with")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.ends_with")
+          assert_text I18n.t("components.advanced_search_component.operations.standard.between")
         end
       end
     end
@@ -195,61 +195,61 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     Flipper.disable(:advanced_search_metadata_operators)
   end
 
-  test 'close dialog clears form and closes when there is no active search' do
-    visit('rails/view_components/advanced_search_component/empty')
+  test "close dialog clears form and closes when there is no active search" do
+    visit("rails/view_components/advanced_search_component/empty")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_accessible
-        assert_selector 'h1', text: I18n.t(:'components.advanced_search_component.title')
+        assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
         assert_selector ".dialog--header button[aria-label='#{I18n.t('components.dialog.close')}']"
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
-            find("input[id$='field']").send_keys('age', :enter)
+            find("input[id$='field']").send_keys("age", :enter)
             find("select[name$='[operator]']").find("option[value='>=']").select_option
-            find("input[name$='[value]']").fill_in with: '25'
+            find("input[name$='[value]']").fill_in with: "25"
           end
         end
 
-        click_button I18n.t('components.dialog.close')
+        click_button I18n.t("components.dialog.close")
       end
-      assert_no_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
+      assert_no_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
 
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_accessible
         assert_selector "fieldset[data-advanced-search--v1-target='groupsContainer']", count: 1
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           assert_selector "fieldset[data-advanced-search--v1-target='conditionsContainer']", count: 1
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
-            assert_equal '', find("input[id$='field']").value
-            assert_equal '', find("select[name$='[operator]']", visible: :all).value
-            assert_equal '', find("input[name$='[value]']", visible: :all).value
+            assert_equal "", find("input[id$='field']").value
+            assert_equal "", find("select[name$='[operator]']", visible: :all).value
+            assert_equal "", find("input[name$='[value]']", visible: :all).value
           end
         end
       end
     end
   end
 
-  test 'standard operators when non-metadata field selected with feature flag' do
+  test "standard operators when non-metadata field selected with feature flag" do
     Flipper.enable(:advanced_search_metadata_operators)
-    visit('rails/view_components/advanced_search_component/empty')
+    visit("rails/view_components/advanced_search_component/empty")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_accessible
-        assert_selector 'h1', text: I18n.t(:'components.advanced_search_component.title')
-        assert_text I18n.t('components.advanced_search_component.rules.metadata_operators')
+        assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
+        assert_text I18n.t("components.advanced_search_component.rules.metadata_operators")
         assert_selector ".dialog--header button[aria-label='#{I18n.t('components.dialog.close')}']"
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
-            find("input[id$='field']").send_keys('sample name', :enter)
+            find("input[id$='field']").send_keys("sample name", :enter)
             within "select[name$='[operator]']" do
               assert_selector 'option[value="="]'
               assert_selector 'option[value="!="]'
@@ -266,21 +266,21 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     Flipper.disable(:advanced_search_metadata_operators)
   end
 
-  test 'metadata operators when metadata field selected with feature flag' do
+  test "metadata operators when metadata field selected with feature flag" do
     Flipper.enable(:advanced_search_metadata_operators)
-    visit('rails/view_components/advanced_search_component/empty')
+    visit("rails/view_components/advanced_search_component/empty")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_accessible
-        assert_selector 'h1', text: I18n.t(:'components.advanced_search_component.title')
-        assert_text I18n.t('components.advanced_search_component.rules.metadata_operators')
+        assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
+        assert_text I18n.t("components.advanced_search_component.rules.metadata_operators")
         assert_selector ".dialog--header button[aria-label='#{I18n.t('components.dialog.close')}']"
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
-            find("input[id$='field']").send_keys('age', :enter)
+            find("input[id$='field']").send_keys("age", :enter)
             within "select[name$='[operator]']" do
               assert_no_selector 'option[value="="]'
               assert_no_selector 'option[value="!="]'
@@ -298,58 +298,58 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     Flipper.disable(:advanced_search_metadata_operators)
   end
 
-  test 'close dialog restores applied state when active search exists' do
-    visit('rails/view_components/advanced_search_component/default')
+  test "close dialog restores applied state when active search exists" do
+    visit("rails/view_components/advanced_search_component/default")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
             find("select[name$='[operator]']").find("option[value='contains']").select_option
-            find("input[name$='[value]']", visible: :visible).fill_in with: 'United States'
+            find("input[name$='[value]']", visible: :visible).fill_in with: "United States"
           end
 
           click_button I18n.t(:'components.advanced_search_component.add_condition_button')
         end
 
         accept_confirm do
-          click_button I18n.t('components.dialog.close')
+          click_button I18n.t("components.dialog.close")
         end
       end
 
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_selector "fieldset[data-advanced-search--v1-target='groupsContainer']", count: 2
 
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           assert_selector "fieldset[data-advanced-search--v1-target='conditionsContainer']", count: 3
 
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
-            assert_equal '=', find("select[name$='[operator]']", visible: :visible).value
-            assert_equal 'Canada', find("input[name$='[value]']", visible: :visible).value
+            assert_equal "=", find("select[name$='[operator]']", visible: :visible).value
+            assert_equal "Canada", find("input[name$='[value]']", visible: :visible).value
           end
         end
       end
     end
   end
 
-  test 'workflow preview renders model-specific fields without sample coupling' do
-    visit('rails/view_components/advanced_search_component/workflow')
+  test "workflow preview renders model-specific fields without sample coupling" do
+    visit("rails/view_components/advanced_search_component/workflow")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_accessible
 
         within first("div[data-controller='combobox--v1']") do
           combobox = find("input[role='combobox']")
           combobox.click
-          combobox.set('', clear: :backspace)
+          combobox.set("", clear: :backspace)
 
           assert_selector "div[role='option']",
                           text: /\A#{Regexp.escape(I18n.t('workflow_executions.table_component.id'))}\z/,
@@ -364,7 +364,7 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
                           text: /\A#{Regexp.escape(I18n.t('workflow_executions.table_component.workflow_name'))}\z/,
                           count: 1
 
-          combobox.send_keys(I18n.t('workflow_executions.table_component.state'), :enter)
+          combobox.send_keys(I18n.t("workflow_executions.table_component.state"), :enter)
         end
 
         within first("select[name$='[operator]']") do
@@ -378,15 +378,15 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     end
   end
 
-  test 'workflow preview keeps enum operators available with native field selects' do
+  test "workflow preview keeps enum operators available with native field selects" do
     Flipper.disable(:advanced_search_with_auto_complete)
 
-    visit('rails/view_components/advanced_search_component/workflow')
+    visit("rails/view_components/advanced_search_component/workflow")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         first("select[name$='[field]']").find("option[value='state']").select_option
 
         within first("select[name$='[operator]']") do
@@ -402,29 +402,29 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     Flipper.enable(:advanced_search_with_auto_complete)
   end
 
-  test 'dynamic condition changes preserve groups_attributes payload naming' do
-    visit('rails/view_components/advanced_search_component/default')
+  test "dynamic condition changes preserve groups_attributes payload naming" do
+    visit("rails/view_components/advanced_search_component/default")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
-        assert_no_selector 'legend',
-                           text: I18n.t('components.advanced_search_component.group', index: '3')
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
+        assert_no_selector "legend",
+                           text: I18n.t("components.advanced_search_component.group", index: "3")
         click_button I18n.t(:'components.advanced_search_component.add_group_button')
 
-        assert_selector 'legend',
-                        text: I18n.t('components.advanced_search_component.group', index: '1')
+        assert_selector "legend",
+                        text: I18n.t("components.advanced_search_component.group", index: "1")
 
-        assert_selector 'legend',
-                        text: I18n.t('components.advanced_search_component.group', index: '2')
+        assert_selector "legend",
+                        text: I18n.t("components.advanced_search_component.group", index: "2")
 
-        assert_selector 'legend',
-                        text: I18n.t('components.advanced_search_component.group', index: '3')
+        assert_selector "legend",
+                        text: I18n.t("components.advanced_search_component.group", index: "3")
 
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']").last do
-          assert_no_selector 'legend',
-                             text: I18n.t('components.advanced_search_component.condition', index: '2')
+          assert_no_selector "legend",
+                             text: I18n.t("components.advanced_search_component.condition", index: "2")
           click_button I18n.t(:'components.advanced_search_component.add_condition_button')
           assert_selector :xpath,
                           "//*[@name='q[groups_attributes][2][conditions_attributes][0][field]']",
@@ -433,11 +433,11 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
                           "//*[@name='q[groups_attributes][2][conditions_attributes][1][field]']",
                           visible: :all
 
-          assert_selector 'legend',
-                          text: I18n.t('components.advanced_search_component.condition', index: '1')
+          assert_selector "legend",
+                          text: I18n.t("components.advanced_search_component.condition", index: "1")
 
-          assert_selector 'legend',
-                          text: I18n.t('components.advanced_search_component.condition', index: '2')
+          assert_selector "legend",
+                          text: I18n.t("components.advanced_search_component.condition", index: "2")
 
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']").first do
             find("button[data-action='advanced-search--v1#removeCondition']").click
@@ -450,44 +450,44 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
                              "//*[@name='q[groups_attributes][2][conditions_attributes][1][field]']",
                              visible: :all
 
-          assert_selector 'legend',
-                          text: I18n.t('components.advanced_search_component.condition', index: '1')
+          assert_selector "legend",
+                          text: I18n.t("components.advanced_search_component.condition", index: "1")
 
-          assert_no_selector 'legend',
-                             text: I18n.t('components.advanced_search_component.condition', index: '2')
+          assert_no_selector "legend",
+                             text: I18n.t("components.advanced_search_component.condition", index: "2")
         end
 
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']").first do
-          click_button I18n.t('components.advanced_search_component.remove_group_button')
+          click_button I18n.t("components.advanced_search_component.remove_group_button")
         end
 
-        assert_selector 'legend',
-                        text: I18n.t('components.advanced_search_component.group', index: '1')
+        assert_selector "legend",
+                        text: I18n.t("components.advanced_search_component.group", index: "1")
 
-        assert_selector 'legend',
-                        text: I18n.t('components.advanced_search_component.group', index: '2')
+        assert_selector "legend",
+                        text: I18n.t("components.advanced_search_component.group", index: "2")
 
-        assert_no_selector 'legend',
-                           text: I18n.t('components.advanced_search_component.group', index: '3')
+        assert_no_selector "legend",
+                           text: I18n.t("components.advanced_search_component.group", index: "3")
       end
     end
   end
 
-  test 'text_in and text_not_in render list input' do
+  test "text_in and text_not_in render list input" do
     Flipper.enable(:advanced_search_metadata_operators)
-    visit('rails/view_components/advanced_search_component/empty')
+    visit("rails/view_components/advanced_search_component/empty")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_accessible
-        assert_selector 'h1', text: I18n.t(:'components.advanced_search_component.title')
+        assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
         assert_selector ".dialog--header button[aria-label='#{I18n.t('components.dialog.close')}']"
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
             assert_no_selector 'div[data-controller="list-input"]'
-            find("input[id$='field']").send_keys('age', :enter)
+            find("input[id$='field']").send_keys("age", :enter)
             find("select[name$='[operator]']").find("option[value='text_in']").select_option
             assert_selector 'div[data-controller="list-input"]'
 
@@ -504,18 +504,18 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     Flipper.enable(:advanced_search_with_auto_complete)
   end
 
-  test 'standard and metadata operators based on enum field type' do
+  test "standard and metadata operators based on enum field type" do
     Flipper.enable(:advanced_search_metadata_operators)
 
-    visit('rails/view_components/advanced_search_component/workflow')
+    visit("rails/view_components/advanced_search_component/workflow")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
-            find("input[id$='field']").set('state', clear: :backspace)
+            find("input[id$='field']").set("state", clear: :backspace)
             find("input[id$='field']").send_keys(:enter)
             within "select[name$='[operator]']" do
               assert_selector 'option[value="="]'
@@ -528,7 +528,7 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
               assert_no_selector 'option[value="text_not_in"]'
             end
 
-            find("input[id$='field']").set('workflow name', clear: :backspace)
+            find("input[id$='field']").set("workflow name", clear: :backspace)
             find("input[id$='field']").send_keys(:enter)
             within "select[name$='[operator]']" do
               assert_no_selector 'option[value="="]'
@@ -548,34 +548,34 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
     Flipper.disable(:advanced_search_metadata_operators)
   end
 
-  test 'switching to and from between operator handles number of value inputs correctly' do
-    visit('rails/view_components/advanced_search_component/empty')
+  test "switching to and from between operator handles number of value inputs correctly" do
+    visit("rails/view_components/advanced_search_component/empty")
     within 'div[data-controller-connected="true"]' do
       click_button I18n.t(:'components.advanced_search_component.title')
 
-      assert_selector 'dialog h1', text: I18n.t(:'components.advanced_search_component.title')
-      within 'dialog' do
+      assert_selector "dialog h1", text: I18n.t(:'components.advanced_search_component.title')
+      within "dialog" do
         assert_accessible
-        assert_selector 'h1', text: I18n.t(:'components.advanced_search_component.title')
-        assert_text I18n.t('components.advanced_search_component.rules.standard_operators')
+        assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
+        assert_text I18n.t("components.advanced_search_component.rules.standard_operators")
         assert_selector ".dialog--header button[aria-label='#{I18n.t('components.dialog.close')}']"
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
-            find("input[id$='field']").send_keys('sample name', :enter)
+            find("input[id$='field']").send_keys("sample name", :enter)
             find("select[name$='[operator]']").find("option[value='between']").select_option
-            assert_selector 'label', text: I18n.t('activemodel.attributes.sample/search_condition.from_value')
-            assert_selector 'label', text: I18n.t('activemodel.attributes.sample/search_condition.to_value')
-            assert_selector 'div.value input', count: 2
+            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.from_value")
+            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.to_value")
+            assert_selector "div.value input", count: 2
             find("select[name$='[operator]']").find("option[value='=']").select_option
-            assert_no_selector 'label', text: I18n.t('activemodel.attributes.sample/search_condition.from_value')
-            assert_no_selector 'label', text: I18n.t('activemodel.attributes.sample/search_condition.to_value')
-            assert_selector 'label', text: I18n.t('activemodel.attributes.sample/search_condition.value')
-            assert_selector 'div.value input', count: 1
+            assert_no_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.from_value")
+            assert_no_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.to_value")
+            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.value")
+            assert_selector "div.value input", count: 1
             find("select[name$='[operator]']").find("option[value='between']").select_option
-            assert_selector 'label', text: I18n.t('activemodel.attributes.sample/search_condition.from_value')
-            assert_selector 'label', text: I18n.t('activemodel.attributes.sample/search_condition.to_value')
-            assert_no_selector 'label', text: I18n.t('activemodel.attributes.sample/search_condition.value')
-            assert_selector 'div.value input', count: 2
+            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.from_value")
+            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.to_value")
+            assert_no_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.value")
+            assert_selector "div.value input", count: 2
           end
         end
       end

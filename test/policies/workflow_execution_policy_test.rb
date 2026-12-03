@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
   def setup
@@ -11,7 +11,7 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     @policy = WorkflowExecutionPolicy.new(@workflow_execution, user: @user)
   end
 
-  test '#read?' do
+  test "#read?" do
     assert @policy.apply(:read?)
 
     # shared workflow execution
@@ -47,7 +47,7 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:read?)
   end
 
-  test '#create?' do
+  test "#create?" do
     assert @policy.apply(:create?)
 
     user_incorrect_permissions = users(:ryan_doe)
@@ -63,7 +63,7 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:create?)
   end
 
-  test 'update?' do
+  test "update?" do
     assert @policy.apply(:update?)
 
     # automated workflow execution
@@ -100,7 +100,7 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:update?)
   end
 
-  test 'edit?' do
+  test "edit?" do
     assert @policy.apply(:edit?)
 
     # automated workflow execution
@@ -137,7 +137,7 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:edit?)
   end
 
-  test '#cancel?' do
+  test "#cancel?" do
     assert @policy.apply(:cancel?)
 
     # automated workflow execution
@@ -179,7 +179,7 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:cancel?)
   end
 
-  test '#destroy?' do
+  test "#destroy?" do
     assert @policy.apply(:destroy?)
 
     # automated workflow execution
@@ -221,7 +221,7 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:cancel?)
   end
 
-  test 'automated scope' do
+  test "automated scope" do
     project = projects(:project1)
 
     scoped_automated_workflow_executions = @policy.apply_scope(WorkflowExecution, type: :relation, name: :automated,
@@ -230,14 +230,14 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     assert_equal 10, scoped_automated_workflow_executions.count
   end
 
-  test 'user scope' do
+  test "user scope" do
     scoped_user_workflow_executions = @policy.apply_scope(WorkflowExecution, type: :relation, name: :user,
                                                                              scope_options: { user: @user })
 
     assert_equal 22, scoped_user_workflow_executions.count
   end
 
-  test 'automated and shared scope' do
+  test "automated and shared scope" do
     project = projects(:project1)
 
     workflow_executions = @policy.apply_scope(WorkflowExecution, type: :relation, name: :automated_and_shared,
@@ -246,7 +246,7 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     assert_equal 13, workflow_executions.count
   end
 
-  test 'group shared scope' do
+  test "group shared scope" do
     group = groups(:group_one)
 
     workflow_executions = @policy.apply_scope(WorkflowExecution, type: :relation, name: :group_shared,
@@ -255,7 +255,7 @@ class WorkflowExecutionPolicyTest < ActiveSupport::TestCase
     assert_equal 11, workflow_executions.count
   end
 
-  test 'view_attachments?' do
+  test "view_attachments?" do
     assert @policy.apply(:view_attachments?)
 
     # automated workflow execution

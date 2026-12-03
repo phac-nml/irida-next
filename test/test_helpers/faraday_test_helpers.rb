@@ -1,16 +1,16 @@
 # frozen_string_literal: true
 
-require 'minitest/mock'
+require "minitest/mock"
 
 module FaradayTestHelpers
   # Mutable stubs, allowing adding/changing stubbed endpoints mid test
   def faraday_test_adapter_stubs
     Faraday::Adapter::Test::Stubs.new do |stub|
-      stub.get('/service-info') do |_env|
+      stub.get("/service-info") do |_env|
         [
           200,
-          { 'Content-Type': 'text/plain' },
-          'stubbed text'
+          { 'Content-Type': "text/plain" },
+          "stubbed text"
         ]
       end
     end

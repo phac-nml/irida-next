@@ -11,9 +11,9 @@ class WorkflowExecutionPolicy < ApplicationPolicy # rubocop:disable Metrics/Clas
 
     user_type = if project_automation_bot?(current_user)
                   :project_automation_bot
-                else
+    else
                   :human_user
-                end
+    end
 
     @access_level[user_type] ||= Member.effective_access_level(record.namespace, current_user)
     @access_level[user_type]

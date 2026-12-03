@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class PasswordsViewTest < ActionView::TestCase
-  test 'password reset form renders the error summary and inline field error for email errors' do
+  test "password reset form renders the error summary and inline field error for email errors" do
     user = User.new
     user.errors.add(:email, :blank)
     configure_devise_view_context(user)
 
-    render template: 'devise/passwords/new'
+    render template: "devise/passwords/new"
 
     assert_select '[data-controller="form-error-summary"]'
-    assert_select '#user_email_error', "Email can't be blank"
+    assert_select "#user_email_error", "Email can't be blank"
     assert_select 'a[href="#user_email"]', "Email can't be blank"
   end
 
@@ -23,7 +23,7 @@ class PasswordsViewTest < ActionView::TestCase
       define_method(:resource_name) { :user }
       define_method(:resource_class) { User }
       define_method(:devise_mapping) { Devise.mappings[:user] }
-      define_method(:controller_name) { 'passwords' }
+      define_method(:controller_name) { "passwords" }
       define_method(:params) { ActionController::Parameters.new }
     end
   end

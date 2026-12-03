@@ -4,21 +4,21 @@ module Types
   # Group Type
   class GroupType < Types::NamespaceType
     implements GraphQL::Types::Relay::Node
-    description 'A group'
+    description "A group"
 
     field :attachments,
           AttachmentType.connection_type,
           null: true,
-          description: 'Attachments on the group',
+          description: "Attachments on the group",
           resolver: Resolvers::GroupAttachmentsResolver
 
     field :descendant_groups, connection_type,
           null: true,
-          description: 'List of descendant groups of this group.',
+          description: "List of descendant groups of this group.",
           complexity: 5,
           resolver: Resolvers::NestedGroupsResolver
 
-    field :parent, GroupType, null: true, description: 'Parent group.'
+    field :parent, GroupType, null: true, description: "Parent group."
 
     def self.authorized?(object, context)
       super &&

@@ -41,7 +41,7 @@ module Groups
     end
 
     def workflow_execution_update_params
-      params.expect(workflow_execution: [:name])
+      params.expect(workflow_execution: [ :name ])
     end
 
     def load_workflows
@@ -56,17 +56,17 @@ module Groups
     def context_crumbs
       super
       @context_crumbs +=
-        [{
-          name: I18n.t('shared.workflow_executions.index.title'),
+        [ {
+          name: I18n.t("shared.workflow_executions.index.title"),
           path: group_workflow_executions_path
-        }]
-      return unless action_name == 'show' && !@workflow_execution.nil?
+        } ]
+      return unless action_name == "show" && !@workflow_execution.nil?
 
       @context_crumbs +=
-        [{
+        [ {
           name: @workflow_execution.id,
           path: group_workflow_execution_path(@workflow_execution)
-        }]
+        } ]
     end
 
     protected
@@ -81,13 +81,13 @@ module Groups
 
     def page_title
       @title = case action_name
-               when 'index'
-                 [t(:'general.default_sidebar.workflows'), group_title].join(' · ')
-               when 'show'
+      when "index"
+                 [ t(:'general.default_sidebar.workflows'), group_title ].join(" · ")
+      when "show"
                  workflow_identifier = @workflow_execution.name.presence || @workflow_execution.id
-                 ["#{t(:'activerecord.models.workflow_execution.one')}: #{workflow_identifier}",
-                  group_title].join(' · ')
-               end
+                 [ "#{t(:'activerecord.models.workflow_execution.one')}: #{workflow_identifier}",
+                  group_title ].join(" · ")
+      end
     end
   end
 end

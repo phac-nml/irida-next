@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AdvancedSearch
   module V2
@@ -18,84 +18,84 @@ module AdvancedSearch
         )
       end
 
-      test 'derives sample fields when no explicit fields are provided' do
+      test "derives sample fields when no explicit fields are provided" do
         search = Sample::Query.new(
-          groups: [Sample::SearchGroup.new(conditions: [Sample::SearchCondition.new(field: 'name', operator: '=',
-                                                                                    value: 'sample')])]
+          groups: [ Sample::SearchGroup.new(conditions: [ Sample::SearchCondition.new(field: "name", operator: "=",
+                                                                                    value: "sample") ]) ]
         )
 
         html = render_builder(search:, fields: nil, sample_fields: %w[name], metadata_fields: %w[country])
 
         assert_includes html, 'advanced-search--v2--builder-target="conditionTemplate"'
-        assert_includes html, 'metadata.country'
+        assert_includes html, "metadata.country"
       end
 
-      test 'renders enum value options and enum operators for enum fields' do
+      test "renders enum value options and enum operators for enum fields" do
         Flipper.enable(:advanced_search_metadata_operators)
         search = Sample::Query.new(
           groups: [
             Sample::SearchGroup.new(
               conditions: [
-                Sample::SearchCondition.new(field: 'metadata.country', operator: 'text_in', value: %w[Canada]),
-                Sample::SearchCondition.new(field: 'name', operator: 'in', value: %w[alpha]),
-                Sample::SearchCondition.new(field: 'metadata.notes', operator: 'text_equals', value: 'note')
+                Sample::SearchCondition.new(field: "metadata.country", operator: "text_in", value: %w[Canada]),
+                Sample::SearchCondition.new(field: "name", operator: "in", value: %w[alpha]),
+                Sample::SearchCondition.new(field: "metadata.notes", operator: "text_equals", value: "note")
               ]
             )
           ]
         )
         fields = AdvancedSearch::Fields.build(
-          options: [%w[Name name]],
+          options: [ %w[Name name] ],
           groups: {},
           enum_fields: {
-            'metadata.country' => { values: %w[Canada Mexico], labels: { 'Canada' => 'Canada Label' } },
-            'name' => { values: %w[alpha],
-                        translation_key: 'components.advanced_search_component.operations.standard' }
+            "metadata.country" => { values: %w[Canada Mexico], labels: { "Canada" => "Canada Label" } },
+            "name" => { values: %w[alpha],
+                        translation_key: "components.advanced_search_component.operations.standard" }
           }
         )
 
         html = render_builder(search:, fields:)
 
         # labels branch, humanize fallback branch, and translation_key branch of the enum label helper
-        assert_includes html, 'Canada Label'
-        assert_includes html, 'Mexico'
-        assert_includes html, 'Alpha'
+        assert_includes html, "Canada Label"
+        assert_includes html, "Mexico"
+        assert_includes html, "Alpha"
       end
 
-      test 'uses standard enum operators for metadata enum fields when metadata operators are disabled' do
+      test "uses standard enum operators for metadata enum fields when metadata operators are disabled" do
         Flipper.disable(:advanced_search_metadata_operators)
         search = Sample::Query.new(
           groups: [
             Sample::SearchGroup.new(
-              conditions: [Sample::SearchCondition.new(field: 'metadata.country', operator: 'in', value: %w[Canada])]
+              conditions: [ Sample::SearchCondition.new(field: "metadata.country", operator: "in", value: %w[Canada]) ]
             )
           ]
         )
         fields = AdvancedSearch::Fields.build(
-          options: [%w[Country metadata.country]],
+          options: [ %w[Country metadata.country] ],
           groups: {},
           enum_fields: {
-            'metadata.country' => { values: %w[Canada Mexico] }
+            "metadata.country" => { values: %w[Canada Mexico] }
           }
         )
 
         html = render_builder(search:, fields:)
         fragment = Nokogiri::HTML::DocumentFragment.parse(html)
         metadata_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="metadata.country"]')
-        operator_values = metadata_fieldset.css('select[name*="[operator]"] option').map { |o| o['value'] } # rubocop:disable Rails/Pluck
+        operator_values = metadata_fieldset.css('select[name*="[operator]"] option').map { |o| o["value"] } # rubocop:disable Rails/Pluck
 
         assert_not_empty operator_values
-        assert_includes operator_values, 'in'
-        assert_includes operator_values, 'not_in'
-        assert_not_includes operator_values, 'text_equals'
+        assert_includes operator_values, "in"
+        assert_includes operator_values, "not_in"
+        assert_not_includes operator_values, "text_equals"
       end
 
-      test 'renders grouped metadata operators for non-enum metadata fields' do
+      test "renders grouped metadata operators for non-enum metadata fields" do
         Flipper.enable(:advanced_search_metadata_operators)
         search = Sample::Query.new(
           groups: [
             Sample::SearchGroup.new(
-              conditions: [Sample::SearchCondition.new(field: 'metadata.notes', operator: 'text_equals',
-                                                       value: 'note')]
+              conditions: [ Sample::SearchCondition.new(field: "metadata.notes", operator: "text_equals",
+                                                       value: "note") ]
             )
           ]
         )
@@ -103,16 +103,16 @@ module AdvancedSearch
 
         html = render_builder(search:, fields:)
 
-        assert_includes html, 'optgroup'
+        assert_includes html, "optgroup"
       end
 
-      test 'restricts byte_size operator options to numeric operators only' do
+      test "restricts byte_size operator options to numeric operators only" do
         search = Attachment::Query.new(
           groups: [
             Attachment::SearchGroup.new(
               conditions: [
-                Attachment::SearchCondition.new(field: 'byte_size', operator: '=', value: '100'),
-                Attachment::SearchCondition.new(field: 'filename', operator: 'contains', value: 'fastq')
+                Attachment::SearchCondition.new(field: "byte_size", operator: "=", value: "100"),
+                Attachment::SearchCondition.new(field: "filename", operator: "contains", value: "fastq")
               ]
             )
           ]
@@ -125,20 +125,20 @@ module AdvancedSearch
         byte_size_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="byte_size"]')
         filename_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="filename"]')
 
-        byte_size_operator_values = byte_size_fieldset.css('select[name*="[operator]"] option').map { |o| o['value'] } # rubocop:disable Rails/Pluck
-        filename_operator_values = filename_fieldset.css('select[name*="[operator]"] option').map { |o| o['value'] } # rubocop:disable Rails/Pluck
+        byte_size_operator_values = byte_size_fieldset.css('select[name*="[operator]"] option').map { |o| o["value"] } # rubocop:disable Rails/Pluck
+        filename_operator_values = filename_fieldset.css('select[name*="[operator]"] option').map { |o| o["value"] } # rubocop:disable Rails/Pluck
 
-        assert_not_includes byte_size_operator_values, 'contains'
-        assert_includes filename_operator_values, 'contains'
+        assert_not_includes byte_size_operator_values, "contains"
+        assert_includes filename_operator_values, "contains"
       end
 
-      test 'restricts created_at operator options to date operators only' do
+      test "restricts created_at operator options to date operators only" do
         search = Attachment::Query.new(
           groups: [
             Attachment::SearchGroup.new(
               conditions: [
-                Attachment::SearchCondition.new(field: 'created_at', operator: '=', value: '2024-01-01'),
-                Attachment::SearchCondition.new(field: 'filename', operator: 'contains', value: 'fastq')
+                Attachment::SearchCondition.new(field: "created_at", operator: "=", value: "2024-01-01"),
+                Attachment::SearchCondition.new(field: "filename", operator: "contains", value: "fastq")
               ]
             )
           ]
@@ -150,17 +150,17 @@ module AdvancedSearch
 
         created_at_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="created_at"]')
         filename_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="filename"]')
-        datepicker = created_at_fieldset.at_css('[data-controller]')
+        datepicker = created_at_fieldset.at_css("[data-controller]")
 
         created_at_operator_values =
-          created_at_fieldset.css('select[name*="[operator]"] option').map { |o| o['value'] } # rubocop:disable Rails/Pluck
-        filename_operator_values = filename_fieldset.css('select[name*="[operator]"] option').map { |o| o['value'] } # rubocop:disable Rails/Pluck
+          created_at_fieldset.css('select[name*="[operator]"] option').map { |o| o["value"] } # rubocop:disable Rails/Pluck
+        filename_operator_values = filename_fieldset.css('select[name*="[operator]"] option').map { |o| o["value"] } # rubocop:disable Rails/Pluck
 
-        assert_not_includes created_at_operator_values, 'contains'
-        assert_not_includes created_at_operator_values, 'in'
-        assert_includes created_at_operator_values, 'between'
-        assert_includes filename_operator_values, 'contains'
-        assert_equal 'combobox-datepicker--v1--input', datepicker['data-controller']
+        assert_not_includes created_at_operator_values, "contains"
+        assert_not_includes created_at_operator_values, "in"
+        assert_includes created_at_operator_values, "between"
+        assert_includes filename_operator_values, "contains"
+        assert_equal "combobox-datepicker--v1--input", datepicker["data-controller"]
       end
     end
   end

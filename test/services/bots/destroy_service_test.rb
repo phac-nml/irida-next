@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Bots
   class DestroyServiceTest < ActiveSupport::TestCase
@@ -12,7 +12,7 @@ module Bots
       @group_bot = namespace_bots(:group1_bot0)
     end
 
-    test 'destroy project bot account' do
+    test "destroy project bot account" do
       assert_not NamespaceBot.only_deleted.include?(@project_bot)
 
       assert_difference -> { NamespaceBot.count } => -1,
@@ -25,7 +25,7 @@ module Bots
       assert NamespaceBot.only_deleted.include?(@project_bot)
     end
 
-    test 'valid authorization to destroy project bot account' do
+    test "valid authorization to destroy project bot account" do
       assert_authorized_to(:destroy_bot_accounts?, @project.namespace,
                            with: Namespaces::ProjectNamespacePolicy,
                            context: { user: @user }) do
@@ -33,7 +33,7 @@ module Bots
       end
     end
 
-    test 'invalid authorization to destroy project bot account' do
+    test "invalid authorization to destroy project bot account" do
       user = users(:micha_doe)
 
       exception = assert_raises(ActionPolicy::Unauthorized) do
@@ -48,7 +48,7 @@ module Bots
                    exception.result.message
     end
 
-    test 'destroy group bot account' do
+    test "destroy group bot account" do
       assert_not NamespaceBot.only_deleted.include?(@group_bot)
 
       assert_difference -> { NamespaceBot.count } => -1,
@@ -61,7 +61,7 @@ module Bots
       assert NamespaceBot.only_deleted.include?(@group_bot)
     end
 
-    test 'valid authorization to destroy group bot account' do
+    test "valid authorization to destroy group bot account" do
       assert_authorized_to(:destroy_bot_accounts?, @group,
                            with: GroupPolicy,
                            context: { user: @user }) do
@@ -69,7 +69,7 @@ module Bots
       end
     end
 
-    test 'invalid authorization to destroy group bot account' do
+    test "invalid authorization to destroy group bot account" do
       user = users(:micha_doe)
 
       exception = assert_raises(ActionPolicy::Unauthorized) do

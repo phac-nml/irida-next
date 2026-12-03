@@ -27,7 +27,7 @@ module Projects
       @workflow = if params.key?(:pipeline_id) && params.key?(:workflow_version)
                     Irida::Pipelines.instance.find_pipeline_by(params[:pipeline_id],
                                                                params[:workflow_version])
-                  end
+      end
     end
 
     def edit
@@ -39,7 +39,7 @@ module Projects
           if @automated_workflow_execution.disabled || @workflow.unknown?
             render status: :unprocessable_content,
                    locals: {
-                     type: 'alert', message: t('.error',
+                     type: "alert", message: t(".error",
                                                workflow_name: @automated_workflow_execution.id)
                    }
           else
@@ -58,14 +58,14 @@ module Projects
         format.turbo_stream do
           if @automated_workflow_execution.persisted?
             render status: :ok,
-                   locals: { type: 'success',
-                             message: t('.success',
+                   locals: { type: "success",
+                             message: t(".success",
                                         workflow_name: @automated_workflow_execution.workflow.name) }
           else
             render status: :unprocessable_content,
                    locals: {
-                     type: 'alert',
-                     message: t('.error',
+                     type: "alert",
+                     message: t(".error",
                                 workflow_name: @automated_workflow_execution.workflow.name)
                    }
           end
@@ -81,13 +81,13 @@ module Projects
       respond_to do |format|
         format.turbo_stream do
           if updated
-            render status: :ok, locals: { type: 'success',
-                                          message: t('.success',
+            render status: :ok, locals: { type: "success",
+                                          message: t(".success",
                                                      workflow_name: @automated_workflow_execution.workflow.name) }
           else
             render status: :unprocessable_content, locals: {
-              type: 'alert',
-              message: t('.error',
+              type: "alert",
+              message: t(".error",
                          workflow_name: @automated_workflow_execution.workflow.name)
             }
           end
@@ -103,15 +103,15 @@ module Projects
           if @automated_workflow_execution.destroyed?
             render status: :ok,
                    locals: {
-                     type: 'success',
-                     message: t('.success',
+                     type: "success",
+                     message: t(".success",
                                 workflow_name: @automated_workflow_execution.workflow.name)
                    }
           else
             render status: :unprocessable_content,
                    locals: {
-                     type: 'alert',
-                     message: t('.error',
+                     type: "alert",
+                     message: t(".error",
                                 workflow_name: @automated_workflow_execution.workflow.name)
                    }
           end
@@ -159,9 +159,9 @@ module Projects
         if launched_samples_count.zero?
           @query = @trigger_form.query
           @trigger_form.errors.add(:base, :no_samples_with_pe_attachments)
-          render 'trigger', status: :unprocessable_content, formats: :turbo_stream
+          render "trigger", status: :unprocessable_content, formats: :turbo_stream
         else
-          flash[:success] = t('.success',
+          flash[:success] = t(".success",
                               workflow_name: @automated_workflow_execution.workflow.name,
                               sample_count: launched_samples_count)
           redirect_to namespace_project_workflow_executions_path(@project.parent, @project)
@@ -169,7 +169,7 @@ module Projects
       else
         @query = @trigger_form.query
         advanced_search_fields(@project.namespace)
-        render 'trigger', status: :unprocessable_content, formats: :turbo_stream
+        render "trigger", status: :unprocessable_content, formats: :turbo_stream
       end
     end
 
@@ -181,7 +181,7 @@ module Projects
 
     def automated_workflow_execution_params
       params.expect(
-        workflow_execution: [:name, :email_notification, :update_samples, { metadata: {}, workflow_params: {} }]
+        workflow_execution: [ :name, :email_notification, :update_samples, { metadata: {}, workflow_params: {} } ]
       )
     end
 
@@ -210,12 +210,12 @@ module Projects
     # rubocop:disable-next Metrics/MethodLength
     def find_newest_pe_attachment_pair(sample)
       fastq_attachments = sample.attachments
-                                .where(Attachment.metadata_arel_node('format').eq('fastq'))
+                                .where(Attachment.metadata_arel_node("format").eq("fastq"))
 
-      forward_attachments = fastq_attachments.with_direction('forward', include_nils: true)
+      forward_attachments = fastq_attachments.with_direction("forward", include_nils: true)
                                              .select(
-                                               'DISTINCT ON (attachable_id) attachments.*, ' \
-                                               'active_storage_blobs.filename as filename'
+                                               "DISTINCT ON (attachable_id) attachments.*, " \
+                                               "active_storage_blobs.filename as filename"
                                              )
                                              .order(:attachable_id)
                                              .prefer_associated_attachment
@@ -226,13 +226,13 @@ module Projects
       return unless newest_forward
 
       newest_reverse = Attachment.joins(:file_blob)
-                                 .find_by(id: newest_forward.metadata['associated_attachment_id'])
+                                 .find_by(id: newest_forward.metadata["associated_attachment_id"])
 
       return unless newest_reverse
 
       {
-        'forward' => newest_forward,
-        'reverse' => newest_reverse
+        "forward" => newest_forward,
+        "reverse" => newest_reverse
       }
     end
 
@@ -253,22 +253,22 @@ module Projects
     end
 
     def available_automated_workflows
-      @available_automated_workflows = Irida::Pipelines.instance.pipelines('automatable')
+      @available_automated_workflows = Irida::Pipelines.instance.pipelines("automatable")
     end
 
     def context_crumbs
       super
       case action_name
-      when 'index'
-        @context_crumbs += [{
-          name: t('projects.automated_workflow_executions.index.title'),
+      when "index"
+        @context_crumbs += [ {
+          name: t("projects.automated_workflow_executions.index.title"),
           path: namespace_project_automated_workflow_executions_path
-        }]
+        } ]
       end
     end
 
     def page_title
-      @title = [t(:'projects.sidebar.automated_workflow_executions'), project_title].join(' · ')
+      @title = [ t(:'projects.sidebar.automated_workflow_executions'), project_title ].join(" · ")
     end
   end
 end

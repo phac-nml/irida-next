@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 module MetadataTemplates
   # Component for rendering a metadata template table row
@@ -16,9 +16,9 @@ module MetadataTemplates
     end
 
     def row_arguments
-      { tag: 'tr' }.tap do |args|
+      { tag: "tr" }.tap do |args|
         args[:classes] =
-          class_names('bg-white', 'border-b', 'dark:bg-slate-800', 'border-slate-200 dark:border-slate-700')
+          class_names("bg-white", "border-b", "dark:bg-slate-800", "border-slate-200 dark:border-slate-700")
         args[:id] = dom_id(@metadata_template)
       end
     end
@@ -31,7 +31,7 @@ module MetadataTemplates
     def metadata_template_cell_content(column)
       case column
       when :name
-        content_tag(:span, @metadata_template.name, class: 'font-semibold text-slate-900 dark:text-slate-100')
+        content_tag(:span, @metadata_template.name, class: "font-semibold text-slate-900 dark:text-slate-100")
       when :description
         @metadata_template.description
       when :created_by_email

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module GroupLinks
   class GroupUnlinkServiceTest < ActiveSupport::TestCase
@@ -8,7 +8,7 @@ module GroupLinks
       @user = users(:john_doe)
     end
 
-    test 'unshare group b with group a' do
+    test "unshare group b with group a" do
       namespace_group_link = namespace_group_links(:namespace_group_link2)
 
       assert_difference -> { NamespaceGroupLink.count } => -1 do
@@ -21,24 +21,24 @@ module GroupLinks
 
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_revoked_user_email,
-                                     args: [user_emails,
+                                     args: [ user_emails,
                                             namespace_group_link.group,
                                             namespace_group_link.namespace,
-                                            locale]
+                                            locale ]
         end
 
         manager_emails = Member.manager_emails(namespace_group_link.namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_revoked_manager_email,
-                                   args: [manager_emails,
+                                   args: [ manager_emails,
                                           namespace_group_link.group,
                                           namespace_group_link.namespace,
-                                          locale]
+                                          locale ]
       end
     end
 
-    test 'share group b with group a then unshare' do
+    test "share group b with group a then unshare" do
       group = groups(:group_one)
       namespace = groups(:group_six)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
@@ -57,35 +57,35 @@ module GroupLinks
         user_emails = Member.user_emails(namespace_group_link.group, locale)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_granted_user_email,
-                                     args: [user_emails,
+                                     args: [ user_emails,
                                             namespace_group_link.group,
                                             namespace_group_link.namespace,
-                                            locale]
+                                            locale ]
           assert_enqueued_email_with GroupLinkMailer, :access_revoked_user_email,
-                                     args: [user_emails,
+                                     args: [ user_emails,
                                             namespace_group_link.group,
                                             namespace_group_link.namespace,
-                                            locale]
+                                            locale ]
         end
 
         manager_emails = Member.manager_emails(namespace_group_link.namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_granted_manager_email,
-                                   args: [manager_emails,
+                                   args: [ manager_emails,
                                           namespace_group_link.group,
                                           namespace_group_link.namespace,
-                                          locale]
+                                          locale ]
 
         assert_enqueued_email_with GroupLinkMailer, :access_revoked_manager_email,
-                                   args: [manager_emails,
+                                   args: [ manager_emails,
                                           namespace_group_link.group,
                                           namespace_group_link.namespace,
-                                          locale]
+                                          locale ]
       end
     end
 
-    test 'unshare group b with group a with invalid permissions' do
+    test "unshare group b with group a with invalid permissions" do
       user = users(:ryan_doe)
       namespace_group_link = namespace_group_links(:namespace_group_link2)
 
@@ -102,13 +102,13 @@ module GroupLinks
       assert_no_enqueued_emails
     end
 
-    test 'unshare groub b with group a when no link exists' do
+    test "unshare groub b with group a when no link exists" do
       namespace_group_link = nil
       assert_not GroupLinks::GroupUnlinkService.new(@user, namespace_group_link).execute
       assert_no_enqueued_emails
     end
 
-    test 'valid authorization to unshare group' do
+    test "valid authorization to unshare group" do
       namespace_group_link = namespace_group_links(:namespace_group_link2)
 
       assert_authorized_to(:unlink_namespace_with_group?, namespace_group_link.namespace,
@@ -122,24 +122,24 @@ module GroupLinks
         user_emails = Member.user_emails(namespace_group_link.group, locale)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_revoked_user_email,
-                                     args: [user_emails,
+                                     args: [ user_emails,
                                             namespace_group_link.group,
                                             namespace_group_link.namespace,
-                                            locale]
+                                            locale ]
         end
 
         manager_emails = Member.manager_emails(namespace_group_link.namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_revoked_manager_email,
-                                   args: [manager_emails,
+                                   args: [ manager_emails,
                                           namespace_group_link.group,
                                           namespace_group_link.namespace,
-                                          locale]
+                                          locale ]
       end
     end
 
-    test 'unshare project with group' do
+    test "unshare project with group" do
       namespace_group_link = namespace_group_links(:namespace_group_link1)
 
       assert_difference -> { NamespaceGroupLink.count } => -1 do
@@ -151,24 +151,24 @@ module GroupLinks
         user_emails = Member.user_emails(namespace_group_link.group, locale)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_revoked_user_email,
-                                     args: [user_emails,
+                                     args: [ user_emails,
                                             namespace_group_link.group,
                                             namespace_group_link.namespace,
-                                            locale]
+                                            locale ]
         end
 
         manager_emails = Member.manager_emails(namespace_group_link.namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_revoked_manager_email,
-                                   args: [manager_emails,
+                                   args: [ manager_emails,
                                           namespace_group_link.group,
                                           namespace_group_link.namespace,
-                                          locale]
+                                          locale ]
       end
     end
 
-    test 'share project with group then unshare' do
+    test "share project with group then unshare" do
       group = groups(:group_one)
       namespace = namespaces_project_namespaces(:project22_namespace)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
@@ -187,35 +187,35 @@ module GroupLinks
         user_emails = Member.user_emails(namespace_group_link.group, locale)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_granted_user_email,
-                                     args: [user_emails,
+                                     args: [ user_emails,
                                             namespace_group_link.group,
                                             namespace_group_link.namespace,
-                                            locale]
+                                            locale ]
           assert_enqueued_email_with GroupLinkMailer, :access_revoked_user_email,
-                                     args: [user_emails,
+                                     args: [ user_emails,
                                             namespace_group_link.group,
                                             namespace_group_link.namespace,
-                                            locale]
+                                            locale ]
         end
 
         manager_emails = Member.manager_emails(namespace_group_link.namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_granted_manager_email,
-                                   args: [manager_emails,
+                                   args: [ manager_emails,
                                           namespace_group_link.group,
                                           namespace_group_link.namespace,
-                                          locale]
+                                          locale ]
 
         assert_enqueued_email_with GroupLinkMailer, :access_revoked_manager_email,
-                                   args: [manager_emails,
+                                   args: [ manager_emails,
                                           namespace_group_link.group,
                                           namespace_group_link.namespace,
-                                          locale]
+                                          locale ]
       end
     end
 
-    test 'unshare project with group with invalid permissions' do
+    test "unshare project with group with invalid permissions" do
       user = users(:ryan_doe)
       namespace_group_link = namespace_group_links(:namespace_group_link1)
 
@@ -232,7 +232,7 @@ module GroupLinks
       assert_no_enqueued_emails
     end
 
-    test 'valid authorization to unshare project' do
+    test "valid authorization to unshare project" do
       namespace_group_link = namespace_group_links(:namespace_group_link1)
 
       assert_authorized_to(:unlink_namespace_with_group?, namespace_group_link.namespace,
@@ -246,20 +246,20 @@ module GroupLinks
         user_emails = Member.user_emails(namespace_group_link.group, locale)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_revoked_user_email,
-                                     args: [user_emails,
+                                     args: [ user_emails,
                                             namespace_group_link.group,
                                             namespace_group_link.namespace,
-                                            locale]
+                                            locale ]
         end
 
         manager_emails = Member.manager_emails(namespace_group_link.namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_revoked_manager_email,
-                                   args: [manager_emails,
+                                   args: [ manager_emails,
                                           namespace_group_link.group,
                                           namespace_group_link.namespace,
-                                          locale]
+                                          locale ]
       end
     end
   end

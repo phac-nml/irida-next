@@ -3,15 +3,15 @@
 module BlobTestHelpers
   include BlobHelper
 
-  def make_and_upload_blob(filepath:, blob_run_directory:, gzip: false, prefix: 'output/') # rubocop:disable Metrics/MethodLength
-    output_json_file = File.new(filepath, 'r')
+  def make_and_upload_blob(filepath:, blob_run_directory:, gzip: false, prefix: "output/") # rubocop:disable Metrics/MethodLength
+    output_json_file = File.new(filepath, "r")
 
     Tempfile.open do |tempfile|
       if gzip
-        tempfile.write(ActiveSupport::Gzip.compress(output_json_file.read).force_encoding('UTF-8'))
+        tempfile.write(ActiveSupport::Gzip.compress(output_json_file.read).force_encoding("UTF-8"))
         filepath = "#{filepath}.gz"
       else
-        tempfile.write(output_json_file.read.force_encoding('UTF-8'))
+        tempfile.write(output_json_file.read.force_encoding("UTF-8"))
       end
       tempfile.rewind
       @output_json_file_blob = ActiveStorage::Blob.create_and_upload!(

@@ -8,7 +8,7 @@ class BaseSampleCloneService < BaseSampleService
   def execute(new_project_id, sample_ids, broadcast_target = nil)
     authorize! (@namespace.group_namespace? ? @namespace : @namespace.project), to: :clone_sample?
 
-    validate(sample_ids, 'clone', new_project_id)
+    validate(sample_ids, "clone", new_project_id)
 
     @new_project = Project.find_by(id: new_project_id)
 
@@ -35,7 +35,7 @@ class BaseSampleCloneService < BaseSampleService
 
     clone
   rescue ActiveRecord::RecordInvalid
-    @namespace.errors.add(:samples, I18n.t('services.samples.clone.sample_exists', sample_name: sample.name,
+    @namespace.errors.add(:samples, I18n.t("services.samples.clone.sample_exists", sample_name: sample.name,
                                                                                    sample_puid: sample.puid))
     nil
   end
@@ -50,29 +50,29 @@ class BaseSampleCloneService < BaseSampleService
     ext_details = ExtendedDetail.create!(details: { cloned_samples_count: cloned_samples_count,
                                                     cloned_samples_data: cloned_samples_data })
 
-    activity = old_project_namespace.create_activity key: 'namespaces_project_namespace.samples.clone',
+    activity = old_project_namespace.create_activity key: "namespaces_project_namespace.samples.clone",
                                                      owner: current_user,
                                                      parameters:
                                                      {
                                                        target_project_puid: @new_project.puid,
                                                        target_project: @new_project.id,
                                                        cloned_samples_count: cloned_samples_count,
-                                                       action: 'sample_clone'
+                                                       action: "sample_clone"
                                                      }
 
-    activity.create_activity_extended_detail(extended_detail_id: ext_details.id, activity_type: 'sample_clone')
+    activity.create_activity_extended_detail(extended_detail_id: ext_details.id, activity_type: "sample_clone")
 
-    activity = @new_project.namespace.create_activity key: 'namespaces_project_namespace.samples.cloned_from',
+    activity = @new_project.namespace.create_activity key: "namespaces_project_namespace.samples.cloned_from",
                                                       owner: current_user,
                                                       parameters:
                                                       {
                                                         source_project_puid: old_project_namespace.puid,
                                                         source_project: old_project_namespace.project.id,
                                                         cloned_samples_count: cloned_samples_count,
-                                                        action: 'sample_clone'
+                                                        action: "sample_clone"
                                                       }
 
-    activity.create_activity_extended_detail(extended_detail_id: ext_details.id, activity_type: 'sample_clone')
+    activity.create_activity_extended_detail(extended_detail_id: ext_details.id, activity_type: "sample_clone")
   end
 
   def clone_samples

@@ -19,20 +19,20 @@ module Samples
       if namespace.errors.empty?
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'transfer_samples_dialog_content',
-          partial: 'shared/samples/success',
+          target: "transfer_samples_dialog_content",
+          partial: "shared/samples/success",
           locals: {
-            message: I18n.t('samples.transfers.create.success')
+            message: I18n.t("samples.transfers.create.success")
           }
         )
       elsif namespace.errors.include?(:samples)
         errors = namespace.errors.messages_for(:samples)
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'transfer_samples_dialog_content',
-          partial: 'shared/samples/errors',
+          target: "transfer_samples_dialog_content",
+          partial: "shared/samples/errors",
           locals: {
-            message: I18n.t('samples.transfers.create.error'),
+            message: I18n.t("samples.transfers.create.error"),
             errors: errors
           }
         )
@@ -40,10 +40,10 @@ module Samples
         errors = namespace.errors.full_messages_for(:base)
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'transfer_samples_dialog_content',
-          partial: 'shared/samples/errors',
+          target: "transfer_samples_dialog_content",
+          partial: "shared/samples/errors",
           locals: {
-            message: I18n.t('samples.transfers.create.no_samples_transferred_error'),
+            message: I18n.t("samples.transfers.create.no_samples_transferred_error"),
             errors: errors
           }
         )

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class WorkflowExecutionActionsDummyController < ApplicationController
   include WorkflowExecutionActions
@@ -10,7 +10,7 @@ class WorkflowExecutionActionsImplementedController < ApplicationController
   include WorkflowExecutionActions
 
   def redirect_path
-    '/'
+    "/"
   end
 
   def destroy_paths; end
@@ -21,7 +21,7 @@ class WorkflowExecutionActionsImplementedController < ApplicationController
 end
 
 class WorkflowExecutionActionsConcernTest < ActiveSupport::TestCase
-  test 'abstract path helpers raise NotImplementedError' do
+  test "abstract path helpers raise NotImplementedError" do
     controller = WorkflowExecutionActionsDummyController.new
 
     %i[redirect_path destroy_paths destroy_multiple_paths cancel_multiple_paths].each do |method_name|
@@ -29,26 +29,26 @@ class WorkflowExecutionActionsConcernTest < ActiveSupport::TestCase
     end
   end
 
-  test 'select keeps an empty selection when select parameter is blank' do
+  test "select keeps an empty selection when select parameter is blank" do
     controller = WorkflowExecutionActionsImplementedController.new
     controller.instance_variable_set(:@namespace, nil)
     controller.define_singleton_method(:authorize!) { |_namespace, to:| to == :view_workflow_executions? }
-    controller.define_singleton_method(:params) { { select: '' } }
+    controller.define_singleton_method(:params) { { select: "" } }
 
     controller.select
 
     assert_equal [], controller.instance_variable_get(:@workflow_executions)
   end
 
-  test 'select loads ids when select parameter is present' do
+  test "select loads ids when select parameter is present" do
     controller = WorkflowExecutionActionsImplementedController.new
     controller.instance_variable_set(:@namespace, nil)
     controller.define_singleton_method(:authorize!) { |_namespace, to:| to == :view_workflow_executions? }
-    controller.define_singleton_method(:params) { { select: 'on' } }
+    controller.define_singleton_method(:params) { { select: "on" } }
 
     selected_workflow = Struct.new(:id).new(123)
     query_results = Object.new
-    query_results.define_singleton_method(:select) { |_field| [selected_workflow] }
+    query_results.define_singleton_method(:select) { |_field| [ selected_workflow ] }
 
     query = Object.new
     query.define_singleton_method(:results) { query_results }

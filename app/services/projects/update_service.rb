@@ -11,7 +11,7 @@ module Projects
       updated = project.namespace.update(namespace_params)
 
       if updated
-        @project.namespace.create_activity key: 'namespaces_project_namespace.update',
+        @project.namespace.create_activity key: "namespaces_project_namespace.update",
                                            owner: current_user
       end
 

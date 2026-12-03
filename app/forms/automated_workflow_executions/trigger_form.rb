@@ -16,7 +16,7 @@ module AutomatedWorkflowExecutions
     def query
       @query ||= Sample::Query.new(
         (q || {}).merge(
-          project_ids: [project.id],
+          project_ids: [ project.id ],
           request: request
         )
       )

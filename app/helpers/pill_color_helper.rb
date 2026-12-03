@@ -4,21 +4,21 @@
 module PillColorHelper
   ATTACHMENT_COLORS = {
     format: {
-      fasta: 'blue',
-      fastq: 'green',
-      text: 'orange',
-      csv: 'fuchsia',
-      image: 'purple',
-      tsv: 'lime',
-      json: 'sky',
-      genbank: 'teal',
-      spreadsheet: 'yellow',
-      unknown: 'slate'
+      fasta: "blue",
+      fastq: "green",
+      text: "orange",
+      csv: "fuchsia",
+      image: "purple",
+      tsv: "lime",
+      json: "sky",
+      genbank: "teal",
+      spreadsheet: "yellow",
+      unknown: "slate"
     },
     type: {
-      assembly: 'pink',
-      illumina_pe: 'purple',
-      pe: 'amber'
+      assembly: "pink",
+      illumina_pe: "purple",
+      pe: "amber"
     }
   }.freeze
 
@@ -34,9 +34,9 @@ module PillColorHelper
       pill_color = :slate
     elsif %w[canceling canceled].include?(state)
       pill_color = :yellow
-    elsif state == 'error'
+    elsif state == "error"
       pill_color = :red
-    elsif state == 'completed'
+    elsif state == "completed"
       pill_color = :green
     end
     pill_color

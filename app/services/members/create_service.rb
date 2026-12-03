@@ -20,7 +20,7 @@ module Members
       if member.namespace.owner != current_user &&
          Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
          (member.access_level > Member::AccessLevel::MAINTAINER)
-        raise MemberCreateError, I18n.t('services.members.create.role_not_allowed',
+        raise MemberCreateError, I18n.t("services.members.create.role_not_allowed",
                                         namespace_name: namespace.name,
                                         namespace_type: namespace.class.model_name.human)
       end
@@ -29,7 +29,7 @@ module Members
         namespace_bot = NamespaceBot.find_by(user: member.user)
         if namespace_bot.namespace != member.namespace
           raise MemberCreateError,
-                I18n.t('services.members.create.bot_namespace_mismatch')
+                I18n.t("services.members.create.bot_namespace_mismatch")
         end
       end
 
@@ -41,14 +41,14 @@ module Members
         send_emails if @email_notification && !has_previous_access
         if @member.user != current_user
           namespace_key = if member.namespace.group_namespace?
-                            'group'
-                          else
-                            'namespaces_project_namespace'
-                          end
+                            "group"
+          else
+                            "namespaces_project_namespace"
+          end
           member.namespace.create_activity key: "#{namespace_key}.member.create", owner: current_user,
                                            parameters: {
                                              member_email: @member.user.email,
-                                             action: 'member_create'
+                                             action: "member_create"
                                            }
         end
       end

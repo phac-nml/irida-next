@@ -16,8 +16,8 @@ module Samples
       if namespace.errors.empty?
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'import_metadata_dialog_content',
-          partial: 'shared/samples/metadata/file_imports/success'
+          target: "import_metadata_dialog_content",
+          partial: "shared/samples/metadata/file_imports/success"
         )
 
       elsif namespace.errors.include?(:sample)
@@ -25,8 +25,8 @@ module Samples
 
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'import_metadata_dialog_content',
-          partial: 'shared/samples/metadata/file_imports/errors',
+          target: "import_metadata_dialog_content",
+          partial: "shared/samples/metadata/file_imports/errors",
           locals: {
             errors: errors
           }
@@ -36,8 +36,8 @@ module Samples
 
         Turbo::StreamsChannel.broadcast_replace_to(
           broadcast_target,
-          target: 'import_metadata_dialog_content',
-          partial: 'shared/samples/metadata/file_imports/errors',
+          target: "import_metadata_dialog_content",
+          partial: "shared/samples/metadata/file_imports/errors",
           locals: {
             errors: errors
           }

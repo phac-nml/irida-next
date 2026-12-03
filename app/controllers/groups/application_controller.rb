@@ -8,7 +8,7 @@ module Groups
     before_action :group
     before_action :layout_fixed
 
-    layout 'groups'
+    layout "groups"
 
     private
 

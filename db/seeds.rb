@@ -151,7 +151,7 @@ def seed_samples(project, sample_count) # rubocop:disable Metrics/AbcSize,Metric
     }
   end
 
-  seeded_samples_response = Sample.upsert_all(samples, unique_by: [:puid]) # rubocop:disable Rails/SkipsModelValidations
+  seeded_samples_response = Sample.upsert_all(samples, unique_by: [ :puid ]) # rubocop:disable Rails/SkipsModelValidations
 
   seeded_samples = Sample.where(id: seeded_samples_response.map { |row| row['id'] }) # rubocop:disable Rails/Pluck
 
@@ -406,14 +406,14 @@ def seed_exports # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metric
     namespace_id = index.even? ? export_param[:sample].project.namespace.id : export_param[:sample].project.parent.id
     metadata_fields = if index.even?
                         export_param[:sample].project.namespace.metadata_fields
-                      else
+    else
                         export_param[:sample].project.parent.metadata_fields
-                      end
+    end
     # export with status=processing and no attachment
     DataExport.create(
       user: export_param[:user],
       name: index.even? ? "Seeded sample export #{index + 1}" : nil,
-      export_parameters: { ids: [export_param[:sample].id], namespace_id:,
+      export_parameters: { ids: [ export_param[:sample].id ], namespace_id:,
                            attachment_formats: Attachment::FORMAT_REGEX.keys },
       status: 'processing',
       export_type: 'sample',
@@ -423,7 +423,7 @@ def seed_exports # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metric
     linelist_export = DataExport.create(
       user: export_param[:user],
       name: index.even? ?  "Seeded linelist export #{index + 1}" : nil,
-      export_parameters: { ids: [export_param[:sample].id],
+      export_parameters: { ids: [ export_param[:sample].id ],
                            namespace_id:,
                            metadata_fields:,
                            linelist_format: index.even? ? 'xlsx' : 'csv' },
@@ -436,7 +436,7 @@ def seed_exports # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metric
     sample_export = DataExport.create(
       user: export_param[:user],
       name: index.even? ?  nil : "Seeded sample export #{index + 1}",
-      export_parameters: { ids: [export_param[:sample].id], namespace_id:,
+      export_parameters: { ids: [ export_param[:sample].id ], namespace_id:,
                            attachment_formats: Attachment::FORMAT_REGEX.keys },
       status: 'processing',
       export_type: 'sample',
@@ -447,7 +447,7 @@ def seed_exports # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metric
     DataExport.create(
       user: export_param[:user],
       name: index.even? ?  nil : "Seeded linelist export #{index + 1}",
-      export_parameters: { ids: [export_param[:sample].id],
+      export_parameters: { ids: [ export_param[:sample].id ],
                            namespace_id:,
                            metadata_fields:,
                            linelist_format: index.even? ? 'csv' : 'xlsx' },
@@ -477,7 +477,7 @@ if Rails.env.development?
       updated_at: starting_created_at + x.minutes
     }
   end
-  seeded_users = User.upsert_all(users, unique_by: [:email]) # rubocop:disable Rails/SkipsModelValidations
+  seeded_users = User.upsert_all(users, unique_by: [ :email ]) # rubocop:disable Rails/SkipsModelValidations
 
   user_namespaces = User.where(id: seeded_users.map { |row| row['id'] }).map do |user|
     {
@@ -488,7 +488,7 @@ if Rails.env.development?
       updated_at: user.created_at
     }
   end
-  seeded_user_namespaces = Namespaces::UserNamespace.upsert_all(user_namespaces, unique_by: [:puid]) # rubocop:disable Rails/SkipsModelValidations
+  seeded_user_namespaces = Namespaces::UserNamespace.upsert_all(user_namespaces, unique_by: [ :puid ]) # rubocop:disable Rails/SkipsModelValidations
 
   user_namespaces_routes = Namespaces::UserNamespace.where(id: seeded_user_namespaces.map do |row|
     row['id']
@@ -502,7 +502,7 @@ if Rails.env.development?
       updated_at: user_namespace.created_at
     }
   end
-  Route.upsert_all(user_namespaces_routes, unique_by: [:path]) # rubocop:disable Rails/SkipsModelValidations
+  Route.upsert_all(user_namespaces_routes, unique_by: [ :path ]) # rubocop:disable Rails/SkipsModelValidations
 
   # Workflow Metadata
   #
@@ -662,9 +662,9 @@ if Rails.env.development?
   ]
 
   member_emails_by_role = {
-    Maintainer: [users[6][:email]],
-    Analyst: [users[7][:email]],
-    Guest: [users[8][:email]]
+    Maintainer: [ users[6][:email] ],
+    Analyst: [ users[7][:email] ],
+    Guest: [ users[8][:email] ]
   }
 
   default_sample_count = ENV.fetch('DEFAULT_SAMPLE_COUNT', 100).to_i
@@ -900,7 +900,7 @@ if Rails.env.development?
   # Create namespace group links (group to group)
   seeded_parent_groups.each do |namespace|
     # link each namespace to 5 other random namespaces with analyst access
-    groups_to_link_to_namespace = (seeded_parent_groups - [namespace]).sample(5)
+    groups_to_link_to_namespace = (seeded_parent_groups - [ namespace ]).sample(5)
     groups_to_link_to_namespace.each do |group_to_link_to_namespace|
       seed_namespace_group_links(namespace.owner, namespace, group_to_link_to_namespace, Member::AccessLevel::ANALYST)
     end
@@ -929,7 +929,7 @@ if Rails.env.development?
   app_setting = ApplicationSetting.current || ApplicationSetting.create_from_defaults
   default_opt_in_features = {
     'data_grid_samples_table' => { 'allowlist' => 'all' },
-    'client_linelist_exports_v1' => { 'allowlist' => ['user1@email.com'] }
+    'client_linelist_exports_v1' => { 'allowlist' => [ 'user1@email.com' ] }
   }
   app_setting.update!(
     user_opt_in_features: default_opt_in_features.merge(app_setting.user_opt_in_features)

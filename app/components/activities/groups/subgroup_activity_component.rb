@@ -17,25 +17,25 @@ module Activities
       def activity_message # rubocop:disable Metrics/MethodLength
         href = if destroy_subgroup?
                  highlighted_text(@activity[:removed_group_puid])
-               elsif subgroup_exists?
+        elsif subgroup_exists?
                  link_to(
                    @activity[:created_group_puid],
                    helpers.group_path(@activity[:created_group]),
                    class: active_link_classes,
                    title:
                      t(
-                       'components.activity.subgroups.link_descriptive_text',
+                       "components.activity.subgroups.link_descriptive_text",
                        subgroup_puid: @activity[:created_group_puid]
                      ),
-                   'aria-label' =>
+                   "aria-label" =>
                      t(
-                       'components.activity.subgroups.link_descriptive_text',
+                       "components.activity.subgroups.link_descriptive_text",
                        subgroup_puid: @activity[:created_group_puid]
                      )
                  )
-               else
+        else
                  highlighted_text(@activity[:created_group_puid])
-               end
+        end
 
         t(@activity[:key], user: @activity[:user], href: href)
       end

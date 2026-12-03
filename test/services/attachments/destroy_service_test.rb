@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Attachments
   class DestroyServiceTest < ActiveSupport::TestCase
@@ -20,7 +20,7 @@ module Attachments
       @group_prev_timestamp = @group1.attachments_updated_at
     end
 
-    test 'delete attachment with correct permissions' do
+    test "delete attachment with correct permissions" do
       assert_not_nil @sample.attachments_updated_at
 
       Timecop.travel(Time.zone.now + 5) do
@@ -32,13 +32,13 @@ module Attachments
         assert_not_equal @sample.reload.attachments_updated_at, @sample_prev_timestamp
 
         activity = PublicActivity::Activity.where(
-          trackable_id: @project1.namespace.id, key: 'namespaces_project_namespace.samples.attachment.destroy'
+          trackable_id: @project1.namespace.id, key: "namespaces_project_namespace.samples.attachment.destroy"
         ).order(created_at: :desc).first
 
-        assert_equal 'namespaces_project_namespace.samples.attachment.destroy', activity.key
+        assert_equal "namespaces_project_namespace.samples.attachment.destroy", activity.key
         assert_equal @user, activity.owner
 
-        assert_equal 'attachment_destroy', activity.parameters[:action]
+        assert_equal "attachment_destroy", activity.parameters[:action]
         assert_equal @sample.puid, activity.parameters[:sample_puid]
         assert_equal @sample.id, activity.parameters[:sample_id]
         assert_equal destroyed_attachments.pluck(:puid), activity.parameters[:deleted_attachments_puids]
@@ -46,7 +46,7 @@ module Attachments
       end
     end
 
-    test 'delete attachment with incorrect permissions' do
+    test "delete attachment with incorrect permissions" do
       user = users(:joan_doe)
 
       Timecop.travel(Time.zone.now + 5) do
@@ -64,8 +64,8 @@ module Attachments
       end
     end
 
-    test 'delete attachment with associated attachment' do
-      @attachment2.metadata['associated_attachment_id'] = @attachment1.id
+    test "delete attachment with associated attachment" do
+      @attachment2.metadata["associated_attachment_id"] = @attachment1.id
 
       Timecop.travel(Time.zone.now + 5) do
         assert_difference -> { Attachment.count } => -2 do
@@ -76,21 +76,21 @@ module Attachments
       end
     end
 
-    test 'delete attachment that does not belong to sample' do
+    test "delete attachment that does not belong to sample" do
       Timecop.travel(Time.zone.now + 5) do
-        assert_no_difference ['Attachment.count'] do
+        assert_no_difference [ "Attachment.count" ] do
           Attachments::DestroyService.new(@sample, @attachment3, @user).execute
         end
 
         assert @attachment3.errors.full_messages.include?(
-          I18n.t('services.attachments.destroy.does_not_belong_to_attachable')
+          I18n.t("services.attachments.destroy.does_not_belong_to_attachable")
         )
 
         assert_equal @sample.reload.attachments_updated_at, @sample_prev_timestamp
       end
     end
 
-    test 'delete project attachment with correct permissions' do
+    test "delete project attachment with correct permissions" do
       assert_not_nil @project1.namespace.attachments_updated_at
       Timecop.travel(Time.zone.now + 5) do
         destroyed_attachments = []
@@ -102,19 +102,19 @@ module Attachments
         assert_not_equal @project1.namespace.reload.attachments_updated_at, @project_prev_timestamp
 
         activity = PublicActivity::Activity.where(
-          trackable_id: @project1.namespace.id, key: 'namespaces_project_namespace.attachment.destroy'
+          trackable_id: @project1.namespace.id, key: "namespaces_project_namespace.attachment.destroy"
         ).order(created_at: :desc).first
 
-        assert_equal 'namespaces_project_namespace.attachment.destroy', activity.key
+        assert_equal "namespaces_project_namespace.attachment.destroy", activity.key
         assert_equal @user, activity.owner
 
-        assert_equal 'project_attachment_destroy', activity.parameters[:action]
+        assert_equal "project_attachment_destroy", activity.parameters[:action]
         assert_equal destroyed_attachments.pluck(:puid), activity.parameters[:deleted_attachments_puids]
         assert_equal destroyed_attachments.pluck(:id), activity.parameters[:deleted_attachments_ids]
       end
     end
 
-    test 'delete project attachment with incorrect permissions' do
+    test "delete project attachment with incorrect permissions" do
       user = users(:jane_doe)
 
       Timecop.travel(Time.zone.now + 5) do
@@ -132,7 +132,7 @@ module Attachments
       end
     end
 
-    test 'delete group attachment with correct permissions' do
+    test "delete group attachment with correct permissions" do
       assert_not_nil @group1.attachments_updated_at
       Timecop.travel(Time.zone.now + 5) do
         destroyed_attachments = []
@@ -143,19 +143,19 @@ module Attachments
         assert_not_equal @group1.reload.attachments_updated_at, @group_prev_timestamp
 
         activity = PublicActivity::Activity.where(
-          trackable_id: @group1.id, key: 'group.attachment.destroy'
+          trackable_id: @group1.id, key: "group.attachment.destroy"
         ).order(created_at: :desc).first
 
-        assert_equal 'group.attachment.destroy', activity.key
+        assert_equal "group.attachment.destroy", activity.key
         assert_equal @user, activity.owner
 
-        assert_equal 'group_attachment_destroy', activity.parameters[:action]
+        assert_equal "group_attachment_destroy", activity.parameters[:action]
         assert_equal destroyed_attachments.pluck(:puid), activity.parameters[:deleted_attachments_puids]
         assert_equal destroyed_attachments.pluck(:id), activity.parameters[:deleted_attachments_ids]
       end
     end
 
-    test 'delete group attachment with incorrect permissions' do
+    test "delete group attachment with incorrect permissions" do
       user = users(:jane_doe)
 
       Timecop.travel(Time.zone.now + 5) do

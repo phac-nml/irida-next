@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class TestMemberClassController < ApplicationController
   include MembershipActions
@@ -22,14 +22,14 @@ class TestMemberClassController < ApplicationController
   def available_users
     @available_users = User.where.not(id: Member.where(namespace_id: @namespace.id).select(:user_id))
     # Remove current user from available users as a user cannot add themselves
-    @available_users = @available_users.to_a - [current_user]
+    @available_users = @available_users.to_a - [ current_user ]
   end
 end
 
 class MembershipActionsConcernTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  test 'calling create on the controller with members_path not implemented' do
+  test "calling create on the controller with members_path not implemented" do
     sign_in users(:john_doe)
 
     @controller = TestMemberClassController.new
@@ -39,7 +39,7 @@ class MembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert @member.nil?
   end
 
-  test 'calling destroy on the controller with members_path not implemented' do
+  test "calling destroy on the controller with members_path not implemented" do
     sign_in users(:john_doe)
 
     @controller = TestMemberClassController.new
@@ -49,7 +49,7 @@ class MembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert @member.nil?
   end
 
-  test 'calling index should not result in an error' do
+  test "calling index should not result in an error" do
     sign_in users(:john_doe)
 
     @controller = TestMemberClassController.new
@@ -59,7 +59,7 @@ class MembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert @member.nil?
   end
 
-  test 'calling new should not result in an error' do
+  test "calling new should not result in an error" do
     sign_in users(:john_doe)
 
     @controller = TestMemberClassController.new
@@ -69,7 +69,7 @@ class MembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert @member.nil?
   end
 
-  test 'calling member_namespace should result in an error' do
+  test "calling member_namespace should result in an error" do
     sign_in users(:john_doe)
 
     @controller = TestMemberClassController.new
@@ -81,7 +81,7 @@ class MembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert @member.nil?
   end
 
-  test 'calling authorize_view_members should result in an error' do
+  test "calling authorize_view_members should result in an error" do
     sign_in users(:john_doe)
 
     @controller = TestMemberClassController.new
@@ -93,7 +93,7 @@ class MembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert @member.nil?
   end
 
-  test 'calling authorize_modify_members should result in an error' do
+  test "calling authorize_modify_members should result in an error" do
     sign_in users(:john_doe)
 
     @controller = TestMemberClassController.new
@@ -105,7 +105,7 @@ class MembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert @member.nil?
   end
 
-  test 'available_bots returns none for non project/group namespaces' do
+  test "available_bots returns none for non project/group namespaces" do
     sign_in users(:john_doe)
 
     @controller = TestMemberClassController.new

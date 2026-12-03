@@ -7,13 +7,13 @@ module Viral
 
     COLOR_DEFAULT = :default
     COLOR_MAPPINGS = {
-      COLOR_DEFAULT => '',
-      :base => 'viral-icon--colorBase',
-      :subdued => 'viral-icon--colorSubdued',
-      :critical => 'viral-icon--colorCritical',
-      :warning => 'viral-icon--colorWarning',
-      :success => 'viral-icon--colorSuccess',
-      :primary => 'viral-icon--colorPrimary'
+      COLOR_DEFAULT => "",
+      :base => "viral-icon--colorBase",
+      :subdued => "viral-icon--colorSubdued",
+      :critical => "viral-icon--colorCritical",
+      :warning => "viral-icon--colorWarning",
+      :success => "viral-icon--colorSuccess",
+      :primary => "viral-icon--colorPrimary"
     }.freeze
     COLOR_OPTIONS = COLOR_MAPPINGS.keys
 
@@ -27,7 +27,7 @@ module Viral
       @system_arguments = system_arguments
       @system_arguments[:classes] = class_names(
         @system_arguments[:classes],
-        'viral-icon',
+        "viral-icon",
         COLOR_MAPPINGS[color]
       )
     end

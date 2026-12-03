@@ -43,15 +43,15 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
     if @new_member.persisted?
       respond_to do |format|
         format.turbo_stream do
-          render status: :ok, locals: { member: @new_member, type: 'success',
-                                        message: t('concerns.membership_actions.create.success',
+          render status: :ok, locals: { member: @new_member, type: "success",
+                                        message: t("concerns.membership_actions.create.success",
                                                    user: @new_member.user.email) }
         end
       end
     else
       respond_to do |format|
         format.turbo_stream do
-          render status: :unprocessable_content, locals: { member: @new_member, type: 'alert',
+          render status: :unprocessable_content, locals: { member: @new_member, type: "alert",
                                                            message: error_message(@new_member) }
         end
       end
@@ -62,7 +62,7 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
     Members::DestroyService.new(@member, @namespace, current_user).execute
     if @member.deleted?
       if current_user == @member.user
-        flash[:success] = t('concerns.membership_actions.destroy.leave_success', name: @namespace.name)
+        flash[:success] = t("concerns.membership_actions.destroy.leave_success", name: @namespace.name)
         if @namespace.group_namespace?
           redirect_to dashboard_groups_path
         else
@@ -71,23 +71,23 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
       else
         respond_to do |format|
           format.turbo_stream do
-            render status: :ok, locals: { member: @member, type: 'success',
-                                          message: t('concerns.membership_actions.destroy.success',
+            render status: :ok, locals: { member: @member, type: "success",
+                                          message: t("concerns.membership_actions.destroy.success",
                                                      user: @member.user.email) }
           end
         end
       end
     else
       message = if @member.user == current_user
-                  I18n.t('activerecord.errors.models.member.destroy.last_member_self',
+                  I18n.t("activerecord.errors.models.member.destroy.last_member_self",
                          namespace_type: @namespace.class.model_name.human)
-                else
+      else
                   error_message(@member)
-                end
+      end
 
       respond_to do |format|
         format.turbo_stream do
-          render status: :unprocessable_content, locals: { member: @member, type: 'alert',
+          render status: :unprocessable_content, locals: { member: @member, type: "alert",
                                                            message: }
         end
       end
@@ -109,8 +109,8 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
       if updated
         format.turbo_stream do
           render status: :ok, locals: { member: @member, access_levels: @access_levels, namespace: @namespace,
-                                        type: 'success',
-                                        message: t('concerns.membership_actions.update.success',
+                                        type: "success",
+                                        message: t("concerns.membership_actions.update.success",
                                                    user_email: @member.user.email) }
         end
       else
@@ -148,7 +148,7 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
     member_user_ids = Member.select(:user_id).where(namespace: @namespace)
     namespace_type = @namespace.type
 
-    return User.none unless [Namespaces::ProjectNamespace.sti_name, Group.sti_name].include?(namespace_type)
+    return User.none unless [ Namespaces::ProjectNamespace.sti_name, Group.sti_name ].include?(namespace_type)
 
     if namespace_type == Namespaces::ProjectNamespace.sti_name
       @namespace.bots.without_automation_bots.where.not(
@@ -172,7 +172,7 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
   end
 
   def set_default_sort
-    @q.sorts = 'user_email asc' if @q.sorts.empty?
+    @q.sorts = "user_email asc" if @q.sorts.empty?
   end
 
   protected

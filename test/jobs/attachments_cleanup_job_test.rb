@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class AttachmentsCleanupJobTest < ActiveJob::TestCase
   include ActionDispatch::TestProcess::FixtureFile
@@ -9,28 +9,28 @@ class AttachmentsCleanupJobTest < ActiveJob::TestCase
     attachable = samples(:sample2)
     @attachment1 = Attachment.create!(
       attachable: attachable,
-      file: fixture_file_upload('test_file_A.fastq', 'text/plain'),
-      metadata: { 'format' => 'fastq', 'compression' => 'none' }
+      file: fixture_file_upload("test_file_A.fastq", "text/plain"),
+      metadata: { "format" => "fastq", "compression" => "none" }
     )
     @attachment2 = Attachment.create!(
       attachable: attachable,
-      file: fixture_file_upload('test_file_B.fastq', 'text/plain'),
-      metadata: { 'format' => 'fastq', 'compression' => 'none' }
+      file: fixture_file_upload("test_file_B.fastq", "text/plain"),
+      metadata: { "format" => "fastq", "compression" => "none" }
     )
     @attachment3 = Attachment.create!(
       attachable: attachable,
-      file: fixture_file_upload('test_file_C.fastq', 'text/plain'),
-      metadata: { 'format' => 'fastq', 'compression' => 'none' }
+      file: fixture_file_upload("test_file_C.fastq", "text/plain"),
+      metadata: { "format" => "fastq", "compression" => "none" }
     )
   end
 
-  test 'valid attachments pretest' do
+  test "valid attachments pretest" do
     assert @attachment1.valid?
     assert @attachment2.valid?
     assert @attachment3.valid?
   end
 
-  test 'deletion after default 7 days' do
+  test "deletion after default 7 days" do
     # delete (soft) first attachment
     assert_nil @attachment1.deleted_at
     @attachment1.destroy
@@ -63,7 +63,7 @@ class AttachmentsCleanupJobTest < ActiveJob::TestCase
     assert(id_list.include?(@attachment3.id))
   end
 
-  test 'deletion after specified 14 days' do
+  test "deletion after specified 14 days" do
     # delete (soft) first attachment
     assert_nil @attachment1.deleted_at
     @attachment1.destroy
@@ -96,7 +96,7 @@ class AttachmentsCleanupJobTest < ActiveJob::TestCase
     assert(id_list.include?(@attachment3.id))
   end
 
-  test 'deletion multiple' do
+  test "deletion multiple" do
     # delete (soft) first attachment
     assert_nil @attachment1.deleted_at
     @attachment1.destroy
@@ -126,27 +126,27 @@ class AttachmentsCleanupJobTest < ActiveJob::TestCase
     assert(id_list.include?(@attachment3.id))
   end
 
-  test 'invalid argument string' do
+  test "invalid argument string" do
     assert_raise(Exception) do
-      AttachmentsCleanupJob.perform_now(days_old: 'this is not a number')
+      AttachmentsCleanupJob.perform_now(days_old: "this is not a number")
     end
   end
 
-  test 'invalid argument negative' do
+  test "invalid argument negative" do
     assert_raise(Exception) do
       AttachmentsCleanupJob.perform_now(days_old: -1)
     end
   end
 
-  test 'invalid argument zero' do
+  test "invalid argument zero" do
     assert_raise(Exception) do
       AttachmentsCleanupJob.perform_now(days_old: 0)
     end
   end
 
-  test 'invalid argument int as string' do
+  test "invalid argument int as string" do
     assert_raise(Exception) do
-      AttachmentsCleanupJob.perform_now(days_old: '1')
+      AttachmentsCleanupJob.perform_now(days_old: "1")
     end
   end
 end

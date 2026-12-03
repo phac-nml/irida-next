@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class ProjectShareActionsConcernTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  test 'project to group links index' do
+  test "project to group links index" do
     sign_in users(:john_doe)
 
     project_namespace = namespaces_project_namespaces(:project20_namespace)
@@ -15,7 +15,7 @@ class ProjectShareActionsConcernTest < ActionDispatch::IntegrationTest
     assert_equal 3, project_namespace.shared_with_group_links.of_ancestors_and_self.count
   end
 
-  test 'project to group link' do
+  test "project to group link" do
     sign_in users(:john_doe)
 
     group = groups(:group_one)
@@ -33,7 +33,7 @@ class ProjectShareActionsConcernTest < ActionDispatch::IntegrationTest
                  project_namespace.shared_with_group_links.of_ancestors_and_self.count
   end
 
-  test 'project to group link destroy' do
+  test "project to group link destroy" do
     sign_in users(:john_doe)
 
     namespace_group_link = namespace_group_links(:namespace_group_link1)
@@ -50,7 +50,7 @@ class ProjectShareActionsConcernTest < ActionDispatch::IntegrationTest
     assert_equal 2, namespace.shared_with_group_links.of_ancestors_and_self.count
   end
 
-  test 'project to group link update' do
+  test "project to group link update" do
     sign_in users(:john_doe)
 
     namespace_group_link = namespace_group_links(:namespace_group_link1)

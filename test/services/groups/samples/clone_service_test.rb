@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Groups
   module Samples
@@ -15,30 +15,30 @@ module Groups
         @sample30 = samples(:sample30)
       end
 
-      test 'not clone samples with blank new project id' do
-        assert_empty Groups::Samples::CloneService.new(@group, @john_doe).execute('', sample_ids: [@sample1.id])
+      test "not clone samples with blank new project id" do
+        assert_empty Groups::Samples::CloneService.new(@group, @john_doe).execute("", sample_ids: [ @sample1.id ])
         assert_equal(@group.errors.full_messages_for(:base).first,
-                     I18n.t('services.samples.clone.empty_new_project_id'))
+                     I18n.t("services.samples.clone.empty_new_project_id"))
       end
 
-      test 'not clone samples with no sample ids' do
+      test "not clone samples with no sample ids" do
         clone_samples_params = { new_project_id: @new_project.id, sample_ids: [] }
         assert_empty Groups::Samples::CloneService.new(@group, @john_doe).execute(clone_samples_params[:new_project_id],
                                                                                   clone_samples_params[:sample_ids])
         assert_equal(@group.errors.full_messages_for(:base).first,
-                     I18n.t('services.samples.clone.empty_sample_ids'))
+                     I18n.t("services.samples.clone.empty_sample_ids"))
       end
 
-      test 'not clone samples with not matching sample ids' do
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: ['gid://irida/Sample/not_a_real_id'] }
+      test "not clone samples with not matching sample ids" do
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ "gid://irida/Sample/not_a_real_id" ] }
         assert_empty Groups::Samples::CloneService.new(@group, @john_doe).execute(clone_samples_params[:new_project_id],
                                                                                   clone_samples_params[:sample_ids])
-        assert_equal(I18n.t('services.samples.clone.samples_not_found', sample_ids: 'gid://irida/Sample/not_a_real_id'),
+        assert_equal(I18n.t("services.samples.clone.samples_not_found", sample_ids: "gid://irida/Sample/not_a_real_id"),
                      @group.errors.messages_for(:samples).first)
       end
 
-      test 'authorized to clone samples from source group' do
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+      test "authorized to clone samples from source group" do
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         assert_authorized_to(:clone_sample?, @group,
                              with: GroupPolicy,
                              context: { user: @john_doe }) do
@@ -47,8 +47,8 @@ module Groups
         end
       end
 
-      test 'authorized for owner to clone samples into target project' do
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+      test "authorized for owner to clone samples into target project" do
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         assert_authorized_to(:clone_sample_into_project?, @new_project,
                              with: ProjectPolicy,
                              context: { user: @john_doe }) do
@@ -57,9 +57,9 @@ module Groups
         end
       end
 
-      test 'authorized for maintainer to clone samples into target project' do
+      test "authorized for maintainer to clone samples into target project" do
         joan_doe = users(:joan_doe)
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         assert_authorized_to(:clone_sample_into_project?, @new_project,
                              with: ProjectPolicy,
                              context: { user: joan_doe }) do
@@ -68,9 +68,9 @@ module Groups
         end
       end
 
-      test 'unauthorized for non-member to clone samples from source group' do
+      test "unauthorized for non-member to clone samples from source group" do
         jane_doe = users(:jane_doe)
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Groups::Samples::CloneService.new(@group, jane_doe).execute(clone_samples_params[:new_project_id],
                                                                       clone_samples_params[:sample_ids])
@@ -82,9 +82,9 @@ module Groups
                             name: @group.name), exception.result.message
       end
 
-      test 'unauthorized for guest to clone samples from source group' do
+      test "unauthorized for guest to clone samples from source group" do
         ryan_doe = users(:ryan_doe)
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Groups::Samples::CloneService.new(@group, ryan_doe).execute(clone_samples_params[:new_project_id],
                                                                       clone_samples_params[:sample_ids])
@@ -96,9 +96,9 @@ module Groups
                             name: @group.name), exception.result.message
       end
 
-      test 'unauthorized for non-member to clone samples into target project' do
+      test "unauthorized for non-member to clone samples into target project" do
         new_project = projects(:project33)
-        clone_samples_params = { new_project_id: new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Groups::Samples::CloneService.new(@group, @john_doe).execute(clone_samples_params[:new_project_id],
                                                                        clone_samples_params[:sample_ids])
@@ -110,10 +110,10 @@ module Groups
                             name: new_project.name), exception.result.message
       end
 
-      test 'unauthorized for guest to clone samples into target project' do
+      test "unauthorized for guest to clone samples into target project" do
         new_project = projects(:project33)
         james_doe = users(:james_doe)
-        clone_samples_params = { new_project_id: new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Groups::Samples::CloneService.new(@group, james_doe).execute(clone_samples_params[:new_project_id],
                                                                        clone_samples_params[:sample_ids])
@@ -125,8 +125,8 @@ module Groups
                             name: new_project.name), exception.result.message
       end
 
-      test 'clone samples with permission' do
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+      test "clone samples with permission" do
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         cloned_sample_ids = Groups::Samples::CloneService
                             .new(@group, @john_doe)
                             .execute(
@@ -148,11 +148,11 @@ module Groups
         end
       end
 
-      test 'clone samples with metadata' do
-        assert_equal({ 'metadatafield1' => 10, 'metadatafield2' => 35 }, @project.namespace.metadata_summary)
+      test "clone samples with metadata" do
+        assert_equal({ "metadatafield1" => 10, "metadatafield2" => 35 }, @project.namespace.metadata_summary)
         assert_equal({}, @new_project.namespace.metadata_summary)
-        assert_equal({ 'metadatafield1' => 633, 'metadatafield2' => 106 }, @group.metadata_summary)
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample30.id] }
+        assert_equal({ "metadatafield1" => 633, "metadatafield2" => 106 }, @group.metadata_summary)
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample30.id ] }
         cloned_sample_ids = Groups::Samples::CloneService
                             .new(@group, @john_doe)
                             .execute(
@@ -173,14 +173,14 @@ module Groups
           clone_blobs = clone.attachments.map { |attachment| attachment.file.blob }
           assert_equal sample_blobs.sort, clone_blobs.sort
         end
-        assert_equal({ 'metadatafield1' => 10, 'metadatafield2' => 35 }, @project.namespace.metadata_summary)
-        assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @new_project.namespace.reload.metadata_summary)
-        assert_equal({ 'metadatafield1' => 634, 'metadatafield2' => 107 }, @group.reload.metadata_summary)
+        assert_equal({ "metadatafield1" => 10, "metadatafield2" => 35 }, @project.namespace.metadata_summary)
+        assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @new_project.namespace.reload.metadata_summary)
+        assert_equal({ "metadatafield1" => 634, "metadatafield2" => 107 }, @group.reload.metadata_summary)
       end
 
-      test 'not clone samples with same sample name' do
+      test "not clone samples with same sample name" do
         new_project = projects(:project34)
-        clone_samples_params = { new_project_id: new_project.id, sample_ids: [@sample2.id] }
+        clone_samples_params = { new_project_id: new_project.id, sample_ids: [ @sample2.id ] }
         cloned_sample_ids = Groups::Samples::CloneService
                             .new(@group, @john_doe)
                             .execute(
@@ -189,12 +189,12 @@ module Groups
                             )
         assert_empty cloned_sample_ids
         assert @group.errors.messages_for(:samples).include?(
-          I18n.t('services.samples.clone.sample_exists',
+          I18n.t("services.samples.clone.sample_exists",
                  sample_name: @sample2.name, sample_puid: @sample2.puid)
         )
       end
 
-      test 'samples count updates after cloning sample' do
+      test "samples count updates after cloning sample" do
         # Reference group/projects descendants tree:
         # group12 < subgroup12b (project30 > sample 33)
         #    |
@@ -213,18 +213,18 @@ module Groups
                           -> { subgroup12a.reload.samples_count } => 1,
                           -> { subgroup12b.reload.samples_count } => 0,
                           -> { group12.reload.samples_count } => 1 do
-          Groups::Samples::CloneService.new(group12, @john_doe).execute(project31.id, [sample33.id])
+          Groups::Samples::CloneService.new(group12, @john_doe).execute(project31.id, [ sample33.id ])
         end
       end
 
-      test 'group clone activities' do
+      test "group clone activities" do
         group = groups(:group_sample_actions)
         user = users(:sample_actions_doe)
         sample69 = samples(:sample69)
         sample70 = samples(:sample70)
         target_project = projects(:projectGroupSampleActions)
 
-        clone_samples_params = { new_project_id: target_project.id, sample_ids: [sample69.id, sample70.id] }
+        clone_samples_params = { new_project_id: target_project.id, sample_ids: [ sample69.id, sample70.id ] }
         assert_difference -> { PublicActivity::Activity.count } => 5,
                           -> { Sample.count } => 2 do
           cloned_ids = Groups::Samples::CloneService.new(group, user).execute(
@@ -237,94 +237,94 @@ module Groups
 
           # verify group activity
           activity = PublicActivity::Activity.where(
-            key: 'group.samples.clone'
+            key: "group.samples.clone"
           ).order(created_at: :desc).first
 
-          assert_equal 'group.samples.clone', activity.key
+          assert_equal "group.samples.clone", activity.key
           assert_equal user, activity.owner
           assert_equal 2, activity.parameters[:cloned_samples_count]
-          assert_includes activity.extended_details.details['cloned_samples_data'],
-                          { 'clone_puid' => sample69_clone_puid, 'sample_name' => sample69.name,
-                            'sample_puid' => sample69.puid,
-                            'source_project_name' => sample69.project.name,
-                            'source_project_puid' => sample69.project.puid,
-                            'target_project_name' => target_project.name,
-                            'target_project_puid' => target_project.puid }
-          assert_includes activity.extended_details.details['cloned_samples_data'],
-                          { 'clone_puid' => sample70_clone_puid, 'sample_name' => sample70.name,
-                            'sample_puid' => sample70.puid,
-                            'source_project_name' => sample70.project.name,
-                            'source_project_puid' => sample70.project.puid,
-                            'target_project_name' => target_project.name,
-                            'target_project_puid' => target_project.puid }
-          assert_equal 2, activity.extended_details.details['cloned_samples_data'].count
-          assert_equal 'group_sample_clone',
+          assert_includes activity.extended_details.details["cloned_samples_data"],
+                          { "clone_puid" => sample69_clone_puid, "sample_name" => sample69.name,
+                            "sample_puid" => sample69.puid,
+                            "source_project_name" => sample69.project.name,
+                            "source_project_puid" => sample69.project.puid,
+                            "target_project_name" => target_project.name,
+                            "target_project_puid" => target_project.puid }
+          assert_includes activity.extended_details.details["cloned_samples_data"],
+                          { "clone_puid" => sample70_clone_puid, "sample_name" => sample70.name,
+                            "sample_puid" => sample70.puid,
+                            "source_project_name" => sample70.project.name,
+                            "source_project_puid" => sample70.project.puid,
+                            "target_project_name" => target_project.name,
+                            "target_project_puid" => target_project.puid }
+          assert_equal 2, activity.extended_details.details["cloned_samples_data"].count
+          assert_equal "group_sample_clone",
                        activity.parameters[:action]
 
           # verify old project activity 1
           activity = PublicActivity::Activity.where(
-            key: 'namespaces_project_namespace.samples.clone'
+            key: "namespaces_project_namespace.samples.clone"
           ).order(created_at: :desc).first
 
-          assert_equal 'namespaces_project_namespace.samples.clone', activity.key
+          assert_equal "namespaces_project_namespace.samples.clone", activity.key
           assert_equal user, activity.owner
           assert_equal 1, activity.parameters[:cloned_samples_count]
-          assert_includes activity.extended_details.details['cloned_samples_data'],
-                          { 'clone_puid' => sample70_clone_puid, 'sample_name' => sample70.name,
-                            'sample_puid' => sample70.puid }
-          assert_equal 1, activity.extended_details.details['cloned_samples_data'].count
-          assert_equal 'sample_clone', activity.parameters[:action]
+          assert_includes activity.extended_details.details["cloned_samples_data"],
+                          { "clone_puid" => sample70_clone_puid, "sample_name" => sample70.name,
+                            "sample_puid" => sample70.puid }
+          assert_equal 1, activity.extended_details.details["cloned_samples_data"].count
+          assert_equal "sample_clone", activity.parameters[:action]
           assert_equal target_project.puid, activity.parameters[:target_project_puid]
 
           # verify old project activity 2
           activity = PublicActivity::Activity.where(
-            key: 'namespaces_project_namespace.samples.clone'
+            key: "namespaces_project_namespace.samples.clone"
           ).order(created_at: :desc).second
 
-          assert_equal 'namespaces_project_namespace.samples.clone', activity.key
+          assert_equal "namespaces_project_namespace.samples.clone", activity.key
           assert_equal user, activity.owner
           assert_equal 1, activity.parameters[:cloned_samples_count]
-          assert_includes activity.extended_details.details['cloned_samples_data'],
-                          { 'clone_puid' => sample69_clone_puid, 'sample_name' => sample69.name,
-                            'sample_puid' => sample69.puid }
-          assert_equal 1, activity.extended_details.details['cloned_samples_data'].count
-          assert_equal 'sample_clone', activity.parameters[:action]
+          assert_includes activity.extended_details.details["cloned_samples_data"],
+                          { "clone_puid" => sample69_clone_puid, "sample_name" => sample69.name,
+                            "sample_puid" => sample69.puid }
+          assert_equal 1, activity.extended_details.details["cloned_samples_data"].count
+          assert_equal "sample_clone", activity.parameters[:action]
           assert_equal target_project.puid, activity.parameters[:target_project_puid]
 
           # verify target project activity 1
           activity = PublicActivity::Activity.where(
-            key: 'namespaces_project_namespace.samples.cloned_from'
+            key: "namespaces_project_namespace.samples.cloned_from"
           ).order(created_at: :desc).first
 
-          assert_equal 'namespaces_project_namespace.samples.cloned_from', activity.key
+          assert_equal "namespaces_project_namespace.samples.cloned_from", activity.key
           assert_equal user, activity.owner
           assert_equal 1, activity.parameters[:cloned_samples_count]
-          assert_includes activity.extended_details.details['cloned_samples_data'],
-                          { 'clone_puid' => sample70_clone_puid, 'sample_name' => sample70.name,
-                            'sample_puid' => sample70.puid }
-          assert_equal 1, activity.extended_details.details['cloned_samples_data'].count
-          assert_equal 'sample_clone', activity.parameters[:action]
+          assert_includes activity.extended_details.details["cloned_samples_data"],
+                          { "clone_puid" => sample70_clone_puid, "sample_name" => sample70.name,
+                            "sample_puid" => sample70.puid }
+          assert_equal 1, activity.extended_details.details["cloned_samples_data"].count
+          assert_equal "sample_clone", activity.parameters[:action]
           assert_equal projects(:projectSharedGroupSampleActionsMaintainer).puid,
                        activity.parameters[:source_project_puid]
 
           # verify target project activity 2
           activity = PublicActivity::Activity.where(
-            key: 'namespaces_project_namespace.samples.cloned_from'
+            key: "namespaces_project_namespace.samples.cloned_from"
           ).order(created_at: :desc).second
 
-          assert_equal 'namespaces_project_namespace.samples.cloned_from', activity.key
+          assert_equal "namespaces_project_namespace.samples.cloned_from", activity.key
           assert_equal user, activity.owner
           assert_equal 1, activity.parameters[:cloned_samples_count]
-          assert_includes activity.extended_details.details['cloned_samples_data'],
-                          { 'clone_puid' => sample69_clone_puid, 'sample_name' => sample69.name,
-                            'sample_puid' => sample69.puid }
-          assert_equal 1, activity.extended_details.details['cloned_samples_data'].count
-          assert_equal 'sample_clone', activity.parameters[:action]
+          assert_includes activity.extended_details.details["cloned_samples_data"],
+                          { "clone_puid" => sample69_clone_puid, "sample_name" => sample69.name,
+                            "sample_puid" => sample69.puid }
+          assert_equal 1, activity.extended_details.details["cloned_samples_data"].count
+          assert_equal "sample_clone", activity.parameters[:action]
           assert_equal projects(:projectSharedGroupSampleActionsOwner).puid, activity.parameters[:source_project_puid]
         end
       end
 
-      test 'clone shared group samples with maintainer shared group role' do
+      test "clone shared group samples with maintainer shared group role" do
         # Group group_sample_actions has access to sample70 via
         # maintainer shared role in Group shared_group_sample_actions_maintainer
         group = groups(:group_sample_actions)
@@ -335,11 +335,11 @@ module Groups
         assert_difference -> { Sample.count } => 1,
                           -> { target_project.reload.samples_count } => 1,
                           -> { group.reload.samples_count } => 1 do
-          Groups::Samples::CloneService.new(group, user).execute(target_project.id, [sample.id])
+          Groups::Samples::CloneService.new(group, user).execute(target_project.id, [ sample.id ])
         end
       end
 
-      test 'cannot clone shared group samples with analyst shared group role' do
+      test "cannot clone shared group samples with analyst shared group role" do
         # Group group_sample_actions has access to sample71 via
         # analyst shared role in Group shared_group_sample_actions_analyst
         group = groups(:group_sample_actions)
@@ -350,11 +350,11 @@ module Groups
         assert_difference -> { Sample.count } => 0,
                           -> { target_project.reload.samples_count } => 0,
                           -> { group.reload.samples_count } => 0 do
-          Groups::Samples::CloneService.new(group, user).execute(target_project.id, [sample.id])
+          Groups::Samples::CloneService.new(group, user).execute(target_project.id, [ sample.id ])
         end
       end
 
-      test 'clone shared group samples with maintainer shared project role' do
+      test "clone shared group samples with maintainer shared project role" do
         # Group subgroup_sample_actions has access to sample70 via
         # maintainer shared role in Project projectSharedGroupSampleActionsMaintainer
         group = groups(:subgroup_sample_actions)
@@ -365,11 +365,11 @@ module Groups
         assert_difference -> { Sample.count } => 1,
                           -> { target_project.reload.samples_count } => 1,
                           -> { group.reload.samples_count } => 1 do
-          Groups::Samples::CloneService.new(group, user).execute(target_project.id, [sample.id])
+          Groups::Samples::CloneService.new(group, user).execute(target_project.id, [ sample.id ])
         end
       end
 
-      test 'cannot clone shared group samples with analyst shared project role' do
+      test "cannot clone shared group samples with analyst shared project role" do
         # Group subgroup_sample_actions has access to sample70 via
         # analyst shared role in Project projectSharedGroupSampleActionsAnalyst
         group = groups(:subgroup_sample_actions)
@@ -380,7 +380,7 @@ module Groups
         assert_difference -> { Sample.count } => 0,
                           -> { target_project.reload.samples_count } => 0,
                           -> { group.reload.samples_count } => 0 do
-          Groups::Samples::CloneService.new(group, user).execute(target_project.id, [sample.id])
+          Groups::Samples::CloneService.new(group, user).execute(target_project.id, [ sample.id ])
         end
       end
     end

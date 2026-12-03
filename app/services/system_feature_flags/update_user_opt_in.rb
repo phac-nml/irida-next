@@ -14,7 +14,7 @@ module SystemFeatureFlags
     end
 
     def execute # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-      return failure(:invalid_enabled, feature_key:) unless [true, false].include?(enabled)
+      return failure(:invalid_enabled, feature_key:) unless [ true, false ].include?(enabled)
 
       with_feature_lock(feature_key:, settings:) do
         abort_mutation!(:not_eligible) unless settings.opt_in_feature_eligible_for_user?(feature_key, user)
@@ -34,7 +34,7 @@ module SystemFeatureFlags
       # Defensive: transaction rollback restores DB state, but this ensures
       # Flipper's in-memory cache is consistent with the database.
       restore_feature_state!(feature_key, @feature_state_before_mutation) unless @feature_state_before_mutation.nil?
-      log_mutation_failure('Unable to change user experimental feature opt-in', e)
+      log_mutation_failure("Unable to change user experimental feature opt-in", e)
       failure(:mutation_failed, feature_key:)
     end
 

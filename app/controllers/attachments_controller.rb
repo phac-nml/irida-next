@@ -6,7 +6,7 @@
 class AttachmentsController < ApplicationController
   include SpreadsheetParser
 
-  layout 'attachment'
+  layout "attachment"
 
   before_action :set_attachment
   before_action :set_context_crumbs
@@ -27,11 +27,11 @@ class AttachmentsController < ApplicationController
   # - tsv
   # - spreadsheet (xls, xlsx)
   def show
-    format = Attachment::PREVIEWABLE_TYPES[@attachment.metadata['format']]
+    format = Attachment::PREVIEWABLE_TYPES[@attachment.metadata["format"]]
     if format.present? && lookup_context.template_exists?("attachments/#{format}_preview")
       render "#{format}_preview", locals: { contents: attachment_contents }
     else
-      redirect_back_or_to(root_path, alert: I18n.t('attachment.show.file_not_previewable'))
+      redirect_back_or_to(root_path, alert: I18n.t("attachment.show.file_not_previewable"))
       nil
     end
   end
@@ -41,18 +41,18 @@ class AttachmentsController < ApplicationController
   # 📄 Retrieves the contents of the attachment based on its format
   # Supports various formats and parses them accordingly
   def attachment_contents
-    format = @attachment.metadata['format']
+    format = @attachment.metadata["format"]
     case format
-    when 'json', 'text'
+    when "json", "text"
       # 📝 Directly download text-based files
       @attachment.file.download
-    when 'csv'
+    when "csv"
       # 📊 Parse CSV files with headers
       CSV.parse(@attachment.file.download, headers: true)
-    when 'tsv'
+    when "tsv"
       # 📊 Parse TSV files with tab separator and headers
       CSV.parse(@attachment.file.download, col_sep: "\t", headers: true)
-    when 'spreadsheet'
+    when "spreadsheet"
       # 📈 Parse spreadsheet files using custom parser
       parse_spreadsheet(@attachment.file)
     end
@@ -60,7 +60,7 @@ class AttachmentsController < ApplicationController
 
   # 🚫 Redirects when attachment can't be found or displayed
   def handle_not_found
-    redirect_back_or_to(root_path, alert: I18n.t('attachment.show.file_not_found'))
+    redirect_back_or_to(root_path, alert: I18n.t("attachment.show.file_not_found"))
     nil
   end
 
@@ -97,14 +97,14 @@ class AttachmentsController < ApplicationController
   # Returns array of hashes with name and path info
   def workflow_execution_crumb(workflow_execution)
     set_workflow_page_context
-    [{
-      name: I18n.t('shared.workflow_executions.index.title'),
+    [ {
+      name: I18n.t("shared.workflow_executions.index.title"),
       path: workflow_executions_path
     }, {
       name: workflow_execution.name.presence || workflow_execution.id,
-      path: workflow_execution_path(workflow_execution, tab: 'files'),
+      path: workflow_execution_path(workflow_execution, tab: "files"),
       workflow_execution: workflow_execution.id
-    }]
+    } ]
   end
 
   # 📝 Sets the current page context for workflow-related views

@@ -9,7 +9,7 @@ module Metadata
     model ||= controller_name.classify.constantize
 
     if !@q.sorts.empty? && model.ransackable_attributes.exclude?(@q.sorts.first.name)
-      field = @q.sorts.first.name.gsub('metadata_', '')
+      field = @q.sorts.first.name.gsub("metadata_", "")
       dir = @q.sorts.first.dir
       result = result.order(model.metadata_sort(field, dir))
     end
@@ -19,14 +19,14 @@ module Metadata
 
   # Returns metadata fields based on namespace or template selection
   def fields_for_namespace_or_template(namespace: nil, template: nil)
-    @fields = if template.blank? || template == 'none' || namespace.nil?
+    @fields = if template.blank? || template == "none" || namespace.nil?
                 []
-              elsif template == 'all'
+    elsif template == "all"
                 namespace.metadata_fields
-              else
+    else
                 template = MetadataTemplate.find_by(id: template)
                 template.present? ? template.fields : []
-              end
+    end
   end
 
   # Builds list of fields available for advanced search
@@ -41,17 +41,17 @@ module Metadata
 
   # Sets default metadata template if none selected
   def current_metadata_template_id(params)
-    params[:metadata_template] = params[:metadata_template].presence || 'none'
+    params[:metadata_template] = params[:metadata_template].presence || "none"
   end
 
   # Returns array of metadata templates for dropdown selection
   def metadata_templates_for_namespace(namespace: nil)
-    @metadata_templates = namespace.metadata_templates.map { |template| [template.name, template.id] }
+    @metadata_templates = namespace.metadata_templates.map { |template| [ template.name, template.id ] }
   end
 
   # Gets or builds current metadata template information
   def current_metadata_template
-    current_value = @search_params['metadata_template'] || 'none'
+    current_value = @search_params["metadata_template"] || "none"
     @metadata_template = build_metadata_template(current_value)
   end
 
@@ -77,7 +77,7 @@ module Metadata
   # Builds hash for regular metadata templates or falls back to 'none'
   def build_regular_template(value)
     template = MetadataTemplate.find_by(id: value)
-    template.present? ? template_hash(template) : build_special_template('none')
+    template.present? ? template_hash(template) : build_special_template("none")
   end
 
   # Formats template data into consistent hash structure

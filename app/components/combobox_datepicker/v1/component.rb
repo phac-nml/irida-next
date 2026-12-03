@@ -9,10 +9,10 @@ module ComboboxDatepicker
       TAG_DEFAULT = :div
 
       # Default CSS classes for the root <div> element.
-      SYSTEM_DEFAULT_CLASSES = 'relative'
+      SYSTEM_DEFAULT_CLASSES = "relative"
 
       # Default CSS classes for the <div> element containing the datepicker.
-      CALENDAR_DEFAULT_CLASSES = 'z-100 active select-none'
+      CALENDAR_DEFAULT_CLASSES = "z-100 active select-none"
 
       # Initializes a new Datepicker component.
       # @param id [String] A unique identifier that is manipulated to use on multiple component items. This is required.
@@ -32,8 +32,8 @@ module ComboboxDatepicker
       def initialize(id:, input_name:, label: nil, input_aria_label: nil, min_date: 1.day.from_now, # rubocop:disable Metrics/MethodLength
                      max_date: nil, selected_date: nil, required: false, errored: false,
                      calendar_arguments: {},  **system_arguments)
-        raise ArgumentError, 'id is required' if id.blank?
-        raise ArgumentError, 'input_name is required' if input_name.blank?
+        raise ArgumentError, "id is required" if id.blank?
+        raise ArgumentError, "input_name is required" if input_name.blank?
 
         @label = label
         @input_name = input_name
@@ -57,35 +57,35 @@ module ComboboxDatepicker
       private
 
       def load_months
-        [I18n.t('components.datepicker.months.january'),
-         I18n.t('components.datepicker.months.february'),
-         I18n.t('components.datepicker.months.march'),
-         I18n.t('components.datepicker.months.april'),
-         I18n.t('components.datepicker.months.may'),
-         I18n.t('components.datepicker.months.june'),
-         I18n.t('components.datepicker.months.july'),
-         I18n.t('components.datepicker.months.august'),
-         I18n.t('components.datepicker.months.september'),
-         I18n.t('components.datepicker.months.october'),
-         I18n.t('components.datepicker.months.november'),
-         I18n.t('components.datepicker.months.december')]
+        [ I18n.t("components.datepicker.months.january"),
+         I18n.t("components.datepicker.months.february"),
+         I18n.t("components.datepicker.months.march"),
+         I18n.t("components.datepicker.months.april"),
+         I18n.t("components.datepicker.months.may"),
+         I18n.t("components.datepicker.months.june"),
+         I18n.t("components.datepicker.months.july"),
+         I18n.t("components.datepicker.months.august"),
+         I18n.t("components.datepicker.months.september"),
+         I18n.t("components.datepicker.months.october"),
+         I18n.t("components.datepicker.months.november"),
+         I18n.t("components.datepicker.months.december") ]
       end
 
       def load_days_of_week
-        [[I18n.t('components.datepicker.days_of_week_short.sunday'),
-          I18n.t('components.datepicker.days_of_week_full.sunday')],
-         [I18n.t('components.datepicker.days_of_week_short.monday'),
-          I18n.t('components.datepicker.days_of_week_full.monday')],
-         [I18n.t('components.datepicker.days_of_week_short.tuesday'),
-          I18n.t('components.datepicker.days_of_week_full.tuesday')],
-         [I18n.t('components.datepicker.days_of_week_short.wednesday'),
-          I18n.t('components.datepicker.days_of_week_full.wednesday')],
-         [I18n.t('components.datepicker.days_of_week_short.thursday'),
-          I18n.t('components.datepicker.days_of_week_full.thursday')],
-         [I18n.t('components.datepicker.days_of_week_short.friday'),
-          I18n.t('components.datepicker.days_of_week_full.friday')],
-         [I18n.t('components.datepicker.days_of_week_short.saturday'),
-          I18n.t('components.datepicker.days_of_week_full.saturday')]]
+        [ [ I18n.t("components.datepicker.days_of_week_short.sunday"),
+          I18n.t("components.datepicker.days_of_week_full.sunday") ],
+         [ I18n.t("components.datepicker.days_of_week_short.monday"),
+          I18n.t("components.datepicker.days_of_week_full.monday") ],
+         [ I18n.t("components.datepicker.days_of_week_short.tuesday"),
+          I18n.t("components.datepicker.days_of_week_full.tuesday") ],
+         [ I18n.t("components.datepicker.days_of_week_short.wednesday"),
+          I18n.t("components.datepicker.days_of_week_full.wednesday") ],
+         [ I18n.t("components.datepicker.days_of_week_short.thursday"),
+          I18n.t("components.datepicker.days_of_week_full.thursday") ],
+         [ I18n.t("components.datepicker.days_of_week_short.friday"),
+          I18n.t("components.datepicker.days_of_week_full.friday") ],
+         [ I18n.t("components.datepicker.days_of_week_short.saturday"),
+          I18n.t("components.datepicker.days_of_week_full.saturday") ] ]
       end
 
       def setup_ids(id)
@@ -107,12 +107,12 @@ module ComboboxDatepicker
         )
 
         @system_arguments[:data] ||= {}
-        @system_arguments[:data][:controller] = 'combobox-datepicker--v1--input'
-        @system_arguments[:data]['combobox-datepicker--v1--input-combobox-datepicker--v1--calendar-outlet'] =
+        @system_arguments[:data][:controller] = "combobox-datepicker--v1--input"
+        @system_arguments[:data]["combobox-datepicker--v1--input-combobox-datepicker--v1--calendar-outlet"] =
           "##{@calendar_id}"
-        @system_arguments[:data]['combobox-datepicker--v1--input-calendar-id-value'] = @calendar_id
-        @system_arguments[:data]['combobox-datepicker--v1--input-date-format-regex-value'] =
-          I18n.t('components.datepicker.date_format_regex')
+        @system_arguments[:data]["combobox-datepicker--v1--input-calendar-id-value"] = @calendar_id
+        @system_arguments[:data]["combobox-datepicker--v1--input-date-format-regex-value"] =
+          I18n.t("components.datepicker.date_format_regex")
       end
 
       # Configures HTML attributes for the <div> datepicker calendar.
@@ -126,16 +126,16 @@ module ComboboxDatepicker
           @calendar_arguments.delete(:classes)
         )
 
-        @calendar_arguments[:role] = 'dialog'
+        @calendar_arguments[:role] = "dialog"
         @calendar_arguments[:aria] =
-          { modal: 'true', label: I18n.t('components.datepicker.aria_label.dialog') }
+          { modal: "true", label: I18n.t("components.datepicker.aria_label.dialog") }
 
         @calendar_arguments[:data] ||= {}
-        @calendar_arguments[:data][:controller] = 'combobox-datepicker--v1--calendar'
-        @calendar_arguments[:data]['combobox-datepicker--v1--calendar-combobox-datepicker--v1--input-outlet'] =
+        @calendar_arguments[:data][:controller] = "combobox-datepicker--v1--calendar"
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-combobox-datepicker--v1--input-outlet"] =
           "##{@container_id}"
-        @calendar_arguments[:data]['combobox-datepicker--v1--calendar-months-value'] = @months
-        @calendar_arguments[:data]['combobox-datepicker--v1--calendar-locale-value'] = I18n.locale
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-months-value"] = @months
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-locale-value"] = I18n.locale
       end
     end
   end

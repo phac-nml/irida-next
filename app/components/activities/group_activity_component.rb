@@ -8,8 +8,8 @@ module Activities
     end
 
     def group_link
-      (@activity[:transferred_group] && @activity[:action] == 'group_namespace_transfer') ||
-        (@activity[:created_group] && @activity[:action] == 'group_subgroup_create')
+      (@activity[:transferred_group] && @activity[:action] == "group_namespace_transfer") ||
+        (@activity[:created_group] && @activity[:action] == "group_subgroup_create")
     end
 
     def activity_group

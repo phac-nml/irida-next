@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 module Attachments
   # Component for rendering a table of Attachments
@@ -44,9 +44,9 @@ module Attachments
     end
 
     def system_arguments
-      { tag: 'div' }.deep_merge(@system_arguments).tap do |args|
-        args[:id] = 'attachments-table'
-        args[:classes] = class_names(args[:classes], 'overflow-auto scrollbar')
+      { tag: "div" }.deep_merge(@system_arguments).tap do |args|
+        args[:id] = "attachments-table"
+        args[:classes] = class_names(args[:classes], "overflow-auto scrollbar")
         if @abilities[:select_attachments]
           args[:data] = (args[:data] || {}).merge(selection_data_attributes)
           if @attachable.instance_of?(Sample)
@@ -59,15 +59,15 @@ module Attachments
 
     def wrapper_arguments
       {
-        tag: 'div',
-        classes: class_names('table-container @2xl:flex @2xl:flex-col @3xl:shrink @3xl:min-h-0')
+        tag: "div",
+        classes: class_names("table-container @2xl:flex @2xl:flex-col @3xl:shrink @3xl:min-h-0")
       }
     end
 
     def row_arguments(attachment)
-      { tag: 'tr' }.tap do |args|
+      { tag: "tr" }.tap do |args|
         args[:classes] =
-          class_names('bg-white dark:bg-slate-800', 'border-b border-slate-200 dark:border-slate-700')
+          class_names("bg-white dark:bg-slate-800", "border-b border-slate-200 dark:border-slate-700")
         args[:id] = dom_id(attachment)
       end
     end
@@ -98,8 +98,8 @@ module Attachments
     def sort_column_name(column)
       column_str = column.to_s
       case column_str
-      when 'id'
-        'puid' # 📝 Map display 'id' to the 'puid' attribute.
+      when "id"
+        "puid" # 📝 Map display 'id' to the 'puid' attribute.
       when *METADATA_COLUMNS
         "metadata_#{column_str}" # 📝 Prefix metadata columns.
       when *FILE_DATA_COLUMNS
@@ -109,15 +109,15 @@ module Attachments
       end
     end
 
-    def sort_link_arguments = @sort_replaces_history ? { data: { turbo_action: 'replace' } } : {}
+    def sort_link_arguments = @sort_replaces_history ? { data: { turbo_action: "replace" } } : {}
 
     def selection_data_attributes
       {
-        controller: 'selection',
+        controller: "selection",
         'selection-total-value': @pagy.count,
-        'selection-action-button-outlet': '.action-button',
+        'selection-action-button-outlet': ".action-button",
         'selection-count-message-value':
-          I18n.t('components.attachments.table_component.counts.status')
+          I18n.t("components.attachments.table_component.counts.status")
       }
     end
 

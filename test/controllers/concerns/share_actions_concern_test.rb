@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class TestShareClassController < ApplicationController
   include ShareActions
@@ -29,7 +29,7 @@ end
 class ShareActionsConcernTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  test 'calling create on the controller with group_links_path not implemented' do
+  test "calling create on the controller with group_links_path not implemented" do
     sign_in users(:john_doe)
 
     @controller = TestShareClassController.new
@@ -38,7 +38,7 @@ class ShareActionsConcernTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'calling destroy on the controller with group_links_path not implemented' do
+  test "calling destroy on the controller with group_links_path not implemented" do
     sign_in users(:john_doe)
 
     @controller = TestShareClassController.new
@@ -47,7 +47,7 @@ class ShareActionsConcernTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'calling update on the controller with group_links_path not implemented' do
+  test "calling update on the controller with group_links_path not implemented" do
     sign_in users(:john_doe)
 
     @controller = TestShareClassController.new
@@ -56,7 +56,7 @@ class ShareActionsConcernTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'calling index should not result in an error' do
+  test "calling index should not result in an error" do
     sign_in users(:john_doe)
 
     @controller = TestShareClassController.new
@@ -66,7 +66,7 @@ class ShareActionsConcernTest < ActionDispatch::IntegrationTest
     assert @namespace_group_link.nil?
   end
 
-  test 'calling group_link_namespace should result in an error' do
+  test "calling group_link_namespace should result in an error" do
     sign_in users(:john_doe)
 
     @controller = TestShareClassController.new

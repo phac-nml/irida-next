@@ -5,7 +5,7 @@ module Activities
     # Component for rendering a metadata template activity for groups
     class MetadataTemplateActivityComponent < Activities::BaseActivityComponent
       def destroy_template?
-        @activity[:action] == 'metadata_template_destroy'
+        @activity[:action] == "metadata_template_destroy"
       end
 
       def template_exists?
@@ -21,15 +21,15 @@ module Activities
                    helpers.group_metadata_templates_path(@activity[:group]),
                    class: active_link_classes,
                    title:
-                     t('components.activity.metadata_templates.group.link_descriptive_text',
+                     t("components.activity.metadata_templates.group.link_descriptive_text",
                        template_name: @activity[:template_name]),
-                   'aria-label' =>
-                     t('components.activity.metadata_templates.group.link_descriptive_text',
+                   "aria-label" =>
+                     t("components.activity.metadata_templates.group.link_descriptive_text",
                        template_name: @activity[:template_name])
                  )
-               else
+        else
                  highlighted_text(@activity[:template_name])
-               end
+        end
 
         t(@activity[:key], user: @activity[:user], href: href)
       end

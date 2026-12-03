@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Projects
   class CreateServiceTest < ActiveSupport::TestCase
@@ -15,8 +15,8 @@ module Projects
       Flipper.disable(:global_groups)
     end
 
-    test 'create project with valid params under user namespace' do
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1', parent_id: @parent_namespace.id } }
+    test "create project with valid params under user namespace" do
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1", parent_id: @parent_namespace.id } }
 
       # The user is already a member of a parent group so they are not added as a direct member to this project
       assert_difference -> { Project.count } => 1, -> { Member.count } => 1, -> { NamespaceBot.count } => 0 do
@@ -24,16 +24,16 @@ module Projects
       end
     end
 
-    test 'create project with invalid params' do
-      invalid_params = { namespace_attributes: { name: 'proj1', path: 'proj1' } }
+    test "create project with invalid params" do
+      invalid_params = { namespace_attributes: { name: "proj1", path: "proj1" } }
 
-      assert_no_difference ['Project.count', 'Member.count'] do
+      assert_no_difference [ "Project.count", "Member.count" ] do
         Projects::CreateService.new(@user, invalid_params).execute
       end
     end
 
-    test 'create project with valid params but incorrect permissions under user namespace' do
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1', parent_id: @parent_namespace.id } }
+    test "create project with valid params but incorrect permissions under user namespace" do
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1", parent_id: @parent_namespace.id } }
       user = users(:steve_doe)
 
       assert_raises(ActionPolicy::Unauthorized) { Projects::CreateService.new(user, valid_params).execute }
@@ -49,8 +49,8 @@ module Projects
                    exception.result.message
     end
 
-    test 'create project with valid params under group namespace' do
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1', parent_id: @parent_group_namespace.id } }
+    test "create project with valid params under group namespace" do
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1", parent_id: @parent_group_namespace.id } }
 
       # The user is already a member of a parent group so they are not added as a direct member to this project
       assert_difference -> { Project.count } => 1, -> { Member.count } => 1, -> { NamespaceBot.count } => 0 do
@@ -58,15 +58,15 @@ module Projects
       end
     end
 
-    test 'create project with valid params but incorrect permissions under group namespace' do
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1', parent_id: @parent_group_namespace.id } }
+    test "create project with valid params but incorrect permissions under group namespace" do
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1", parent_id: @parent_group_namespace.id } }
       user = users(:steve_doe)
 
       assert_raises(ActionPolicy::Unauthorized) { Projects::CreateService.new(user, valid_params).execute }
     end
 
-    test 'create project within a parent group that the user is a part of with OWNER role' do
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1',
+    test "create project within a parent group that the user is a part of with OWNER role" do
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1",
                                                parent_id: groups(:subgroup_one_group_three).id } }
       user = users(:michelle_doe)
 
@@ -76,8 +76,8 @@ module Projects
       end
     end
 
-    test 'create project within a parent group that the user is a part of with MAINTAINER role' do
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1',
+    test "create project within a parent group that the user is a part of with MAINTAINER role" do
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1",
                                                parent_id: groups(:subgroup_one_group_three).id } }
       user = users(:micha_doe)
 
@@ -86,9 +86,9 @@ module Projects
       end
     end
 
-    test 'create project within a parent group that the user is a part of with role < MAINTAINER' do
+    test "create project within a parent group that the user is a part of with role < MAINTAINER" do
       parent_namespace = groups(:subgroup_one_group_three)
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1',
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1",
                                                parent_id: parent_namespace.id } }
       user = users(:ryan_doe)
 
@@ -103,8 +103,8 @@ module Projects
                    exception.result.message
     end
 
-    test 'valid authorization to create project' do
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1', parent_id: @parent_namespace.id } }
+    test "valid authorization to create project" do
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1", parent_id: @parent_namespace.id } }
 
       assert_authorized_to(:create?, @parent_namespace,
                            with: Namespaces::UserNamespacePolicy,
@@ -113,8 +113,8 @@ module Projects
       end
     end
 
-    test 'create project logged using logidze' do
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1', parent_id: @parent_namespace.id } }
+    test "create project logged using logidze" do
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1", parent_id: @parent_namespace.id } }
       project = Projects::CreateService.new(@user, valid_params).execute
       project_namespace = project.namespace
 
@@ -122,35 +122,35 @@ module Projects
 
       assert_equal 1, project_namespace.log_data.version
       assert_equal 1, project_namespace.log_data.size
-      assert_equal 'proj1', project_namespace.at(version: 1).name
-      assert_equal 'proj1', project_namespace.at(version: 1).path
+      assert_equal "proj1", project_namespace.at(version: 1).name
+      assert_equal "proj1", project_namespace.at(version: 1).path
     end
 
-    test 'create project with public parent namespace' do
+    test "create project with public parent namespace" do
       public_group_namespace = groups(:public_group1)
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1', parent_id: public_group_namespace.id } }
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1", parent_id: public_group_namespace.id } }
 
       project = Projects::CreateService.new(@user, valid_params).execute
 
       assert project.namespace.public?
     end
 
-    test 'adds project creation errors to the project namespace' do
-      error_message = 'Project could not be created'
+    test "adds project creation errors to the project namespace" do
+      error_message = "Project could not be created"
       service = Projects::CreateService.new(@user, namespace_attributes: { parent_id: @parent_namespace.id })
-      service.project.build_namespace(name: 'proj1', path: 'proj1', parent: @parent_namespace, owner: @user)
+      service.project.build_namespace(name: "proj1", path: "proj1", parent: @parent_namespace, owner: @user)
       service.stubs(:create_associations).raises(Projects::CreateService::ProjectCreateError, error_message)
 
       project = service.execute
 
       assert_same service.project, project
-      assert_equal [error_message], project.namespace.errors[:base]
+      assert_equal [ error_message ], project.namespace.errors[:base]
     end
 
-    test 'does not make project public when global groups are disabled' do
+    test "does not make project public when global groups are disabled" do
       Flipper.disable(:global_groups)
       public_group_namespace = groups(:public_group1)
-      valid_params = { namespace_attributes: { name: 'proj1', path: 'proj1', parent_id: public_group_namespace.id } }
+      valid_params = { namespace_attributes: { name: "proj1", path: "proj1", parent_id: public_group_namespace.id } }
 
       project = Projects::CreateService.new(@user, valid_params).execute
 

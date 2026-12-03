@@ -25,11 +25,11 @@ module Groups
     def context_crumbs
       @context_crumbs = @group.nil? ? [] : route_to_context_crumbs(@group.route)
       case action_name
-      when 'index', 'new'
-        @context_crumbs += [{
-          name: I18n.t('groups.history.index.title'),
+      when "index", "new"
+        @context_crumbs += [ {
+          name: I18n.t("groups.history.index.title"),
           path: group_history_path
-        }]
+        } ]
       end
     end
 
@@ -38,7 +38,7 @@ module Groups
     end
 
     def page_title
-      @title = [t(:'groups.sidebar.history'), group_title].join(' · ')
+      @title = [ t(:'groups.sidebar.history'), group_title ].join(" · ")
     end
   end
 end

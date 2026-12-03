@@ -17,13 +17,13 @@ module WorkflowExecutions
 
       # Errors 401 and 403 can mean that the run was actually completed
       # So we check the run status to check if it's completed or an actual error
-      if [401, 403].include? exception.http_error_code
+      if [ 401, 403 ].include? exception.http_error_code
         # get actual status from wes client
         wes_connection = Integrations::Ga4ghWesApi::V1::ApiConnection.new.conn
         wes_client = Integrations::Ga4ghWesApi::V1::Client.new(conn: wes_connection)
         status = wes_client.get_run_status(workflow_execution.run_id)
 
-        if status[:state] == 'COMPLETE'
+        if status[:state] == "COMPLETE"
           workflow_execution.state = :canceled
           workflow_execution.save
           return
@@ -48,7 +48,7 @@ module WorkflowExecutions
 
     def submit_cancelation
       # validate workflow_execution object is fit to run jobs on
-      unless validate_initial_state(@workflow_execution, [:canceling], validate_run_id: true)
+      unless validate_initial_state(@workflow_execution, [ :canceling ], validate_run_id: true)
         update_state(:error)
         return
       end

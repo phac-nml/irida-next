@@ -3,43 +3,43 @@
 module Nextflow
   # @label Samplesheet Component
   class SamplesheetComponentPreview < ViewComponent::Preview
-    def default(schema_file: 'nextflow_schema.json')
+    def default(schema_file: "nextflow_schema.json")
       render NextflowComponent.new(
         workflow: default_workflow(schema_file),
-        url: 'no_where',
+        url: "no_where",
         sample_count: 2,
         fields: [],
-        namespace_id: 'SDFSDFSDF'
+        namespace_id: "SDFSDFSDF"
       )
     end
 
-    def with_reference_files(schema_file: 'nextflow_schema.json')
+    def with_reference_files(schema_file: "nextflow_schema.json")
       render NextflowComponent.new(
         workflow: with_reference_files_workflow(schema_file),
-        url: 'no_where',
+        url: "no_where",
         sample_count: 2,
         fields: [],
-        namespace_id: 'SDFSDFSDF'
+        namespace_id: "SDFSDFSDF"
       )
     end
 
-    def with_metadata(schema_file: 'nextflow_schema.json')
+    def with_metadata(schema_file: "nextflow_schema.json")
       render NextflowComponent.new(
         workflow: with_metadata_workflow(schema_file),
-        url: 'no_where',
+        url: "no_where",
         sample_count: 1,
         fields: [],
-        namespace_id: 'SDFSDFSDF'
+        namespace_id: "SDFSDFSDF"
       )
     end
 
     def with_samplesheet_overrides
       render NextflowComponent.new(
         workflow: with_samplesheet_overrides_workflow,
-        url: 'no_where',
+        url: "no_where",
         sample_count: 2,
         fields: %w[age gender collection_date],
-        namespace_id: 'SDFSDFSDF'
+        namespace_id: "SDFSDFSDF"
       )
     end
 
@@ -47,53 +47,53 @@ module Nextflow
 
     def default_workflow(schema_file)
       entry = {
-        name: 'phac-nml/iridanextexample',
-        description: 'IRIDA Next Example Pipeline',
-        url: 'https://github.com/phac-nml/iridanextexample'
+        name: "phac-nml/iridanextexample",
+        description: "IRIDA Next Example Pipeline",
+        url: "https://github.com/phac-nml/iridanextexample"
       }.with_indifferent_access
 
-      Irida::Pipeline.new('phac-nml/iridanextexample', entry, { name: '1.0.1' },
-                          Rails.root.join('test/fixtures/files/nextflow/', schema_file),
-                          Rails.root.join('test/fixtures/files/nextflow/samplesheet_schema.json'))
+      Irida::Pipeline.new("phac-nml/iridanextexample", entry, { name: "1.0.1" },
+                          Rails.root.join("test/fixtures/files/nextflow/", schema_file),
+                          Rails.root.join("test/fixtures/files/nextflow/samplesheet_schema.json"))
     end
 
     def with_reference_files_workflow(schema_file)
       entry = {
-        name: 'phac-nml/iridanextexample',
-        description: 'IRIDA Next Example Pipeline',
-        url: 'https://github.com/phac-nml/iridanextexample'
+        name: "phac-nml/iridanextexample",
+        description: "IRIDA Next Example Pipeline",
+        url: "https://github.com/phac-nml/iridanextexample"
       }.with_indifferent_access
 
-      Irida::Pipeline.new('phac-nml/iridanextexample', entry, { name: '1.0.1' },
-                          Rails.root.join('test/fixtures/files/nextflow/', schema_file),
-                          Rails.root.join('test/fixtures/files/nextflow/samplesheet_schema_snvphyl.json'))
+      Irida::Pipeline.new("phac-nml/iridanextexample", entry, { name: "1.0.1" },
+                          Rails.root.join("test/fixtures/files/nextflow/", schema_file),
+                          Rails.root.join("test/fixtures/files/nextflow/samplesheet_schema_snvphyl.json"))
     end
 
     def with_metadata_workflow(schema_file)
       entry = {
-        name: 'phac-nml/iridanextexample',
-        description: 'IRIDA Next Example Pipeline',
-        url: 'https://github.com/phac-nml/iridanextexample'
+        name: "phac-nml/iridanextexample",
+        description: "IRIDA Next Example Pipeline",
+        url: "https://github.com/phac-nml/iridanextexample"
       }.with_indifferent_access
 
-      Irida::Pipeline.new('phac-nml/iridanextexample', entry, { name: '1.0.1' },
-                          Rails.root.join('test/fixtures/files/nextflow/', schema_file),
-                          Rails.root.join('test/fixtures/files/nextflow/samplesheet_schema_meta.json'))
+      Irida::Pipeline.new("phac-nml/iridanextexample", entry, { name: "1.0.1" },
+                          Rails.root.join("test/fixtures/files/nextflow/", schema_file),
+                          Rails.root.join("test/fixtures/files/nextflow/samplesheet_schema_meta.json"))
     end
 
     def with_samplesheet_overrides_workflow # rubocop:disable Metrics/MethodLength
       entry = {
-        url: 'https://github.com/phac-nml/fastmatchirida',
-        name: 'PNC Fast Match',
-        description: 'IRIDA Next PNC Fast Match Pipeline',
+        url: "https://github.com/phac-nml/fastmatchirida",
+        name: "PNC Fast Match",
+        description: "IRIDA Next PNC Fast Match Pipeline",
         samplesheet_schema_overrides: {
           items: {
             properties: {
               metadata_1: { # rubocop:disable Naming/VariableNumber
-                'x-irida-next-selected': 'new_isolates_date'
+                'x-irida-next-selected': "new_isolates_date"
               },
               metadata_2: { # rubocop:disable Naming/VariableNumber
-                'x-irida-next-selected': 'predicted_primary_identification_name'
+                'x-irida-next-selected': "predicted_primary_identification_name"
               }
             },
             required: %w[
@@ -104,18 +104,18 @@ module Nextflow
         },
         versions: [
           {
-            name: '0.4.1',
+            name: "0.4.1",
             automatable: true
           }
         ]
       }.with_indifferent_access
 
-      Irida::Pipeline.new('PNC Fast Match', entry, { name: '0.4.1' },
+      Irida::Pipeline.new("PNC Fast Match", entry, { name: "0.4.1" },
                           Rails.root.join(
-                            'test/fixtures/files/nextflow/nextflow_schema_fastmatch.json'
+                            "test/fixtures/files/nextflow/nextflow_schema_fastmatch.json"
                           ),
                           Rails.root.join(
-                            'test/fixtures/files/nextflow/samplesheet_schema_fastmatch.json'
+                            "test/fixtures/files/nextflow/samplesheet_schema_fastmatch.json"
                           ))
     end
   end

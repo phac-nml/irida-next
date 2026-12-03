@@ -11,18 +11,18 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
   def human_readable_activity(public_activities) # rubocop:disable Metrics/MethodLength, Metrics/CyclomaticComplexity, Metrics/AbcSize, Metrics/PerceivedComplexity
     activities = []
     public_activities.each do |activity|
-      next if !activity.parameters[:member_email].nil? && activity.parameters[:member_email].include?('automation')
+      next if !activity.parameters[:member_email].nil? && activity.parameters[:member_email].include?("automation")
 
       trackable_type = activity.trackable_type
       activity[:parameters] = convert_activity_parameter_keys(activity)
 
       case trackable_type
-      when 'Namespace'
-        if activity.key.include?('project_namespace')
+      when "Namespace"
+        if activity.key.include?("project_namespace")
           activities << project_activity(activity)
-        elsif activity.key.include?('group')
+        elsif activity.key.include?("group")
           activities << group_activity(activity)
-        elsif activity.key.include?('workflow_execution')
+        elsif activity.key.include?("workflow_execution")
           activities << workflow_execution_activity(activity)
         end
       end
@@ -43,8 +43,8 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
       user: activity_creator(activity),
       current_project: activity_trackable,
       name: activity_trackable.name,
-      type: 'Namespace',
-      action: activity.parameters.key?(:action) ? activity.parameters[:action] : 'default'
+      type: "Namespace",
+      action: activity.parameters.key?(:action) ? activity.parameters[:action] : "default"
     }
 
     return base_params if activity.parameters[:action].blank?
@@ -70,8 +70,8 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
       project: get_object_by_id(activity.parameters[:project_id], Project),
       project_puid: activity.parameters[:project_puid],
       name: activity_trackable.name,
-      type: 'Namespace',
-      action: activity.parameters.key?(:action) ? activity.parameters[:action] : 'default'
+      type: "Namespace",
+      action: activity.parameters.key?(:action) ? activity.parameters[:action] : "default"
     }
 
     return base_params if activity.parameters[:action].blank?
@@ -95,7 +95,7 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
       user: activity_creator(activity),
       namespace: activity_trackable,
       workflow_id: activity.parameters[:workflow_id],
-      type: 'WorkflowExecution',
+      type: "WorkflowExecution",
       sample_puid: activity.parameters[:sample_puid],
       sample_id: activity.parameters[:sample_id]
     }
@@ -146,7 +146,7 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
       return user.email unless user.nil?
     end
 
-    I18n.t('activerecord.concerns.track_activity.system')
+    I18n.t("activerecord.concerns.track_activity.system")
   end
 
   def activity_trackable(activity, relation)
@@ -181,17 +181,17 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
                     })
     end
 
-    if activity.parameters[:action] == 'project_namespace_transfer'
+    if activity.parameters[:action] == "project_namespace_transfer"
       params.merge!({ project: get_object_by_id(activity.parameters[:project_id], Project),
                       project_puid: activity.parameters[:project_puid] })
     end
 
-    if activity.parameters[:action] == 'group_namespace_transfer'
+    if activity.parameters[:action] == "group_namespace_transfer"
       params.merge!({ transferred_group: get_object_by_id(activity.parameters[:transferred_group_id], Group),
                       transferred_group_puid: activity.parameters[:transferred_group_puid] })
     end
 
-    if activity.parameters[:action] == 'sample_transfer'
+    if activity.parameters[:action] == "sample_transfer"
       params.merge!({
                       source_project_puid: activity.parameters[:source_project_puid],
                       source_project: get_object_by_id(activity.parameters[:source_project], Project),
@@ -201,13 +201,13 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
                     })
     end
 
-    if activity.parameters[:action] == 'group_sample_transfer'
+    if activity.parameters[:action] == "group_sample_transfer"
       params.merge!({
                       transferred_samples_count: activity.parameters[:transferred_samples_count]
                     })
     end
 
-    if activity.parameters[:action] == 'sample_clone'
+    if activity.parameters[:action] == "sample_clone"
       params.merge!({
                       source_project_puid: activity.parameters[:source_project_puid],
                       source_project: get_object_by_id(activity.parameters[:source_project], Project),
@@ -217,7 +217,7 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
                     })
     end
 
-    if activity.parameters[:action] == 'group_sample_clone'
+    if activity.parameters[:action] == "group_sample_clone"
       params.merge!({
                       cloned_samples_count: activity.parameters[:cloned_samples_count]
                     })
@@ -227,7 +227,7 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
   end
 
   def workflow_execution_activity_params(params, activity)
-    if activity.parameters[:action] == 'workflow_execution_destroy'
+    if activity.parameters[:action] == "workflow_execution_destroy"
       params.merge!({
                       workflow_executions_deleted_count: activity.parameters[:workflow_executions_deleted_count]
                     })
@@ -304,7 +304,7 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
     params = add_metadata_template_params(params, activity)
     params = add_samples_import_params(params, activity)
 
-    if activity.parameters[:action] == 'group_subgroup_destroy'
+    if activity.parameters[:action] == "group_subgroup_destroy"
       params.merge!({ removed_group_puid: activity.parameters[:removed_group_puid] })
     end
 
@@ -316,7 +316,7 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
                     })
     end
 
-    return params unless activity.parameters[:action] == 'group_subgroup_create'
+    return params unless activity.parameters[:action] == "group_subgroup_create"
 
     params.merge!({ created_group: get_object_by_id(activity.parameters[:created_group_id], Group),
                     created_group_puid: activity.parameters[:created_group_puid] })

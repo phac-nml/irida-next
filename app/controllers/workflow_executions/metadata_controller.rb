@@ -8,7 +8,7 @@ module WorkflowExecutions
 
     def fields
       authorize! @namespace, to: :update_samplesheet_data?
-      @sample_ids = params.expect(:sample_ids).split(',')
+      @sample_ids = params.expect(:sample_ids).split(",")
       @metadata_fields = JSON.parse(params.expect(:metadata_fields))
       @headers = @metadata_fields.keys.to_json
       @metadata = generate_metadata_for_samplesheet.to_json
@@ -31,7 +31,7 @@ module WorkflowExecutions
     #   1: {metadata_header_4: "10", metadata_header_5: "USA"}
     # }
     def generate_metadata_for_samplesheet
-      fields_to_query = [:id]
+      fields_to_query = [ :id ]
 
       @metadata_fields.each_value do |metadata_field|
         fields_to_query.append(create_query_node(metadata_field))
@@ -55,7 +55,7 @@ module WorkflowExecutions
     end
 
     def create_query_node(metadata_field)
-      Arel::Nodes::InfixOperation.new('->>', Sample.arel_table[:metadata], Arel::Nodes::Quoted.new(metadata_field))
+      Arel::Nodes::InfixOperation.new("->>", Sample.arel_table[:metadata], Arel::Nodes::Quoted.new(metadata_field))
     end
   end
 end

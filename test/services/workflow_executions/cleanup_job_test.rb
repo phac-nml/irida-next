@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'active_job/continuation/test_helper'
-require 'active_storage_test_case'
-require 'test_helpers/faraday_test_helpers'
+require "active_job/continuation/test_helper"
+require "active_storage_test_case"
+require "test_helpers/faraday_test_helpers"
 
 module WorkflowExecutions
   include BlobHelper
@@ -19,33 +19,33 @@ module WorkflowExecutions
       @workflow_execution.blob_run_directory = generate_run_directory
       @workflow_execution.save
 
-      output_file = 'test/fixtures/files/blob_outputs/normal/summary.txt'
+      output_file = "test/fixtures/files/blob_outputs/normal/summary.txt"
       @output_file_blob = make_and_upload_blob(
         filepath: output_file,
         blob_run_directory: @workflow_execution.blob_run_directory,
         gzip: false,
-        prefix: 'output/'
+        prefix: "output/"
       )
-      input_file = 'test/fixtures/files/samp_F.fastq'
+      input_file = "test/fixtures/files/samp_F.fastq"
       @input_file_blob = make_and_upload_blob(
         filepath: input_file,
         blob_run_directory: @workflow_execution.blob_run_directory,
         gzip: false,
-        prefix: 'input/'
+        prefix: "input/"
       )
-      samplesheet_file = 'test/fixtures/files/samplesheet.csv'
+      samplesheet_file = "test/fixtures/files/samplesheet.csv"
       @samplesheet_file_blob = make_and_upload_blob(
         filepath: samplesheet_file,
         blob_run_directory: @workflow_execution.blob_run_directory,
         gzip: false,
-        prefix: ''
+        prefix: ""
       )
-      unrelated_file = 'test/fixtures/files/md5_a'
+      unrelated_file = "test/fixtures/files/md5_a"
       @unrelated_file_blob = make_and_upload_blob(
         filepath: unrelated_file,
         blob_run_directory: nil,
         gzip: false,
-        prefix: ''
+        prefix: ""
       )
     end
 
@@ -54,14 +54,14 @@ module WorkflowExecutions
       Faraday.default_connection = nil
     end
 
-    test 'clean all workflow execution run directory files' do
+    test "clean all workflow execution run directory files" do
       assert_not @workflow_execution.cleaned?
 
       key = @workflow_execution.blob_run_directory
 
-      assert_equal generate_input_key(run_dir: key, filename: 'samp_F.fastq', prefix: 'input/'), @input_file_blob.key
-      assert_equal generate_input_key(run_dir: key, filename: 'summary.txt', prefix: 'output/'), @output_file_blob.key
-      assert_equal generate_input_key(run_dir: key, filename: 'samplesheet.csv', prefix: ''), @samplesheet_file_blob.key
+      assert_equal generate_input_key(run_dir: key, filename: "samp_F.fastq", prefix: "input/"), @input_file_blob.key
+      assert_equal generate_input_key(run_dir: key, filename: "summary.txt", prefix: "output/"), @output_file_blob.key
+      assert_equal generate_input_key(run_dir: key, filename: "samplesheet.csv", prefix: ""), @samplesheet_file_blob.key
 
       assert_nothing_raised do
         @output_file_blob.download
@@ -85,14 +85,14 @@ module WorkflowExecutions
       assert @workflow_execution.cleaned?
     end
 
-    test 'clean workflow execution run directory files with interrupt' do
+    test "clean workflow execution run directory files with interrupt" do
       assert_not @workflow_execution.cleaned?
 
       key = @workflow_execution.blob_run_directory
 
-      assert_equal generate_input_key(run_dir: key, filename: 'samp_F.fastq', prefix: 'input/'), @input_file_blob.key
-      assert_equal generate_input_key(run_dir: key, filename: 'summary.txt', prefix: 'output/'), @output_file_blob.key
-      assert_equal generate_input_key(run_dir: key, filename: 'samplesheet.csv', prefix: ''), @samplesheet_file_blob.key
+      assert_equal generate_input_key(run_dir: key, filename: "samp_F.fastq", prefix: "input/"), @input_file_blob.key
+      assert_equal generate_input_key(run_dir: key, filename: "summary.txt", prefix: "output/"), @output_file_blob.key
+      assert_equal generate_input_key(run_dir: key, filename: "samplesheet.csv", prefix: ""), @samplesheet_file_blob.key
 
       assert_nothing_raised do
         @output_file_blob.download
@@ -129,7 +129,7 @@ module WorkflowExecutions
       assert @workflow_execution.cleaned?
     end
 
-    test 'do not clean an already cleaned workflow execution' do
+    test "do not clean an already cleaned workflow execution" do
       @workflow_execution.cleaned = true
       @workflow_execution.save
 
@@ -161,7 +161,7 @@ module WorkflowExecutions
       assert @workflow_execution.cleaned?
     end
 
-    test 'do not clean if blob_run_directory is nil' do
+    test "do not clean if blob_run_directory is nil" do
       # This tests a safety added to the code, the service should never get a workflow execution in this state
       assert_not @workflow_execution.cleaned?
 
@@ -192,11 +192,11 @@ module WorkflowExecutions
       assert @workflow_execution.reload.cleaned?
     end
 
-    test 'do not clean if blob_run_directory is an empty string' do
+    test "do not clean if blob_run_directory is an empty string" do
       # This tests a safety added to the code, the service should never get a workflow execution in this state
       assert_not @workflow_execution.cleaned?
 
-      @workflow_execution.blob_run_directory = ''
+      @workflow_execution.blob_run_directory = ""
       @workflow_execution.save
 
       assert_nothing_raised do
@@ -223,7 +223,7 @@ module WorkflowExecutions
       assert @workflow_execution.reload.cleaned?
     end
 
-    test 'do not clean if workflow execution is nil' do
+    test "do not clean if workflow execution is nil" do
       # This tests a safety added to the code, the service should never get a workflow execution in this state
       perform_enqueued_jobs(only: WorkflowExecutionCleanupJob) do
         WorkflowExecutionCleanupJob.perform_later(nil)
@@ -239,15 +239,15 @@ module WorkflowExecutions
 
     private
 
-    def with_cleanup_service_wes_stubs(workflow_execution, run_log_state: 'COMPLETE', run_stdout: 'workflow stdout', # rubocop:disable Metrics/MethodLength
-                                       run_stderr: 'workflow stderr')
+    def with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "COMPLETE", run_stdout: "workflow stdout", # rubocop:disable Metrics/MethodLength
+                                       run_stderr: "workflow stderr")
       mock_client = connection_builder(stubs: @stubs, connection_count: 1)
 
       Integrations::Ga4ghWesApi::V1::ApiConnection.stub :new, mock_client do
         @stubs.get("/runs/#{workflow_execution.run_id}") do |_env|
           [
             200,
-            { 'Content-Type': 'application/json' },
+            { 'Content-Type': "application/json" },
             { run_id: workflow_execution.run_id,
               state: run_log_state,
               run_log: {
@@ -260,7 +260,7 @@ module WorkflowExecutions
         @stubs.get("/runs/#{workflow_execution.run_id}/stdout") do |_env|
           [
             200,
-            { 'Content-Type': 'text/plain' },
+            { 'Content-Type': "text/plain" },
             run_stdout
           ]
         end
@@ -268,7 +268,7 @@ module WorkflowExecutions
         @stubs.get("/runs/#{workflow_execution.run_id}/stderr") do |_env|
           [
             200,
-            { 'Content-Type': 'text/plain' },
+            { 'Content-Type': "text/plain" },
             run_stderr
           ]
         end

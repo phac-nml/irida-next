@@ -77,7 +77,7 @@ class AtomicSampleMetadataUpdateBenchmark
 
   def initial_metadata_provenance
     initial_metadata.to_h do |field, _value|
-      [field, metadata_provenance(field)]
+      [ field, metadata_provenance(field) ]
     end
   end
 

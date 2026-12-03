@@ -17,7 +17,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
          :omniauthable
 
   has_one :namespace,
-          class_name: 'Namespaces::UserNamespace',
+          class_name: "Namespaces::UserNamespace",
           dependent: :destroy,
           foreign_key: :owner_id,
           inverse_of: :owner,
@@ -62,11 +62,11 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
     # provider specific attributes are configured here
     case auth.provider
-    when 'developer'
+    when "developer"
       user = from_developer(user, auth)
-    when 'saml'
+    when "saml"
       user = from_saml(user, auth)
-    when 'entra_id'
+    when "entra_id"
       user = from_entra_id(user, auth)
     end
 
@@ -101,19 +101,19 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
     result = if valid_password?(current_password)
                update(params)
-             else
+    else
                assign_attributes(params)
                valid?
                errors.add(:current_password, current_password.blank? ? :blank : :invalid)
                false
-             end
+    end
 
     clean_up_passwords
     result
   end
 
   def username
-    email.rpartition('@').first
+    email.rpartition("@").first
   end
 
   def full_name
@@ -127,7 +127,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def build_namespace_path
-    format('%<email>s', email:).sub! '@', '_at_'
+    format("%<email>s", email:).sub! "@", "_at_"
   end
 
   def ensure_namespace

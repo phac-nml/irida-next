@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Bots
   class CreateServiceTest < ActiveSupport::TestCase
@@ -13,14 +13,14 @@ module Bots
       @group_bot_type = User.user_types[:group_bot]
     end
 
-    test 'create new project bot account' do
+    test "create new project bot account" do
       valid_params = {
         user_attributes: {
           members_attributes: {
             '0': { access_level: Member::AccessLevel::UPLOADER }
           },
           personal_access_tokens_attributes: [
-            { name: 'Uploader', scopes: %w[read_api api] }
+            { name: "Uploader", scopes: %w[read_api api] }
           ]
         }
       }
@@ -30,7 +30,7 @@ module Bots
       end
     end
 
-    test 'project bot account not created due to missing token name' do
+    test "project bot account not created due to missing token name" do
       invalid_params = {
         user_attributes: {
           members_attributes: {
@@ -42,14 +42,14 @@ module Bots
         }
       }
 
-      assert_no_difference ['User.count', 'PersonalAccessToken.count', 'Member.count'] do
+      assert_no_difference [ "User.count", "PersonalAccessToken.count", "Member.count" ] do
         result = Bots::CreateService.new(@user, @project.namespace, @project_bot_type, invalid_params).execute
 
         assert result.user.personal_access_tokens[0].errors.added?(:name, :blank)
       end
     end
 
-    test 'project bot account not created as token scopes are missing' do
+    test "project bot account not created as token scopes are missing" do
       invalid_params =
         {
           user_attributes: {
@@ -57,42 +57,42 @@ module Bots
               '0': { access_level: Member::AccessLevel::UPLOADER }
             },
             personal_access_tokens_attributes: [
-              { name: 'newtoken' }
+              { name: "newtoken" }
             ]
           }
         }
 
-      assert_no_difference ['User.count', 'PersonalAccessToken.count', 'Member.count'] do
+      assert_no_difference [ "User.count", "PersonalAccessToken.count", "Member.count" ] do
         result = Bots::CreateService.new(@user, @project.namespace, @project_bot_type, invalid_params).execute
 
         assert result.user.personal_access_tokens[0].errors.added?(:scopes, :blank)
       end
     end
 
-    test 'project bot account not created due to missing access level' do
+    test "project bot account not created due to missing access level" do
       invalid_params = {
         user_attributes: {
           personal_access_tokens_attributes: [
-            { name: 'newtoken', scopes: %w[read_api api] }
+            { name: "newtoken", scopes: %w[read_api api] }
           ]
         }
       }
 
-      assert_no_difference ['User.count', 'PersonalAccessToken.count', 'Member.count'] do
+      assert_no_difference [ "User.count", "PersonalAccessToken.count", "Member.count" ] do
         result = Bots::CreateService.new(@user, @project.namespace, @project_bot_type, invalid_params).execute
 
         assert result.user.members[0].errors.added?(:access_level, :blank)
       end
     end
 
-    test 'valid authorization to create project bot account' do
+    test "valid authorization to create project bot account" do
       valid_params = {
         user_attributes: {
           members_attributes: {
             '0': { access_level: Member::AccessLevel::UPLOADER }
           },
           personal_access_tokens_attributes: [
-            { name: 'Uploader', scopes: %w[read_api api] }
+            { name: "Uploader", scopes: %w[read_api api] }
           ]
         }
       }
@@ -104,7 +104,7 @@ module Bots
       end
     end
 
-    test 'invalid authorization to create project bot account' do
+    test "invalid authorization to create project bot account" do
       user = users(:micha_doe)
       valid_params = {
         user_attributes: {
@@ -112,7 +112,7 @@ module Bots
             '0': { access_level: Member::AccessLevel::UPLOADER }
           },
           personal_access_tokens_attributes: [
-            { name: 'Uploader', scopes: %w[read_api api] }
+            { name: "Uploader", scopes: %w[read_api api] }
           ]
         }
       }
@@ -129,14 +129,14 @@ module Bots
                    exception.result.message
     end
 
-    test 'create new group bot account' do
+    test "create new group bot account" do
       valid_params = {
         user_attributes: {
           members_attributes: {
             '0': { access_level: Member::AccessLevel::UPLOADER }
           },
           personal_access_tokens_attributes: [
-            { name: 'Uploader', scopes: %w[read_api api] }
+            { name: "Uploader", scopes: %w[read_api api] }
           ]
         }
       }
@@ -146,7 +146,7 @@ module Bots
       end
     end
 
-    test 'group bot account not created due to missing token name' do
+    test "group bot account not created due to missing token name" do
       invalid_params = {
         user_attributes: {
           members_attributes: {
@@ -158,56 +158,56 @@ module Bots
         }
       }
 
-      assert_no_difference ['User.count', 'PersonalAccessToken.count', 'Member.count'] do
+      assert_no_difference [ "User.count", "PersonalAccessToken.count", "Member.count" ] do
         result = Bots::CreateService.new(@user, @group, @group_bot_type, invalid_params).execute
 
         assert result.user.personal_access_tokens[0].errors.added?(:name, :blank)
       end
     end
 
-    test 'group bot account not created as token scopes are missing' do
+    test "group bot account not created as token scopes are missing" do
       invalid_params = {
         user_attributes: {
           members_attributes: {
             '0': { access_level: Member::AccessLevel::UPLOADER }
           },
           personal_access_tokens_attributes: [
-            { name: 'newtoken' }
+            { name: "newtoken" }
           ]
         }
       }
 
-      assert_no_difference ['User.count', 'PersonalAccessToken.count', 'Member.count'] do
+      assert_no_difference [ "User.count", "PersonalAccessToken.count", "Member.count" ] do
         result = Bots::CreateService.new(@user, @group, @group_bot_type, invalid_params).execute
 
         assert result.user.personal_access_tokens[0].errors.added?(:scopes, :blank)
       end
     end
 
-    test 'group bot account not created due to missing access level' do
+    test "group bot account not created due to missing access level" do
       invalid_params = {
         user_attributes: {
           personal_access_tokens_attributes: [
-            { name: 'newtoken', scopes: %w[read_api api] }
+            { name: "newtoken", scopes: %w[read_api api] }
           ]
         }
       }
 
-      assert_no_difference ['User.count', 'PersonalAccessToken.count', 'Member.count'] do
+      assert_no_difference [ "User.count", "PersonalAccessToken.count", "Member.count" ] do
         result = Bots::CreateService.new(@user, @group, @group_bot_type, invalid_params).execute
 
         assert result.user.members[0].errors.added?(:access_level, :blank)
       end
     end
 
-    test 'valid authorization to create group bot account' do
+    test "valid authorization to create group bot account" do
       valid_params = {
         user_attributes: {
           members_attributes: {
             '0': { access_level: Member::AccessLevel::UPLOADER }
           },
           personal_access_tokens_attributes: [
-            { name: 'Uploader', scopes: %w[read_api api] }
+            { name: "Uploader", scopes: %w[read_api api] }
           ]
         }
       }
@@ -219,7 +219,7 @@ module Bots
       end
     end
 
-    test 'invalid authorization to create group bot account' do
+    test "invalid authorization to create group bot account" do
       user = users(:micha_doe)
       valid_params = {
         user_attributes: {
@@ -227,7 +227,7 @@ module Bots
             '0': { access_level: Member::AccessLevel::UPLOADER }
           },
           personal_access_tokens_attributes: [
-            { name: 'Uploader', scopes: %w[read_api api] }
+            { name: "Uploader", scopes: %w[read_api api] }
           ]
         }
       }
@@ -244,7 +244,7 @@ module Bots
                    exception.result.message
     end
 
-    test 'project automation bot should not have any personal access tokens' do
+    test "project automation bot should not have any personal access tokens" do
       valid_params = {
         user_attributes: {
           members_attributes: {

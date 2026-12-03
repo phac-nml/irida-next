@@ -28,20 +28,20 @@ module Activities
                  class: active_link_classes,
                  title:
                    t(
-                     'components.activity.members.link_descriptive_text',
+                     "components.activity.members.link_descriptive_text",
                      namespace_type: @activity[:member].namespace.type.downcase,
                      member_email: @activity[:member_email]
                    ),
-                 'aria-label' =>
+                 "aria-label" =>
                    t(
-                     'components.activity.members.link_descriptive_text',
+                     "components.activity.members.link_descriptive_text",
                      namespace_type: @activity[:member].namespace.type.downcase,
                      member_email: @activity[:member_email]
                    )
                )
-             else
+      else
                highlighted_text(@activity[:member_email])
-             end
+      end
 
       t(
         @activity[:key],

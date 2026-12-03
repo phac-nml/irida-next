@@ -57,9 +57,9 @@ module AdvancedSearch
 
         adv_query_scope = if adv_query_scope.nil?
                             group_scope
-                          else
+        else
                             adv_query_scope.or(group_scope)
-                          end
+        end
       end
 
       adv_query_scope
@@ -84,15 +84,15 @@ module AdvancedSearch
     def apply_sort(scope)
       return scope unless column.present? && direction.present?
 
-      ordered_scope = if column.starts_with?('metadata.')
-                        field = column.delete_prefix('metadata.')
+      ordered_scope = if column.starts_with?("metadata.")
+                        field = column.delete_prefix("metadata.")
                         scope.order(model_class.metadata_sort(field, direction))
-                      else
+      else
                         scope.order(column => direction)
-                      end
+      end
 
       # Add tie-breaker sort on id (unless already sorting by id)
-      return ordered_scope if column == 'id'
+      return ordered_scope if column == "id"
 
       ordered_scope.order(id: direction)
     end

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 module Groups
   # Component for rendering a table of Samples
@@ -30,14 +30,14 @@ module Groups
 
     def wrapper_arguments
       {
-        tag: 'div',
-        classes: class_names('table-container relative overflow-x-auto')
+        tag: "div",
+        classes: class_names("table-container relative overflow-x-auto")
       }
     end
 
     def row_arguments(namespace_group_link)
-      { tag: 'tr' }.tap do |args|
-        args[:classes] = class_names('bg-white dark:bg-slate-800', 'border-b border-slate-200 dark:border-slate-700')
+      { tag: "tr" }.tap do |args|
+        args[:classes] = class_names("bg-white dark:bg-slate-800", "border-b border-slate-200 dark:border-slate-700")
         args[:id] = dom_id(namespace_group_link)
       end
     end
@@ -47,7 +47,7 @@ module Groups
     end
 
     def select_group_link_path(namespace_group_link)
-      if @namespace.type == 'Group'
+      if @namespace.type == "Group"
         helpers.group_group_link_path(@namespace, namespace_group_link)
       else
         helpers.namespace_project_group_link_path(@namespace.parent, @namespace.project, namespace_group_link)
@@ -56,9 +56,9 @@ module Groups
 
     def edit_group_link
       if @namespace.group_namespace?
-        'groups/group_links/edit'
+        "groups/group_links/edit"
       else
-        'projects/group_links/edit'
+        "projects/group_links/edit"
       end
     end
 

@@ -1,28 +1,28 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
   OrderByArgument = Struct.new(:field, :direction)
 
-  test 'raises error when first is not provided but last and after are' do
+  test "raises error when first is not provided but last and after are" do
     assert_raises GraphQL::ExecutionError do
-      Connections::ActiveRecordCursorPaginateConnection.new([], field: 'items', first: nil, after: 'cursor',
+      Connections::ActiveRecordCursorPaginateConnection.new([], field: "items", first: nil, after: "cursor",
                                                                 max_page_size: 25, default_page_size: 10, last: 5)
     end
   end
 
-  test 'raises error when last is not provided but first and before are' do
+  test "raises error when last is not provided but first and before are" do
     assert_raises GraphQL::ExecutionError do
-      Connections::ActiveRecordCursorPaginateConnection.new([], field: 'items', first: 5, before: 'cursor',
+      Connections::ActiveRecordCursorPaginateConnection.new([], field: "items", first: 5, before: "cursor",
                                                                 max_page_size: 25, default_page_size: 10, last: nil)
     end
   end
 
-  test 'raises error when cursor is invalid' do
+  test "raises error when cursor is invalid" do
     items = Sample.order(created_at: :asc)
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5, after: 'invalid_cursor',
+      items, field: "items", first: 5, after: "invalid_cursor",
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -31,10 +31,10 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     end
   end
 
-  test 'cursor_for returns correct cursor' do
+  test "cursor_for returns correct cursor" do
     items = Sample.order(created_at: :asc)
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5,
+      items, field: "items", first: 5,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -44,10 +44,10 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
                  cursor
   end
 
-  test 'has_previous_page returns false when there is no previous page' do
+  test "has_previous_page returns false when there is no previous page" do
     items = Sample.none
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5,
+      items, field: "items", first: 5,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -55,10 +55,10 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     assert_not connection.has_previous_page
   end
 
-  test 'has_next_page returns false when there is no next page' do
+  test "has_next_page returns false when there is no next page" do
     items = Sample.none
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', last: 5,
+      items, field: "items", last: 5,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -66,11 +66,11 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     assert_not connection.has_next_page
   end
 
-  test 'has_previous_page returns true when there is a previous page' do
+  test "has_previous_page returns true when there is a previous page" do
     items = Sample.order(created_at: :asc)
     cursor = items.cursor_paginate(limit: 5, order: { created_at: :asc }).fetch.cursors.last
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5, after: cursor,
+      items, field: "items", first: 5, after: cursor,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -78,10 +78,10 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     assert connection.has_previous_page
   end
 
-  test 'has_next_page returns true when there is a next page' do
+  test "has_next_page returns true when there is a next page" do
     items = Sample.order(created_at: :asc)
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5,
+      items, field: "items", first: 5,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -89,10 +89,10 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     assert connection.has_next_page
   end
 
-  test 'nodes returns correct records when passing first without a cursor' do
+  test "nodes returns correct records when passing first without a cursor" do
     items = Sample.order(created_at: :asc)
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5,
+      items, field: "items", first: 5,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -101,10 +101,10 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     assert_equal expected_records, connection.nodes
   end
 
-  test 'nodes returns correct records when passing last without a cursor' do
+  test "nodes returns correct records when passing last without a cursor" do
     items = Sample.order(created_at: :asc)
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: nil, last: 5,
+      items, field: "items", first: nil, last: 5,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -113,14 +113,14 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     assert_equal expected_records, connection.nodes
   end
 
-  test 'nodes returns correct records when passing first with after cursor' do
+  test "nodes returns correct records when passing first with after cursor" do
     items = Sample.order(created_at: :asc)
     paginator = items.cursor_paginate(limit: 5, order: { created_at: :asc })
     first_page = paginator.fetch
     after_cursor = first_page.cursors.last
 
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5, after: after_cursor,
+      items, field: "items", first: 5, after: after_cursor,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -129,7 +129,7 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     assert_equal expected_records, connection.nodes
   end
 
-  test 'nodes returns correct records when passing last with before cursor' do
+  test "nodes returns correct records when passing last with before cursor" do
     items = Sample.order(created_at: :asc)
     paginator = items.cursor_paginate(limit: 5, order: { created_at: :asc })
     paginator.fetch # skip first page
@@ -137,7 +137,7 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     before_cursor = second_page.cursors.first
 
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: nil, last: 5, before: before_cursor,
+      items, field: "items", first: nil, last: 5, before: before_cursor,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -146,10 +146,10 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
     assert_equal expected_records, connection.nodes
   end
 
-  test 'sets order based on existing order from passed in scope' do
+  test "sets order based on existing order from passed in scope" do
     items = Sample.order(created_at: :asc)
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5,
+      items, field: "items", first: 5,
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -161,7 +161,7 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
   test 'after returns nil when after is "null"' do
     items = Sample.order(created_at: :asc)
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5, after: 'null',
+      items, field: "items", first: 5, after: "null",
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )
@@ -172,7 +172,7 @@ class ActiveRecordCursorPaginateConnectionTest < ActiveSupport::TestCase
   test 'before returns nil when before is "null"' do
     items = Sample.order(created_at: :asc)
     connection = Connections::ActiveRecordCursorPaginateConnection.new(
-      items, field: 'items', first: 5, before: 'null',
+      items, field: "items", first: 5, before: "null",
              max_page_size: 25, default_page_size: 10,
              arguments: {}
     )

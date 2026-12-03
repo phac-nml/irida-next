@@ -12,14 +12,14 @@ module MetadataHelper
     if a_el.is_a?(Hash)
       a_el.map do |k, v|
         k = "#{a_k}.#{k}" if a_k.present?
-        result.merge!([Hash, Array].include?(v.class) ? flatten(v, k) : { k => v })
+        result.merge!([ Hash, Array ].include?(v.class) ? flatten(v, k) : { k => v })
       end
     end
 
     if a_el.is_a?(Array)
       a_el.uniq.each_with_index do |o, i|
         i = "#{a_k}.#{i}" if a_k.present?
-        result.merge!([Hash, Array].include?(o.class) ? flatten(o, i) : { i => o })
+        result.merge!([ Hash, Array ].include?(o.class) ? flatten(o, i) : { i => o })
       end
     end
 

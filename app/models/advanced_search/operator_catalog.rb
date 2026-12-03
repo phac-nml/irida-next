@@ -82,8 +82,8 @@ module AdvancedSearch
 
       def enum_operator_values
         @enum_operator_values ||= {
-          'metadata' => keys_where(&:enum_metadata).freeze,
-          'standard' => keys_where(&:enum_standard).freeze
+          "metadata" => keys_where(&:enum_metadata).freeze,
+          "standard" => keys_where(&:enum_standard).freeze
         }.freeze
       end
 
@@ -96,33 +96,33 @@ module AdvancedSearch
       def ui_options(metadata_operators_enabled:)
         operators = available(metadata_operators_enabled:)
         options = {
-          'standard' => options_for(operators.select { |op| op.ui_group == :standard }, :standard)
+          "standard" => options_for(operators.select { |op| op.ui_group == :standard }, :standard)
         }
-        options['metadata'] = metadata_options(operators) if metadata_operators_enabled
+        options["metadata"] = metadata_options(operators) if metadata_operators_enabled
         options
       end
 
       def enum_operator_options(metadata_operators_enabled:)
         options = ui_options(metadata_operators_enabled:)
         {
-          'standard' => select_options(options.fetch('standard'), enum_operator_values.fetch('standard')),
-          'metadata' => select_options(
-            flatten_metadata_options(options.fetch('metadata', {})),
-            enum_operator_values.fetch('metadata')
+          "standard" => select_options(options.fetch("standard"), enum_operator_values.fetch("standard")),
+          "metadata" => select_options(
+            flatten_metadata_options(options.fetch("metadata", {})),
+            enum_operator_values.fetch("metadata")
           )
         }.compact_blank
       end
 
       def numeric_operator_options
-        select_options(ui_options(metadata_operators_enabled: false).fetch('standard'), numeric_operator_values)
+        select_options(ui_options(metadata_operators_enabled: false).fetch("standard"), numeric_operator_values)
       end
 
       def date_operator_options
-        select_options(ui_options(metadata_operators_enabled: false).fetch('standard'), date_operator_values)
+        select_options(ui_options(metadata_operators_enabled: false).fetch("standard"), date_operator_values)
       end
 
       def metadata_operator_options
-        ui_options(metadata_operators_enabled: true).fetch('metadata')
+        ui_options(metadata_operators_enabled: true).fetch("metadata")
       end
 
       # Standard operators valid for non-metadata date fields (e.g. created_at).
@@ -163,44 +163,44 @@ module AdvancedSearch
       # Standard operators for non-metadata fields.
       def build_standard_operators # rubocop:disable Metrics/MethodLength
         [
-          op('=', label_key: :equals, arel_handler: :condition_equals, arel_args: %i[value field_name],
-                  graphql_name: 'EQUALS', graphql_group: :standard,
+          op("=", label_key: :equals, arel_handler: :condition_equals, arel_args: %i[value field_name],
+                  graphql_name: "EQUALS", graphql_group: :standard,
                   non_metadata: true, numeric_value: true, enum_standard: true),
-          op('!=', label_key: :not_equals, arel_handler: :condition_not_equals, arel_args: %i[value field_name],
-                   graphql_name: 'NOT_EQUALS', graphql_group: :standard,
+          op("!=", label_key: :not_equals, arel_handler: :condition_not_equals, arel_args: %i[value field_name],
+                   graphql_name: "NOT_EQUALS", graphql_group: :standard,
                    non_metadata: true, numeric_value: true, enum_standard: true),
-          op('<=', label_key: :less_than, arel_handler: :condition_less_than_or_equal,
+          op("<=", label_key: :less_than, arel_handler: :condition_less_than_or_equal,
                    arel_args: %i[value metadata_key field_name],
-                   graphql_name: 'LESS_THAN_EQUALS', graphql_group: :standard,
+                   graphql_name: "LESS_THAN_EQUALS", graphql_group: :standard,
                    combinable_group: :gleqt, non_metadata: true, numeric_value: true),
-          op('>=', label_key: :greater_than, arel_handler: :condition_greater_than_or_equal,
+          op(">=", label_key: :greater_than, arel_handler: :condition_greater_than_or_equal,
                    arel_args: %i[value metadata_key field_name],
-                   graphql_name: 'GREATER_THAN_EQUALS', graphql_group: :standard,
+                   graphql_name: "GREATER_THAN_EQUALS", graphql_group: :standard,
                    combinable_group: :gleqt, non_metadata: true, numeric_value: true),
-          op('contains', arel_handler: :condition_contains, arel_args: %i[value model_class field_name],
-                         graphql_name: 'CONTAINS', graphql_group: :standard,
+          op("contains", arel_handler: :condition_contains, arel_args: %i[value model_class field_name],
+                         graphql_name: "CONTAINS", graphql_group: :standard,
                          non_metadata: true, standard_date_disallowed: true),
-          op('not_contains', label_key: :does_not_contain, arel_handler: :condition_not_contains,
+          op("not_contains", label_key: :does_not_contain, arel_handler: :condition_not_contains,
                              arel_args: %i[value model_class field_name],
-                             graphql_name: 'NOT_CONTAINS', graphql_group: :standard,
+                             graphql_name: "NOT_CONTAINS", graphql_group: :standard,
                              non_metadata: true, standard_date_disallowed: true),
-          op('exists', arel_handler: :condition_exists, arel_args: [],
-                       graphql_name: 'EXISTS', graphql_group: :standard, exists: true),
-          op('not_exists', arel_handler: :condition_not_exists, arel_args: [],
-                           graphql_name: 'NOT_EXISTS', graphql_group: :standard, exists: true),
-          op('in', arel_handler: :condition_in, arel_args: %i[value field_name],
-                   graphql_name: 'IN', graphql_group: :standard,
+          op("exists", arel_handler: :condition_exists, arel_args: [],
+                       graphql_name: "EXISTS", graphql_group: :standard, exists: true),
+          op("not_exists", arel_handler: :condition_not_exists, arel_args: [],
+                           graphql_name: "NOT_EXISTS", graphql_group: :standard, exists: true),
+          op("in", arel_handler: :condition_in, arel_args: %i[value field_name],
+                   graphql_name: "IN", graphql_group: :standard,
                    non_metadata: true, numeric_value: true, enum_standard: true,
                    standard_date_disallowed: true),
-          op('not_in', arel_handler: :condition_not_in, arel_args: %i[value field_name],
-                       graphql_name: 'NOT_IN', graphql_group: :standard,
+          op("not_in", arel_handler: :condition_not_in, arel_args: %i[value field_name],
+                       graphql_name: "NOT_IN", graphql_group: :standard,
                        non_metadata: true, numeric_value: true, enum_standard: true,
                        standard_date_disallowed: true),
-          op('starts_with', arel_handler: :condition_starts_with, arel_args: %i[value model_class field_name],
+          op("starts_with", arel_handler: :condition_starts_with, arel_args: %i[value model_class field_name],
                             combinable_group: :start_ends_with, non_metadata: true, standard_date_disallowed: true),
-          op('ends_with', arel_handler: :condition_ends_with, arel_args: %i[value model_class field_name],
+          op("ends_with", arel_handler: :condition_ends_with, arel_args: %i[value model_class field_name],
                           combinable_group: :start_ends_with, non_metadata: true, standard_date_disallowed: true),
-          op('between', arel_handler: :condition_between, arel_args: %i[value field_name],
+          op("between", arel_handler: :condition_between, arel_args: %i[value field_name],
                         between: true, non_metadata: true, numeric_value: true)
         ]
       end
@@ -208,31 +208,31 @@ module AdvancedSearch
       # Metadata text operators (available only when metadata operators are enabled).
       def build_metadata_text_operators # rubocop:disable Metrics/MethodLength
         [
-          op('text_equals', arel_handler: :condition_equals, arel_args: %i[value field_name],
-                            ui_group: :metadata_text, graphql_name: 'TEXT_EQUALS', graphql_group: :metadata,
+          op("text_equals", arel_handler: :condition_equals, arel_args: %i[value field_name],
+                            ui_group: :metadata_text, graphql_name: "TEXT_EQUALS", graphql_group: :metadata,
                             metadata_data_type: :text, requires_metadata_flag: true, enum_metadata: true),
-          op('text_not_equals', arel_handler: :condition_not_equals, arel_args: %i[value field_name],
-                                ui_group: :metadata_text, graphql_name: 'TEXT_NOT_EQUALS', graphql_group: :metadata,
+          op("text_not_equals", arel_handler: :condition_not_equals, arel_args: %i[value field_name],
+                                ui_group: :metadata_text, graphql_name: "TEXT_NOT_EQUALS", graphql_group: :metadata,
                                 metadata_data_type: :text, requires_metadata_flag: true, enum_metadata: true),
-          op('text_contains', arel_handler: :condition_contains, arel_args: %i[value model_class field_name],
-                              ui_group: :metadata_text, graphql_name: 'TEXT_CONTAINS', graphql_group: :metadata,
+          op("text_contains", arel_handler: :condition_contains, arel_args: %i[value model_class field_name],
+                              ui_group: :metadata_text, graphql_name: "TEXT_CONTAINS", graphql_group: :metadata,
                               metadata_data_type: :text, requires_metadata_flag: true),
-          op('text_not_contains', arel_handler: :condition_not_contains, arel_args: %i[value model_class field_name],
-                                  ui_group: :metadata_text, graphql_name: 'TEXT_NOT_CONTAINS', graphql_group: :metadata,
+          op("text_not_contains", arel_handler: :condition_not_contains, arel_args: %i[value model_class field_name],
+                                  ui_group: :metadata_text, graphql_name: "TEXT_NOT_CONTAINS", graphql_group: :metadata,
                                   metadata_data_type: :text, requires_metadata_flag: true),
-          op('text_in', arel_handler: :condition_in_metadata, arel_args: %i[value],
-                        ui_group: :metadata_text, graphql_name: 'TEXT_IN', graphql_group: :metadata,
+          op("text_in", arel_handler: :condition_in_metadata, arel_args: %i[value],
+                        ui_group: :metadata_text, graphql_name: "TEXT_IN", graphql_group: :metadata,
                         metadata_data_type: :text, requires_metadata_flag: true, enum_metadata: true),
-          op('text_not_in', arel_handler: :condition_not_in_metadata, arel_args: %i[value],
-                            ui_group: :metadata_text, graphql_name: 'TEXT_NOT_IN', graphql_group: :metadata,
+          op("text_not_in", arel_handler: :condition_not_in_metadata, arel_args: %i[value],
+                            ui_group: :metadata_text, graphql_name: "TEXT_NOT_IN", graphql_group: :metadata,
                             metadata_data_type: :text, requires_metadata_flag: true, enum_metadata: true),
-          op('text_starts_with', arel_handler: :condition_starts_with, arel_args: %i[value model_class field_name],
+          op("text_starts_with", arel_handler: :condition_starts_with, arel_args: %i[value model_class field_name],
                                  ui_group: :metadata_text, metadata_data_type: :text,
                                  combinable_group: :text_starts_ends_with, requires_metadata_flag: true),
-          op('text_ends_with', arel_handler: :condition_ends_with, arel_args: %i[value model_class field_name],
+          op("text_ends_with", arel_handler: :condition_ends_with, arel_args: %i[value model_class field_name],
                                ui_group: :metadata_text, metadata_data_type: :text,
                                combinable_group: :text_starts_ends_with, requires_metadata_flag: true),
-          op('text_between', arel_handler: :condition_text_between, arel_args: %i[value],
+          op("text_between", arel_handler: :condition_text_between, arel_args: %i[value],
                              ui_group: :metadata_text, metadata_data_type: :text,
                              between: true, requires_metadata_flag: true)
         ]
@@ -241,31 +241,31 @@ module AdvancedSearch
       # Metadata numeric operators (available only when metadata operators are enabled).
       def build_metadata_numeric_operators # rubocop:disable Metrics/MethodLength
         [
-          op('numeric_equals', arel_handler: :metadata_condition_numeric_comparison, arel_args: %i[value eq],
-                               ui_group: :metadata_numeric, graphql_name: 'NUMERIC_EQUALS', graphql_group: :metadata,
+          op("numeric_equals", arel_handler: :metadata_condition_numeric_comparison, arel_args: %i[value eq],
+                               ui_group: :metadata_numeric, graphql_name: "NUMERIC_EQUALS", graphql_group: :metadata,
                                metadata_data_type: :numeric, requires_metadata_flag: true),
-          op('numeric_not_equals', arel_handler: :metadata_condition_numeric_comparison, arel_args: %i[value not_eq],
-                                   ui_group: :metadata_numeric, graphql_name: 'NUMERIC_NOT_EQUALS',
+          op("numeric_not_equals", arel_handler: :metadata_condition_numeric_comparison, arel_args: %i[value not_eq],
+                                   ui_group: :metadata_numeric, graphql_name: "NUMERIC_NOT_EQUALS",
                                    graphql_group: :metadata, metadata_data_type: :numeric,
                                    requires_metadata_flag: true),
-          op('numeric_less_than_equals', arel_handler: :metadata_condition_numeric_comparison,
+          op("numeric_less_than_equals", arel_handler: :metadata_condition_numeric_comparison,
                                          arel_args: %i[value lteq], ui_group: :metadata_numeric,
-                                         graphql_name: 'NUMERIC_LESS_THAN_EQUALS', graphql_group: :metadata,
+                                         graphql_name: "NUMERIC_LESS_THAN_EQUALS", graphql_group: :metadata,
                                          metadata_data_type: :numeric, combinable_group: :metadata_numeric_gleqt,
                                          requires_metadata_flag: true),
-          op('numeric_greater_than_equals', arel_handler: :metadata_condition_numeric_comparison,
+          op("numeric_greater_than_equals", arel_handler: :metadata_condition_numeric_comparison,
                                             arel_args: %i[value gteq], ui_group: :metadata_numeric,
-                                            graphql_name: 'NUMERIC_GREATER_THAN_EQUALS', graphql_group: :metadata,
+                                            graphql_name: "NUMERIC_GREATER_THAN_EQUALS", graphql_group: :metadata,
                                             metadata_data_type: :numeric, combinable_group: :metadata_numeric_gleqt,
                                             requires_metadata_flag: true),
-          op('numeric_exists', arel_handler: :condition_metadata_exists, arel_args: [:numeric],
-                               ui_group: :metadata_numeric, graphql_name: 'NUMERIC_EXISTS', graphql_group: :metadata,
+          op("numeric_exists", arel_handler: :condition_metadata_exists, arel_args: [ :numeric ],
+                               ui_group: :metadata_numeric, graphql_name: "NUMERIC_EXISTS", graphql_group: :metadata,
                                metadata_data_type: :numeric, exists: true, requires_metadata_flag: true),
-          op('numeric_not_exists', arel_handler: :condition_metadata_not_exists, arel_args: [:numeric],
-                                   ui_group: :metadata_numeric, graphql_name: 'NUMERIC_NOT_EXISTS',
+          op("numeric_not_exists", arel_handler: :condition_metadata_not_exists, arel_args: [ :numeric ],
+                                   ui_group: :metadata_numeric, graphql_name: "NUMERIC_NOT_EXISTS",
                                    graphql_group: :metadata, metadata_data_type: :numeric, exists: true,
                                    requires_metadata_flag: true),
-          op('numeric_between', arel_handler: :condition_numeric_between, arel_args: %i[value],
+          op("numeric_between", arel_handler: :condition_numeric_between, arel_args: %i[value],
                                 ui_group: :metadata_numeric, metadata_data_type: :numeric,
                                 between: true, requires_metadata_flag: true)
         ]
@@ -274,27 +274,27 @@ module AdvancedSearch
       # Metadata date operators (available only when metadata operators are enabled).
       def build_metadata_date_operators # rubocop:disable Metrics/MethodLength
         [
-          op('date_equals', arel_handler: :condition_equals, arel_args: %i[value field_name],
-                            ui_group: :metadata_date, graphql_name: 'DATE_EQUALS', graphql_group: :metadata,
+          op("date_equals", arel_handler: :condition_equals, arel_args: %i[value field_name],
+                            ui_group: :metadata_date, graphql_name: "DATE_EQUALS", graphql_group: :metadata,
                             metadata_data_type: :date, requires_metadata_flag: true),
-          op('date_not_equals', arel_handler: :condition_not_equals, arel_args: %i[value field_name],
-                                ui_group: :metadata_date, graphql_name: 'DATE_NOT_EQUALS', graphql_group: :metadata,
+          op("date_not_equals", arel_handler: :condition_not_equals, arel_args: %i[value field_name],
+                                ui_group: :metadata_date, graphql_name: "DATE_NOT_EQUALS", graphql_group: :metadata,
                                 metadata_data_type: :date, requires_metadata_flag: true),
-          op('date_less_than_equals', arel_handler: :metadata_condition_date_comparison, arel_args: %i[value lteq],
-                                      ui_group: :metadata_date, graphql_name: 'DATE_LESS_THAN_EQUALS',
+          op("date_less_than_equals", arel_handler: :metadata_condition_date_comparison, arel_args: %i[value lteq],
+                                      ui_group: :metadata_date, graphql_name: "DATE_LESS_THAN_EQUALS",
                                       graphql_group: :metadata, metadata_data_type: :date,
                                       combinable_group: :metadata_date_gleqt, requires_metadata_flag: true),
-          op('date_greater_than_equals', arel_handler: :metadata_condition_date_comparison, arel_args: %i[value gteq],
-                                         ui_group: :metadata_date, graphql_name: 'DATE_GREATER_THAN_EQUALS',
+          op("date_greater_than_equals", arel_handler: :metadata_condition_date_comparison, arel_args: %i[value gteq],
+                                         ui_group: :metadata_date, graphql_name: "DATE_GREATER_THAN_EQUALS",
                                          graphql_group: :metadata, metadata_data_type: :date,
                                          combinable_group: :metadata_date_gleqt, requires_metadata_flag: true),
-          op('date_exists', arel_handler: :condition_metadata_exists, arel_args: [:date],
-                            ui_group: :metadata_date, graphql_name: 'DATE_EXISTS', graphql_group: :metadata,
+          op("date_exists", arel_handler: :condition_metadata_exists, arel_args: [ :date ],
+                            ui_group: :metadata_date, graphql_name: "DATE_EXISTS", graphql_group: :metadata,
                             metadata_data_type: :date, exists: true, requires_metadata_flag: true),
-          op('date_not_exists', arel_handler: :condition_metadata_not_exists, arel_args: [:date],
-                                ui_group: :metadata_date, graphql_name: 'DATE_NOT_EXISTS', graphql_group: :metadata,
+          op("date_not_exists", arel_handler: :condition_metadata_not_exists, arel_args: [ :date ],
+                                ui_group: :metadata_date, graphql_name: "DATE_NOT_EXISTS", graphql_group: :metadata,
                                 metadata_data_type: :date, exists: true, requires_metadata_flag: true),
-          op('date_between', arel_handler: :metadata_condition_date_between, arel_args: %i[value],
+          op("date_between", arel_handler: :metadata_condition_date_between, arel_args: %i[value],
                              ui_group: :metadata_date, metadata_data_type: :date,
                              between: true, requires_metadata_flag: true)
         ]
@@ -315,7 +315,7 @@ module AdvancedSearch
 
       def options_for(operators, group)
         operators.to_h do |operator|
-          [I18n.t("components.advanced_search_component.operations.#{group}.#{operator.label_key}"), operator.key]
+          [ I18n.t("components.advanced_search_component.operations.#{group}.#{operator.label_key}"), operator.key ]
         end
       end
 
@@ -346,14 +346,14 @@ module AdvancedSearch
         # i18n-tasks-use t('components.advanced_search_component.operations.metadata.operations.date.date_between')
         # rubocop:enable Layout/LineLength
         {
-          I18n.t('components.advanced_search_component.operations.metadata.labels.existence') =>
+          I18n.t("components.advanced_search_component.operations.metadata.labels.existence") =>
             options_for(operators.select { |op| op.exists && op.ui_group == :standard }, :standard),
-          I18n.t('components.advanced_search_component.operations.metadata.labels.text') =>
-            options_for(operators.select { |op| op.ui_group == :metadata_text }, 'metadata.operations.text'),
-          I18n.t('components.advanced_search_component.operations.metadata.labels.numeric') =>
-            options_for(operators.select { |op| op.ui_group == :metadata_numeric }, 'metadata.operations.numeric'),
-          I18n.t('components.advanced_search_component.operations.metadata.labels.date') =>
-            options_for(operators.select { |op| op.ui_group == :metadata_date }, 'metadata.operations.date')
+          I18n.t("components.advanced_search_component.operations.metadata.labels.text") =>
+            options_for(operators.select { |op| op.ui_group == :metadata_text }, "metadata.operations.text"),
+          I18n.t("components.advanced_search_component.operations.metadata.labels.numeric") =>
+            options_for(operators.select { |op| op.ui_group == :metadata_numeric }, "metadata.operations.numeric"),
+          I18n.t("components.advanced_search_component.operations.metadata.labels.date") =>
+            options_for(operators.select { |op| op.ui_group == :metadata_date }, "metadata.operations.date")
         }.reject { |_, options| options.empty? }
       end
 

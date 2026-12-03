@@ -9,14 +9,14 @@ module ViewHelper
   def viral_icon_source(name)
     path = if Rails.configuration.auth_config[name]
              Rails.root.join(
-               'config', 'authentication', 'icons', Rails.configuration.auth_config[name]
+               "config", "authentication", "icons", Rails.configuration.auth_config[name]
              ) # Auth Icon Overrides
-           else
-             Rails.root.join('app', 'assets', 'icons', 'heroicons', "#{name}.svg")
-           end
+    else
+             Rails.root.join("app", "assets", "icons", "heroicons", "#{name}.svg")
+    end
     file = File.read(path)
     doc = Nokogiri::HTML::DocumentFragment.parse(file)
-    svg = doc.at_css 'svg'
+    svg = doc.at_css "svg"
     svg[:class] = "viral-icon__Svg icon-#{name}"
     svg[:focusable] = false
     svg[:'aria-hidden'] = true

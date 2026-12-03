@@ -50,14 +50,14 @@ module MetadataTemplateActions # rubocop:disable Metrics/ModuleLength
     respond_to do |format|
       format.turbo_stream do
         if @metadata_template.persisted?
-          render_success(I18n.t('concerns.metadata_template_actions.create.success',
+          render_success(I18n.t("concerns.metadata_template_actions.create.success",
                                 template_name: @metadata_template.name))
         else
           error_msg = if @metadata_template.errors.size == 1 && @metadata_template.errors[:fields].any?
                         error_message(@metadata_template)
-                      else
+          else
                         t(:'general.form.error_notification')
-                      end
+          end
           render_error(error_msg)
         end
       end
@@ -69,7 +69,7 @@ module MetadataTemplateActions # rubocop:disable Metrics/ModuleLength
     respond_to do |format|
       format.turbo_stream do
         if @metadata_template.deleted?
-          render_success(I18n.t('concerns.metadata_template_actions.destroy.success',
+          render_success(I18n.t("concerns.metadata_template_actions.destroy.success",
                                 template_name: @metadata_template.name))
         else
           render_error(error_message(@metadata_template))
@@ -84,16 +84,16 @@ module MetadataTemplateActions # rubocop:disable Metrics/ModuleLength
     respond_to do |format|
       if @updated
         format.turbo_stream do
-          render_success(I18n.t('concerns.metadata_template_actions.update.success',
+          render_success(I18n.t("concerns.metadata_template_actions.update.success",
                                 template_name: @metadata_template.name))
         end
       else
         msg = if @metadata_template.errors.any?
                 @metadata_template.errors.full_messages.to_sentence
-              else
-                I18n.t('concerns.metadata_template_actions.update.error',
+        else
+                I18n.t("concerns.metadata_template_actions.update.error",
                        template_name: @metadata_template.name)
-              end
+        end
         format.turbo_stream do
           render_error(msg)
         end
@@ -109,7 +109,7 @@ module MetadataTemplateActions # rubocop:disable Metrics/ModuleLength
 
     respond_to do |format|
       format.html do
-        render 'shared/samples/metadata_templates_list'
+        render "shared/samples/metadata_templates_list"
       end
     end
   end
@@ -144,15 +144,15 @@ module MetadataTemplateActions # rubocop:disable Metrics/ModuleLength
   def metadata_template_fields
     @current_template_fields = if params.key?(:metadata_template) && metadata_template_params.key?(:fields)
                                  metadata_template_params[:fields]
-                               else
+    else
                                  @metadata_template.nil? ? [] : @metadata_template.fields
-                               end
+    end
     @available_metadata_fields = @namespace.metadata_fields - @current_template_fields
   end
 
   def render_success(message)
     render status: :ok, locals: {
-      type: 'success',
+      type: "success",
       message:
     }
   end
@@ -160,22 +160,22 @@ module MetadataTemplateActions # rubocop:disable Metrics/ModuleLength
   def render_error(message)
     render status: :unprocessable_content,
            locals: {
-             type: 'alert',
+             type: "alert",
              message:
            }
   end
 
   def set_default_sort
-    @q.sorts = 'name asc' if @q.sorts.empty?
+    @q.sorts = "name asc" if @q.sorts.empty?
   end
 
   def current_metadata_template_id
     default_values = %w[none all]
     @current_metadata_template_id = if default_values.include?(params[:metadata_template])
                                       params[:metadata_template]
-                                    else
+    else
                                       MetadataTemplate.find(params.expect(:metadata_template)).id
-                                    end
+    end
   end
 
   def set_pagination_params

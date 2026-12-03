@@ -66,13 +66,13 @@ module Groups
 
     def authorized_samples
       authorized_scope(Sample, type: :relation, as: :namespace_samples,
-                               scope_options: { namespace: @group }).includes(project: { namespace: [{ parent: :route },
-                                                                                                     :route] })
+                               scope_options: { namespace: @group }).includes(project: { namespace: [ { parent: :route },
+                                                                                                     :route ] })
     end
 
     def layout_fixed
       super
-      return unless action_name == 'index'
+      return unless action_name == "index"
 
       @fixed = false
     end
@@ -80,11 +80,11 @@ module Groups
     def context_crumbs
       super
       case action_name
-      when 'index'
-        @context_crumbs += [{
-          name: I18n.t('groups.samples.index.title'),
+      when "index"
+        @context_crumbs += [ {
+          name: I18n.t("groups.samples.index.title"),
           path: group_samples_path
-        }]
+        } ]
       end
     end
 
@@ -100,13 +100,13 @@ module Groups
       authorize! @group, to: :sample_listing?
 
       @search_params = search_params
-      metadata_fields(@search_params['metadata_template'])
+      metadata_fields(@search_params["metadata_template"])
       advanced_search_fields(@group)
 
       @group_project_ids = authorized_scope(Project, type: :relation, as: :group_projects,
                                                      scope_options: { group: @group }).pluck(:id)
 
-      @query = Sample::Query.new(@search_params.except('metadata_template').merge({ project_ids: @group_project_ids,
+      @query = Sample::Query.new(@search_params.except("metadata_template").merge({ project_ids: @group_project_ids,
                                                                                     request: }))
     end
 
@@ -149,8 +149,8 @@ module Groups
       )
 
       if !updated_params.key?(:sort) ||
-         (updated_params[:metadata_template] == 'none' && updated_params[:sort]&.match?(/metadata_/))
-        updated_params[:sort] = 'updated_at desc'
+         (updated_params[:metadata_template] == "none" && updated_params[:sort]&.match?(/metadata_/))
+        updated_params[:sort] = "updated_at desc"
         update_store(search_key, updated_params)
       end
       updated_params
@@ -161,7 +161,7 @@ module Groups
     end
 
     def page_title
-      @title = [t(:'activerecord.models.sample.other'), group_title].join(' · ')
+      @title = [ t(:'activerecord.models.sample.other'), group_title ].join(" · ")
     end
   end
 end

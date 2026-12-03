@@ -20,9 +20,9 @@ class MoveActivityParametersToExtendedDetails < ActiveRecord::Migration[8.0] # r
     activities.each do |activity| # rubocop:disable Metrics/BlockLength
       activity_trackable = if activity.trackable.nil?
                              Namespace.with_deleted.find_by(id: activity.trackable_id)
-                           else
+      else
                              activity.trackable
-                           end
+      end
       cloned_samples_data = []
 
       existing_data = activity.parameters[:cloned_samples_puids]
@@ -36,9 +36,9 @@ class MoveActivityParametersToExtendedDetails < ActiveRecord::Migration[8.0] # r
 
         cloned_samples_data << if sample
                                  { sample_name: sample.name, sample_puid: existing_puid, clone_puid: new_puid }
-                               else
+        else
                                  { sample_name: 'deleted sample', sample_puid: existing_puid, clone_puid: new_puid }
-                               end
+        end
       end
 
       next unless existing_data
@@ -109,9 +109,9 @@ class MoveActivityParametersToExtendedDetails < ActiveRecord::Migration[8.0] # r
     activities.each do |activity| # rubocop:disable Metrics/BlockLength
       activity_trackable = if activity.trackable.nil?
                              Namespace.with_deleted.find_by(id: activity.trackable_id)
-                           else
+      else
                              activity.trackable
-                           end
+      end
 
       existing_puids = activity.parameters[:transferred_samples_puids]
       transferred_samples_data = []
@@ -121,9 +121,9 @@ class MoveActivityParametersToExtendedDetails < ActiveRecord::Migration[8.0] # r
         sample = Sample.with_deleted.find_by(puid: puid)
         transferred_samples_data << if sample
                                       { sample_name: sample.name, sample_puid: sample.puid }
-                                    else
+        else
                                       { sample_name: 'deleted sample', sample_puid: puid }
-                                    end
+        end
       end
 
       next unless existing_puids
@@ -206,9 +206,9 @@ class MoveActivityParametersToExtendedDetails < ActiveRecord::Migration[8.0] # r
         sample = Sample.with_deleted.find_by(puid: puid)
         deleted_samples_data << if sample
                                   { sample_name: sample.name, sample_puid: sample.puid }
-                                else
+        else
                                   { sample_name: 'deleted sample', sample_puid: puid }
-                                end
+        end
       end
 
       # Create a extended_details table entry

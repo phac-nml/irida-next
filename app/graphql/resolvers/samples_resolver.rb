@@ -9,18 +9,18 @@ module Resolvers
 
     argument :group_id, GraphQL::Types::ID,
              required: false,
-             description: 'Optional group identifier to return list of samples for.',
+             description: "Optional group identifier to return list of samples for.",
              default_value: nil
 
     argument :filter, Types::SampleFilterType,
              required: false,
-             description: 'Sample filter',
+             description: "Sample filter",
              default_value: nil
 
     argument :order_by, Types::SampleOrderInputType,
              required: false,
-             description: 'Order by',
-             default_value: { field: 'created_at', direction: 'asc' }
+             description: "Order by",
+             default_value: { field: "created_at", direction: "asc" }
 
     def resolve(group_id:, filter:, order_by:)
       context.scoped_set!(:samples_preauthorized, true)

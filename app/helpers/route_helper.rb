@@ -6,7 +6,7 @@ module RouteHelper
     crumbs = []
     return crumbs unless route
 
-    route.path.split('/').each_with_index do |_part, index|
+    route.path.split("/").each_with_index do |_part, index|
       crumbs << crumb_for_route(route, index)
     end
     crumbs
@@ -16,8 +16,8 @@ module RouteHelper
 
   def crumb_for_route(route, index)
     {
-      name: route.name.split(' / ')[index],
-      path: route.path.split('/')[0..index].join('/')
+      name: route.name.split(" / ")[index],
+      path: route.path.split("/")[0..index].join("/")
     }
   end
 end

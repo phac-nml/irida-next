@@ -4,8 +4,8 @@
 class ActivityExtendedDetail < ApplicationRecord
   before_create :validate_ext_details_entries
 
-  belongs_to :activity, class_name: 'PublicActivity::Activity'
-  belongs_to :extended_detail, class_name: 'ExtendedDetail'
+  belongs_to :activity, class_name: "PublicActivity::Activity"
+  belongs_to :extended_detail, class_name: "ExtendedDetail"
 
   validates :activity_type, presence: true
 
@@ -24,7 +24,7 @@ class ActivityExtendedDetail < ApplicationRecord
     end
 
     errors.add(:base,
-               I18n.t('activerecord.errors.models.activity_extended_detail.maximum_entries',
+               I18n.t("activerecord.errors.models.activity_extended_detail.maximum_entries",
                       activity_type: activity_type))
   end
 end

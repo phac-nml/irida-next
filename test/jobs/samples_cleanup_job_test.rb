@@ -1,31 +1,31 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class SamplesCleanupJobTest < ActiveJob::TestCase
   def setup
     @sample1 = samples(:sample1)
   end
 
-  test 'invalid argument string' do
+  test "invalid argument string" do
     assert_raise(Exception) do
-      SamplesCleanupJob.perform_now(days_old: '1')
+      SamplesCleanupJob.perform_now(days_old: "1")
     end
   end
 
-  test 'invalid argument negative' do
+  test "invalid argument negative" do
     assert_raise(Exception) do
       SamplesCleanupJob.perform_now(days_old: -1)
     end
   end
 
-  test 'invalid argument zero' do
+  test "invalid argument zero" do
     assert_raise(Exception) do
       SamplesCleanupJob.perform_now(days_old: 0)
     end
   end
 
-  test 'deletion after default 7 days' do
+  test "deletion after default 7 days" do
     assert_nil @sample1.deleted_at
     @sample1.destroy
     assert_not_nil @sample1.deleted_at
@@ -42,7 +42,7 @@ class SamplesCleanupJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'deletion after specified 4 days' do
+  test "deletion after specified 4 days" do
     assert_nil @sample1.deleted_at
     @sample1.destroy
     assert_not_nil @sample1.deleted_at
@@ -59,7 +59,7 @@ class SamplesCleanupJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'deleting a sample also nullifies associated samples_workflow_executions' do
+  test "deleting a sample also nullifies associated samples_workflow_executions" do
     workflow_execution = workflow_executions(:workflow_execution_valid)
     sample_workflow_execution = samples_workflow_executions(:samples_workflow_executions_valid)
 
@@ -75,10 +75,10 @@ class SamplesCleanupJobTest < ActiveJob::TestCase
 
     # Reload the sample_workflow_execution and check if it has been deleted
     sample_id = sample_workflow_execution.reload.sample_id
-    assert_nil sample_id, 'Associated SamplesWorkflowExecution should be deleted when WorkflowExecution is destroyed'
+    assert_nil sample_id, "Associated SamplesWorkflowExecution should be deleted when WorkflowExecution is destroyed"
   end
 
-  test 'no turbo stream broadcasts to project if project is deleted' do
+  test "no turbo stream broadcasts to project if project is deleted" do
     project = projects(:project1)
     sample = samples(:sample1)
 
@@ -97,7 +97,7 @@ class SamplesCleanupJobTest < ActiveJob::TestCase
     end
   end
 
-  test 'no turbo stream broadcasts to a project namespace parent if parent is deleted' do
+  test "no turbo stream broadcasts to a project namespace parent if parent is deleted" do
     group = groups(:group_one)
     project = projects(:project1)
     sample = samples(:sample1)

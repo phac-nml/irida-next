@@ -8,10 +8,10 @@ module BusinessDaysHelper
     # with the BC, ON, and CAN holidays to get two lists, observed and informal holidays. However the lists also
     # contain many non-Federal holidays, so we need a hard-coded list of holidays, and filter through them to check
     # for matches to add extra days to our expiry.
-    observed_holidays = ["New Year's Day", 'Good Friday', 'Victoria Day', 'Canada Day', 'Labour Day',
-                         'National Day for Truth and Reconciliation', 'Thanksgiving',
-                         'Remembrance Day', 'Christmas Day', 'Boxing Day']
-    informal_holidays = ['Easter Monday', 'Civic Holiday']
+    observed_holidays = [ "New Year's Day", "Good Friday", "Victoria Day", "Canada Day", "Labour Day",
+                         "National Day for Truth and Reconciliation", "Thanksgiving",
+                         "Remembrance Day", "Christmas Day", "Boxing Day" ]
+    informal_holidays = [ "Easter Monday", "Civic Holiday" ]
 
     check_formal_holidays = Holidays.between(Date.current, expiry, %i[ca_bc ca_on ca], :observed)
     check_informal_holidays = Holidays.between(Date.current, expiry, %i[ca_bc ca_on ca], :informal)

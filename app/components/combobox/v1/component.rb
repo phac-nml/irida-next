@@ -11,7 +11,7 @@ module Combobox
         @listbox_id = "#{form.field_id(field)}_listbox"
         @form = form
         @field = field
-        @selected_option = { name: '', value: '' }
+        @selected_option = { name: "", value: "" }
         @selected_value = selected_value
 
         unless options.nil?
@@ -32,21 +32,21 @@ module Combobox
       private
 
       def combobox_arguments # rubocop:disable Metrics/AbcSize,Metrics/MethodLength
-        { tag: 'input' }.deep_merge(@combobox_arguments).tap do |args|
-          args[:autocomplete] = 'off'
+        { tag: "input" }.deep_merge(@combobox_arguments).tap do |args|
+          args[:autocomplete] = "off"
           args[:id] = @combobox_id
-          args[:type] = 'text'
+          args[:type] = "text"
           args[:value] = @selected_option[:name]
-          args[:role] = 'combobox'
+          args[:role] = "combobox"
           disabled = args.delete(:disabled) == true
           args[:aria] ||= {}
-          args[:aria][:disabled] = 'true' if disabled
+          args[:aria][:disabled] = "true" if disabled
           args[:readonly] = true if disabled
-          args[:aria][:autocomplete] = 'list'
-          args[:aria][:expanded] = 'false'
+          args[:aria][:autocomplete] = "list"
+          args[:aria][:expanded] = "false"
           args[:aria][:controls] = @listbox_id
           args[:data] ||= {}
-          args[:data][:'combobox--v1-target'] = 'combobox'
+          args[:data][:'combobox--v1-target'] = "combobox"
         end
       end
 
@@ -60,20 +60,20 @@ module Combobox
 
       def selected_option(options, selected_value)
         fragment = Nokogiri::HTML.fragment(options)
-        fragment.search('option').each do |option|
-          if option.key?('selected') ||
-             (selected_value.present? && option['value'].to_s == selected_value.to_s)
-            return { name: option.text, value: option['value'] }
+        fragment.search("option").each do |option|
+          if option.key?("selected") ||
+             (selected_value.present? && option["value"].to_s == selected_value.to_s)
+            return { name: option.text, value: option["value"] }
           end
         end
-        { name: '', value: '' }
+        { name: "", value: "" }
       end
 
       def selected_slot_option(selected_value)
-        return { name: '', value: '' } if selected_value.blank?
+        return { name: "", value: "" } if selected_value.blank?
 
         option = options.find { |slot_option| slot_option.value.to_s == selected_value.to_s }
-        return { name: '', value: '' } if option.nil?
+        return { name: "", value: "" } if option.nil?
 
         { name: option.label, value: option.value }
       end
@@ -92,15 +92,15 @@ module Combobox
       end
 
       def create_listbox_grouped_options(fragment) # rubocop:disable Metrics/MethodLength
-        fragment.search('optgroup').each_with_index do |group, group_index|
+        fragment.search("optgroup").each_with_index do |group, group_index|
           listbox_group_option_id = "#{@listbox_id}_group#{group_index}"
-          listbox_group = Nokogiri::XML::Node.new('div', fragment)
-          listbox_group['role'] = 'group'
-          listbox_group['aria-labelledby'] = listbox_group_option_id
-          listbox_group_option = Nokogiri::XML::Node.new('div', listbox_group)
-          listbox_group_option['id'] = listbox_group_option_id
-          listbox_group_option['role'] = 'presentation'
-          listbox_group_option.content = group['label']
+          listbox_group = Nokogiri::XML::Node.new("div", fragment)
+          listbox_group["role"] = "group"
+          listbox_group["aria-labelledby"] = listbox_group_option_id
+          listbox_group_option = Nokogiri::XML::Node.new("div", listbox_group)
+          listbox_group_option["id"] = listbox_group_option_id
+          listbox_group_option["role"] = "presentation"
+          listbox_group_option.content = group["label"]
           listbox_group.add_child(listbox_group_option)
           group.children.each do |child|
             listbox_group.add_child(child.dup)
@@ -111,13 +111,13 @@ module Combobox
       end
 
       def create_listbox_options(fragment)
-        fragment.search('option').each_with_index do |option, option_index|
-          listbox_group_option = Nokogiri::XML::Node.new('div', fragment)
-          listbox_group_option['id'] = listbox_option_id(option_index)
-          listbox_group_option['role'] = 'option'
-          listbox_group_option['data-value'] = option['value']
-          listbox_group_option['data-label'] = option.text
-          listbox_group_option['aria-disabled'] = 'true' if option.key?('disabled')
+        fragment.search("option").each_with_index do |option, option_index|
+          listbox_group_option = Nokogiri::XML::Node.new("div", fragment)
+          listbox_group_option["id"] = listbox_option_id(option_index)
+          listbox_group_option["role"] = "option"
+          listbox_group_option["data-value"] = option["value"]
+          listbox_group_option["data-label"] = option.text
+          listbox_group_option["aria-disabled"] = "true" if option.key?("disabled")
           listbox_group_option.content = option.text
           option.replace(listbox_group_option)
         end

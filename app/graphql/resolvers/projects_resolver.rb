@@ -7,24 +7,24 @@ module Resolvers
 
     argument :group_id, GraphQL::Types::ID,
              required: false,
-             description: 'Optional group identifier to return list of projects for (includes direct, indirect, and shared projects).', # rubocop:disable Layout/LineLength
+             description: "Optional group identifier to return list of projects for (includes direct, indirect, and shared projects).", # rubocop:disable Layout/LineLength
              default_value: nil
 
     argument :filter, Types::ProjectFilterType,
              required: false,
-             description: 'Ransack filter',
+             description: "Ransack filter",
              default_value: nil
 
     argument :order_by, Types::ProjectOrderInputType,
              required: false,
-             description: 'Order by',
-             default_value: { field: 'created_at', direction: 'asc' }
+             description: "Order by",
+             default_value: { field: "created_at", direction: "asc" }
 
     def resolve(group_id:, filter:, order_by:)
       context.scoped_set!(:projects_preauthorized, true)
       projects = group_id ? projects_by_group_scope(group_id:) : projects_by_scope
       ransack_obj = projects.joins(:namespace).ransack(filter&.to_h)
-      ransack_obj.sorts = ["#{order_by.field} #{order_by.direction}"] if order_by.present?
+      ransack_obj.sorts = [ "#{order_by.field} #{order_by.direction}" ] if order_by.present?
 
       ransack_obj.result
     end

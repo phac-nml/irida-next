@@ -8,7 +8,7 @@ module Profiles
       include ActiveModel::Attributes
       include ActiveModel::Validations
 
-      ENABLED_VALUES = [true, false, 'true', 'false', '1', '0', 1, 0].freeze
+      ENABLED_VALUES = [ true, false, "true", "false", "1", "0", 1, 0 ].freeze
 
       attribute :feature_key, :string
       attribute :enabled, :boolean
@@ -20,7 +20,7 @@ module Profiles
       attr_reader :user, :settings
 
       def self.model_name
-        ActiveModel::Name.new(self, nil, 'OptInForm')
+        ActiveModel::Name.new(self, nil, "OptInForm")
       end
 
       def initialize(user:, settings: Irida::CurrentSettings.current_application_settings, **attributes)
@@ -70,8 +70,8 @@ module Profiles
       def eligible_user?
         return false if feature_config.blank?
 
-        allowlist = feature_config['allowlist']
-        return true if allowlist == 'all'
+        allowlist = feature_config["allowlist"]
+        return true if allowlist == "all"
 
         Array(allowlist).any? { |email| email.casecmp?(user.email) }
       end

@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require 'pagy/classes/request'
-require 'test_helper'
-require 'devise/test/controller_helpers'
-require 'test_helpers/markup_validation_helpers'
+require "pagy/classes/request"
+require "test_helper"
+require "devise/test/controller_helpers"
+require "test_helpers/markup_validation_helpers"
 
 class ViewComponentTestCase < ViewComponent::TestCase
   include Devise::Test::ControllerHelpers
@@ -17,7 +17,7 @@ class ViewComponentTestCase < ViewComponent::TestCase
   end
 
   setup do
-    vc_test_controller.request.env['devise.mapping'] ||= Devise.mappings[:user]
+    vc_test_controller.request.env["devise.mapping"] ||= Devise.mappings[:user]
   end
 
   def render_inline(component, **args, &)
@@ -26,7 +26,7 @@ class ViewComponentTestCase < ViewComponent::TestCase
   end
 
   def render_preview(name, params: {})
-    result = self.class.name.gsub('::', '').gsub('Test', 'Preview')
+    result = self.class.name.gsub("::", "").gsub("Test", "Preview")
     from = result.constantize
     super(name, from:, params:)
     w3c_validate result, content: rendered_content

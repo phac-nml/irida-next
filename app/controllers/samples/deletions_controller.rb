@@ -66,15 +66,15 @@ module Samples
 
     def set_deletion_flash_messages(deleted_count, total_count)
       if deleted_count.zero?
-        flash[:error] = t('samples.deletions.destroy.no_deleted_samples')
+        flash[:error] = t("samples.deletions.destroy.no_deleted_samples")
       elsif deleted_count.positive? && deleted_count != total_count
         flash[:success] =
-          t('samples.deletions.destroy.partial_success',
+          t("samples.deletions.destroy.partial_success",
             deleted: "#{deleted_count}/#{total_count}")
-        flash[:error] = t('samples.deletions.destroy.partial_error',
+        flash[:error] = t("samples.deletions.destroy.partial_error",
                           not_deleted: "#{total_count - deleted_count}/#{total_count}")
       else
-        flash[:success] = t('samples.deletions.destroy.success', count: deleted_count)
+        flash[:success] = t("samples.deletions.destroy.success", count: deleted_count)
       end
     end
 
@@ -88,7 +88,7 @@ module Samples
       }
       locals[:sample] = @sample if @sample.present?
 
-      render turbo_stream: turbo_stream.update('samples_dialog',
+      render turbo_stream: turbo_stream.update("samples_dialog",
                                                partial: @confirmation_dialog,
                                                locals: locals), status: :unprocessable_content
     end

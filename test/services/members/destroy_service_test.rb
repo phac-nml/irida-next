@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Members
   class DestroyServiceTest < ActiveSupport::TestCase
@@ -13,26 +13,26 @@ module Members
       @project_member = members(:project_two_member_james_doe)
     end
 
-    test 'remove group member with correct permissions' do
+    test "remove group member with correct permissions" do
       assert_difference -> { Member.count } => -1 do
         Members::DestroyService.new(@group_member, @group, @user).execute
       end
 
       assert_enqueued_emails 1
-      assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [@group_member, @group]
+      assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [ @group_member, @group ]
     end
 
-    test 'remove themselves as a group member' do
+    test "remove themselves as a group member" do
       user = users(:joan_doe)
       assert_difference -> { Member.count } => -1 do
         Members::DestroyService.new(@group_member, @group, user).execute
       end
 
       assert_enqueued_emails 1
-      assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [@group_member, @group]
+      assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [ @group_member, @group ]
     end
 
-    test 'remove group member when user does not have direct or inherited membership' do
+    test "remove group member when user does not have direct or inherited membership" do
       user = users(:david_doe)
 
       exception = assert_raises(ActionPolicy::Unauthorized) do
@@ -46,54 +46,54 @@ module Members
       assert_no_enqueued_emails
     end
 
-    test 'remove group member with OWNER role when the current user only has the Maintainer role' do
+    test "remove group member with OWNER role when the current user only has the Maintainer role" do
       group_member = members(:group_one_member_james_doe)
       user = users(:joan_doe)
 
-      assert_no_difference ['Member.count'] do
+      assert_no_difference [ "Member.count" ] do
         Members::DestroyService.new(group_member, @group, user).execute
       end
 
-      assert group_member.errors.full_messages.include?(I18n.t('services.members.destroy.role_not_allowed'))
+      assert group_member.errors.full_messages.include?(I18n.t("services.members.destroy.role_not_allowed"))
       assert_no_enqueued_emails
     end
 
-    test 'remove project member with correct permissions' do
+    test "remove project member with correct permissions" do
       assert_difference -> { Member.count } => -1 do
         Members::DestroyService.new(@project_member, @project_namespace, @user).execute
       end
 
       assert_enqueued_emails 1
-      assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [@project_member, @project_namespace]
+      assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [ @project_member, @project_namespace ]
     end
 
-    test 'remove project member with incorrect permissions' do
+    test "remove project member with incorrect permissions" do
       user = users(:joan_doe)
-      assert_no_difference ['Member.count'] do
+      assert_no_difference [ "Member.count" ] do
         Members::DestroyService.new(@project_member, @project.namespace, user).execute
       end
       assert @project_member.errors.full_messages.any? do |error_message|
-        error_message.include?(I18n.t('services.members.destroy.cannot_remove_self',
+        error_message.include?(I18n.t("services.members.destroy.cannot_remove_self",
                                       namespace_type: @project.namespace.type))
       end
       assert_no_enqueued_emails
     end
 
-    test 'remove project member with OWNER role when the current user only has the Maintainer role' do
+    test "remove project member with OWNER role when the current user only has the Maintainer role" do
       project = projects(:project1)
       project_namespace = project.namespace
       project_member = members(:project_one_member_john_doe)
       user = users(:joan_doe)
 
-      assert_no_difference ['Member.count'] do
+      assert_no_difference [ "Member.count" ] do
         Members::DestroyService.new(project_member, project_namespace, user).execute
       end
 
-      assert project_member.errors.full_messages.include?(I18n.t('services.members.destroy.role_not_allowed'))
+      assert project_member.errors.full_messages.include?(I18n.t("services.members.destroy.role_not_allowed"))
       assert_no_enqueued_emails
     end
 
-    test 'remove project member when user does not have direct or inherited membership' do
+    test "remove project member when user does not have direct or inherited membership" do
       user = users(:david_doe)
 
       exception = assert_raises(ActionPolicy::Unauthorized) do

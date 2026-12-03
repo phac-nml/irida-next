@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class NamespaceBotTest < ActiveSupport::TestCase
   def setup
@@ -10,18 +10,18 @@ class NamespaceBotTest < ActiveSupport::TestCase
     @namespace = @project.namespace
   end
 
-  test 'valid namespace bot' do
+  test "valid namespace bot" do
     namespace_bot = NamespaceBot.new(user: @user_project_bot, namespace: @namespace)
     assert namespace_bot.save
     assert namespace_bot.valid?
   end
 
-  test 'human user cannot be set as a bot for a namespace' do
+  test "human user cannot be set as a bot for a namespace" do
     namespace_bot = NamespaceBot.new(user: @user, namespace: @namespace)
     assert_not namespace_bot.save
   end
 
-  test 'destroying a namespace bot should destroy the underlying bot user' do
+  test "destroying a namespace bot should destroy the underlying bot user" do
     namespace_bot = namespace_bots(:project1_bot0)
 
     assert_not NamespaceBot.only_deleted.include?(namespace_bot)
@@ -38,7 +38,7 @@ class NamespaceBotTest < ActiveSupport::TestCase
     assert NamespaceBot.only_deleted.include?(namespace_bot)
   end
 
-  test 'validate_bot_user_type' do
+  test "validate_bot_user_type" do
     valid_namespace_bot = namespace_bots(:project1_bot0)
     assert_not valid_namespace_bot.errors.full_messages.any?
 

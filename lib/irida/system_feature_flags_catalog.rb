@@ -24,11 +24,11 @@ module Irida
       def global_state(feature_key)
         case Flipper[feature_key.to_sym].state
         when :on
-          'enabled'
+          "enabled"
         when :conditional
-          'conditional'
+          "conditional"
         else
-          'disabled'
+          "disabled"
         end
       end
 
@@ -38,12 +38,12 @@ module Irida
         feature = Flipper[feature_key.to_sym]
 
         {
-          'boolean' => feature.boolean_value ? 1 : 0,
-          'actors' => feature.actors_value.size,
-          'groups' => feature.groups_value.size,
-          'percentage_of_actors' => feature.percentage_of_actors_value.to_i,
-          'percentage_of_time' => feature.percentage_of_time_value.to_i,
-          'expression' => feature.expression_value.present? ? 1 : 0
+          "boolean" => feature.boolean_value ? 1 : 0,
+          "actors" => feature.actors_value.size,
+          "groups" => feature.groups_value.size,
+          "percentage_of_actors" => feature.percentage_of_actors_value.to_i,
+          "percentage_of_time" => feature.percentage_of_time_value.to_i,
+          "expression" => feature.expression_value.present? ? 1 : 0
         }
       end
 

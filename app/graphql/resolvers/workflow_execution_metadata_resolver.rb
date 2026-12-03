@@ -5,9 +5,9 @@ module Resolvers
   class WorkflowExecutionMetadataResolver < BaseResolver
     type GraphQL::Types::JSON, null: false
 
-    argument :keys, [GraphQL::Types::String],
+    argument :keys, [ GraphQL::Types::String ],
              required: false,
-             description: 'Optional array of keys to limit metadata result to.',
+             description: "Optional array of keys to limit metadata result to.",
              default_value: nil
 
     alias workflow_execution object

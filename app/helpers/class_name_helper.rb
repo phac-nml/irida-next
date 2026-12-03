@@ -9,7 +9,7 @@ module ClassNameHelper
       classes.concat(class_names_from_array(class_name)) if class_name.is_a?(Array)
       classes.concat(class_names_from_hash(class_name)) if class_name.is_a?(Hash)
     end
-    classes.compact.sort.uniq.join(' ')
+    classes.compact.sort.uniq.join(" ")
   end
 
   private

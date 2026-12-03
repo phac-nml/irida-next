@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'irida/job_queue_metrics'
+require "irida/job_queue_metrics"
 
-require 'singleton'
+require "singleton"
 
 module Irida
   class MetricsReporter # rubocop:disable Style/Documentation
@@ -14,7 +14,7 @@ module Irida
         return
       end
       unless caller_can_control_reporter?
-        Rails.logger.debug { 'TelemetryReporter cannot be run by non primary thread.' }
+        Rails.logger.debug { "TelemetryReporter cannot be run by non primary thread." }
         return
       end
 
@@ -23,11 +23,11 @@ module Irida
 
     def stop
       unless running?
-        Rails.logger.debug { 'TelemetryReporter cannot be stopped as it is not running.' }
+        Rails.logger.debug { "TelemetryReporter cannot be stopped as it is not running." }
         return
       end
       unless caller_can_control_reporter?
-        Rails.logger.debug { 'TelemetryReporter cannot be stopped by non primary thread.' }
+        Rails.logger.debug { "TelemetryReporter cannot be stopped by non primary thread." }
         return
       end
 
@@ -46,7 +46,7 @@ module Irida
     end
 
     def stop!
-      Rails.logger.debug { 'Stopping metrics telemetry thread.' }
+      Rails.logger.debug { "Stopping metrics telemetry thread." }
 
       @reporter_thread&.terminate
       @reporter_thread = nil
@@ -77,15 +77,15 @@ module Irida
 
     # verifies that the current caller is a main process and not a console/runner/good_job instance
     def caller_can_control_reporter?
-      console = caller.any? { |call| call.include?('console_command.rb') }
-      runner = caller.any? { |call| call.include?('runner_command.rb') }
-      good_job_instance = caller.any? { |call| call.include?('good_job/cli.rb') }
+      console = caller.any? { |call| call.include?("console_command.rb") }
+      runner = caller.any? { |call| call.include?("runner_command.rb") }
+      good_job_instance = caller.any? { |call| call.include?("good_job/cli.rb") }
 
       !(console || runner || good_job_instance)
     end
 
     def report
-      Rails.logger.debug { 'Reporting metrics to telemetry' }
+      Rails.logger.debug { "Reporting metrics to telemetry" }
       # batch send telemetry
       OpenTelemetry.meter_provider.metric_readers.each(&:pull)
     end

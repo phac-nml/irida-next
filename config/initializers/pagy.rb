@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require 'pagy/toolbox/helpers/support/series'
-require 'pagy/toolbox/helpers/support/a_lambda'
-require 'pagy/classes/request'
+require "pagy/toolbox/helpers/support/series"
+require "pagy/toolbox/helpers/support/a_lambda"
+require "pagy/classes/request"
 
 # Pagy initializer file (43.2.1)
 # See https://ddnexus.github.io/pagy/resources/initializer/
@@ -46,7 +46,7 @@ class Pagy
   class LimitError < Pagy::OptionError # rubocop:disable Style/Documentation
     def initialize(limit_value)
       @limit_value = limit_value
-      allowed = Irida::Pagination::LIMITS.join(', ')
+      allowed = Irida::Pagination::LIMITS.join(", ")
       super(Pagy, :limit, "one of: #{allowed}", limit_value)
     end
   end
@@ -81,7 +81,7 @@ module PagyAssignAndCheckOverride # rubocop:disable Style/OneClassPerFile
     integer = value.respond_to?(:to_i) ? value.to_i : nil
     return if integer && integer.to_s == value.to_s
 
-    raise Pagy::RangeError.new(Pagy, :page, 'to be a valid positive integer', value)
+    raise Pagy::RangeError.new(Pagy, :page, "to be a valid positive integer", value)
   end
 end
 
@@ -100,7 +100,7 @@ module PagyRequestResolveLimit # rubocop:disable Style/OneClassPerFile
     validate_limit_value!(limit_value)
 
     limit = limit_value.to_s.to_i
-    limit.zero? ? default : [limit, client_limit].min
+    limit.zero? ? default : [ limit, client_limit ].min
   end
 
   private
@@ -139,7 +139,7 @@ module PagyRequestResolvePage # rubocop:disable Style/OneClassPerFile
     page_int = page_str.to_i
     return if page_int.to_s == page_str
 
-    raise Pagy::RangeError.new(Pagy, :page, 'to be a valid positive integer', page_value)
+    raise Pagy::RangeError.new(Pagy, :page, "to be a valid positive integer", page_value)
   end
 end
 

@@ -23,12 +23,12 @@ module Dropdown
 
       # 🏗️ Build data attributes for the dropdown trigger
       def build_data_attributes
-        data = { 'dropdown--v2-target': 'trigger' }
+        data = { 'dropdown--v2-target': "trigger" }
         return data unless @action_link
 
         data.merge(
           turbo_stream: true,
-          controller: 'action-button',
+          controller: "action-button",
           action_link_required_value: @action_link_value
         )
       end

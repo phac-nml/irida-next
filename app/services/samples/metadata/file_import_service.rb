@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'roo'
+require "roo"
 
 module Samples
   module Metadata
@@ -10,7 +10,7 @@ module Samples
         @sample_id_column = params[:sample_id_column]
         @selected_headers = params[:metadata_columns] || []
         @ignore_empty_values = params[:ignore_empty_values]
-        super(namespace, user, blob_id, [@sample_id_column], 1, params)
+        super(namespace, user, blob_id, [ @sample_id_column ], 1, params)
       end
 
       def execute(broadcast_target = nil)
@@ -53,7 +53,7 @@ module Samples
       private
 
       def retrieve_headers
-        headers = [*@selected_headers, *@sample_id_column]
+        headers = [ *@selected_headers, *@sample_id_column ]
         strip_headers(headers)
       end
     end

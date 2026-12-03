@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require 'view_component_test_case'
+require "view_component_test_case"
 
 class ActivityComponentTest < ViewComponentTestCase
-  test 'listing of project activity' do
+  test "listing of project activity" do
     project_namespace = projects(:project1).namespace
     project2_namespace = projects(:project2).namespace
 
@@ -14,54 +14,54 @@ class ActivityComponentTest < ViewComponentTestCase
 
     # Limit set to 10 per page
     @pagy = Pagy::Offset.new(count: 13, page: 1, limit: 10,
-                             request: Pagy::Request.new(request: { base_url: 'localhost:3000', path: '/', params: {} }))
+                             request: Pagy::Request.new(request: { base_url: "localhost:3000", path: "/", params: {} }))
 
     assert_equal 14, @activities.length
     assert_equal 3, @project2_activities.length
 
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('project_namespace.create') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('project_namespace.samples.create') })
-    assert_equal(2, @activities.count { |activity| activity[:key].include?('project_namespace.member.create') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('project_namespace.samples.clone') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('project_namespace.samples.transfer') })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("project_namespace.create") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("project_namespace.samples.create") })
+    assert_equal(2, @activities.count { |activity| activity[:key].include?("project_namespace.member.create") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("project_namespace.samples.clone") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("project_namespace.samples.transfer") })
     assert_equal(1, @activities.count do |activity|
-      activity[:key].include?('namespaces_project_namespace.automated_pipeline.create')
+      activity[:key].include?("namespaces_project_namespace.automated_pipeline.create")
     end)
     assert_equal(1, @activities.count do |activity|
-                      activity[:key].include?('workflow_execution.automated_workflow.launch')
+                      activity[:key].include?("workflow_execution.automated_workflow.launch")
                     end)
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('namespace_group_link.create') })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("namespace_group_link.create") })
 
     assert_equal(1, @activities.count do |activity|
-      activity[:key].include?('namespaces_project_namespace.transfer')
+      activity[:key].include?("namespaces_project_namespace.transfer")
     end)
 
     assert_equal(1, @activities.count do |activity|
-      activity[:key].include?('namespaces_project_namespace.workflow_executions.destroy')
+      activity[:key].include?("namespaces_project_namespace.workflow_executions.destroy")
     end)
 
-    assert_equal(1, @project2_activities.count { |activity| activity[:key].include?('project_namespace.create') })
+    assert_equal(1, @project2_activities.count { |activity| activity[:key].include?("project_namespace.create") })
     assert_equal(1, @project2_activities.count do |activity|
-                      activity[:key].include?('project_namespace.samples.cloned_from')
+                      activity[:key].include?("project_namespace.samples.cloned_from")
                     end)
 
     render_inline ActivityComponent.new(activities: @activities, pagy: @pagy)
 
-    assert_selector 'li', count: @activities.length
-    assert_selector 'time', count: @activities.length
-    assert_button text: 'Load more', count: 1
+    assert_selector "li", count: @activities.length
+    assert_selector "time", count: @activities.length
+    assert_button text: "Load more", count: 1
 
     # Limit set to 10 per page
     @pagy = Pagy::Offset.new(count: 2, page: 1, limit: 10)
 
     render_inline ActivityComponent.new(activities: @project2_activities, pagy: @pagy)
 
-    assert_selector 'li', count: @project2_activities.length
-    assert_selector 'time', count: @project2_activities.length
-    assert_button text: 'Load more', count: 0
+    assert_selector "li", count: @project2_activities.length
+    assert_selector "time", count: @project2_activities.length
+    assert_button text: "Load more", count: 0
   end
 
-  test 'listing of group activity' do
+  test "listing of group activity" do
     group = groups(:group_one)
 
     @activities = group.human_readable_activity(group.retrieve_group_activity)
@@ -71,20 +71,20 @@ class ActivityComponentTest < ViewComponentTestCase
 
     assert_equal 10, @activities.length
 
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('group.create') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('group.subgroups.create') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('group.projects.create') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('group.projects.transfer_out') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('group.projects.transfer_in') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('group.member.create') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('group.namespace_group_link.create') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('group.import_samples.create') })
-    assert_equal(1, @activities.count { |activity| activity[:key].include?('group.samples.destroy') })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("group.create") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("group.subgroups.create") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("group.projects.create") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("group.projects.transfer_out") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("group.projects.transfer_in") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("group.member.create") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("group.namespace_group_link.create") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("group.import_samples.create") })
+    assert_equal(1, @activities.count { |activity| activity[:key].include?("group.samples.destroy") })
 
     render_inline ActivityComponent.new(activities: @activities, pagy: @pagy)
 
-    assert_selector 'li', count: @activities.length
-    assert_selector 'time', count: @activities.length
-    assert_button text: 'Load more', count: 0
+    assert_selector "li", count: @activities.length
+    assert_selector "time", count: @activities.length
+    assert_button text: "Load more", count: 0
   end
 end

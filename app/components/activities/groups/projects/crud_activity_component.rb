@@ -19,18 +19,18 @@ module Activities
                      class: active_link_classes,
                      title:
                        t(
-                         'components.activity.groups.projects.link_descriptive_text',
+                         "components.activity.groups.projects.link_descriptive_text",
                          project_puid: @activity[:project_puid]
                        ),
-                     'aria-label' =>
+                     "aria-label" =>
                        t(
-                         'components.activity.groups.projects.link_descriptive_text',
+                         "components.activity.groups.projects.link_descriptive_text",
                          project_puid: @activity[:project_puid]
                        )
                    )
-                 else
+          else
                    highlighted_text(@activity[:project_puid])
-                 end
+          end
 
           t(@activity[:key], user: @activity[:user], href: href)
         end

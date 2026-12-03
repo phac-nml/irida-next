@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Projects
   module Samples
@@ -17,25 +17,25 @@ module Projects
         @broadcast_target = "samples_clone_test_#{SecureRandom.uuid}"
       end
 
-      test 'new with proper authorization from project' do
+      test "new with proper authorization from project" do
         get new_samples_clone_path, params: { namespace_id: @project.namespace.id }, as: :turbo_stream
         assert_response :success
       end
 
-      test 'new without proper authorization from project' do
+      test "new without proper authorization from project" do
         sign_in users(:ryan_doe)
         get new_samples_clone_path, params: { namespace_id: @project.namespace.id }, as: :turbo_stream
         assert_response :unauthorized
       end
 
-      test 'should enqueue a Samples::CloneJob for project' do
+      test "should enqueue a Samples::CloneJob for project" do
         assert_enqueued_jobs 1, only: ::Samples::CloneJob do
-          post_clone(sample_ids: [@sample1.id, @sample2.id],
+          post_clone(sample_ids: [ @sample1.id, @sample2.id ],
                      destination: @project2)
         end
       end
 
-      test 'clone dialog sample listing' do
+      test "clone dialog sample listing" do
         assert_samples_page(@project, 3)
         get new_samples_clone_path(namespace_id: @project.namespace.id, format: :turbo_stream)
         assert_response :success
@@ -46,29 +46,29 @@ module Projects
         post_list(@project.samples.ids)
       end
 
-      test 'clone dialog with plural description' do
+      test "clone dialog with plural description" do
         assert_samples_page(@project, 3)
         get new_samples_clone_path(namespace_id: @project.namespace.id, format: :turbo_stream)
         assert_response :success
         assert_select 'turbo-stream[target="samples_dialog"]' do
           assert_clone_dialog
-          assert_select '[data-infinite-scroll-plural-description-value=?]',
-                        I18n.t('samples.clones.dialog.description.plural')
+          assert_select "[data-infinite-scroll-plural-description-value=?]",
+                        I18n.t("samples.clones.dialog.description.plural")
         end
       end
 
-      test 'clone dialog with singular description' do
+      test "clone dialog with singular description" do
         assert_samples_page(@project, 3)
         get new_samples_clone_path(namespace_id: @project.namespace.id, format: :turbo_stream)
         assert_response :success
         assert_select 'turbo-stream[target="samples_dialog"]' do
           assert_clone_dialog
-          assert_select '[data-infinite-scroll-singular-description-value=?]',
-                        I18n.t('samples.clones.dialog.description.singular')
+          assert_select "[data-infinite-scroll-singular-description-value=?]",
+                        I18n.t("samples.clones.dialog.description.singular")
         end
       end
 
-      test 'clone samples' do
+      test "clone samples" do
         assert_samples_page(@project2, 20)
         assert_samples_page(@project, 3)
         get new_samples_clone_path(namespace_id: @project.namespace.id, format: :turbo_stream)
@@ -76,22 +76,22 @@ module Projects
         assert_select 'turbo-stream[target="samples_dialog"]' do
           assert_clone_dialog
         end
-        post_list([@sample1.id, @sample2.id])
+        post_list([ @sample1.id, @sample2.id ])
 
-        assert_clone_enqueued sample_ids: [@sample1.id, @sample2.id]
+        assert_clone_enqueued sample_ids: [ @sample1.id, @sample2.id ]
         assert_difference -> { @project2.samples.count } => 2 do
-          perform_enqueued_jobs only: [::Samples::CloneJob], at: 2.seconds.from_now
+          perform_enqueued_jobs only: [ ::Samples::CloneJob ], at: 2.seconds.from_now
         end
 
         assert_samples_page(@project, 3)
         assert_samples_page(@project2, 22)
-        [@sample1, @sample2].each do |sample|
-          assert_select 'tbody#samples-table-body tr', text: /#{Regexp.escape(sample.name)}/, count: 1
+        [ @sample1, @sample2 ].each do |sample|
+          assert_select "tbody#samples-table-body tr", text: /#{Regexp.escape(sample.name)}/, count: 1
         end
       end
 
-      [false, true].each do |v2_select|
-        v2_select_text = v2_select ? 'with v2_select2' : 'with v1_select2'
+      [ false, true ].each do |v2_select|
+        v2_select_text = v2_select ? "with v2_select2" : "with v1_select2"
         test "dialog close button hidden while cloning samples #{v2_select_text}" do
           Flipper.enable(:v2_select2) if v2_select
           assert_samples_page(@project, 3)
@@ -102,7 +102,7 @@ module Projects
           end
           post_clone
           assert_response :success
-          assert_select 'button.dialog--close', count: 0
+          assert_select "button.dialog--close", count: 0
           assert_select 'turbo-stream[action="update"][target="clone_samples_dialog_content"]' do
             assert_select '[role="progressbar"]'
           end
@@ -111,19 +111,19 @@ module Projects
         end
       end
 
-      test 'should not clone samples with session storage cleared' do
+      test "should not clone samples with session storage cleared" do
         assert_samples_page(@project, 3)
         assert_clone_enqueued sample_ids: []
         assert_no_clone_progress_or_selection
       end
 
-      test 'updating sample selection during sample cloning' do
+      test "updating sample selection during sample cloning" do
         assert_samples_page(@project2, 20)
         assert_samples_page(@project, 3)
-        assert_clone_enqueued sample_ids: [@sample1.id]
+        assert_clone_enqueued sample_ids: [ @sample1.id ]
 
         assert_difference -> { @project2.samples.count } => 1 do
-          perform_enqueued_jobs only: [::Samples::CloneJob]
+          perform_enqueued_jobs only: [ ::Samples::CloneJob ]
         end
 
         assert @project.samples.exists?(@sample1.id)
@@ -131,16 +131,16 @@ module Projects
         assert_select 'tbody#samples-table-body input[name="sample_ids[]"][checked]', count: 0
       end
 
-      test 'should not clone some samples' do
+      test "should not clone some samples" do
         namespace = groups(:subgroup1)
         destination = projects(:project25)
         assert_samples_page(destination, 2, namespace:)
         assert_samples_page(@project, 3)
-        post_list([@sample1.id, @sample2.id, @sample30.id])
+        post_list([ @sample1.id, @sample2.id, @sample30.id ])
 
         assert_clone_enqueued destination: destination
         broadcasts = capture_turbo_stream_broadcasts(@broadcast_target) do
-          perform_enqueued_jobs only: [::Samples::CloneJob]
+          perform_enqueued_jobs only: [ ::Samples::CloneJob ]
         end
 
         assert destination.samples.exists?(name: @sample1.name)
@@ -148,10 +148,10 @@ module Projects
         assert destination.samples.exists?(name: @sample30.name)
         assert_clone_error_broadcast(broadcasts, @sample30)
         assert_samples_page(destination, 4, namespace:)
-        post_list([@sample1.id, @sample2.id, @sample30.id])
+        post_list([ @sample1.id, @sample2.id, @sample30.id ])
       end
 
-      test 'empty state of destination project selection for sample cloning' do
+      test "empty state of destination project selection for sample cloning" do
         get new_samples_clone_path(namespace_id: @namespace.id, format: :turbo_stream)
         assert_response :success
         assert_select 'turbo-stream[target="samples_dialog"]' do
@@ -159,7 +159,7 @@ module Projects
         end
       end
 
-      test 'sample clone project listing should be empty for maintainer if no other projects in hierarchy' do
+      test "sample clone project listing should be empty for maintainer if no other projects in hierarchy" do
         sign_in users(:user28)
         namespace = projects(:projectHotel).namespace
         get new_samples_clone_path(namespace_id: namespace.id, format: :turbo_stream)
@@ -169,7 +169,7 @@ module Projects
         end
       end
 
-      test 'no available destination projects to clone samples' do
+      test "no available destination projects to clone samples" do
         sign_in users(:jean_doe)
         namespace = projects(:john_doe_project2).namespace
         get new_samples_clone_path(namespace_id: namespace.id, format: :turbo_stream)
@@ -186,29 +186,29 @@ module Projects
         get namespace_project_samples_path(namespace, project)
 
         assert_response :success
-        assert_select 'tbody#samples-table-body tr', count: [count, 20].min
-        assert_select 'tfoot', text: /#{I18n.t('samples.table_component.counts.samples')}:\s*#{count}/
+        assert_select "tbody#samples-table-body tr", count: [ count, 20 ].min
+        assert_select "tfoot", text: /#{I18n.t('samples.table_component.counts.samples')}:\s*#{count}/
       end
 
       def assert_clone_dialog
-        assert_select 'dialog h1', text: I18n.t('samples.clones.dialog.title')
-        assert_select 'button.dialog--close'
-        assert_select 'input.select2-input'
-        assert_select 'button', text: I18n.t('samples.clones.dialog.submit_button')
+        assert_select "dialog h1", text: I18n.t("samples.clones.dialog.title")
+        assert_select "button.dialog--close"
+        assert_select "input.select2-input"
+        assert_select "button", text: I18n.t("samples.clones.dialog.submit_button")
       end
 
       def post_list(sample_ids)
         post list_samples_path(format: :turbo_stream),
-             params: { page: 1, sample_ids:, list_class: 'sample' },
+             params: { page: 1, sample_ids:, list_class: "sample" },
              as: :turbo_stream
 
         assert_response :success
         assert_select 'turbo-stream[action="append"][target="list_selections"]' do
-          assert_select 'template' do
+          assert_select "template" do
             sample_ids.each do |sample_id|
               sample = Sample.find(sample_id)
-              assert_select 'p', text: /#{Regexp.escape(sample.name)}/
-              assert_select 'p', text: /#{Regexp.escape(sample.puid)}/
+              assert_select "p", text: /#{Regexp.escape(sample.name)}/
+              assert_select "p", text: /#{Regexp.escape(sample.puid)}/
             end
           end
         end
@@ -228,17 +228,17 @@ module Projects
 
       def assert_no_clone_progress_and_capture_broadcasts
         broadcasts = nil
-        assert_difference -> { @project.samples.where(id: [@sample1.id, @sample2.id, @sample30.id]).count } => 0,
+        assert_difference -> { @project.samples.where(id: [ @sample1.id, @sample2.id, @sample30.id ]).count } => 0,
                           -> { @project2.samples.count } => 0 do
           travel 2.seconds do
             broadcasts = capture_turbo_stream_broadcasts(@broadcast_target) do
-              perform_enqueued_jobs only: [::Samples::CloneJob]
+              perform_enqueued_jobs only: [ ::Samples::CloneJob ]
             end
           end
         end
 
         broadcasts.find do |message|
-          message['action'] == 'replace' && message['target'] == 'clone_samples_dialog_content'
+          message["action"] == "replace" && message["target"] == "clone_samples_dialog_content"
         end
       end
 
@@ -248,18 +248,18 @@ module Projects
         broadcast = Nokogiri::HTML::DocumentFragment.parse(completion_broadcast.to_html)
         assert_select broadcast, 'turbo-stream[action="replace"][target="clone_samples_dialog_content"]' do
           assert_select '[role="progressbar"]', count: 0
-          assert_select '#list_selections', count: 0
+          assert_select "#list_selections", count: 0
         end
       end
 
       def assert_clone_error_broadcast(broadcasts, sample)
         error_broadcast = broadcasts.find do |message|
-          message['action'] == 'replace' && message['target'] == 'clone_samples_dialog_content'
+          message["action"] == "replace" && message["target"] == "clone_samples_dialog_content"
         end
         assert_not_nil error_broadcast
 
         broadcast_text = Nokogiri::HTML::DocumentFragment.parse(error_broadcast.to_html).text
-        assert_includes broadcast_text, I18n.t('samples.clones.create.error')
+        assert_includes broadcast_text, I18n.t("samples.clones.create.error")
         assert_includes broadcast_text, sample.puid
         assert_includes broadcast_text, sample.name
       end

@@ -29,7 +29,7 @@ module SpreadsheetParser
   # @param file [ActionDispatch::Http::UploadedFile] the uploaded file to validate
   # @raise [SpreadsheetParsingError] if file is missing
   def validate_file_presence(file)
-    raise SpreadsheetParsingError, t('spreadsheet_helper.no_file') if file.blank?
+    raise SpreadsheetParsingError, t("spreadsheet_helper.no_file") if file.blank?
   end
 
   # 📖 Reads the spreadsheet file and extracts data
@@ -55,14 +55,14 @@ module SpreadsheetParser
   # @raise [SpreadsheetParsingError] if file format is unsupported
   def open_spreadsheet(path, file_extension)
     case file_extension
-    when '.csv'
+    when ".csv"
       Roo::CSV.new(path)
-    when '.xlsx'
+    when ".xlsx"
       Roo::Excelx.new(path)
-    when '.xls'
+    when ".xls"
       Roo::Excel.new(path)
     else
-      raise SpreadsheetParsingError, t('spreadsheet_helper.unknown_file_format', extension: file_extension)
+      raise SpreadsheetParsingError, t("spreadsheet_helper.unknown_file_format", extension: file_extension)
     end
   end
 
@@ -72,7 +72,7 @@ module SpreadsheetParser
   # @raise [SpreadsheetParsingError] if headers are missing or empty
   def extract_headers(spreadsheet)
     headers = spreadsheet.row(1).map(&:presence).compact
-    raise SpreadsheetParsingError, t('spreadsheet_helper.no_headers') if headers.empty?
+    raise SpreadsheetParsingError, t("spreadsheet_helper.no_headers") if headers.empty?
 
     headers
   end
@@ -112,15 +112,15 @@ module SpreadsheetParser
   # @raise [SpreadsheetParsingError] with friendly error message
   def handle_roo_error(error)
     Rails.logger.error "Spreadsheet parsing error: #{error.message}"
-    raise SpreadsheetParsingError, t('spreadsheet_helper.failed_parsing', error: error.message)
+    raise SpreadsheetParsingError, t("spreadsheet_helper.failed_parsing", error: error.message)
   end
 
   # 🚨 Handles general errors during spreadsheet processing
   # @param error [StandardError] the exception that occurred
   # @raise [SpreadsheetParsingError] with user-friendly error message
   def handle_standard_error(error)
-    Rails.logger.error t('spreadsheet_helper.unexpected_error', error: "#{error.class} - #{error.message}")
+    Rails.logger.error t("spreadsheet_helper.unexpected_error", error: "#{error.class} - #{error.message}")
     Rails.logger.error error.backtrace.join("\n")
-    raise SpreadsheetParsingError, t('spreadsheet_helper.unexpected_error', error: error.message)
+    raise SpreadsheetParsingError, t("spreadsheet_helper.unexpected_error", error: error.message)
   end
 end

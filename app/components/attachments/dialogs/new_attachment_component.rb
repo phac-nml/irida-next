@@ -15,7 +15,7 @@ module Attachments
       end
 
       def upload_path
-        if @namespace.type == 'Group'
+        if @namespace.type == "Group"
           helpers.group_attachments_path(id: @namespace.id)
         else
           helpers.namespace_project_attachments_path(id: @namespace.project.id)

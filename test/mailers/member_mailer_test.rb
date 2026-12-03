@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class MemberMailerTest < ActionMailer::TestCase
   def setup
@@ -12,7 +12,7 @@ class MemberMailerTest < ActionMailer::TestCase
     I18n.available_locales.each do |locale|
       @member.user.locale = locale
       email = MemberMailer.access_granted_user_email(@member, @namespace)
-      assert_equal [@member.user.email], email.to
+      assert_equal [ @member.user.email ], email.to
       assert_equal I18n.t(:'mailers.member_mailer.access_granted_user_email.subject',
                           type: @namespace.type,
                           name: @namespace.name,
@@ -28,7 +28,7 @@ class MemberMailerTest < ActionMailer::TestCase
     I18n.available_locales.each do |locale|
       @member.user.locale = locale
       email = MemberMailer.access_revoked_user_email(@member, @namespace)
-      assert_equal [@member.user.email], email.to
+      assert_equal [ @member.user.email ], email.to
       assert_equal I18n.t(:'mailers.member_mailer.access_revoked_user_email.subject',
                           type: @namespace.type,
                           name: @namespace.name,

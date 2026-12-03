@@ -55,19 +55,19 @@ module BotPersonalAccessTokenActions # rubocop:disable Metrics/ModuleLength
       format.turbo_stream do
         if @personal_access_token.persisted?
           render status: :ok, locals: {
-            type: 'success',
-            message: t('concerns.bot_personal_access_token_actions.create.success'),
+            type: "success",
+            message: t("concerns.bot_personal_access_token_actions.create.success"),
             personal_access_token: @personal_access_token
           }
         else
           error_msg = if @personal_access_token.errors[:base].any?
                         error_message(@personal_access_token)
-                      else
+          else
                         t(:'general.form.error_notification')
-                      end
+          end
 
           render status: :unprocessable_content,
-                 locals: { type: 'alert',
+                 locals: { type: "alert",
                            message: error_msg }
 
         end
@@ -77,8 +77,8 @@ module BotPersonalAccessTokenActions # rubocop:disable Metrics/ModuleLength
 
   def revoke_confirmation
     authorize! @namespace, to: :revoke_bot_personal_access_token?
-    render turbo_stream: turbo_stream.update('token_dialog',
-                                             partial: 'revoke_confirmation_modal',
+    render turbo_stream: turbo_stream.update("token_dialog",
+                                             partial: "revoke_confirmation_modal",
                                              locals: {
                                                open: true,
                                                personal_access_token: @personal_access_token,
@@ -91,12 +91,12 @@ module BotPersonalAccessTokenActions # rubocop:disable Metrics/ModuleLength
       format.turbo_stream do
         if @personal_access_token.revoke!
           render status: :ok, locals: {
-            personal_access_token: @personal_access_token, type: 'success',
-            message: t('concerns.bot_personal_access_token_actions.revoke.success',
+            personal_access_token: @personal_access_token, type: "success",
+            message: t("concerns.bot_personal_access_token_actions.revoke.success",
                        pat_name: @personal_access_token.name)
           }
         else
-          render status: :unprocessable_content, locals: { type: 'alert',
+          render status: :unprocessable_content, locals: { type: "alert",
                                                            message: error_message(@personal_access_token) }
         end
       end
@@ -111,21 +111,21 @@ module BotPersonalAccessTokenActions # rubocop:disable Metrics/ModuleLength
     respond_to do |format|
       if rotated_personal_access_token.errors.empty?
         format.turbo_stream do
-          render partial: 'shared/personal_access_tokens/rotate',
+          render partial: "shared/personal_access_tokens/rotate",
                  status: :ok,
                  locals: {
                    namespace: @namespace,
                    personal_access_token: rotated_personal_access_token, bot_account: @bot_account,
-                   personal_access_tokens: @personal_access_tokens, type: 'success',
-                   message: t('concerns.bot_personal_access_token_actions.rotate.success',
+                   personal_access_tokens: @personal_access_tokens, type: "success",
+                   message: t("concerns.bot_personal_access_token_actions.rotate.success",
                               pat_name: rotated_personal_access_token.name)
                  }
         end
       else
         format.turbo_stream do
-          render partial: 'shared/personal_access_tokens/rotate', status: :unprocessable_content,
+          render partial: "shared/personal_access_tokens/rotate", status: :unprocessable_content,
                  locals: { namespace: @namespace, personal_access_token: nil, bot_account: @bot_account,
-                           personal_access_tokens: @personal_access_tokens, type: 'alert',
+                           personal_access_tokens: @personal_access_tokens, type: "alert",
                            message: error_message(@personal_access_token) }
         end
       end
@@ -137,12 +137,12 @@ module BotPersonalAccessTokenActions # rubocop:disable Metrics/ModuleLength
 
     rotate_path = if @namespace.project_namespace?
                     rotate_namespace_project_bot_personal_access_token_path
-                  else
+    else
                     rotate_group_bot_personal_access_token_path
-                  end
+    end
 
-    render turbo_stream: turbo_stream.update('token_dialog',
-                                             partial: 'shared/personal_access_tokens/rotate_confirmation_modal',
+    render turbo_stream: turbo_stream.update("token_dialog",
+                                             partial: "shared/personal_access_tokens/rotate_confirmation_modal",
                                              locals: {
                                                open: true,
                                                personal_access_token: @personal_access_token,

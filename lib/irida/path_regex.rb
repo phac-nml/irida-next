@@ -41,7 +41,7 @@ module Irida
       -
     ].freeze
 
-    PATH_BOUND_CHAR = '[a-zA-Z0-9_]'
+    PATH_BOUND_CHAR = "[a-zA-Z0-9_]"
     PATH_REGEX_STR = format('%<bound_char>s[a-zA-Z0-9_\-\.]+%<bound_char>s', bound_char: PATH_BOUND_CHAR)
 
     NAMESPACE_FORMAT_REGEX = /(?:#{PATH_REGEX_STR})/

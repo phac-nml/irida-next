@@ -360,7 +360,7 @@ class GroupPolicy < NamespacePolicy # rubocop:disable Metrics/ClassLength
       public_groups: relation.where(public: true).self_and_descendant_ids
     ).where(
       Arel.sql(
-        'namespaces.id in (SELECT id FROM public_groups)'
+        "namespaces.id in (SELECT id FROM public_groups)"
       )
     ).include_route
   end

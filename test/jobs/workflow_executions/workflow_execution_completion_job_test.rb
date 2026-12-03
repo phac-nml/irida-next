@@ -1,9 +1,9 @@
 # frozen_string_literal: true
 
-require 'active_job/continuation/test_helper'
-require 'test_helper'
-require 'test_helpers/blob_test_helpers'
-require 'test_helpers/faraday_test_helpers'
+require "active_job/continuation/test_helper"
+require "test_helper"
+require "test_helpers/blob_test_helpers"
+require "test_helpers/faraday_test_helpers"
 
 module WorkflowExecutions
   class WorkflowExecutionCompletionJobTest < ActiveJob::TestCase
@@ -22,12 +22,12 @@ module WorkflowExecutions
 
       # create file blobs
       @normal_output_json_file_blob = make_and_upload_blob(
-        filepath: 'test/fixtures/files/blob_outputs/normal/iridanext.output.json',
+        filepath: "test/fixtures/files/blob_outputs/normal/iridanext.output.json",
         blob_run_directory: blob_run_directory_a,
         gzip: true
       )
       @normal_output_summary_file_blob = make_and_upload_blob(
-        filepath: 'test/fixtures/files/blob_outputs/normal/summary.txt',
+        filepath: "test/fixtures/files/blob_outputs/normal/summary.txt",
         blob_run_directory: blob_run_directory_a
       )
     end
@@ -37,7 +37,7 @@ module WorkflowExecutions
       Faraday.default_connection = nil
     end
 
-    test 'successful job execution' do
+    test "successful job execution" do
       workflow_execution = @workflow_execution_completing
 
       perform_enqueued_jobs(only: WorkflowExecutionCompletionJob) do
@@ -49,7 +49,7 @@ module WorkflowExecutions
       workflow_execution.reload.state.to_sym == :completed
     end
 
-    test 'successful invalid execution' do
+    test "successful invalid execution" do
       perform_enqueued_jobs(only: WorkflowExecutionCompletionJob) do
         WorkflowExecutionCompletionJob.perform_later(@workflow_execution_canceling)
       end
@@ -59,12 +59,12 @@ module WorkflowExecutions
       @workflow_execution_canceling.reload.state.to_sym == :error
     end
 
-    test 'job resumes from correct step' do
+    test "job resumes from correct step" do
       workflow_execution = @workflow_execution_completing
 
       WorkflowExecutionCompletionJob.perform_later(workflow_execution)
 
-      assert_equal 'completing', workflow_execution.state
+      assert_equal "completing", workflow_execution.state
       assert_equal 0, workflow_execution.outputs.count
       interrupt_job_after_step(WorkflowExecutionCompletionJob, :process_global_file_paths) do
         perform_enqueued_jobs(only: WorkflowExecutionCompletionJob)

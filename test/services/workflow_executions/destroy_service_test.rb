@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module WorkflowExecutions
   class DestroyServiceTest < ActiveSupport::TestCase
@@ -11,7 +11,7 @@ module WorkflowExecutions
       @namespace = projects(:project1).namespace
     end
 
-    test 'should not destroy a workflow execution if the user is not the submitter' do
+    test "should not destroy a workflow execution if the user is not the submitter" do
       user = users(:jane_doe)
       workflow_execution = workflow_executions(:irida_next_example_completed)
       assert workflow_execution.completed?
@@ -32,7 +32,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should not destroy a prepared workflow execution' do
+    test "should not destroy a prepared workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_prepared)
       assert workflow_execution.prepared?
 
@@ -42,7 +42,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should not destroy a submitted workflow execution' do
+    test "should not destroy a submitted workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_submitted)
       assert workflow_execution.submitted?
 
@@ -52,7 +52,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should destroy a completed workflow execution' do
+    test "should destroy a completed workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_completed_DELETE)
       assert workflow_execution.completed?
       assert workflow_execution.cleaned?
@@ -64,7 +64,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should not destroy an uncleaned completed workflow execution' do
+    test "should not destroy an uncleaned completed workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_completed_unclean)
       assert workflow_execution.completed?
       assert_not workflow_execution.cleaned?
@@ -75,7 +75,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should destroy an errored workflow execution' do
+    test "should destroy an errored workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_error_DELETE)
       assert workflow_execution.error?
       assert workflow_execution.cleaned?
@@ -87,7 +87,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should not destroy an uncleaned error workflow execution' do
+    test "should not destroy an uncleaned error workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_error_unclean)
       assert workflow_execution.error?
       assert_not workflow_execution.cleaned?
@@ -98,7 +98,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should not destroy a canceling workflow execution' do
+    test "should not destroy a canceling workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_canceling)
       assert workflow_execution.canceling?
 
@@ -108,7 +108,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should destroy a canceled workflow execution' do
+    test "should destroy a canceled workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_canceled_DELETE)
       assert workflow_execution.canceled?
       assert workflow_execution.cleaned?
@@ -120,7 +120,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should not destroy an uncleaned canceled workflow execution' do
+    test "should not destroy an uncleaned canceled workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_canceled_unclean)
       assert workflow_execution.canceled?
       assert_not workflow_execution.cleaned?
@@ -131,7 +131,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should not destroy a running workflow execution' do
+    test "should not destroy a running workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_running)
       assert workflow_execution.running?
 
@@ -141,7 +141,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should not destroy a new workflow execution' do
+    test "should not destroy a new workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_new)
       assert workflow_execution.initial?
 
@@ -151,7 +151,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should destroy multiple workflow executions' do
+    test "should destroy multiple workflow executions" do
       error_workflow = workflow_executions(:irida_next_example_error)
       canceled_workflow = workflow_executions(:irida_next_example_canceled)
 
@@ -160,12 +160,12 @@ module WorkflowExecutions
                         -> { Sample.count } => 0 do
         WorkflowExecutions::DestroyService.new(
           @user,
-          { workflow_execution_ids: [error_workflow.id, canceled_workflow.id] }
+          { workflow_execution_ids: [ error_workflow.id, canceled_workflow.id ] }
         ).execute
       end
     end
 
-    test 'should partially destroy multiple workflow executions' do
+    test "should partially destroy multiple workflow executions" do
       canceling_workflow = workflow_executions(:irida_next_example_canceling)
       canceled_workflow = workflow_executions(:irida_next_example_canceled)
       error_workflow = workflow_executions(:irida_next_example_error)
@@ -175,12 +175,12 @@ module WorkflowExecutions
                         -> { Sample.count } => 0 do
         WorkflowExecutions::DestroyService.new(
           @user,
-          { workflow_execution_ids: [canceling_workflow.id, canceled_workflow.id, error_workflow.id] }
+          { workflow_execution_ids: [ canceling_workflow.id, canceled_workflow.id, error_workflow.id ] }
         ).execute
       end
     end
 
-    test 'should not destroy multiple non-deletable workflow executions' do
+    test "should not destroy multiple non-deletable workflow executions" do
       canceling_workflow = workflow_executions(:irida_next_example_canceling)
       unclean_workflow = workflow_executions(:irida_next_example_error_unclean)
 
@@ -188,12 +188,12 @@ module WorkflowExecutions
                            -> { SamplesWorkflowExecution.count } do
         WorkflowExecutions::DestroyService.new(
           @user_destroyable,
-          { workflow_execution_ids: [canceling_workflow.id, unclean_workflow.id] }
+          { workflow_execution_ids: [ canceling_workflow.id, unclean_workflow.id ] }
         ).execute
       end
     end
 
-    test 'should not destroy project workflow executions if user is unauthorized' do
+    test "should not destroy project workflow executions if user is unauthorized" do
       user = users(:jane_doe)
       valid_deletable_workflow = workflow_executions(:automated_example_completed)
       namespace = projects(:project1).namespace
@@ -201,7 +201,7 @@ module WorkflowExecutions
                            -> { SamplesWorkflowExecution.count } do
         exception = assert_raises(ActionPolicy::Unauthorized) do
           WorkflowExecutions::DestroyService.new(user,
-                                                 { workflow_execution_ids: [valid_deletable_workflow.id],
+                                                 { workflow_execution_ids: [ valid_deletable_workflow.id ],
                                                    namespace: }).execute
         end
 
@@ -214,7 +214,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'unauthorized response if group namespace is passed' do
+    test "unauthorized response if group namespace is passed" do
       completed_workflow_execution = workflow_executions(:automated_example_completed)
       error_workflow_execution = workflow_executions(:automated_example_error)
       namespace = groups(:group_one)
@@ -224,7 +224,7 @@ module WorkflowExecutions
         exception = assert_raises(ActionPolicy::Unauthorized) do
           WorkflowExecutions::DestroyService.new(
             @user,
-            { workflow_execution_ids: [completed_workflow_execution.id, error_workflow_execution.id], namespace: }
+            { workflow_execution_ids: [ completed_workflow_execution.id, error_workflow_execution.id ], namespace: }
           ).execute
         end
         assert_equal GroupPolicy, exception.policy
@@ -236,7 +236,7 @@ module WorkflowExecutions
       end
     end
 
-    test 'should not destroy shared workflow executions if selected' do
+    test "should not destroy shared workflow executions if selected" do
       error_workflow = workflow_executions(:automated_example_error)
       canceled_workflow = workflow_executions(:automated_example_canceled)
       shared_workflow = workflow_executions(:workflow_execution_shared2)
@@ -247,12 +247,12 @@ module WorkflowExecutions
                         -> { Sample.count } => 0 do
         WorkflowExecutions::DestroyService.new(
           @user,
-          { workflow_execution_ids: [error_workflow.id, canceled_workflow.id, shared_workflow.id], namespace: }
+          { workflow_execution_ids: [ error_workflow.id, canceled_workflow.id, shared_workflow.id ], namespace: }
         ).execute
       end
     end
 
-    test 'should create activity for single workflow deletion in single destroy' do
+    test "should create activity for single workflow deletion in single destroy" do
       # deletion of single workflow using row action
       canceled_workflow = workflow_executions(:automated_example_canceled)
 
@@ -265,18 +265,18 @@ module WorkflowExecutions
       end
 
       activity = PublicActivity::Activity.where(
-        key: 'namespaces_project_namespace.workflow_executions.destroy'
+        key: "namespaces_project_namespace.workflow_executions.destroy"
       ).order(created_at: :desc).first
-      assert_equal 'namespaces_project_namespace.workflow_executions.destroy', activity.key
+      assert_equal "namespaces_project_namespace.workflow_executions.destroy", activity.key
       assert_equal @user, activity.owner
       assert_equal 1, activity.parameters[:workflow_executions_deleted_count]
-      assert_includes activity.extended_details.details['deleted_workflow_executions_data'],
-                      { 'workflow_id' => canceled_workflow.id, 'workflow_name' => canceled_workflow.name }
-      assert_equal 1, activity.extended_details.details['deleted_workflow_executions_data'].count
-      assert_equal 'workflow_execution_destroy', activity.parameters[:action]
+      assert_includes activity.extended_details.details["deleted_workflow_executions_data"],
+                      { "workflow_id" => canceled_workflow.id, "workflow_name" => canceled_workflow.name }
+      assert_equal 1, activity.extended_details.details["deleted_workflow_executions_data"].count
+      assert_equal "workflow_execution_destroy", activity.parameters[:action]
     end
 
-    test 'should create activity for multiple workflow deletion' do
+    test "should create activity for multiple workflow deletion" do
       canceled_workflow = workflow_executions(:automated_example_canceled)
       error_workflow = workflow_executions(:automated_example_error)
 
@@ -284,26 +284,26 @@ module WorkflowExecutions
                         -> { SamplesWorkflowExecution.count } => -2,
                         -> { PublicActivity::Activity.count } => 1 do
         WorkflowExecutions::DestroyService.new(@user,
-                                               { workflow_execution_ids: [canceled_workflow.id, error_workflow.id],
+                                               { workflow_execution_ids: [ canceled_workflow.id, error_workflow.id ],
                                                  namespace: @namespace }).execute
       end
 
       activity = PublicActivity::Activity.where(
-        key: 'namespaces_project_namespace.workflow_executions.destroy'
+        key: "namespaces_project_namespace.workflow_executions.destroy"
       ).order(created_at: :desc).first
-      assert_equal 'namespaces_project_namespace.workflow_executions.destroy', activity.key
+      assert_equal "namespaces_project_namespace.workflow_executions.destroy", activity.key
       assert_equal @user, activity.owner
       assert_equal 2, activity.parameters[:workflow_executions_deleted_count]
-      assert_includes activity.extended_details.details['deleted_workflow_executions_data'],
-                      { 'workflow_id' => error_workflow.id, 'workflow_name' => error_workflow.name }
-      assert_includes activity.extended_details.details['deleted_workflow_executions_data'],
-                      { 'workflow_id' => canceled_workflow.id,
-                        'workflow_name' => canceled_workflow.name }
-      assert_equal 2, activity.extended_details.details['deleted_workflow_executions_data'].count
-      assert_equal 'workflow_execution_destroy', activity.parameters[:action]
+      assert_includes activity.extended_details.details["deleted_workflow_executions_data"],
+                      { "workflow_id" => error_workflow.id, "workflow_name" => error_workflow.name }
+      assert_includes activity.extended_details.details["deleted_workflow_executions_data"],
+                      { "workflow_id" => canceled_workflow.id,
+                        "workflow_name" => canceled_workflow.name }
+      assert_equal 2, activity.extended_details.details["deleted_workflow_executions_data"].count
+      assert_equal "workflow_execution_destroy", activity.parameters[:action]
     end
 
-    test 'should create activity with accurate deletion params when non-deletable workflow is selected' do
+    test "should create activity with accurate deletion params when non-deletable workflow is selected" do
       canceled_workflow = workflow_executions(:automated_example_canceled)
       error_workflow = workflow_executions(:automated_example_error)
       canceling_workflow = workflow_executions(:automated_example_canceling)
@@ -313,46 +313,46 @@ module WorkflowExecutions
                         -> { PublicActivity::Activity.count } => 1 do
         WorkflowExecutions::DestroyService.new(
           @user,
-          { workflow_execution_ids: [canceled_workflow.id, error_workflow.id, canceling_workflow.id],
+          { workflow_execution_ids: [ canceled_workflow.id, error_workflow.id, canceling_workflow.id ],
             namespace: @namespace }
         ).execute
       end
 
       activity = PublicActivity::Activity.where(
-        key: 'namespaces_project_namespace.workflow_executions.destroy'
+        key: "namespaces_project_namespace.workflow_executions.destroy"
       ).order(created_at: :desc).first
-      assert_equal 'namespaces_project_namespace.workflow_executions.destroy', activity.key
+      assert_equal "namespaces_project_namespace.workflow_executions.destroy", activity.key
       assert_equal @user, activity.owner
       assert_equal 2, activity.parameters[:workflow_executions_deleted_count]
-      assert_includes activity.extended_details.details['deleted_workflow_executions_data'],
-                      { 'workflow_id' => error_workflow.id, 'workflow_name' => error_workflow.name }
-      assert_includes activity.extended_details.details['deleted_workflow_executions_data'],
-                      { 'workflow_id' => canceled_workflow.id, 'workflow_name' => canceled_workflow.name }
-      assert_equal 2, activity.extended_details.details['deleted_workflow_executions_data'].count
-      assert_equal 'workflow_execution_destroy', activity.parameters[:action]
+      assert_includes activity.extended_details.details["deleted_workflow_executions_data"],
+                      { "workflow_id" => error_workflow.id, "workflow_name" => error_workflow.name }
+      assert_includes activity.extended_details.details["deleted_workflow_executions_data"],
+                      { "workflow_id" => canceled_workflow.id, "workflow_name" => canceled_workflow.name }
+      assert_equal 2, activity.extended_details.details["deleted_workflow_executions_data"].count
+      assert_equal "workflow_execution_destroy", activity.parameters[:action]
     end
 
-    test 'should not create activity if only non-deletable workflows were selected' do
+    test "should not create activity if only non-deletable workflows were selected" do
       canceling_workflow = workflow_executions(:automated_example_canceling)
       submitted_workflow = workflow_executions(:automated_example_submitted)
 
       assert_no_difference -> { PublicActivity::Activity.count } do
         WorkflowExecutions::DestroyService.new(
           @user,
-          { workflow_execution_ids: [submitted_workflow.id, canceling_workflow.id],
+          { workflow_execution_ids: [ submitted_workflow.id, canceling_workflow.id ],
             namespace: @namespace }
         ).execute
       end
     end
 
-    test 'should not create activity if namespace is not declared' do
+    test "should not create activity if namespace is not declared" do
       canceling_workflow = workflow_executions(:automated_example_canceling)
       submitted_workflow = workflow_executions(:automated_example_submitted)
 
       assert_no_difference -> { PublicActivity::Activity.count } do
         WorkflowExecutions::DestroyService.new(
           @user,
-          { workflow_execution_ids: [submitted_workflow.id, canceling_workflow.id] }
+          { workflow_execution_ids: [ submitted_workflow.id, canceling_workflow.id ] }
         ).execute
       end
     end

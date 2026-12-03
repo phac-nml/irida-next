@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Members
   class CreateServiceTest < ActiveSupport::TestCase
@@ -12,7 +12,7 @@ module Members
       @new_member
     end
 
-    test 'create group member with valid params' do
+    test "create group member with valid params" do
       user = users(:steve_doe)
       valid_params = { user:,
                        access_level: Member::AccessLevel::OWNER }
@@ -22,10 +22,10 @@ module Members
       end
 
       assert_enqueued_emails 1
-      assert_enqueued_email_with MemberMailer, :access_granted_user_email, args: [@new_member, @group]
+      assert_enqueued_email_with MemberMailer, :access_granted_user_email, args: [ @new_member, @group ]
     end
 
-    test 'create group member with no email notification' do
+    test "create group member with no email notification" do
       user = users(:steve_doe)
       valid_params = { user:,
                        access_level: Member::AccessLevel::OWNER }
@@ -36,7 +36,7 @@ module Members
       assert_no_enqueued_emails
     end
 
-    test 'create project member with valid params' do
+    test "create project member with valid params" do
       user = users(:steve_doe)
       valid_params = { user:,
                        access_level: Member::AccessLevel::OWNER }
@@ -46,30 +46,30 @@ module Members
       end
 
       assert_enqueued_emails 1
-      assert_enqueued_email_with MemberMailer, :access_granted_user_email, args: [@new_member, @project_namespace]
+      assert_enqueued_email_with MemberMailer, :access_granted_user_email, args: [ @new_member, @project_namespace ]
     end
 
-    test 'create group member with invalid params' do
+    test "create group member with invalid params" do
       invalid_params = { user: nil,
                          access_level: Member::AccessLevel::OWNER }
 
-      assert_no_difference('Member.count') do
+      assert_no_difference("Member.count") do
         Members::CreateService.new(@user, @group, invalid_params, true).execute
       end
       assert_no_enqueued_emails
     end
 
-    test 'create project member with invalid params' do
+    test "create project member with invalid params" do
       invalid_params = { user: @user,
                          access_level: nil }
 
-      assert_no_difference('Member.count') do
+      assert_no_difference("Member.count") do
         Members::CreateService.new(@user, @project_namespace, invalid_params, true).execute
       end
       assert_no_enqueued_emails
     end
 
-    test 'create group member with valid params but no permissions in namespace' do
+    test "create group member with valid params but no permissions in namespace" do
       user = users(:steve_doe)
       valid_params = { user: users(:michelle_doe),
                        access_level: Member::AccessLevel::OWNER }
@@ -86,7 +86,7 @@ module Members
       assert_no_enqueued_emails
     end
 
-    test 'create group member with valid params when member of a parent group with the OWNER role' do
+    test "create group member with valid params when member of a parent group with the OWNER role" do
       user = users(:michelle_doe)
       new_user = users(:ryan_doe)
       valid_params = { user: new_user,
@@ -99,7 +99,7 @@ module Members
       assert_no_enqueued_emails
     end
 
-    test 'create group member with valid params when member of a parent group with MAINTAINER role' do
+    test "create group member with valid params when member of a parent group with MAINTAINER role" do
       user = users(:micha_doe)
       new_user = users(:ryan_doe)
       valid_params = { user: new_user,
@@ -119,7 +119,7 @@ module Members
                        access_level: Member::AccessLevel::OWNER }
       group = groups(:subgroup_one_group_three)
 
-      assert_no_difference ['Member.count'] do
+      assert_no_difference [ "Member.count" ] do
         Members::CreateService.new(user, group, valid_params, true).execute
       end
       assert_no_enqueued_emails
@@ -134,13 +134,13 @@ module Members
       valid_params = { user: users(:steve_doe),
                        access_level: Member::AccessLevel::OWNER }
 
-      assert_no_difference ['Member.count'] do
+      assert_no_difference [ "Member.count" ] do
         Members::CreateService.new(user, project_namespace, valid_params, true).execute
       end
       assert_no_enqueued_emails
     end
 
-    test 'create project member with valid params but no permissions in namespace' do
+    test "create project member with valid params but no permissions in namespace" do
       project = projects(:project1)
       project_namespace = project.namespace
       user = users(:david_doe)
@@ -160,7 +160,7 @@ module Members
       assert_no_enqueued_emails
     end
 
-    test 'valid authorization to create group member' do
+    test "valid authorization to create group member" do
       user = users(:steve_doe)
       group = groups(:subgroup1)
       valid_params = { user:, access_level: Member::AccessLevel::OWNER }
@@ -172,10 +172,10 @@ module Members
       end
 
       assert_enqueued_emails 1
-      assert_enqueued_email_with MemberMailer, :access_granted_user_email, args: [@new_member, group]
+      assert_enqueued_email_with MemberMailer, :access_granted_user_email, args: [ @new_member, group ]
     end
 
-    test 'valid authorization to create project member' do
+    test "valid authorization to create project member" do
       user = users(:steve_doe)
       valid_params = { user:,
                        access_level: Member::AccessLevel::OWNER }
@@ -187,10 +187,10 @@ module Members
       end
 
       assert_enqueued_emails 1
-      assert_enqueued_email_with MemberMailer, :access_granted_user_email, args: [@new_member, @project_namespace]
+      assert_enqueued_email_with MemberMailer, :access_granted_user_email, args: [ @new_member, @project_namespace ]
     end
 
-    test 'create group member logged using logidze' do
+    test "create group member logged using logidze" do
       user = users(:steve_doe)
       valid_params = { user:,
                        access_level: Member::AccessLevel::OWNER }
@@ -205,7 +205,7 @@ module Members
       assert_equal Member::AccessLevel::OWNER, group_member.at(version: 1).access_level
     end
 
-    test 'create project member logged using logidze' do
+    test "create project member logged using logidze" do
       user = users(:steve_doe)
       valid_params = { user:,
                        access_level: Member::AccessLevel::OWNER }

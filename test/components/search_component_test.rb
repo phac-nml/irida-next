@@ -1,20 +1,20 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class SearchComponentTest < ViewComponent::TestCase
   setup do
-    @url = '/-/groups/group-1/-/members'
+    @url = "/-/groups/group-1/-/members"
     @search_attribute = :user_email_cont
-    @placeholder = 'Search by email address'
-    @label = 'Email Search'
+    @placeholder = "Search by email address"
+    @label = "Email Search"
     @total_count = 0
     @value = nil
     @query = Member.ransack
   end
 
   # Basic Rendering Tests
-  test 'renders search form with correct attributes' do
+  test "renders search form with correct attributes" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -34,8 +34,8 @@ class SearchComponentTest < ViewComponent::TestCase
     assert_text @label
   end
 
-  test 'renders with custom value' do
-    custom_value = 'test@example.com'
+  test "renders with custom value" do
+    custom_value = "test@example.com"
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -49,7 +49,7 @@ class SearchComponentTest < ViewComponent::TestCase
     assert_selector "input[value='#{custom_value}']", count: 1
   end
 
-  test 'renders with nil value' do
+  test "renders with nil value" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -66,7 +66,7 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Data Attributes and Controllers
-  test 'sets correct data attributes and controllers' do
+  test "sets correct data attributes and controllers" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -81,8 +81,8 @@ class SearchComponentTest < ViewComponent::TestCase
     assert_selector 'form[data-turbo-action="replace"]', count: 1
   end
 
-  test 'merges custom data attributes' do
-    custom_data = { data: { controller: 'custom-controller', 'custom-attr': 'value' } }
+  test "merges custom data attributes" do
+    custom_data = { data: { controller: "custom-controller", 'custom-attr': "value" } }
 
     render_inline SearchComponent.new(
       query: @query,
@@ -102,7 +102,7 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Edge Cases and Error Handling
-  test 'handles nil total count gracefully' do
+  test "handles nil total count gracefully" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -117,7 +117,7 @@ class SearchComponentTest < ViewComponent::TestCase
     assert_selector "form[action='#{@url}']", count: 1
   end
 
-  test 'handles negative total count gracefully' do
+  test "handles negative total count gracefully" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -133,7 +133,7 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Accessibility Tests
-  test 'has proper accessibility attributes' do
+  test "has proper accessibility attributes" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -154,7 +154,7 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Integration with Ransack
-  test 'renders ransack hidden sort field' do
+  test "renders ransack hidden sort field" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -170,7 +170,7 @@ class SearchComponentTest < ViewComponent::TestCase
     assert_selector "form[action='#{@url}']", count: 1
   end
 
-  test 'renders search field component' do
+  test "renders search field component" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -187,7 +187,7 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Content Block Support
-  test 'renders content block when provided' do
+  test "renders content block when provided" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -201,10 +201,10 @@ class SearchComponentTest < ViewComponent::TestCase
     end
 
     assert_selector 'div[data-test="custom-content"]', count: 1
-    assert_text 'Custom content'
+    assert_text "Custom content"
   end
 
-  test 'renders without content block' do
+  test "renders without content block" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -220,7 +220,7 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Performance and Memory
-  test 'does not create memory leaks with large queries' do
+  test "does not create memory leaks with large queries" do
     # Create a query with many sorts - simplified approach
     query_with_sorts = Member.ransack
 
@@ -239,20 +239,20 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Component Preview Tests
-  test 'preview renders without errors' do
+  test "preview renders without errors" do
     assert_nothing_raised do
       render_preview :default
     end
   end
 
-  test 'preview has valid markup' do
+  test "preview has valid markup" do
     render_preview :default
     # The preview should render without errors
-    assert_selector 'form', count: 1
+    assert_selector "form", count: 1
   end
 
   # Component Method Tests
-  test 'kwargs method merges data attributes correctly' do
+  test "kwargs method merges data attributes correctly" do
     component = SearchComponent.new(
       query: @query,
       url: @url,
@@ -265,11 +265,11 @@ class SearchComponentTest < ViewComponent::TestCase
 
     data = component.kwargs[:data]
 
-    assert_equal 'replace', data[:turbo_action]
+    assert_equal "replace", data[:turbo_action]
   end
 
-  test 'kwargs method handles custom data attributes' do
-    custom_data = { data: { controller: 'custom-controller' } }
+  test "kwargs method handles custom data attributes" do
+    custom_data = { data: { controller: "custom-controller" } }
 
     component = SearchComponent.new(
       query: @query,
@@ -283,11 +283,11 @@ class SearchComponentTest < ViewComponent::TestCase
     )
 
     kwargs = component.kwargs
-    assert_includes kwargs[:data][:controller], 'custom-controller'
+    assert_includes kwargs[:data][:controller], "custom-controller"
   end
 
   # Form Structure Tests
-  test 'renders proper form structure' do
+  test "renders proper form structure" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -299,15 +299,15 @@ class SearchComponentTest < ViewComponent::TestCase
     )
 
     # Check form structure
-    assert_selector 'form', count: 1
+    assert_selector "form", count: 1
     assert_selector 'form div[data-controller*="search-field"]', count: 1
 
     # Check for search field component
     assert_selector 'input[type="search"]', count: 1
-    assert_selector 'input[placeholder]', count: 1
+    assert_selector "input[placeholder]", count: 1
   end
 
-  test 'renders with different search attributes' do
+  test "renders with different search attributes" do
     different_attributes = %i[name_i_cont puid_i_cont description_i_cont]
 
     different_attributes.each do |attr|
@@ -326,11 +326,11 @@ class SearchComponentTest < ViewComponent::TestCase
     end
   end
 
-  test 'renders with different URLs' do
+  test "renders with different URLs" do
     different_urls = [
-      '/-/groups/group-1/-/members',
-      '/-/projects/project-1/-/samples',
-      '/-/samples'
+      "/-/groups/group-1/-/members",
+      "/-/projects/project-1/-/samples",
+      "/-/samples"
     ]
 
     different_urls.each do |url|
@@ -349,7 +349,7 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Error Handling Tests
-  test 'handles empty string values gracefully' do
+  test "handles empty string values gracefully" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -357,15 +357,15 @@ class SearchComponentTest < ViewComponent::TestCase
       label: @label,
       placeholder: @placeholder,
       total_count: @total_count,
-      value: ''
+      value: ""
     )
 
     assert_selector "form[action='#{@url}']", count: 1
     assert_selector "input[type='search']", count: 1
   end
 
-  test 'handles very long values gracefully' do
-    long_value = 'a' * 1000
+  test "handles very long values gracefully" do
+    long_value = "a" * 1000
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -380,8 +380,8 @@ class SearchComponentTest < ViewComponent::TestCase
     assert_selector "input[value='#{long_value}']", count: 1
   end
 
-  test 'handles special characters in values gracefully' do
-    special_chars = 'test@example.com & special/chars <>'
+  test "handles special characters in values gracefully" do
+    special_chars = "test@example.com & special/chars <>"
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -397,7 +397,7 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Component Initialization Tests
-  test 'initializes with all required parameters' do
+  test "initializes with all required parameters" do
     component = SearchComponent.new(
       query: @query,
       url: @url,
@@ -417,8 +417,8 @@ class SearchComponentTest < ViewComponent::TestCase
     assert_nil component.instance_variable_get(:@value)
   end
 
-  test 'initializes with optional parameters' do
-    custom_kwargs = { custom_param: 'value', another_param: 123 }
+  test "initializes with optional parameters" do
+    custom_kwargs = { custom_param: "value", another_param: 123 }
 
     component = SearchComponent.new(
       query: @query,
@@ -432,12 +432,12 @@ class SearchComponentTest < ViewComponent::TestCase
     )
 
     kwargs = component.instance_variable_get(:@kwargs)
-    assert_equal 'value', kwargs[:custom_param]
+    assert_equal "value", kwargs[:custom_param]
     assert_equal 123, kwargs[:another_param]
   end
 
   # Search Field Component Integration
-  test 'search field component receives correct attributes' do
+  test "search field component receives correct attributes" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -450,12 +450,12 @@ class SearchComponentTest < ViewComponent::TestCase
 
     # Verify the search field component is rendered with correct attributes
     assert_selector 'input[type="search"]', count: 1
-    assert_selector 'input[placeholder]', count: 1
-    assert_selector 'label[for]', count: 1
+    assert_selector "input[placeholder]", count: 1
+    assert_selector "label[for]", count: 1
   end
 
   # Form Method and Action Tests
-  test 'form has correct method and action' do
+  test "form has correct method and action" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -471,7 +471,7 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Label Association Tests
-  test 'label is properly associated with input' do
+  test "label is properly associated with input" do
     render_inline SearchComponent.new(
       query: @query,
       url: @url,
@@ -488,8 +488,8 @@ class SearchComponentTest < ViewComponent::TestCase
   end
 
   # Placeholder and Value Tests
-  test 'input has correct placeholder and value' do
-    test_value = 'test value'
+  test "input has correct placeholder and value" do
+    test_value = "test value"
     render_inline SearchComponent.new(
       query: @query,
       url: @url,

@@ -33,7 +33,7 @@ Devise.setup do |config| # rubocop:disable Metrics/BlockLength
   if !Rails.application.credentials.action_mailer.nil? && !Rails.application.credentials.action_mailer.default_from.nil?
     config.mailer_sender = Rails.application.credentials.action_mailer.default_from
   else
-    config.mailer_sender = 'please-change-me-at-config-initializers-devise@example.com'
+    config.mailer_sender = "please-change-me-at-config-initializers-devise@example.com"
   end
 
   # Configure the class responsible to send e-mails.
@@ -46,7 +46,7 @@ Devise.setup do |config| # rubocop:disable Metrics/BlockLength
   # Load and configure the ORM. Supports :active_record (default) and
   # :mongoid (bson_ext recommended) by default. Other ORMs may be
   # available as additional gems.
-  require 'devise/orm/active_record'
+  require "devise/orm/active_record"
 
   # ==> Configuration for any authentication mechanism
   # Configure which keys are used when authenticating a user. The default is
@@ -68,12 +68,12 @@ Devise.setup do |config| # rubocop:disable Metrics/BlockLength
   # Configure which authentication keys should be case-insensitive.
   # These keys will be downcased upon creating or modifying a user and when used
   # to authenticate or find a user. Default is :email.
-  config.case_insensitive_keys = [:email]
+  config.case_insensitive_keys = [ :email ]
 
   # Configure which authentication keys should have whitespace stripped.
   # These keys will have whitespace before and after removed upon creating or
   # modifying a user and when used to authenticate or find a user. Default is :email.
-  config.strip_whitespace_keys = [:email]
+  config.strip_whitespace_keys = [ :email ]
 
   # Tell if authentication through request.params is enabled. True by default.
   # It can be set to an array that will enable params authentication only for the
@@ -107,7 +107,7 @@ Devise.setup do |config| # rubocop:disable Metrics/BlockLength
   # Notice that if you are skipping storage for all authentication paths, you
   # may want to disable generating routes to Devise's sessions controller by
   # passing skip: :sessions to `devise_for` in your config/routes.rb
-  config.skip_session_storage = [:http_auth]
+  config.skip_session_storage = [ :http_auth ]
 
   # By default, Devise cleans up the CSRF token on authentication to
   # avoid CSRF token fixation attacks. This means that, when using AJAX
@@ -282,20 +282,20 @@ Devise.setup do |config| # rubocop:disable Metrics/BlockLength
   # Add a new OmniAuth provider. Check the wiki for more information on setting
   # up on your models and hooks.
   # Configured in config/auth_config.yml
-  if Rails.configuration.auth_config['omniauth_providers']
-    if Rails.configuration.auth_config['omniauth_providers'].include? 'developer'
+  if Rails.configuration.auth_config["omniauth_providers"]
+    if Rails.configuration.auth_config["omniauth_providers"].include? "developer"
       config.omniauth :developer,
                       fields: %I[email first_name last_name],
                       uid_field: :email
     end
 
-    if Rails.configuration.auth_config['omniauth_providers'].include? 'saml'
+    if Rails.configuration.auth_config["omniauth_providers"].include? "saml"
       saml_options = {
         attribute_statements: {
-          name: ['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name'],
-          email: ['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress'],
-          first_name: ['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname'],
-          last_name: ['http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname']
+          name: [ "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/name" ],
+          email: [ "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/emailaddress" ],
+          first_name: [ "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/givenname" ],
+          last_name: [ "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/surname" ]
         }
       }
       # expected keys are: [:idp_sso_service_url, :sp_entity_id, ;idp_cert]
@@ -305,7 +305,7 @@ Devise.setup do |config| # rubocop:disable Metrics/BlockLength
       config.omniauth :saml, saml_options
     end
 
-    if Rails.configuration.auth_config['omniauth_providers'].include? 'entra_id'
+    if Rails.configuration.auth_config["omniauth_providers"].include? "entra_id"
       # expected keys are: [:client_id, :client_secret, :tenant_id]
       config.omniauth :entra_id, Rails.application.credentials.entra_id
     end

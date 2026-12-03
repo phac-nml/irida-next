@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module DataExports
   class DestroyServiceTest < ActiveSupport::TestCase
@@ -9,16 +9,16 @@ module DataExports
       @data_export = data_exports(:data_export_one)
     end
 
-    test 'destroy data export with valid permission' do
+    test "destroy data export with valid permission" do
       assert_difference -> { DataExport.count } => -1 do
         DataExports::DestroyService.new(@data_export, @user).execute
       end
     end
 
-    test 'destroy data export including attachment with valid permission' do
-      @data_export.file.attach(io: Rails.root.join('test/fixtures/files/data_export_1.zip').open,
-                               filename: 'data_export_1.zip')
-      assert_equal 'data_export_1.zip', @data_export.file.filename.to_s
+    test "destroy data export including attachment with valid permission" do
+      @data_export.file.attach(io: Rails.root.join("test/fixtures/files/data_export_1.zip").open,
+                               filename: "data_export_1.zip")
+      assert_equal "data_export_1.zip", @data_export.file.filename.to_s
 
       assert_difference -> { DataExport.count } => -1 do
         assert_difference -> { ActiveStorage::Attachment.count } => -1 do
@@ -27,7 +27,7 @@ module DataExports
       end
     end
 
-    test 'unable to destroy data export due to invalid permission' do
+    test "unable to destroy data export due to invalid permission" do
       user = users(:steve_doe)
 
       exception = assert_raises(ActionPolicy::Unauthorized) do

@@ -27,13 +27,13 @@ class WorkflowExecution::Query < AdvancedSearchQueryForm # rubocop:disable Style
   private
 
   def normalize_condition_field(condition)
-    return 'metadata.pipeline_id' if condition.field == 'metadata.workflow_name'
+    return "metadata.pipeline_id" if condition.field == "metadata.workflow_name"
 
     condition.field
   end
 
   def normalize_condition_value(condition)
-    return normalize_state_value(condition) if condition.field == 'state'
+    return normalize_state_value(condition) if condition.field == "state"
 
     condition.value
   end
@@ -58,7 +58,7 @@ class WorkflowExecution::Query < AdvancedSearchQueryForm # rubocop:disable Style
   end
 
   def state_filter_aliases(state_key)
-    [state_key, I18n.t("workflow_executions.state.#{state_key}", default: state_key.humanize)]
+    [ state_key, I18n.t("workflow_executions.state.#{state_key}", default: state_key.humanize) ]
   end
 
   def ransack_params

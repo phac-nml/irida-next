@@ -29,10 +29,10 @@ module Samples
       @allowed_to = { update_sample: true }
       create_metadata_fields =
         ::Samples::Metadata::Fields::CreateService.new(@project, @sample, current_user,
-                                                       create_field_params['create_fields']).execute
+                                                       create_field_params["create_fields"]).execute
 
       if @sample.errors.any?
-        render status: :unprocessable_content, locals: { type: 'error', message: error_message(@sample) }
+        render status: :unprocessable_content, locals: { type: "error", message: error_message(@sample) }
       else
         @messages = bulk_create_messages(create_metadata_fields[:added_keys], create_metadata_fields[:existing_keys])
         render status: create_metadata_fields[:existing_keys].any? ? :multi_status : :ok
@@ -50,11 +50,11 @@ module Samples
 
       if @sample.errors.any?
         render status: :unprocessable_content,
-               locals: { key: update_field_params['update_field']['key'].keys[0],
-                         value: update_field_params['update_field']['value'].keys[0] }
+               locals: { key: update_field_params["update_field"]["key"].keys[0],
+                         value: update_field_params["update_field"]["value"].keys[0] }
       else
         render status: :ok, locals: { type: :success,
-                                      message: t('projects.samples.metadata.fields.update.success') }
+                                      message: t("projects.samples.metadata.fields.update.success") }
       end
     end
 
@@ -73,11 +73,11 @@ module Samples
     end
 
     def create_field_params
-      params.expect(sample: [{ create_fields: {} }])
+      params.expect(sample: [ { create_fields: {} } ])
     end
 
     def update_field_params
-      params.expect(sample: [{ update_field: { key: {}, value: {} } }])
+      params.expect(sample: [ { update_field: { key: {}, value: {} } } ])
     end
 
     def bulk_create_messages(added_keys, existing_keys)
@@ -90,17 +90,17 @@ module Samples
     def bulk_create_success_message(keys)
       message = if keys.one?
                   t(
-                    'projects.samples.metadata.fields.create.single_success',
+                    "projects.samples.metadata.fields.create.single_success",
                     key: keys.first
                   )
-                else
+      else
                   t(
-                    'projects.samples.metadata.fields.create.multi_success',
-                    keys: keys.join(', ')
+                    "projects.samples.metadata.fields.create.multi_success",
+                    keys: keys.join(", ")
                   )
-                end
+      end
 
-      { type: 'success', message: message }
+      { type: "success", message: message }
     end
 
     def bulk_create_existing_message(keys)
@@ -108,17 +108,17 @@ module Samples
 
       message = if keys.one?
                   t(
-                    'projects.samples.metadata.fields.create.single_key_exists',
+                    "projects.samples.metadata.fields.create.single_key_exists",
                     key: keys.first
                   )
-                else
+      else
                   t(
-                    'projects.samples.metadata.fields.create.multi_keys_exists',
-                    keys: keys.join(', ')
+                    "projects.samples.metadata.fields.create.multi_keys_exists",
+                    keys: keys.join(", ")
                   )
-                end
+      end
 
-      { type: 'error', message: message }
+      { type: "error", message: message }
     end
 
     def create_metadata_field(field, value, cell_id)
@@ -153,10 +153,10 @@ module Samples
 
     def build_update_params(original_value, new_value)
       {
-        'allow_empty_value' => true,
-        'update_field' => {
-          'key' => { @field => @field },
-          'value' => { original_value => new_value }
+        "allow_empty_value" => true,
+        "update_field" => {
+          "key" => { @field => @field },
+          "value" => { original_value => new_value }
         }
       }
     end
@@ -168,9 +168,9 @@ module Samples
                  cell_id, @sample.metadata[@field]
                ),
                turbo_stream.append(
-                 'flashes',
-                 partial: 'shared/flash',
-                 locals: { type: 'error',
+                 "flashes",
+                 partial: "shared/flash",
+                 locals: { type: "error",
                            message: error_message(@sample) }
                )
              ]
@@ -183,15 +183,15 @@ module Samples
       @timestamp = @sample.updated_at + 1.second
       render turbo_stream: [
         turbo_stream.replace(
-          cell_id, Samples::EditableCell.new(field: @field, sample: @sample, data: { refocus: 'true' })
+          cell_id, Samples::EditableCell.new(field: @field, sample: @sample, data: { refocus: "true" })
         ),
         turbo_stream.append(
-          'flashes',
-          partial: 'shared/flash',
-          locals: { type: 'success',
-                    message: t('samples.editable_cell.update_success') }
+          "flashes",
+          partial: "shared/flash",
+          locals: { type: "success",
+                    message: t("samples.editable_cell.update_success") }
         ),
-        turbo_stream.replace('timestamp', partial: 'shared/samples/timestamp_input', locals: { timestamp: @timestamp })
+        turbo_stream.replace("timestamp", partial: "shared/samples/timestamp_input", locals: { timestamp: @timestamp })
       ]
     end
   end

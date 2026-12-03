@@ -38,7 +38,7 @@ module PersonalAccessTokens
     def validate_existing_token
       return if @existing_personal_access_token.active?
 
-      raise RotateError, I18n.t('activerecord.errors.models.personal_access_tokens.rotate.only_active')
+      raise RotateError, I18n.t("activerecord.errors.models.personal_access_tokens.rotate.only_active")
     end
 
     def copy_token_attributes

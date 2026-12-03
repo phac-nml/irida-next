@@ -65,7 +65,7 @@ module Groups
     def create_activities(old_namespace, new_namespace) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
       if old_namespace && new_namespace
 
-        old_namespace.create_activity key: 'group.transfer_out',
+        old_namespace.create_activity key: "group.transfer_out",
                                       owner: current_user,
                                       parameters:
                                       {
@@ -73,10 +73,10 @@ module Groups
                                         transferred_group_puid: @group.puid,
                                         old_namespace: old_namespace.puid,
                                         new_namespace: new_namespace.puid,
-                                        action: 'group_namespace_transfer'
+                                        action: "group_namespace_transfer"
                                       }
 
-        new_namespace.create_activity key: 'group.transfer_in',
+        new_namespace.create_activity key: "group.transfer_in",
                                       owner: current_user,
                                       parameters:
                                       {
@@ -84,10 +84,10 @@ module Groups
                                         transferred_group_puid: @group.puid,
                                         old_namespace: old_namespace.puid,
                                         new_namespace: new_namespace.puid,
-                                        action: 'group_namespace_transfer'
+                                        action: "group_namespace_transfer"
                                       }
 
-        @group.create_activity key: 'group.transfer_in',
+        @group.create_activity key: "group.transfer_in",
                                owner: current_user,
                                parameters:
                                {
@@ -95,28 +95,28 @@ module Groups
                                  transferred_group_puid: @group.puid,
                                  old_namespace: old_namespace.puid,
                                  new_namespace: new_namespace.puid,
-                                 action: 'group_namespace_transfer'
+                                 action: "group_namespace_transfer"
                                }
 
       elsif new_namespace
-        new_namespace.create_activity key: 'group.transfer_in_no_exisiting_namespace',
+        new_namespace.create_activity key: "group.transfer_in_no_exisiting_namespace",
                                       owner: current_user,
                                       parameters:
                                       {
                                         transferred_group_id: @group.id,
                                         transferred_group_puid: @group.puid,
                                         new_namespace: new_namespace.puid,
-                                        action: 'group_namespace_transfer'
+                                        action: "group_namespace_transfer"
                                       }
 
-        @group.create_activity key: 'group.transfer_in_no_exisiting_namespace',
+        @group.create_activity key: "group.transfer_in_no_exisiting_namespace",
                                owner: current_user,
                                parameters:
                                {
                                  transferred_group_id: @group.id,
                                  transferred_group_puid: @group.puid,
                                  new_namespace: new_namespace.puid,
-                                 action: 'group_namespace_transfer'
+                                 action: "group_namespace_transfer"
                                }
       end
     end

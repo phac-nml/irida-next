@@ -35,7 +35,7 @@ module Irida
               false
             elsif @metadata_fields.include?(node[:name].downcase)
               # all metadata searching uses metadata_jcont ransacker
-              key = 'metadata_jcont'
+              key = "metadata_jcont"
               search_value = {}
               search_value = JSON.parse(result[key]) if result.key?(key)
               # if we already processed a metadata field, ignore subsequent instances of field and push an error
@@ -65,12 +65,12 @@ module Irida
 
         previous = -1
         result[@text] = ast.map do |node|
-          separator = previous == node[:start] || previous == -1 ? '' : ' '
+          separator = previous == node[:start] || previous == -1 ? "" : " "
           previous = node[:finish]
           separator + node[:raw]
         end.join
 
-        [result, errors]
+        [ result, errors ]
       end
     end
   end

@@ -12,7 +12,7 @@ module AdvancedSearch
         # Use case-insensitive matching for metadata fields (both enum and non-enum)
         if metadata_field?(field_name)
           condition_in_metadata(scope, node, value)
-        elsif field_name == 'name'
+        elsif field_name == "name"
           scope.where(node.lower.in(downcase_values(value)))
         else
           # Exact matching for regular fields
@@ -24,7 +24,7 @@ module AdvancedSearch
         # Use case-insensitive matching for metadata fields (both enum and non-enum)
         if metadata_field?(field_name)
           condition_not_in_metadata(scope, node, value)
-        elsif field_name == 'name'
+        elsif field_name == "name"
           scope.where(node.lower.not_in(downcase_values(value)))
         else
           # Exact matching for regular fields

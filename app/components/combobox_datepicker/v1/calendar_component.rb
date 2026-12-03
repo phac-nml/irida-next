@@ -16,17 +16,17 @@ module ComboboxDatepicker
       end
 
       def calculate_min_year
-        @min_date.nil? ? '1' : isolate_year(@min_date)
+        @min_date.nil? ? "1" : isolate_year(@min_date)
       end
 
       def calculate_max_year
-        @max_date.nil? ? '9999' : isolate_year(@max_date)
+        @max_date.nil? ? "9999" : isolate_year(@max_date)
       end
 
       private
 
       def isolate_year(date)
-        date.to_s.split('-')[0]
+        date.to_s.split("-")[0]
       end
     end
   end

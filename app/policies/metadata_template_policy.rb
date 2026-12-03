@@ -29,13 +29,13 @@ class MetadataTemplatePolicy < ApplicationPolicy
 
     namespace_ids = if include_ancestral_templates
                       if namespace.project_namespace?
-                        [namespace.id] + namespace.parent&.self_and_ancestor_ids
+                        [ namespace.id ] + namespace.parent&.self_and_ancestor_ids
                       else
                         namespace.self_and_ancestor_ids
                       end
-                    else
+    else
                       namespace.id
-                    end
+    end
 
     relation.joins(:created_by).where(namespace_id: namespace_ids)
   end

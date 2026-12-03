@@ -19,7 +19,7 @@ module Profiles
         if @user.update_password_with_password(update_password_params)
           # Sign in the user bypassing validation in case their password changed
           bypass_sign_in(@user)
-          flash[:success] = t('.success')
+          flash[:success] = t(".success")
           format.html { redirect_to edit_profile_password_path }
         else
           format.html { render :edit, status: :unprocessable_content }

@@ -27,18 +27,18 @@ module Profiles
           # that way the toast message will be in the correction translation
           I18n.locale = @user.locale.to_sym
           format.turbo_stream do
-            render status: :ok, locals: { type: 'success', message: t('.success') }
+            render status: :ok, locals: { type: "success", message: t(".success") }
           end
           format.html do
-            flash[:success] = t('.success')
+            flash[:success] = t(".success")
             redirect_back_or_to profile_preferences_path
           end
         else
           format.turbo_stream do
-            render status: :unprocessable_content, locals: { type: 'error', message: t('.error') }
+            render status: :unprocessable_content, locals: { type: "error", message: t(".error") }
           end
           format.html do
-            flash[:error] = t('.error')
+            flash[:error] = t(".error")
             render :show, status: :unprocessable_content, locals: { user: @user }
           end
         end
@@ -49,7 +49,7 @@ module Profiles
 
     def update_params
       params.expect(
-        user: [:locale]
+        user: [ :locale ]
       )
     end
 

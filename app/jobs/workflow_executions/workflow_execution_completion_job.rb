@@ -28,7 +28,7 @@ module WorkflowExecutions
     private
 
     def initial_validation
-      return if validate_initial_state(@workflow_execution, [:completing], validate_run_id: false)
+      return if validate_initial_state(@workflow_execution, [ :completing ], validate_run_id: false)
 
       update_state(:error)
     end
@@ -65,16 +65,16 @@ module WorkflowExecutions
     end
 
     def run_output_global_file_paths
-      return nil unless run_output_data['files']['global']
+      return nil unless run_output_data["files"]["global"]
 
-      get_path_mapping(run_output_data['files']['global'])
+      get_path_mapping(run_output_data["files"]["global"])
     end
 
     def run_output_samples_file_paths
-      return nil unless run_output_data['files']['samples']
+      return nil unless run_output_data["files"]["samples"]
 
       samples_paths = []
-      run_output_data['files']['samples'].each do |sample_puid, sample_data_paths|
+      run_output_data["files"]["samples"].each do |sample_puid, sample_data_paths|
         data_paths = get_path_mapping(sample_data_paths)
 
         samples_paths.append({ sample_puid:, data_paths: })
@@ -84,7 +84,7 @@ module WorkflowExecutions
     end
 
     def get_path_mapping(data_paths)
-      data_paths.map { |entry| run_output_base_path + entry['path'] }
+      data_paths.map { |entry| run_output_base_path + entry["path"] }
     end
 
     def create_attachment(attachable, blob_id_list, additional_params = {})
@@ -110,10 +110,10 @@ module WorkflowExecutions
 
     def process_samples_metadata(step) # rubocop:disable Metrics/AbcSize
       return if @workflow_execution.state.to_sym == :error
-      return unless run_output_data['metadata']['samples']
+      return unless run_output_data["metadata"]["samples"]
 
       items = []
-      run_output_data['metadata']['samples']&.each do |sample_puid, sample_metadata|
+      run_output_data["metadata"]["samples"]&.each do |sample_puid, sample_metadata|
         items.append({ sample_puid:, sample_metadata: })
       end
       # Sort metadata by puid to ensure ordering on interrupted job
@@ -132,7 +132,7 @@ module WorkflowExecutions
     def get_samples_workflow_executions_by_sample_puid(puid:)
       @workflow_execution.samples_workflow_executions.find_by(
         Arel::Nodes::InfixOperation.new(
-          '->>', SamplesWorkflowExecution.arel_table[:samplesheet_params], Arel::Nodes::Quoted.new('sample')
+          "->>", SamplesWorkflowExecution.arel_table[:samplesheet_params], Arel::Nodes::Quoted.new("sample")
         ).eq(puid)
       )
     end
@@ -152,10 +152,10 @@ module WorkflowExecutions
       samples_workflow_executions_map[step.cursor..].each do |swe|
         unless swe.sample.nil? || swe.metadata.nil?
           params = {
-            'metadata' => swe.metadata,
-            'analysis_id' => @workflow_execution.id,
+            "metadata" => swe.metadata,
+            "analysis_id" => @workflow_execution.id,
             include_activity: false,
-            'force_update' => true
+            "force_update" => true
           }
           Samples::Metadata::UpdateService.new(
             swe.sample.project, swe.sample, @workflow_execution.submitter, params
@@ -193,15 +193,15 @@ module WorkflowExecutions
 
         if !swe.metadata.nil? && !swe.outputs.empty?
           @workflow_execution.namespace.create_activity(
-            key: 'workflow_execution.automated_workflow_completion.outputs_and_metadata_written', parameters:
+            key: "workflow_execution.automated_workflow_completion.outputs_and_metadata_written", parameters:
           )
         elsif swe.metadata.nil?
           @workflow_execution.namespace.create_activity(
-            key: 'workflow_execution.automated_workflow_completion.outputs_written', parameters:
+            key: "workflow_execution.automated_workflow_completion.outputs_written", parameters:
           )
         else
           @workflow_execution.namespace.create_activity(
-            key: 'workflow_execution.automated_workflow_completion.metadata_written', parameters:
+            key: "workflow_execution.automated_workflow_completion.metadata_written", parameters:
           )
         end
 

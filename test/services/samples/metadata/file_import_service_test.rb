@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Samples
   module Metadata
@@ -14,7 +14,7 @@ module Samples
         @sample1 = samples(:sample1)
         @sample2 = samples(:sample2)
         @sample1234 = samples(:'1234')
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/valid.csv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/valid.csv"))
         @blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
           filename: file.original_filename,
@@ -22,29 +22,29 @@ module Samples
         )
       end
 
-      test 'import sample metadata with permission for project namespace' do
+      test "import sample metadata with permission for project namespace" do
         assert_authorized_to(:update_sample_metadata?, @project.namespace,
                              with: Namespaces::ProjectNamespacePolicy,
                              context: { user: @john_doe }) do
-          params = { sample_id_column: 'sample_name',
+          params = { sample_id_column: "sample_name",
                      metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
           Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, @blob.id, params).execute
         end
       end
 
-      test 'import sample metadata with permission for group' do
+      test "import sample metadata with permission for group" do
         assert_authorized_to(:update_sample_metadata?, @group,
                              with: GroupPolicy,
                              context: { user: @john_doe }) do
-          params = { sample_id_column: 'sample_puid',
+          params = { sample_id_column: "sample_puid",
                      metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
           Samples::Metadata::FileImportService.new(@group, @john_doe, @blob.id, params).execute
         end
       end
 
-      test 'import sample metadata without permission for project namespace' do
+      test "import sample metadata without permission for project namespace" do
         exception = assert_raises(ActionPolicy::Unauthorized) do
-          params = { sample_id_column: 'sample_name' }
+          params = { sample_id_column: "sample_name" }
           Samples::Metadata::FileImportService.new(@project.namespace, @jane_doe, @blob.id, params).execute
         end
         assert_equal Namespaces::ProjectNamespacePolicy, exception.policy
@@ -54,9 +54,9 @@ module Samples
                             name: @project.name), exception.result.message
       end
 
-      test 'import sample metadata without permission for group' do
+      test "import sample metadata without permission for group" do
         exception = assert_raises(ActionPolicy::Unauthorized) do
-          params = { sample_id_column: 'sample_puid' }
+          params = { sample_id_column: "sample_puid" }
           Samples::Metadata::FileImportService.new(@group, @jane_doe, @blob.id, params).execute
         end
         assert_equal GroupPolicy, exception.policy
@@ -66,37 +66,37 @@ module Samples
                             name: @group.name), exception.result.message
       end
 
-      test 'import sample metadata with empty file' do
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/empty.csv'))
+      test "import sample metadata with empty file" do
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/empty.csv"))
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
           filename: file.original_filename,
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name' }
+        params = { sample_id_column: "sample_name" }
         assert_empty Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
         assert_equal(@project.namespace.errors.full_messages_for(:base).first,
-                     I18n.t('services.spreadsheet_import.missing_header', header_title: 'sample_name'))
+                     I18n.t("services.spreadsheet_import.missing_header", header_title: "sample_name"))
       end
 
-      test 'import sample metadata via csv file using sample names for project namespace' do
+      test "import sample metadata via csv file using sample names for project namespace" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, @blob.id,
                                                  params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '20', 'metadatafield3' => '30' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "20", "metadatafield3" => "30" },
                      @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield2' => '25', 'metadatafield3' => '35' },
+        assert_equal({ "metadatafield1" => "15", "metadatafield2" => "25", "metadatafield3" => "35" },
                      @sample2.reload.metadata)
       end
 
-      test 'import sample metadata via csv file using sample puids for project namespace' do
+      test "import sample metadata via csv file using sample puids for project namespace" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/valid_with_puid.csv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/valid_with_puid.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -104,19 +104,19 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_puid', metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
+        params = { sample_id_column: "sample_puid", metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '20', 'metadatafield3' => '30' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "20", "metadatafield3" => "30" },
                      @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield2' => '25', 'metadatafield3' => '35' },
+        assert_equal({ "metadatafield1" => "15", "metadatafield2" => "25", "metadatafield3" => "35" },
                      @sample2.reload.metadata)
       end
 
-      test 'import sample metadata via csv file using sample puids for group' do
+      test "import sample metadata via csv file using sample puids for group" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/valid_with_puid.csv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/valid_with_puid.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -124,21 +124,21 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_puid',
+        params = { sample_id_column: "sample_puid",
                    metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
         Samples::Metadata::FileImportService.new(@group, @john_doe, blob.id,
                                                  params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '20', 'metadatafield3' => '30' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "20", "metadatafield3" => "30" },
                      @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield2' => '25', 'metadatafield3' => '35' },
+        assert_equal({ "metadatafield1" => "15", "metadatafield2" => "25", "metadatafield3" => "35" },
                      @sample2.reload.metadata)
       end
 
-      test 'import sample metadata via xls file' do
+      test "import sample metadata via xls file" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/valid.xls'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/valid.xls"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -146,21 +146,21 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name',
+        params = { sample_id_column: "sample_name",
                    metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3 metadatafield4] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '2024-01-04', 'metadatafield3' => 'true',
-                       'metadatafield4' => 'A Test' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "2024-01-04", "metadatafield3" => "true",
+                       "metadatafield4" => "A Test" },
                      @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield2' => '2024-12-31', 'metadatafield3' => 'false',
-                       'metadatafield4' => 'Another Test' },
+        assert_equal({ "metadatafield1" => "15", "metadatafield2" => "2024-12-31", "metadatafield3" => "false",
+                       "metadatafield4" => "Another Test" },
                      @sample2.reload.metadata)
       end
 
-      test 'import sample metadata via xlsx file' do
+      test "import sample metadata via xlsx file" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/valid.xlsx'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/valid.xlsx"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -168,37 +168,37 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name',
+        params = { sample_id_column: "sample_name",
                    metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3 metadatafield4] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '2024-01-04', 'metadatafield3' => 'true',
-                       'metadatafield4' => 'A Test' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "2024-01-04", "metadatafield3" => "true",
+                       "metadatafield4" => "A Test" },
                      @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield2' => '2024-12-31', 'metadatafield3' => 'false',
-                       'metadatafield4' => 'Another Test' },
+        assert_equal({ "metadatafield1" => "15", "metadatafield2" => "2024-12-31", "metadatafield3" => "false",
+                       "metadatafield4" => "Another Test" },
                      @sample2.reload.metadata)
       end
 
-      test 'import sample metadata via tsv file' do
+      test "import sample metadata via tsv file" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/valid.tsv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/valid.tsv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
           filename: file.original_filename,
           content_type: file.content_type
         )
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '20', 'metadatafield3' => '30' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "20", "metadatafield3" => "30" },
                      @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield2' => '25', 'metadatafield3' => '35' },
+        assert_equal({ "metadatafield1" => "15", "metadatafield2" => "25", "metadatafield3" => "35" },
                      @sample2.reload.metadata)
       end
 
-      test 'import sample metadata via other file' do
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/invalid.txt'))
+      test "import sample metadata via other file" do
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/invalid.txt"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -206,15 +206,15 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name' }
+        params = { sample_id_column: "sample_name" }
         assert_empty Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
         assert_equal(@project.namespace.errors.full_messages_for(:base).first,
-                     I18n.t('services.spreadsheet_import.invalid_file_extension'))
+                     I18n.t("services.spreadsheet_import.invalid_file_extension"))
       end
 
-      test 'import sample metadata with no sample_id_column' do
+      test "import sample metadata with no sample_id_column" do
         file = Rack::Test::UploadedFile.new(
-          Rails.root.join('test/fixtures/files/metadata/missing_sample_id_column.csv')
+          Rails.root.join("test/fixtures/files/metadata/missing_sample_id_column.csv")
         )
 
         blob = ActiveStorage::Blob.create_and_upload!(
@@ -223,14 +223,14 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name' }
+        params = { sample_id_column: "sample_name" }
         assert_empty Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
         assert_equal(@project.namespace.errors.full_messages_for(:base).first,
-                     I18n.t('services.spreadsheet_import.missing_header', header_title: 'sample_name'))
+                     I18n.t("services.spreadsheet_import.missing_header", header_title: "sample_name"))
       end
 
-      test 'import sample metadata with duplicate column names' do
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/duplicate_headers.csv'))
+      test "import sample metadata with duplicate column names" do
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/duplicate_headers.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -238,15 +238,15 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name' }
+        params = { sample_id_column: "sample_name" }
         assert_empty Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
         assert_equal(@project.namespace.errors.full_messages_for(:base).first,
-                     I18n.t('services.spreadsheet_import.duplicate_column_names'))
+                     I18n.t("services.spreadsheet_import.duplicate_column_names"))
       end
 
-      test 'import sample metadata with no metadata columns' do
+      test "import sample metadata with no metadata columns" do
         file = Rack::Test::UploadedFile.new(
-          Rails.root.join('test/fixtures/files/metadata/missing_metadata_columns.csv')
+          Rails.root.join("test/fixtures/files/metadata/missing_metadata_columns.csv")
         )
 
         blob = ActiveStorage::Blob.create_and_upload!(
@@ -255,14 +255,14 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name' }
+        params = { sample_id_column: "sample_name" }
         assert_empty Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
         assert_equal(@project.namespace.errors.full_messages_for(:base).first,
-                     I18n.t('services.spreadsheet_import.missing_data_columns'))
+                     I18n.t("services.spreadsheet_import.missing_data_columns"))
       end
 
-      test 'import sample metadata with no metadata rows' do
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/missing_metadata_rows.csv'))
+      test "import sample metadata with no metadata rows" do
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/missing_metadata_rows.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -270,14 +270,14 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name' }
+        params = { sample_id_column: "sample_name" }
         assert_empty Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
         assert_equal(@project.namespace.errors.full_messages_for(:base).first,
-                     I18n.t('services.spreadsheet_import.missing_data_row'))
+                     I18n.t("services.spreadsheet_import.missing_data_row"))
       end
 
-      test 'import sample metadata with malformed file' do
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/malformed.csv'))
+      test "import sample metadata with malformed file" do
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/malformed.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -285,17 +285,17 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name' }
+        params = { sample_id_column: "sample_name" }
         assert_empty Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
-        assert_equal(I18n.t('services.spreadsheet_import.csv_file_malformed'),
+        assert_equal(I18n.t("services.spreadsheet_import.csv_file_malformed"),
                      @project.namespace.errors.full_messages_for(:base).first)
       end
 
-      test 'import sample metadata with an empty header' do
+      test "import sample metadata with an empty header" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/contains_empty_header.csv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/contains_empty_header.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -303,17 +303,17 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1 metadatafield3] }
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1 metadatafield3] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield3' => '30' }, @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield3' => '35' }, @sample2.reload.metadata)
+        assert_equal({ "metadatafield1" => "10", "metadatafield3" => "30" }, @sample1.reload.metadata)
+        assert_equal({ "metadatafield1" => "15", "metadatafield3" => "35" }, @sample2.reload.metadata)
       end
 
-      test 'import sample metadata with multiple empty columns' do
+      test "import sample metadata with multiple empty columns" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/contains_empty_columns.csv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/contains_empty_columns.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -321,18 +321,18 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1 metadatafield3] }
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1 metadatafield3] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield3' => '30' }, @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield3' => '35' }, @sample2.reload.metadata)
+        assert_equal({ "metadatafield1" => "10", "metadatafield3" => "30" }, @sample1.reload.metadata)
+        assert_equal({ "metadatafield1" => "15", "metadatafield3" => "35" }, @sample2.reload.metadata)
       end
 
-      test 'import sample metadata with empty values set to true' do
+      test "import sample metadata with empty values set to true" do
         sample32 = samples(:sample32)
         project29 = projects(:project29)
-        assert_equal({ 'metadatafield1' => 'value1', 'metadatafield2' => 'value2' }, sample32.metadata)
+        assert_equal({ "metadatafield1" => "value1", "metadatafield2" => "value2" }, sample32.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/contains_empty_values.csv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/contains_empty_values.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -340,24 +340,24 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3],
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3],
                    ignore_empty_values: true }
         Samples::Metadata::FileImportService.new(project29.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => 'value1', 'metadatafield2' => '20', 'metadatafield3' => '30' },
+        assert_equal({ "metadatafield1" => "value1", "metadatafield2" => "20", "metadatafield3" => "30" },
                      sample32.reload.metadata)
       end
 
-      test 'import sample metadata with user unable to overwrite analysis' do
+      test "import sample metadata with user unable to overwrite analysis" do
         sample34 = samples(:sample34)
         project31 = projects(:project31)
-        assert_equal({ 'metadatafield1' => 'value1', 'metadatafield2' => 'value2' }, sample34.metadata)
-        assert_equal({ 'metadatafield1' => { 'id' => 1, 'source' => 'analysis',
-                                             'updated_at' => Time.local(2000, 1, 1).utc.as_json },
-                       'metadatafield2' => { 'id' => 1, 'source' => 'analysis',
-                                             'updated_at' => Time.local(2000, 1, 1).utc.as_json } },
+        assert_equal({ "metadatafield1" => "value1", "metadatafield2" => "value2" }, sample34.metadata)
+        assert_equal({ "metadatafield1" => { "id" => 1, "source" => "analysis",
+                                             "updated_at" => Time.local(2000, 1, 1).utc.as_json },
+                       "metadatafield2" => { "id" => 1, "source" => "analysis",
+                                             "updated_at" => Time.local(2000, 1, 1).utc.as_json } },
                      sample34.metadata_provenance)
         file = Rack::Test::UploadedFile.new(
-          Rails.root.join('test/fixtures/files/metadata/contains_analysis_values.csv')
+          Rails.root.join("test/fixtures/files/metadata/contains_analysis_values.csv")
         )
 
         blob = ActiveStorage::Blob.create_and_upload!(
@@ -366,7 +366,7 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1 metadatafield3] }
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1 metadatafield3] }
         Samples::Metadata::FileImportService.new(project31.namespace, @john_doe, blob.id, params).execute
 
         assert project31.namespace.errors.full_messages_for(:sample).include?(
@@ -374,16 +374,16 @@ module Samples
                            sample_name: sample34.name,
                            metadata_fields: 'metadatafield1')}"
         )
-        assert_equal({ 'metadatafield1' => 'value1', 'metadatafield2' => 'value2', 'metadatafield3' => '20' },
+        assert_equal({ "metadatafield1" => "value1", "metadatafield2" => "value2", "metadatafield3" => "20" },
                      sample34.reload.metadata)
       end
 
-      test 'import sample metadata with empty values set to false' do
+      test "import sample metadata with empty values set to false" do
         sample32 = samples(:sample32)
         project29 = projects(:project29)
-        assert_equal({ 'metadatafield1' => 'value1', 'metadatafield2' => 'value2' }, sample32.metadata)
+        assert_equal({ "metadatafield1" => "value1", "metadatafield2" => "value2" }, sample32.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/contains_empty_values.csv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/contains_empty_values.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -391,18 +391,18 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3],
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3],
                    ignore_empty_values: false }
         Samples::Metadata::FileImportService.new(project29.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield2' => '20', 'metadatafield3' => '30' }, sample32.reload.metadata)
+        assert_equal({ "metadatafield2" => "20", "metadatafield3" => "30" }, sample32.reload.metadata)
       end
 
-      test 'import sample metadata with whitespace keys and values via csv' do
+      test "import sample metadata with whitespace keys and values via csv" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
 
         file = Rack::Test::UploadedFile.new(
-          Rails.root.join('test/fixtures/files/metadata/contains_whitespace_keys_and_values.csv')
+          Rails.root.join("test/fixtures/files/metadata/contains_whitespace_keys_and_values.csv")
         )
 
         blob = ActiveStorage::Blob.create_and_upload!(
@@ -411,21 +411,21 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name',
+        params = { sample_id_column: "sample_name",
                    metadata_columns: %w[sample_name metadatafield1 metadatafield2 metadatafield3] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '20', 'metadatafield3' => '30' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "20", "metadatafield3" => "30" },
                      @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield2' => '25', 'metadatafield3' => '35' },
+        assert_equal({ "metadatafield1" => "15", "metadatafield2" => "25", "metadatafield3" => "35" },
                      @sample2.reload.metadata)
       end
 
-      test 'import sample metadata with whitespace keys and values via xlsx' do
+      test "import sample metadata with whitespace keys and values via xlsx" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
 
         file = Rack::Test::UploadedFile.new(
-          Rails.root.join('test/fixtures/files/metadata/contains_whitespace_keys_and_values.xlsx')
+          Rails.root.join("test/fixtures/files/metadata/contains_whitespace_keys_and_values.xlsx")
         )
 
         blob = ActiveStorage::Blob.create_and_upload!(
@@ -434,52 +434,52 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name',
+        params = { sample_id_column: "sample_name",
                    metadata_columns: %w[sample_name metadatafield1 metadatafield2 metadatafield3] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '20', 'metadatafield3' => '30' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "20", "metadatafield3" => "30" },
                      @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15', 'metadatafield2' => '25', 'metadatafield3' => '35' },
+        assert_equal({ "metadatafield1" => "15", "metadatafield2" => "25", "metadatafield3" => "35" },
                      @sample2.reload.metadata)
       end
 
-      test 'import sample metadata with a sample that does not belong to project' do
+      test "import sample metadata with a sample that does not belong to project" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/mixed_project_samples.csv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/mixed_project_samples.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
           filename: file.original_filename,
           content_type: file.content_type
         )
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
 
-        assert_equal(I18n.t('services.samples.metadata.bulk_update.sample_not_found',
-                            sample_identifier: 'Project 2 Sample 3'),
+        assert_equal(I18n.t("services.samples.metadata.bulk_update.sample_not_found",
+                            sample_identifier: "Project 2 Sample 3"),
                      @project.namespace.errors.messages_for(:sample).first)
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '20', 'metadatafield3' => '30' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "20", "metadatafield3" => "30" },
                      @sample1.reload.metadata)
         assert_equal({}, @sample2.reload.metadata)
       end
 
-      test 'import sample metadata selecting a column' do
+      test "import sample metadata selecting a column" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1] }
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, @blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10' },
+        assert_equal({ "metadatafield1" => "10" },
                      @sample1.reload.metadata)
-        assert_equal({ 'metadatafield1' => '15' },
+        assert_equal({ "metadatafield1" => "15" },
                      @sample2.reload.metadata)
       end
 
-      test 'import sample metadata via xlsx file using numeric sample names for project namespace' do
+      test "import sample metadata via xlsx file using numeric sample names for project namespace" do
         assert_equal({}, @sample1234.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/valid_numeric_sample_name.xlsx'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/valid_numeric_sample_name.xlsx"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
@@ -487,33 +487,33 @@ module Samples
           content_type: file.content_type
         )
 
-        params = { sample_id_column: 'sample_name', metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
+        params = { sample_id_column: "sample_name", metadata_columns: %w[metadatafield1 metadatafield2 metadatafield3] }
         Samples::Metadata::FileImportService.new(@project4.namespace, @john_doe, blob.id, params).execute
-        assert_equal({ 'metadatafield1' => '10', 'metadatafield2' => '1924-01-04', 'metadatafield3' => 'true' },
+        assert_equal({ "metadatafield1" => "10", "metadatafield2" => "1924-01-04", "metadatafield3" => "true" },
                      @sample1234.reload.metadata)
       end
 
-      test 'import sample metadata with whitespaces' do
+      test "import sample metadata with whitespaces" do
         assert_equal({}, @sample1.metadata)
         assert_equal({}, @sample2.metadata)
 
-        file = Rack::Test::UploadedFile.new(Rails.root.join('test/fixtures/files/metadata/valid_with_whitespaces.csv'))
+        file = Rack::Test::UploadedFile.new(Rails.root.join("test/fixtures/files/metadata/valid_with_whitespaces.csv"))
 
         blob = ActiveStorage::Blob.create_and_upload!(
           io: file,
           filename: file.original_filename,
           content_type: file.content_type
         )
-        params = { sample_id_column: 'sample_name',
-                   metadata_columns: ['metadata field 1', 'metadata    field 2', 'metadata field 3',
-                                      'metadata field 4'] }
+        params = { sample_id_column: "sample_name",
+                   metadata_columns: [ "metadata field 1", "metadata    field 2", "metadata field 3",
+                                      "metadata field 4" ] }
         Samples::Metadata::FileImportService.new(@project.namespace, @john_doe, blob.id, params).execute
 
-        assert_equal({ 'metadata field 1' => '1 0', 'metadata field 2' => '20', 'metadata field 3' => '30',
-                       'metadata field 4' => '40' }, @sample1.reload.metadata)
+        assert_equal({ "metadata field 1" => "1 0", "metadata field 2" => "20", "metadata field 3" => "30",
+                       "metadata field 4" => "40" }, @sample1.reload.metadata)
         assert_equal(
-          { 'metadata field 1' => '1 5', 'metadata field 2' => '25', 'metadata field 3' => '35',
-            'metadata field 4' => '45' }, @sample2.reload.metadata
+          { "metadata field 1" => "1 5", "metadata field 2" => "25", "metadata field 3" => "35",
+            "metadata field 4" => "45" }, @sample2.reload.metadata
         )
       end
     end

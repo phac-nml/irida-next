@@ -2,10 +2,10 @@
 
 module Integrations
   module Ga4ghWesApi
-    API_SERVER_ENDPOINT_PATH = 'ga4gh/wes/'
+    API_SERVER_ENDPOINT_PATH = "ga4gh/wes/"
     module V1
       # REST API spec for versioning
-      API_SERVER_ENDPOINT_VERSION = 'v1/'
+      API_SERVER_ENDPOINT_VERSION = "v1/"
       # Creates a Faraday connection to Ga4gh WES API
       #
       # Additional headers set in credentials file as ga4gh_wes:headers as a Hash
@@ -40,7 +40,7 @@ module Integrations
             headers:
           ) do |f|
             # proc so auth is evaluated on each request
-            f.request :authorization, 'Bearer', -> { Rails.application.credentials.dig(:ga4gh_wes, :oauth_token) }
+            f.request :authorization, "Bearer", -> { Rails.application.credentials.dig(:ga4gh_wes, :oauth_token) }
             f.request :multipart
             f.request :url_encoded
             f.response :logger, Rails.logger # logs request and responses

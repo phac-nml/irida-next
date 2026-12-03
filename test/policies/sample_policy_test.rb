@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class SamplePolicyTest < ActiveSupport::TestCase
   def setup
@@ -9,7 +9,7 @@ class SamplePolicyTest < ActiveSupport::TestCase
     @policy = SamplePolicy.new(@sample, user: @user)
   end
 
-  test '#destroy_attachment?' do
+  test "#destroy_attachment?" do
     assert @policy.apply(:destroy_attachment?)
 
     @sample.project.namespace.archived_at = Time.zone.now
@@ -20,7 +20,7 @@ class SamplePolicyTest < ActiveSupport::TestCase
     assert_not policy.apply(:destroy_attachment?)
   end
 
-  test 'scope' do
+  test "scope" do
     group_one = groups(:group_one)
     policy = SamplePolicy.new(group_one, user: @user)
     scoped_samples = policy.apply_scope(Sample, type: :relation, name: :namespace_samples,
@@ -56,7 +56,7 @@ class SamplePolicyTest < ActiveSupport::TestCase
     assert_equal projects_samples_count, scoped_samples.count
   end
 
-  test 'scope doesn\'t include samples from archived projects' do
+  test "scope doesn't include samples from archived projects" do
     group_one = groups(:group_one)
     policy = SamplePolicy.new(group_one, user: @user)
     scoped_samples = policy.apply_scope(Sample, type: :relation, name: :namespace_samples,
@@ -99,7 +99,7 @@ class SamplePolicyTest < ActiveSupport::TestCase
     assert_equal (projects_samples_count - archived_projects_samples_count), scoped_samples.count
   end
 
-  test 'scope includes samples from linked projects and projects from linked groups' do
+  test "scope includes samples from linked projects and projects from linked groups" do
     user = users(:private_ryan)
     group = groups(:group_alpha)
     policy = SamplePolicy.new(group, user:)
@@ -115,13 +115,13 @@ class SamplePolicyTest < ActiveSupport::TestCase
     assert scoped_samples.include?(samples(:sampleCharlie))
   end
 
-  test 'scope excludes samples where user does not have minimum access level' do
+  test "scope excludes samples where user does not have minimum access level" do
     user = users(:david_doe)
     group = groups(:david_doe_group_four)
     sample1 = samples(:sample1)
     sample2 = samples(:sample2)
     sample28 = samples(:sample28)
-    sample_ids = [sample1.id, sample2.id, sample28.id]
+    sample_ids = [ sample1.id, sample2.id, sample28.id ]
     policy = SamplePolicy.new(group, user:)
 
     scoped_samples = policy.apply_scope(Sample, type: :relation, name: :namespace_samples,

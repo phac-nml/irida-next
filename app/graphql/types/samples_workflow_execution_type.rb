@@ -4,10 +4,10 @@ module Types
   # SamplesWorkflowExecition Type
   class SamplesWorkflowExecutionType < Types::BaseType
     implements GraphQL::Types::Relay::Node
-    description 'A SamplesWorkflowExecition'
+    description "A SamplesWorkflowExecition"
 
-    field :sample, Types::SampleType, null: true, description: 'Sample'
-    field :workflow_execution, Types::WorkflowExecutionType, null: true, description: 'WorkflowExecution'
+    field :sample, Types::SampleType, null: true, description: "Sample"
+    field :workflow_execution, Types::WorkflowExecutionType, null: true, description: "WorkflowExecution"
 
     def self.authorized?(object, context)
       super &&

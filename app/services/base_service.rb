@@ -21,7 +21,7 @@ class BaseService
     progress_dom_id = ProgressBarStream.dom_id_for(broadcast_target)
 
     Turbo::StreamsChannel.broadcast_replace_to broadcast_target,
-                                               partial: 'shared/progress_bar',
+                                               partial: "shared/progress_bar",
                                                locals: { percentage:, progress_dom_id: },
                                                target: progress_dom_id
   end
@@ -29,6 +29,6 @@ class BaseService
   private
 
   def strip_whitespaces(string)
-    string.gsub(/\s+/, ' ').strip
+    string.gsub(/\s+/, " ").strip
   end
 end

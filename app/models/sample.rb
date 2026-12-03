@@ -21,10 +21,10 @@ class Sample < ApplicationRecord
   has_many :attachments, as: :attachable, dependent: :destroy
 
   scope :sort_by_attachments_updated_at_nulls_last_asc,
-        -> { order('attachments_updated_at ASC NULLS LAST') }
+        -> { order("attachments_updated_at ASC NULLS LAST") }
 
   scope :sort_by_attachments_updated_at_nulls_last_desc,
-        -> { order('attachments_updated_at DESC NULLS LAST') }
+        -> { order("attachments_updated_at DESC NULLS LAST") }
 
   has_many :samples_workflow_executions, -> { with_deleted }, dependent: :nullify # rubocop:disable Rails/InverseOf
   has_many :workflow_executions, through: :samples_workflow_executions
@@ -33,7 +33,7 @@ class Sample < ApplicationRecord
   validates :name, uniqueness: { scope: :project_id }
 
   def self.model_prefix
-    'SAM'
+    "SAM"
   end
 
   def self.ransackable_attributes(_auth_object = nil)
@@ -51,14 +51,14 @@ class Sample < ApplicationRecord
   def metadata_with_provenance
     sample_metadata = []
     metadata.each do |key, value|
-      source_type = metadata_provenance[key]['source']
-      source = if source_type == 'user'
-                 User.find(metadata_provenance[key]['id']).email
-               else
+      source_type = metadata_provenance[key]["source"]
+      source = if source_type == "user"
+                 User.find(metadata_provenance[key]["id"]).email
+      else
                  "#{I18n.t('models.sample.analysis')} #{metadata_provenance[key]['id']}"
-               end
+      end
       sample_metadata << { key:, value:, source:, source_type:,
-                           last_updated: metadata_provenance[key]['updated_at'] }
+                           last_updated: metadata_provenance[key]["updated_at"] }
     end
     sample_metadata
   end
@@ -70,7 +70,7 @@ class Sample < ApplicationRecord
   def updatable_field?(field)
     return true unless metadata_provenance.key?(field)
 
-    metadata_provenance[field]['source'] == 'user'
+    metadata_provenance[field]["source"] == "user"
   end
 
   private
@@ -112,10 +112,10 @@ class Sample < ApplicationRecord
   def broadcast_refresh_later_to_samples_table # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
     return if Sample.suppressed_turbo_broadcasts
 
-    projects = project && !project.deleted? ? [project] : []
+    projects = project && !project.deleted? ? [ project ] : []
 
-    if previous_changes['project_id'] && !previous_changes['project_id'][0].nil?
-      projects << Project.find(previous_changes['project_id'][0])
+    if previous_changes["project_id"] && !previous_changes["project_id"][0].nil?
+      projects << Project.find(previous_changes["project_id"][0])
     end
 
     projects.each do |proj|

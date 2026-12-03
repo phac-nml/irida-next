@@ -18,7 +18,7 @@ module Projects
     end
 
     def execute
-      raise ProjectNamespaceCreateError, I18n.t('services.projects.create.namespace_required') if namespace.nil?
+      raise ProjectNamespaceCreateError, I18n.t("services.projects.create.namespace_required") if namespace.nil?
 
       create_associations(project)
       project
@@ -62,7 +62,7 @@ module Projects
         email: "#{project.namespace.puid}_automation_bot@iridanext.com",
         user_type: User.user_types[:project_automation_bot],
         first_name: project.namespace.puid,
-        last_name: 'Automation Bot'
+        last_name: "Automation Bot"
       }
 
       automation_bot_account = User.new(user_params)
@@ -81,12 +81,12 @@ module Projects
     private
 
     def create_activities
-      @project.namespace.create_activity key: 'namespaces_project_namespace.create',
+      @project.namespace.create_activity key: "namespaces_project_namespace.create",
                                          owner: current_user
 
       return unless @project.namespace.parent.group_namespace?
 
-      @project.namespace.parent.create_activity key: 'group.projects.create',
+      @project.namespace.parent.create_activity key: "group.projects.create",
                                                 owner: current_user,
                                                 parameters: {
                                                   project_id: @project.id,

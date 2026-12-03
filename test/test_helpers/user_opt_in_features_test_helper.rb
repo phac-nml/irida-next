@@ -12,10 +12,10 @@ module UserOptInFeaturesTestHelper
     settings&.update!(user_opt_in_features: previous_features) if settings&.persisted?
   end
 
-  def user_opt_in_feature_config(feature_key: :data_grid_samples_table, allowlist: 'all')
+  def user_opt_in_feature_config(feature_key: :data_grid_samples_table, allowlist: "all")
     {
       feature_key.to_s => {
-        'allowlist' => allowlist
+        "allowlist" => allowlist
       }
     }
   end

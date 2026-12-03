@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Groups
   class TransferServiceTest < ActiveSupport::TestCase
@@ -21,7 +21,7 @@ module Groups
       Flipper.disable(:global_groups)
     end
 
-    test 'transfer group with permission' do
+    test "transfer group with permission" do
       new_namespace = namespaces_user_namespaces(:john_doe_namespace)
       transfer_form = ::Groups::TransferForm.new({ new_parent_id: new_namespace.id }.merge(group: @group))
       assert_changes -> { @group.parent }, to: new_namespace do
@@ -31,25 +31,25 @@ module Groups
       assert_enqueued_with(job: UpdateMembershipsJob)
     end
 
-    test 'transfer group without specifying new namespace' do
-      transfer_form = ::Groups::TransferForm.new({ new_parent_id: '' }.merge(group: @group))
+    test "transfer group without specifying new namespace" do
+      transfer_form = ::Groups::TransferForm.new({ new_parent_id: "" }.merge(group: @group))
       assert_not Groups::TransferService.new(@group, @john_doe, transfer_form).execute
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'transfer group to same group' do
+    test "transfer group to same group" do
       transfer_form = ::Groups::TransferForm.new({ new_parent_id: @group.id }.merge(group: @group))
       assert_not Groups::TransferService.new(@group, @john_doe, transfer_form).execute
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'transfer group to same parent' do
+    test "transfer group to same parent" do
       transfer_form = ::Groups::TransferForm.new({ new_parent_id: @subgroup12a.parent_id }.merge(group: @subgroup12a))
       assert_not Groups::TransferService.new(@subgroup12a, @john_doe, transfer_form).execute
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'transfer group to namespace containing group' do
+    test "transfer group to namespace containing group" do
       subgroup_one = groups(:subgroup1)
       transfer_form = ::Groups::TransferForm.new({ new_parent_id: @group.id }.merge(group: subgroup_one))
 
@@ -57,7 +57,7 @@ module Groups
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'transfer group without group permission' do
+    test "transfer group without group permission" do
       new_namespace = namespaces_user_namespaces(:jane_doe_namespace)
       transfer_form = ::Groups::TransferForm.new({ new_parent_id: new_namespace.id }
 .merge(group: @group))
@@ -73,7 +73,7 @@ module Groups
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'transfer group without target namespace permission' do
+    test "transfer group without target namespace permission" do
       new_namespace = namespaces_user_namespaces(:jane_doe_namespace)
       transfer_form = ::Groups::TransferForm.new({ new_parent_id: new_namespace.id }.merge(group: @group))
       assert_raises(ActionPolicy::Unauthorized) do
@@ -82,7 +82,7 @@ module Groups
       assert_no_enqueued_jobs(except: Turbo::Streams::BroadcastStreamJob)
     end
 
-    test 'authorize allowed to transfer group with permission' do
+    test "authorize allowed to transfer group with permission" do
       new_namespace = namespaces_user_namespaces(:john_doe_namespace)
       transfer_form = ::Groups::TransferForm.new({ new_parent_id: new_namespace.id }.merge(group: @group))
       assert_authorized_to(:transfer?, @group,
@@ -94,7 +94,7 @@ module Groups
       assert_enqueued_with(job: UpdateMembershipsJob)
     end
 
-    test 'authorize allowed to transfer group into namespace' do
+    test "authorize allowed to transfer group into namespace" do
       new_namespace = namespaces_user_namespaces(:john_doe_namespace)
       transfer_form = ::Groups::TransferForm.new({ new_parent_id: new_namespace.id }.merge(group: @group))
       assert_authorized_to(:transfer_into_namespace?, new_namespace,
@@ -106,15 +106,15 @@ module Groups
       assert_enqueued_with(job: UpdateMembershipsJob)
     end
 
-    test 'metadata summary updates after group transfer' do
+    test "metadata summary updates after group transfer" do
       # Reference group/projects descendants tree:
       # group12 < subgroup12b (project30 > sample 33)
       #    |
       #    ---- < subgroup12a (project29 > sample 32) < subgroup12aa (project31 > sample34 + 35)
-      assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12aa.metadata_summary)
-      assert_equal({ 'metadatafield1' => 2, 'metadatafield2' => 2 }, @subgroup12a.metadata_summary)
-      assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12b.metadata_summary)
-      assert_equal({ 'metadatafield1' => 3, 'metadatafield2' => 3 }, @group12.metadata_summary)
+      assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12aa.metadata_summary)
+      assert_equal({ "metadatafield1" => 2, "metadatafield2" => 2 }, @subgroup12a.metadata_summary)
+      assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12b.metadata_summary)
+      assert_equal({ "metadatafield1" => 3, "metadatafield2" => 3 }, @group12.metadata_summary)
 
       assert_no_changes -> { @group12.reload.metadata_summary } do
         assert_no_changes -> { @subgroup12aa.reload.metadata_summary } do
@@ -124,9 +124,9 @@ module Groups
         end
       end
 
-      assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12aa.reload.metadata_summary)
-      assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @subgroup12a.reload.metadata_summary)
-      assert_equal({ 'metadatafield1' => 2, 'metadatafield2' => 2 }, @subgroup12b.reload.metadata_summary)
+      assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12aa.reload.metadata_summary)
+      assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @subgroup12a.reload.metadata_summary)
+      assert_equal({ "metadatafield1" => 2, "metadatafield2" => 2 }, @subgroup12b.reload.metadata_summary)
 
       assert_no_changes -> { @group12.reload.metadata_summary } do
         assert_no_changes -> { @subgroup12aa.reload.metadata_summary } do
@@ -137,10 +137,10 @@ module Groups
         end
       end
 
-      assert_equal({ 'metadatafield1' => 3, 'metadatafield2' => 3 }, @subgroup12a.reload.metadata_summary)
+      assert_equal({ "metadatafield1" => 3, "metadatafield2" => 3 }, @subgroup12a.reload.metadata_summary)
     end
 
-    test 'samples count updates after group transfer' do
+    test "samples count updates after group transfer" do
       # Reference group/projects descendants tree:
       # group12 < subgroup12b (project30 > sample 33)
       #    |
@@ -173,7 +173,7 @@ module Groups
       assert_equal(4, @subgroup12a.reload.samples_count)
     end
 
-    test 'transfer private group to public parent group' do
+    test "transfer private group to public parent group" do
       new_parent_group = groups(:public_group1)
       assert_not @subgroup12a.public?
       assert new_parent_group.public?
@@ -184,7 +184,7 @@ module Groups
       assert @subgroup12a.reload.public?
     end
 
-    test 'transfer public group to private parent group' do
+    test "transfer public group to private parent group" do
       new_parent_group = groups(:group_one)
       public_subgroup = groups(:public_group1_subgroup1)
       assert public_subgroup.public?

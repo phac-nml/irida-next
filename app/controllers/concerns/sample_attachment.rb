@@ -25,7 +25,7 @@ module SampleAttachment
     if @render_individual_attachments
       @sample.attachments.all
     else
-      @sample.attachments.where.not(Attachment.arel_table[:metadata].contains({ direction: 'reverse' }))
+      @sample.attachments.where.not(Attachment.arel_table[:metadata].contains({ direction: "reverse" }))
     end
   end
 end

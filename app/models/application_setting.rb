@@ -3,7 +3,7 @@
 # database table for application settings. Only one row should be allowed in this table, and it should be created on
 # application initialization.
 class ApplicationSetting < ApplicationRecord
-  USER_OPT_IN_FEATURES_JSON_SCHEMA = Rails.root.join('config/schemas/user_opt_in_features.json')
+  USER_OPT_IN_FEATURES_JSON_SCHEMA = Rails.root.join("config/schemas/user_opt_in_features.json")
 
   validate :only_one_instance, on: :create
   validates :max_data_export_size_gigabytes,
@@ -53,12 +53,12 @@ class ApplicationSetting < ApplicationRecord
   end
 
   def opt_in_state(feature_key)
-    allowlist = opt_in_config(feature_key)&.fetch('allowlist', nil)
+    allowlist = opt_in_config(feature_key)&.fetch("allowlist", nil)
 
-    return 'all_users' if allowlist == 'all'
-    return 'allowlist' if Array(allowlist).present?
+    return "all_users" if allowlist == "all"
+    return "allowlist" if Array(allowlist).present?
 
-    'off'
+    "off"
   end
 
   def opt_in_feature_eligible_for_user?(feature_key, user)
@@ -89,8 +89,8 @@ class ApplicationSetting < ApplicationRecord
   def user_eligible_for_opt_in_feature?(feature_config, user)
     return false if feature_config.blank?
 
-    allowlist = feature_config['allowlist']
-    return true if allowlist == 'all'
+    allowlist = feature_config["allowlist"]
+    return true if allowlist == "all"
 
     Array(allowlist).any? { |email| email.casecmp?(user.email) }
   end
@@ -113,6 +113,6 @@ class ApplicationSetting < ApplicationRecord
   def only_one_instance
     return unless ApplicationSetting.count >= 1
 
-    errors.add(:base, 'Only one instance of ApplicationSetting is allowed')
+    errors.add(:base, "Only one instance of ApplicationSetting is allowed")
   end
 end
