@@ -17,6 +17,31 @@
 
 ---
 
+## Code Philosophy
+
+This project follows a 37signals/Omakase-inspired approach to Rails: favor the obvious, conventional solution over a generic or configurable one, and keep the codebase boring and easy to delete.
+
+- **Majestic monolith.** One Rails app. Do not propose extracting internal features into separate services or microservices.
+- **Fat models, skinny controllers.** Put domain logic in the model via `app/models/concerns`, not in controllers. Controllers stay focused on request/response concerns (strong params, auth, rendering).
+- **`app/services` is for orchestration, not a default landing spot.** Reach for a service object only when an operation coordinates multiple models/records in a transaction or talks to an external system (e.g., submitting a workflow run to Nextflow/WES). If the logic belongs to a single model, add a method or concern instead of creating a service.
+- **Avoid premature abstraction.** Don't introduce a new interface, strategy pattern, or base class "just in case." Duplicate small amounts of logic across two call sites before abstracting on the third.
+- **Minitest + fixtures, not factories or heavy mocking.** Use `test/fixtures` for test data; reserve `mocha` for narrow interaction tests (e.g., verifying an external call happened), not as a substitute for exercising real objects.
+- **Hotwire-first.** Server-rendered HTML with Turbo/Stimulus is the default; JavaScript is a sprinkle on top, not a client-side framework (see [turbo-stimulus.instructions.md](.github/instructions/turbo-stimulus.instructions.md)).
+
+### Deliberate Divergences from 37signals/Omakase Defaults
+
+The following choices intentionally depart from typical 37signals conventions. These are requirements driven by this project's domain (public-health/government deployment, regulated scientific data, bioinformatics tooling integration) — do not "fix" them toward the more minimal 37signals defaults:
+
+- **Devise + OmniAuth (Entra ID, SAML), not rolled-your-own `has_secure_password` auth.** Enterprise SSO federation is a hard requirement for institutional deployments.
+- **GraphQL API (`graphql` + `action_policy-graphql`), not plain JSON controllers only.** External bioinformatics tooling and pipeline integrations depend on a typed, queryable API surface.
+- **`action_policy`, not a hand-rolled authorization check.** The multi-tenant, role-based access model (samples/projects/groups/workflow executions) is complex enough to warrant a structured policy framework.
+- **`paranoia` (soft delete) and `logidze` (audit history).** Data provenance and non-destructive deletion are compliance requirements for scientific/regulatory data, not a style preference.
+- **Flipper feature flags.** Multi-institution deployments need gradual, per-organization feature rollout, unlike a single-tenant SaaS product.
+- **GoodJob, not `solid_queue`.** Functionally similar (both Postgres-backed); not worth migrating, but noted as a minor, acceptable divergence.
+- **`devenv.sh`/Nix-managed environment, not a Kamal-only deploy story.** This is operational tooling, orthogonal to the code-philosophy principles above.
+
+---
+
 ## Environment & `devenv.sh` Rules (CRITICAL)
 
 1. **Always execute commands inside `devenv`:** Non-interactive agent subshells bypass `direnv`. Prefix **every** terminal command with `devenv shell --` (e.g., `devenv shell -- bin/rails test`).
