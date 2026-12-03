@@ -5,7 +5,7 @@ import { Controller } from "@hotwired/stimulus";
 // Owns the dialog lifecycle only (open on trigger/errors, dirty-close confirmation,
 // re-render after Turbo morph) and delegates all node/DOM work to the host-agnostic
 // builder controller through the advanced-search--v2--builder outlet.
-export default class AdvancedSearchDialogController extends Controller {
+export default class AdvancedSearch__V2__DialogController extends Controller {
   static outlets = ["advanced-search--v2--builder"];
   static values = {
     confirmCloseText: String,

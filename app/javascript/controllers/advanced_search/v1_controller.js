@@ -4,7 +4,7 @@ import {
   focusConditionField,
 } from "utilities/advanced_search_focus";
 
-export default class AdvancedSearchController extends Controller {
+export default class AdvancedSearch__V1Controller extends Controller {
   static targets = [
     "emptySearchTemplate",
     "conditionsContainer",
