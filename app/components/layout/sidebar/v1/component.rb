@@ -47,9 +47,9 @@ module Layout
         # @return [String] the CSS classes
         def sidebar_classes
           class_names(
-            'flex flex-col h-full text-sm bg-white/80 dark:bg-slate-900/80',
-            'border-r border-slate-200/50 dark:border-slate-700/30',
-            'backdrop-blur-sm transition-all duration-300 ease-in-out',
+            "flex flex-col h-full text-sm bg-white/80 dark:bg-slate-900/80",
+            "border-r border-slate-200/50 dark:border-slate-700/30",
+            "backdrop-blur-sm transition-all duration-300 ease-in-out",
             @system_arguments[:class]
           )
         end

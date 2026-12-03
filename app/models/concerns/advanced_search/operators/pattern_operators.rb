@@ -36,7 +36,7 @@ module AdvancedSearch
       def cast_to_text_if_uuid(node, model_class, field_name)
         return node unless uuid_column?(model_class, field_name)
 
-        Arel::Nodes::NamedFunction.new('CAST', [node.as(Arel::Nodes::SqlLiteral.new('TEXT'))])
+        Arel::Nodes::NamedFunction.new("CAST", [ node.as(Arel::Nodes::SqlLiteral.new("TEXT")) ])
       end
 
       # Check if a field is a UUID column in the given model

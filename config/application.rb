@@ -1,8 +1,8 @@
 # frozen_string_literal: true
 
-require_relative 'boot'
+require_relative "boot"
 
-require 'rails/all'
+require "rails/all"
 
 # Require the gems listed in Gemfile, including any gems
 # you've limited to :test, :development, or :production.
@@ -36,12 +36,12 @@ module Irida
 
     # Sets the algorithm used for asset integrity hashes (Subresource Integrity, SRI)
     #  - ensures browsers verify assets via SHA-256 hash
-    config.assets.integrity_hash_algorithm = 'sha256'
+    config.assets.integrity_hash_algorithm = "sha256"
 
-    config.view_component.previews.default_layout = 'lookbook'
+    config.view_component.previews.default_layout = "lookbook"
     # Generators should subclass our shared `Component` base (adds Pathogen helpers,
     # icon/color helpers, etc.) instead of `ViewComponent::Base` directly.
-    config.view_component.generate.parent_class = 'Component'
+    config.view_component.generate.parent_class = "Component"
 
     # Version has_many and belongs_to associations (This feature is experimental due to the number of edge cases)
     # config.logidze.associations_versioning = true
@@ -56,7 +56,7 @@ module Irida
       Rails.application.routes.disable_clear_and_finalize = true
 
       Rails.application.routes.draw do
-        match '*unmatched', to: 'application#route_not_found', via: :all
+        match "*unmatched", to: "application#route_not_found", via: :all
       end
     ensure
       # Re-enable finalization safety flags
@@ -67,20 +67,20 @@ module Irida
     config.i18n.available_locales = %i[en fr]
     # Set default locale
     config.i18n.default_locale = :en
-    config.i18n.load_path += Dir[Rails.root.join('config/locales/**/*.{rb,yml}').to_s]
+    config.i18n.load_path += Dir[Rails.root.join("config/locales/**/*.{rb,yml}").to_s]
 
     # CORS Configuration
-    config.cors_config = config_for(Rails.root.join('config/integrations/cors_config.yml'))
+    config.cors_config = config_for(Rails.root.join("config/integrations/cors_config.yml"))
 
     # Omniauth Configuration
-    config.auth_config = config_for(Rails.root.join('config/authentication/auth_config.yml'))
+    config.auth_config = config_for(Rails.root.join("config/authentication/auth_config.yml"))
 
     # GA4GH WES Configuration
-    config.ga4gh_wes_server_endpoint = if Rails.application.credentials.ga4gh_wes.nil? || ENV.key?('GA4GH_WES_URL')
-                                         ENV.fetch('GA4GH_WES_URL', nil)
-                                       else
+    config.ga4gh_wes_server_endpoint = if Rails.application.credentials.ga4gh_wes.nil? || ENV.key?("GA4GH_WES_URL")
+                                         ENV.fetch("GA4GH_WES_URL", nil)
+    else
                                          Rails.application.credentials.dig(:ga4gh_wes, :server_url_endpoint)
-                                       end
+    end
 
     ActiveRecord::SessionStore::Session.serializer = :json
 
@@ -92,5 +92,5 @@ module Irida
   end
 end
 
-require 'view_component'
-require 'pathogen/view_components'
+require "view_component"
+require "pathogen/view_components"

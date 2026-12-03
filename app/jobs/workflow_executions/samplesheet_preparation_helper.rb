@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'csv'
-require 'tempfile'
+require "csv"
+require "tempfile"
 
 module WorkflowExecutions
   # functions to simplify steps in WorkflowExecutionPreparationJob for building the samplesheet and copying attachments
@@ -23,10 +23,10 @@ module WorkflowExecutions
         attachment_list.sort_by(&:id)&.[](start_y..)&.each&.with_index(start_y) do |attachment, index_y| # rubocop:disable Style/SafeNavigationChainLength
           compose_and_attach(attachment, sample_workflow_execution, workflow_execution.blob_run_directory)
 
-          step2d.set! [index_x, index_y + 1] # increment inner loop
+          step2d.set! [ index_x, index_y + 1 ] # increment inner loop
         end
 
-        step2d.set! [index_x + 1, 0] # increment outer loop
+        step2d.set! [ index_x + 1, 0 ] # increment outer loop
       end
 
       copy_workflow_execution_attachments(workflow_execution)
@@ -38,8 +38,8 @@ module WorkflowExecutions
       # persist samplesheet in run dir
       samplesheet_key = generate_input_key(
         run_dir: workflow_execution.blob_run_directory,
-        filename: 'samplesheet.csv',
-        prefix: ''
+        filename: "samplesheet.csv",
+        prefix: ""
       )
 
       workflow_execution.inputs.attach(
@@ -48,7 +48,7 @@ module WorkflowExecutions
           samplesheet_rows
         ),
         key: samplesheet_key,
-        filename: 'samplesheet.csv'
+        filename: "samplesheet.csv"
       )
 
       workflow_execution.workflow_params = workflow_execution.workflow_params.merge(
@@ -56,8 +56,8 @@ module WorkflowExecutions
           input: blob_key_to_service_path(samplesheet_key),
           outdir: blob_key_to_service_path(generate_input_key(
                                              run_dir: workflow_execution.blob_run_directory,
-                                             filename: 'output',
-                                             prefix: ''
+                                             filename: "output",
+                                             prefix: ""
                                            ), directory: true)
         }
       )
@@ -135,15 +135,15 @@ module WorkflowExecutions
       generate_input_key(
         run_dir: blob_run_directory,
         filename: attachment.filename,
-        prefix: format('input/%<attachable_type>s_%<attachable_id>s/',
+        prefix: format("input/%<attachable_type>s_%<attachable_id>s/",
                        attachable_type: attachment.attachable_type,
                        attachable_id: attachment.attachable_id)
       )
     end
 
     def samplesheet_file(samplesheet_headers, samplesheet_rows)
-      Tempfile.create(['samplesheet', '.csv']).tap do |file|
-        CSV.open(file, 'wb') do |csv|
+      Tempfile.create([ "samplesheet", ".csv" ]).tap do |file|
+        CSV.open(file, "wb") do |csv|
           csv << samplesheet_headers
 
           samplesheet_rows.each do |samplesheet_row|

@@ -22,9 +22,9 @@ class MoveMemberActivitiesToNamespace < ActiveRecord::Migration[7.2]
 
       ns_type = if ns.type == Group.sti_name
                   'group'
-                else
+      else
                   'namespaces_project_namespace'
-                end
+      end
 
       if activity.key == 'member.create'
         activity.parameters[:action] = 'member_create'
@@ -35,9 +35,9 @@ class MoveMemberActivitiesToNamespace < ActiveRecord::Migration[7.2]
 
         destroy_key = if activity.key == 'member.destroy'
                         'destroy'
-                      else
+        else
                         'destroy_self'
-                      end
+        end
 
         activity.key = "#{ns_type}.member.#{destroy_key}"
       else

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Samples
   module Metadata
@@ -21,19 +21,19 @@ module Samples
         @sample = Sample.create!(
           project: @project,
           name: "atomic-concurrency-#{SecureRandom.hex(4)}",
-          metadata: { 'field1' => 'initial' },
-          metadata_provenance: { 'field1' => { source: 'user', id: @user.id, updated_at: Time.current } }
+          metadata: { "field1" => "initial" },
+          metadata_provenance: { "field1" => { source: "user", id: @user.id, updated_at: Time.current } }
         )
       end
 
       def teardown
         if @metadata_summary_incremented
-          @project.namespace.update_metadata_summary_by_update_service(['field2'], [], true)
+          @project.namespace.update_metadata_summary_by_update_service([ "field2" ], [], true)
         end
         @sample&.destroy
       end
 
-      test 'does not let a concurrent user update overwrite metadata committed as analysis-owned while blocked' do
+      test "does not let a concurrent user update overwrite metadata committed as analysis-owned while blocked" do
         lock_acquired = Queue.new
 
         writer_thread = Thread.new do
@@ -59,22 +59,22 @@ module Samples
           @project,
           @sample,
           @user,
-          { 'metadata' => { 'field1' => 'user_attempted_value' },
-            'metadata_update_implementation' => 'atomic' }
+          { "metadata" => { "field1" => "user_attempted_value" },
+            "metadata_update_implementation" => "atomic" }
         ).execute
 
         writer_thread.join
 
-        assert_equal ['field1'], result[:not_updated]
+        assert_equal [ "field1" ], result[:not_updated]
 
         @sample.reload
-        assert_equal 'analysis_committed_value', @sample.metadata['field1']
-        assert_equal 'analysis', @sample.metadata_provenance['field1']['source']
+        assert_equal "analysis_committed_value", @sample.metadata["field1"]
+        assert_equal "analysis", @sample.metadata_provenance["field1"]["source"]
       end
 
-      test 'classifies a concurrently added key as updated without incrementing its metadata summary' do
+      test "classifies a concurrently added key as updated without incrementing its metadata summary" do
         lock_acquired = Queue.new
-        initial_summary_count = @project.namespace.metadata_summary.fetch('field2', 0)
+        initial_summary_count = @project.namespace.metadata_summary.fetch("field2", 0)
 
         writer_thread = Thread.new do
           ActiveRecord::Base.connection_pool.with_connection do |connection|
@@ -92,7 +92,7 @@ module Samples
                     )
                 WHERE id = #{connection.quote(@sample.id)}
               SQL
-              @project.namespace.update_metadata_summary_by_update_service([], ['field2'], true)
+              @project.namespace.update_metadata_summary_by_update_service([], [ "field2" ], true)
               @metadata_summary_incremented = true
             end
           end
@@ -102,17 +102,17 @@ module Samples
 
         result = BulkUpdateService.new(
           @project.namespace,
-          { @sample.id => { 'field2' => 'atomic_value' } },
-          ['field2'],
+          { @sample.id => { "field2" => "atomic_value" } },
+          [ "field2" ],
           @user,
-          { 'metadata_update_implementation' => 'atomic' }
+          { "metadata_update_implementation" => "atomic" }
         ).execute
 
         writer_thread.join
 
-        assert_equal ['field2'], result.fetch(@sample.id)[:updated], result.inspect
-        assert_equal initial_summary_count + 1, @project.namespace.reload.metadata_summary['field2']
-        assert_equal 'atomic_value', @sample.reload.metadata['field2']
+        assert_equal [ "field2" ], result.fetch(@sample.id)[:updated], result.inspect
+        assert_equal initial_summary_count + 1, @project.namespace.reload.metadata_summary["field2"]
+        assert_equal "atomic_value", @sample.reload.metadata["field2"]
       end
     end
   end

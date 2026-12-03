@@ -9,7 +9,7 @@ module AxeHelpers
           "#{id} #{impact}",
           help,
           "Help: #{help_url}",
-          'Affected nodes:',
+          "Affected nodes:",
           *nodes.each_with_index.map { |node, index| AxeResults.indent(node.to_s(index + 1), 2) }
         ].join("\n")
       end
@@ -17,8 +17,8 @@ module AxeHelpers
 
     ViolationNode = Data.define(:target, :html, :checks) do
       def to_s(index = nil)
-        prefix = index ? "#{index}. " : ''
-        lines = ["#{prefix}Target: #{AxeResults.format_target(target)}"]
+        prefix = index ? "#{index}. " : ""
+        lines = [ "#{prefix}Target: #{AxeResults.format_target(target)}" ]
         lines << "   HTML: #{html}" unless html.to_s.empty?
         checks.each { |check| lines << AxeResults.indent(check.to_s, 3) }
         lines.join("\n")
@@ -27,10 +27,10 @@ module AxeHelpers
 
     Check = Data.define(:message, :data, :related_nodes) do
       def to_s
-        lines = ["- #{message}"]
+        lines = [ "- #{message}" ]
         lines << "  Data: #{AxeResults.format_data(data)}" unless data.nil?
         if related_nodes.any?
-          lines << '  Related nodes:'
+          lines << "  Related nodes:"
           related_nodes.each { |node| lines << AxeResults.indent(node.to_s, 4) }
         end
         lines.join("\n")
@@ -49,7 +49,7 @@ module AxeHelpers
 
     # ViewComponent preview pages are not full app layouts (no document h1).
     COMPONENT_PREVIEW_EXCLUSIONS = [
-      ExclusionRule.new(id: 'page-has-heading-one', selector: nil)
+      ExclusionRule.new(id: "page-has-heading-one", selector: nil)
     ].freeze
 
     WCAG_AA_RUN_TAGS = %w[wcag2a wcag2aa wcag21a wcag22a wcag21aa wcag22aa best-practice].freeze
@@ -69,9 +69,9 @@ module AxeHelpers
         case target
         when Array
           if target.first.is_a?(Array)
-            target.first.join(' >> ')
+            target.first.join(" >> ")
           else
-            target.join(' > ')
+            target.join(" > ")
           end
         else
           target.to_s
@@ -79,16 +79,16 @@ module AxeHelpers
       end
 
       def indent(text, spaces)
-        padding = ' ' * spaces
+        padding = " " * spaces
         text.lines.map { |line| "#{padding}#{line}" }.join
       end
 
       def format_data(data)
         case data
         when Hash
-          data.map { |key, value| "#{key}=#{format_data(value)}" }.join(', ')
+          data.map { |key, value| "#{key}=#{format_data(value)}" }.join(", ")
         when Array
-          data.map { |value| format_data(value) }.join(', ')
+          data.map { |value| format_data(value) }.join(", ")
         else
           data.to_s
         end
@@ -96,8 +96,8 @@ module AxeHelpers
 
       def build_violation_node(node_json)
         ViolationNode.new(
-          target: node_json['target'],
-          html: node_json['html'],
+          target: node_json["target"],
+          html: node_json["html"],
           checks: failure_checks(node_json)
         )
       end
@@ -105,31 +105,31 @@ module AxeHelpers
       def failure_checks(node_json)
         %w[any all none].flat_map do |check_type|
           Array(node_json[check_type]).filter_map do |check|
-            result = check['result']
+            result = check["result"]
             next build_check(check) if result.nil?
 
-            build_check(check) if result != 'passed'
+            build_check(check) if result != "passed"
           end
         end.compact.uniq
       end
 
       def build_check(check_json)
         Check.new(
-          message: check_json['message'],
-          data: check_json['data'],
-          related_nodes: Array(check_json['relatedNodes']).map { |node| build_related_node(node) }
+          message: check_json["message"],
+          data: check_json["data"],
+          related_nodes: Array(check_json["relatedNodes"]).map { |node| build_related_node(node) }
         )
       end
 
       def build_related_node(node_json)
-        RelatedNode.new(target: node_json['target'], html: node_json['html'])
+        RelatedNode.new(target: node_json["target"], html: node_json["html"])
       end
     end
 
     def initialize(page, exclusions: [])
       unless page.driver.is_a?(Capybara::Playwright::Driver)
         raise ArgumentError,
-              'make sure to use the playwright driver with this matcher'
+              "make sure to use the playwright driver with this matcher"
       end
 
       @page = page
@@ -138,15 +138,15 @@ module AxeHelpers
 
     def violations
       @violations ||=
-        remove_exclusions(axe_results.fetch('violations')).map do |json|
+        remove_exclusions(axe_results.fetch("violations")).map do |json|
           Violation.new(
-            id: json['id'],
-            impact: json['impact'],
-            tags: json['tags'],
-            description: json['description'],
-            help: json['help'],
-            help_url: json['helpUrl'],
-            nodes: json['nodes'].map { |node| self.class.build_violation_node(node) }
+            id: json["id"],
+            impact: json["impact"],
+            tags: json["tags"],
+            description: json["description"],
+            help: json["help"],
+            help_url: json["helpUrl"],
+            nodes: json["nodes"].map { |node| self.class.build_violation_node(node) }
           )
         end
     end
@@ -163,10 +163,10 @@ module AxeHelpers
     end
 
     def excluded_violation?(item, exclusion)
-      return false unless exclusion.id == item['id']
+      return false unless exclusion.id == item["id"]
 
-      exclusion.selector.nil? || item['nodes'].any? do |node|
-        html_matches_selector?(node['html'], exclusion.selector)
+      exclusion.selector.nil? || item["nodes"].any? do |node|
+        html_matches_selector?(node["html"], exclusion.selector)
       end
     end
 
@@ -190,7 +190,7 @@ module AxeHelpers
 
     # predicate method which identifies the console log that contains the axe results payload
     def console_message_contains_axe_results?(msg)
-      JSON.parse(msg.text).dig('testRunner', 'name') == 'axe'
+      JSON.parse(msg.text).dig("testRunner", "name") == "axe"
     rescue StandardError
       false
     end
@@ -233,6 +233,6 @@ module AxeHelpers
   end
 
   def component_preview_page?
-    current_path.include?('rails/view_components')
+    current_path.include?("rails/view_components")
   end
 end

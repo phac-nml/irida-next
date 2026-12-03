@@ -7,7 +7,7 @@ module Resolvers
 
     argument :include_parent_descendants, GraphQL::Types::Boolean,
              required: false,
-             description: 'List of descendant groups of the parent group.',
+             description: "List of descendant groups of the parent group.",
              default_value: true
 
     alias parent object

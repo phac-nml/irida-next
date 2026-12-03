@@ -1,24 +1,24 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module WorkflowExecutions
   class StatusServiceTest < ActiveSupport::TestCase
     def setup
       @user = users(:john_doe)
-      @run_id = 'test_run_id'
+      @run_id = "test_run_id"
       @workflow_execution = workflow_executions(:irida_next_example_submitted)
       @workflow_execution.run_id = @run_id
       @workflow_execution.save
     end
 
-    test 'get status of workflow execution which has completed' do
+    test "get status of workflow execution which has completed" do
       stubs = Faraday::Adapter::Test::Stubs.new
       stubs.get("/runs/#{@run_id}/status") do
         [
           200,
-          { 'Content-Type': 'application/json' },
-          { run_id: @run_id, state: 'COMPLETE' }
+          { 'Content-Type': "application/json" },
+          { run_id: @run_id, state: "COMPLETE" }
         ]
       end
 
@@ -31,13 +31,13 @@ module WorkflowExecutions
       assert_equal :completing, status
     end
 
-    test 'get status of workflow execution which is running' do
+    test "get status of workflow execution which is running" do
       stubs = Faraday::Adapter::Test::Stubs.new
       stubs.get("/runs/#{@run_id}/status") do
         [
           200,
-          { 'Content-Type': 'application/json' },
-          { run_id: @run_id, state: 'RUNNING' }
+          { 'Content-Type': "application/json" },
+          { run_id: @run_id, state: "RUNNING" }
         ]
       end
 
@@ -50,13 +50,13 @@ module WorkflowExecutions
       assert_equal :running, status
     end
 
-    test 'get status of workflow execution which is queued' do
+    test "get status of workflow execution which is queued" do
       stubs = Faraday::Adapter::Test::Stubs.new
       stubs.get("/runs/#{@run_id}/status") do
         [
           200,
-          { 'Content-Type': 'application/json' },
-          { run_id: @run_id, state: 'QUEUED' }
+          { 'Content-Type': "application/json" },
+          { run_id: @run_id, state: "QUEUED" }
         ]
       end
 
@@ -69,13 +69,13 @@ module WorkflowExecutions
       assert_equal :submitted, status
     end
 
-    test 'get status of workflow execution which is initializing' do
+    test "get status of workflow execution which is initializing" do
       stubs = Faraday::Adapter::Test::Stubs.new
       stubs.get("/runs/#{@run_id}/status") do
         [
           200,
-          { 'Content-Type': 'application/json' },
-          { run_id: @run_id, state: 'INITIALIZING' }
+          { 'Content-Type': "application/json" },
+          { run_id: @run_id, state: "INITIALIZING" }
         ]
       end
 
@@ -88,13 +88,13 @@ module WorkflowExecutions
       assert_equal :submitted, status
     end
 
-    test 'get status of workflow execution which is unknown starting as submitted' do
+    test "get status of workflow execution which is unknown starting as submitted" do
       stubs = Faraday::Adapter::Test::Stubs.new
       stubs.get("/runs/#{@run_id}/status") do
         [
           200,
-          { 'Content-Type': 'application/json' },
-          { run_id: @run_id, state: 'UNKNOWN' }
+          { 'Content-Type': "application/json" },
+          { run_id: @run_id, state: "UNKNOWN" }
         ]
       end
 
@@ -107,8 +107,8 @@ module WorkflowExecutions
       assert_equal :submitted, status
     end
 
-    test 'get status of workflow execution which is unknown starting as initial' do
-      run_id = 'status_test_1'
+    test "get status of workflow execution which is unknown starting as initial" do
+      run_id = "status_test_1"
 
       @workflow_execution.state = :initial
       @workflow_execution.run_id = run_id
@@ -118,8 +118,8 @@ module WorkflowExecutions
       stubs.get("/runs/#{run_id}/status") do
         [
           200,
-          { 'Content-Type': 'application/json' },
-          { run_id:, state: 'UNKNOWN' }
+          { 'Content-Type': "application/json" },
+          { run_id:, state: "UNKNOWN" }
         ]
       end
 
@@ -132,13 +132,13 @@ module WorkflowExecutions
       assert_equal :error, status
     end
 
-    test 'get status of workflow execution which has been canceled' do
+    test "get status of workflow execution which has been canceled" do
       stubs = Faraday::Adapter::Test::Stubs.new
       stubs.get("/runs/#{@run_id}/status") do
         [
           200,
-          { 'Content-Type': 'application/json' },
-          { run_id: @run_id, state: 'CANCELED' }
+          { 'Content-Type': "application/json" },
+          { run_id: @run_id, state: "CANCELED" }
         ]
       end
 
@@ -151,13 +151,13 @@ module WorkflowExecutions
       assert_equal :canceled, status
     end
 
-    test 'get status of workflow execution which has errored' do
+    test "get status of workflow execution which has errored" do
       stubs = Faraday::Adapter::Test::Stubs.new
       stubs.get("/runs/#{@run_id}/status") do
         [
           200,
-          { 'Content-Type': 'application/json' },
-          { run_id: @run_id, state: 'SYSTEM_ERROR' }
+          { 'Content-Type': "application/json" },
+          { run_id: @run_id, state: "SYSTEM_ERROR" }
         ]
       end
 
@@ -170,13 +170,13 @@ module WorkflowExecutions
       assert_equal :error, status
     end
 
-    test 'get status of automated workflow execution which has errored' do
+    test "get status of automated workflow execution which has errored" do
       stubs = Faraday::Adapter::Test::Stubs.new
       stubs.get("/runs/#{@run_id}/status") do
         [
           200,
-          { 'Content-Type': 'application/json' },
-          { run_id: @run_id, state: 'SYSTEM_ERROR' }
+          { 'Content-Type': "application/json" },
+          { run_id: @run_id, state: "SYSTEM_ERROR" }
         ]
       end
 

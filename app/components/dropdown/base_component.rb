@@ -18,8 +18,8 @@ module Dropdown
 
     TRIGGER_DEFAULT = :click
     TRIGGER_MAPPINGS = {
-      click: 'click',
-      hover: 'hover'
+      click: "click",
+      hover: "hover"
     }.freeze
 
     # 🏗️ Initialize a new DropdownComponent.
@@ -83,9 +83,9 @@ module Dropdown
       @trigger_id = @params[:trigger_id]
       @dd_id = if @trigger_id.present?
                  "#{@trigger_id}-menu"
-               else
+      else
                  "dd-#{SecureRandom.hex(10)}"
-               end
+      end
     end
 
     # 🛠️ Build and enhance system arguments for the dropdown trigger
@@ -109,14 +109,14 @@ module Dropdown
     end
 
     def generate_tooltip_id
-      tooltip_id_from_trigger || Pathogen::Tooltip.generate_id(base_name: 'dropdown-tooltip')
+      tooltip_id_from_trigger || Pathogen::Tooltip.generate_id(base_name: "dropdown-tooltip")
     end
 
     def wire_tooltip_data_attributes
       @system_arguments[:data] ||= {}
       @system_arguments[:aria] ||= {}
 
-      @system_arguments[:data]['pathogen--tooltip-target'] ||= 'trigger'
+      @system_arguments[:data]["pathogen--tooltip-target"] ||= "trigger"
 
       describedby = @system_arguments[:aria][:describedby]
       @system_arguments[:aria][:describedby] = append_to_aria_describedby(describedby, @tooltip_id)
@@ -208,7 +208,7 @@ module Dropdown
     def default_aria_label
       return "#{@icon_name.to_s.humanize} menu" if @icon_name.present?
 
-      'Menu'
+      "Menu"
     end
 
     # 🏗️ Build system arguments for the dropdown trigger
@@ -229,7 +229,7 @@ module Dropdown
         data: data,
         tag: :button,
         type: :button,
-        class: 'cursor-pointer w-full',
+        class: "cursor-pointer w-full",
         'aria-expanded': false,
         'aria-haspopup': true,
         'aria-controls': @dd_id
@@ -254,7 +254,7 @@ module Dropdown
       return { class: @styles[:button] } if @styles[:button].present?
 
       {
-        class: class_names('dropdown--icon', @system_arguments[:class])
+        class: class_names("dropdown--icon", @system_arguments[:class])
       }
     end
 

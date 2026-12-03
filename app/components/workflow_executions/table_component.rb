@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 module WorkflowExecutions
   # Component for rendering a table of Samples
@@ -39,25 +39,25 @@ module WorkflowExecutions
     end
 
     def system_arguments
-      { tag: 'div' }.deep_merge(@system_arguments).tap do |args|
-        args[:id] = 'workflow-executions-table'
-        args[:classes] = class_names(args[:classes], 'relative', 'overflow-x-auto')
+      { tag: "div" }.deep_merge(@system_arguments).tap do |args|
+        args[:id] = "workflow-executions-table"
+        args[:classes] = class_names(args[:classes], "relative", "overflow-x-auto")
         add_selection_data_attributes(args) if @abilities[:select_workflow_executions]
       end
     end
 
     def wrapper_arguments
       {
-        tag: 'div',
-        classes: class_names('table-container')
+        tag: "div",
+        classes: class_names("table-container")
       }
     end
 
     def row_arguments(workflow_execution)
-      { tag: 'tr' }.tap do |args|
+      { tag: "tr" }.tap do |args|
         args[:classes] =
-          class_names('bg-white dark:bg-slate-800',
-                      'border-b border-slate-200 dark:border-slate-700')
+          class_names("bg-white dark:bg-slate-800",
+                      "border-b border-slate-200 dark:border-slate-700")
         args[:id] = dom_id(workflow_execution)
       end
     end
@@ -72,7 +72,7 @@ module WorkflowExecutions
       when :id
         link_to(
           individual_path(workflow_execution),
-          class: 'text-slate-900 dark:text-slate-100 font-mono underline hover:decoration-2'
+          class: "text-slate-900 dark:text-slate-100 font-mono underline hover:decoration-2"
         ) do
           highlight(
             workflow_execution.id,
@@ -95,7 +95,7 @@ module WorkflowExecutions
       when :updated_at, :attachments_updated_at
         helpers.local_time_ago(workflow_execution[column]) if workflow_execution[column].present?
       when :name
-        content_tag(:span, class: 'font-semibold') do
+        content_tag(:span, class: "font-semibold") do
           highlight(
             workflow_execution.name,
             defined?(@search_params[:name_or_id_i_cont]) && @search_params[:name_or_id_i_cont],
@@ -118,7 +118,7 @@ module WorkflowExecutions
       return column.to_s unless METADATA_FIELDS.include?(column)
 
       # special handling for workflow_name as we are actually sorting on pipeline_id
-      return 'metadata_pipeline_id' if column == :workflow_name
+      return "metadata_pipeline_id" if column == :workflow_name
 
       # 🔧 Prefix metadata fields stored in the JSONB column.
       "metadata_#{column}"
@@ -132,17 +132,17 @@ module WorkflowExecutions
 
     def selection_data_attributes
       {
-        controller: 'selection',
+        controller: "selection",
         'selection-total-value': @pagy.count,
-        'selection-action-button-outlet': '.action-button',
+        'selection-action-button-outlet': ".action-button",
         'selection-count-message-value':
-          I18n.t('components.workflow_executions.table_component.counts.status'),
+          I18n.t("components.workflow_executions.table_component.counts.status"),
         'selection-select-page-none-value':
-          I18n.t('components.workflow_executions.table_component.select_page_state.none'),
+          I18n.t("components.workflow_executions.table_component.select_page_state.none"),
         'selection-select-page-some-value':
-          I18n.t('components.workflow_executions.table_component.select_page_state.some'),
+          I18n.t("components.workflow_executions.table_component.select_page_state.some"),
         'selection-select-page-all-value':
-          I18n.t('components.workflow_executions.table_component.select_page_state.all')
+          I18n.t("components.workflow_executions.table_component.select_page_state.all")
       }
     end
 

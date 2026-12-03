@@ -11,7 +11,7 @@ module Select2
       renders_one  :empty_state
 
       # rubocop:disable-next Metrics/ParameterLists
-      def initialize(form:, name:, id:, placeholder: '', required: true, selected_value: '',
+      def initialize(form:, name:, id:, placeholder: "", required: true, selected_value: "",
                      aria_invalid: false, field_hint: false)
         @form = form
         @name = name
@@ -27,10 +27,10 @@ module Select2
 
       def construct_aria_describedby
         constructed_aria_describedby = []
-        constructed_aria_describedby << form.field_id(@name, 'error') if @aria_invalid
-        constructed_aria_describedby << form.field_id(@name, 'hint') if @field_hint
+        constructed_aria_describedby << form.field_id(@name, "error") if @aria_invalid
+        constructed_aria_describedby << form.field_id(@name, "hint") if @field_hint
 
-        return constructed_aria_describedby.join(' ') if constructed_aria_describedby.length.positive?
+        return constructed_aria_describedby.join(" ") if constructed_aria_describedby.length.positive?
 
         nil
       end

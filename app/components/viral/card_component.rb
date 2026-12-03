@@ -17,10 +17,10 @@ module Viral
     end
 
     def system_arguments
-      @system_arguments[:tag] = 'section'
+      @system_arguments[:tag] = "section"
       @system_arguments[:classes] = class_names(
         @system_arguments[:classes],
-        'viral-card bg-white border border-slate-200 rounded-lg shadow-xs dark:border-slate-700 dark:bg-slate-800'
+        "viral-card bg-white border border-slate-200 rounded-lg shadow-xs dark:border-slate-700 dark:bg-slate-800"
       )
       @system_arguments
     end

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'csv'
-require 'tempfile'
+require "csv"
+require "tempfile"
 
 module WorkflowExecutions
   # Queues the workflow execution submission job
@@ -21,7 +21,7 @@ module WorkflowExecutions
       step :initial_validation
       step :pipeline_validation
       step :build_run_directory
-      step :copy_attachments_to_run_dir, start: [0, 0]
+      step :copy_attachments_to_run_dir, start: [ 0, 0 ]
       step :build_samplesheet
       step :update_state_step
       step :queue_next_job
@@ -30,7 +30,7 @@ module WorkflowExecutions
     private
 
     def initial_validation
-      return if validate_initial_state(@workflow_execution, [:initial], validate_run_id: false)
+      return if validate_initial_state(@workflow_execution, [ :initial ], validate_run_id: false)
 
       update_state(:error)
     end

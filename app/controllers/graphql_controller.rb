@@ -17,13 +17,13 @@ class GraphqlController < ApplicationController
   skip_forgery_protection with: :null_session, only: :execute
 
   # must come first: current_user is set up here
-  before_action :authenticate_sessionless_user!, only: [:execute]
+  before_action :authenticate_sessionless_user!, only: [ :execute ]
 
   # GraphQL mutations must be submitted via POST so Rails' CSRF protection can apply to them;
   # CSRF verification is always a no-op for GET requests, regardless of forgery protection config.
-  before_action :reject_mutation_over_get!, only: [:execute]
+  before_action :reject_mutation_over_get!, only: [ :execute ]
 
-  around_action :use_logidze_responsible, only: [:execute]
+  around_action :use_logidze_responsible, only: [ :execute ]
 
   def execute
     variables = prepare_variables(params[:variables])
@@ -38,7 +38,7 @@ class GraphqlController < ApplicationController
   end
 
   def query
-    params.fetch(:query, '')
+    params.fetch(:query, "")
   end
 
   def context
@@ -50,8 +50,8 @@ class GraphqlController < ApplicationController
   def reject_mutation_over_get!
     return unless mutation_requested? && !request.post?
 
-    response.headers['Allow'] = 'POST'
-    render json: { errors: [{ message: 'GraphQL mutations must be submitted via HTTP POST.' }] },
+    response.headers["Allow"] = "POST"
+    render json: { errors: [ { message: "GraphQL mutations must be submitted via HTTP POST." } ] },
            status: :method_not_allowed
   end
 
@@ -61,7 +61,7 @@ class GraphqlController < ApplicationController
   # error-reporting behaviour for malformed queries is unaffected.
   def mutation_requested?
     selected_operation = find_selected_operation
-    selected_operation&.operation_type == 'mutation'
+    selected_operation&.operation_type == "mutation"
   rescue GraphQL::ParseError
     false
   end
@@ -99,7 +99,7 @@ class GraphqlController < ApplicationController
     logger.error err.message
     logger.error err.backtrace.join("\n")
 
-    render json: { errors: [{ message: err.message, backtrace: err.backtrace }], data: {} },
+    render json: { errors: [ { message: err.message, backtrace: err.backtrace } ], data: {} },
            status: :internal_server_error
   end
 end

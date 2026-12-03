@@ -18,10 +18,10 @@ module Samples
         super(user, params)
         @project = project
         @sample = sample
-        @metadata = params['metadata']
-        @analysis_id = params['analysis_id']
+        @metadata = params["metadata"]
+        @analysis_id = params["analysis_id"]
         @include_activity = params.key?(:include_activity) ? params[:include_activity] : true
-        @force_update = params.key?('force_update') ? params['force_update'] : false
+        @force_update = params.key?("force_update") ? params["force_update"] : false
       end
 
       def execute # rubocop:disable Metrics/MethodLength, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
@@ -35,13 +35,13 @@ module Samples
 
         if @include_activity &&
            (@metadata_changes[:deleted].any? || @metadata_changes[:added].any? || @metadata_changes[:updated].any?)
-          @project.namespace.create_activity key: 'namespaces_project_namespace.samples.metadata.update',
+          @project.namespace.create_activity key: "namespaces_project_namespace.samples.metadata.update",
                                              owner: current_user,
                                              parameters:
                                               {
                                                 sample_id: @sample.id,
                                                 sample_puid: @sample.puid,
-                                                action: 'metadata_update'
+                                                action: "metadata_update"
                                               }
         end
 
@@ -66,7 +66,7 @@ module Samples
         return true unless @project.id != @sample.project.id
 
         raise SampleMetadataUpdateValidationError,
-              I18n.t('services.samples.metadata.sample_does_not_belong_to_project', sample_name: @sample.name,
+              I18n.t("services.samples.metadata.sample_does_not_belong_to_project", sample_name: @sample.name,
                                                                                     project_name: @project.name)
       end
 
@@ -74,14 +74,14 @@ module Samples
         return if @metadata.present?
 
         raise SampleMetadataUpdateValidationError,
-              I18n.t('services.samples.metadata.empty_metadata', sample_name: @sample.name)
+              I18n.t("services.samples.metadata.empty_metadata", sample_name: @sample.name)
       end
 
       def validate_metadata_value(key, value, sample_name)
         return true unless value.is_a?(Hash)
 
         raise SampleMetadataUpdateValidationError,
-              I18n.t('services.samples.metadata.nested_metadata', sample_name:, key:)
+              I18n.t("services.samples.metadata.nested_metadata", sample_name:, key:)
       end
 
       # Metadata fields that were not updated due to a user trying to overwrite metadata previously added by an
@@ -92,15 +92,15 @@ module Samples
           metadata_fields_not_updated = @metadata_changes[:not_updated]
 
           raise SampleMetadataUpdateError,
-                I18n.t('services.samples.metadata.user_cannot_update_metadata',
-                       sample_name: @sample.name, metadata_fields: metadata_fields_not_updated.join(', '))
+                I18n.t("services.samples.metadata.user_cannot_update_metadata",
+                       sample_name: @sample.name, metadata_fields: metadata_fields_not_updated.join(", "))
         end
 
         return unless @metadata_changes[:not_found].any?
 
         raise SampleMetadataUpdateError,
-              I18n.t('services.samples.metadata.metadata_fields_not_found',
-                     sample_name: @sample.name, metadata_fields: @metadata_changes[:not_found].join(', '))
+              I18n.t("services.samples.metadata.metadata_fields_not_found",
+                     sample_name: @sample.name, metadata_fields: @metadata_changes[:not_found].join(", "))
       end
 
       def update_metadata_summary

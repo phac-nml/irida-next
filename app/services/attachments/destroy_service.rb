@@ -19,13 +19,13 @@ module Attachments
       attachable_authorization
 
       if @attachment.attachable_id != @attachable.id
-        raise AttachmentsDestroyError, I18n.t('services.attachments.destroy.does_not_belong_to_attachable')
+        raise AttachmentsDestroyError, I18n.t("services.attachments.destroy.does_not_belong_to_attachable")
       end
 
       if @attachment.associated_attachment
         if @attachment.associated_attachment.attachable_id != @attachable.id
           raise AttachmentsDestroyError,
-                I18n.t('services.attachments.destroy.associated_att_does_not_belong_to_attachable')
+                I18n.t("services.attachments.destroy.associated_att_does_not_belong_to_attachable")
         end
 
         associated_attachment = @attachment.associated_attachment
@@ -55,7 +55,7 @@ module Attachments
     end
 
     def create_activities
-      return if @attachment.metadata.key?('direction') && @attachment.metadata['direction'] == 'reverse'
+      return if @attachment.metadata.key?("direction") && @attachment.metadata["direction"] == "reverse"
 
       group_activity if @attachable.instance_of?(Group)
       project_activity if @attachable.instance_of?(Namespaces::ProjectNamespace)
@@ -63,29 +63,29 @@ module Attachments
     end
 
     def group_activity
-      @attachable.create_activity key: 'group.attachment.destroy',
+      @attachable.create_activity key: "group.attachment.destroy",
                                   owner: current_user,
                                   trackable_id: @attachable.id,
                                   parameters: {
                                     deleted_attachments_ids: deleted_attachment_ids,
                                     deleted_attachments_puids: deleted_attachment_puids,
-                                    action: 'group_attachment_destroy'
+                                    action: "group_attachment_destroy"
                                   }
     end
 
     def project_activity
-      @attachable.create_activity key: 'namespaces_project_namespace.attachment.destroy',
+      @attachable.create_activity key: "namespaces_project_namespace.attachment.destroy",
                                   owner: current_user,
                                   trackable_id: @attachable.id,
                                   parameters: {
                                     deleted_attachments_ids: deleted_attachment_ids,
                                     deleted_attachments_puids: deleted_attachment_puids,
-                                    action: 'project_attachment_destroy'
+                                    action: "project_attachment_destroy"
                                   }
     end
 
     def sample_activity
-      @attachable.project.namespace.create_activity key: 'namespaces_project_namespace.samples.attachment.destroy',
+      @attachable.project.namespace.create_activity key: "namespaces_project_namespace.samples.attachment.destroy",
                                                     owner: current_user,
                                                     trackable_id: @attachable.id,
                                                     parameters: {
@@ -93,7 +93,7 @@ module Attachments
                                                       deleted_attachments_puids: deleted_attachment_puids,
                                                       sample_puid: @attachable.puid,
                                                       sample_id: @attachable.id,
-                                                      action: 'attachment_destroy'
+                                                      action: "attachment_destroy"
                                                     }
     end
 

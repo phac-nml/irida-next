@@ -13,9 +13,9 @@ class AddUserEmailToMemberActivities < ActiveRecord::Migration[7.2]
 
       activity.parameters[:member_email] = if member.user.nil?
                                              'deleted_user'
-                                           else
+      else
                                              member.user.email
-                                           end
+      end
       activity.save
     end
   end

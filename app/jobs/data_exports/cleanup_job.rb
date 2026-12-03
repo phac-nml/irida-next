@@ -7,7 +7,7 @@ module DataExports
     queue_with_priority 50
 
     def perform
-      Rails.logger.info 'Cleaning up all expired data exports'
+      Rails.logger.info "Cleaning up all expired data exports"
 
       expired_exports = DataExport.where(expires_at: ..Date.current.midnight)
       expired_exports.find_in_batches(batch_size: 50) do |expired_exports_batch|

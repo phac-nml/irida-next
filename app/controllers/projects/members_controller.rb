@@ -27,11 +27,11 @@ module Projects
     def context_crumbs
       super
       case action_name
-      when 'index', 'new'
-        @context_crumbs += [{
-          name: I18n.t('projects.members.index.title'),
+      when "index", "new"
+        @context_crumbs += [ {
+          name: I18n.t("projects.members.index.title"),
           path: namespace_project_members_path
-        }]
+        } ]
       end
     end
 
@@ -44,7 +44,7 @@ module Projects
     end
 
     def page_title
-      @title = [t(:'projects.sidebar.members'), project_title].join(' · ')
+      @title = [ t(:'projects.sidebar.members'), project_title ].join(" · ")
     end
   end
 end

@@ -20,10 +20,10 @@ module MetadataTemplates
 
     def create_activities
       activity_key = if @metadata_template.namespace.group_namespace?
-                       'group.metadata_template.destroy'
-                     else
-                       'namespaces_project_namespace.metadata_template.destroy'
-                     end
+                       "group.metadata_template.destroy"
+      else
+                       "namespaces_project_namespace.metadata_template.destroy"
+      end
 
       @metadata_template.namespace.create_activity key: activity_key,
                                                    owner: current_user,
@@ -31,7 +31,7 @@ module MetadataTemplates
                                                      template_id: @metadata_template.id,
                                                      template_name: @metadata_template.name,
                                                      namespace_id: @metadata_template.namespace.id,
-                                                     action: 'metadata_template_destroy'
+                                                     action: "metadata_template_destroy"
                                                    }
     end
   end

@@ -18,14 +18,14 @@ module Groups
 
         if updated && Flipper.enabled?(:global_groups, current_user) && group.parent.nil? && params.key?(:public)
           public_param_normalized = params[:public].to_s
-          if public_param_normalized == 'true'
+          if public_param_normalized == "true"
             update_descendants_to_public
-          elsif public_param_normalized == 'false'
+          elsif public_param_normalized == "false"
             update_descendants_to_private
           end
         end
 
-        @group.create_activity key: 'group.update',
+        @group.create_activity key: "group.update",
                                owner: current_user
 
         return updated

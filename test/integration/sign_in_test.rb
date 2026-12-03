@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'test_helper'
-require 'minitest/mock'
+require "test_helper"
+require "minitest/mock"
 
 class User < ApplicationRecord
   class << self
@@ -17,25 +17,25 @@ end
 
 class SignInTest < ActionDispatch::IntegrationTest
   setup do
-    @test_file_relative_path = '../../../test/fixtures/files/tyrell.svg'
+    @test_file_relative_path = "../../../test/fixtures/files/tyrell.svg"
   end
 
-  test 'should display sign in with default text and icon' do
+  test "should display sign in with default text and icon" do
     get new_user_session_path
 
     assert_response :success
     # Local Account button
-    assert_select 'a', text: I18n.t(:'devise.sessions.new.local_button')
+    assert_select "a", text: I18n.t(:'devise.sessions.new.local_button')
     # Omniauth provider buttons with default text
     %w[developer saml entra_id].each do |provider|
-      assert_select 'button span span span', text: I18n.t(:'devise.sessions.new.omniauth', provider: OmniAuth::Utils.camelize(provider))
+      assert_select "button span span span", text: I18n.t(:'devise.sessions.new.omniauth', provider: OmniAuth::Utils.camelize(provider))
       assert_select "button span svg.icon-#{provider}"
     end
   end
 
-  test 'should display sign in with custom text and icon' do
-    custom_provider = 'entra_id'
-    custom_text = 'Tyrell Corporation'
+  test "should display sign in with custom text and icon" do
+    custom_provider = "entra_id"
+    custom_text = "Tyrell Corporation"
     overrides = { "#{custom_provider}_text" => custom_text, "#{custom_provider}_icon" => @test_file_relative_path }
     original_bracket = Rails.configuration.auth_config.method(:[])
 
@@ -50,15 +50,15 @@ class SignInTest < ActionDispatch::IntegrationTest
 
       assert_response :success
       # Local Account button
-      assert_select 'a', text: I18n.t(:'devise.sessions.new.local_button')
+      assert_select "a", text: I18n.t(:'devise.sessions.new.local_button')
       # Custom text for entra_id button
-      assert_select 'button span span span', text: I18n.t(:'devise.sessions.new.omniauth', provider: custom_text)
+      assert_select "button span span span", text: I18n.t(:'devise.sessions.new.omniauth', provider: custom_text)
       # Custom icon for entra_id
       assert_select "button span svg.icon-#{custom_provider}_icon"
     end
   end
 
-  test 'should display no authentication methods message when no providers and password authentication disabled' do
+  test "should display no authentication methods message when no providers and password authentication disabled" do
     Thread.current[:stubbed_omniauth_providers] = []
     Irida::CurrentSettings.current_application_settings.update(password_authentication_enabled: false,
                                                                signup_enabled: false)
@@ -72,35 +72,35 @@ class SignInTest < ActionDispatch::IntegrationTest
     Thread.current[:stubbed_omniauth_providers] = nil
   end
 
-  test 'should not display local account option when password authentication disabled' do
+  test "should not display local account option when password authentication disabled" do
     Irida::CurrentSettings.current_application_settings.update(password_authentication_enabled: false)
 
     get new_user_session_path
 
     assert_response :success
-    assert_select 'a', text: I18n.t(:'devise.sessions.new.local_button'), count: 0
+    assert_select "a", text: I18n.t(:'devise.sessions.new.local_button'), count: 0
   end
 
-  test 'should display sign in with local account' do
+  test "should display sign in with local account" do
     get new_user_session_path
 
     assert_response :success
-    assert_select 'h1', text: I18n.t(:'devise.layout.title'), count: 1
+    assert_select "h1", text: I18n.t(:'devise.layout.title'), count: 1
 
     get new_user_session_path(local: true)
 
     assert_response :success
-    assert_select 'a', text: I18n.t(:'devise.sessions.new.return_button')
-    assert_equal '/users/sign_in?local=true', request.fullpath
+    assert_select "a", text: I18n.t(:'devise.sessions.new.return_button')
+    assert_equal "/users/sign_in?local=true", request.fullpath
   end
 
-  test 'should display error during with local account' do
+  test "should display error during with local account" do
     user = users(:john_doe)
 
     get new_user_session_path
 
     assert_response :success
-    assert_select 'h1', text: I18n.t(:'devise.layout.title'), count: 1
+    assert_select "h1", text: I18n.t(:'devise.layout.title'), count: 1
 
     get new_user_session_path(local: true)
 
@@ -108,48 +108,48 @@ class SignInTest < ActionDispatch::IntegrationTest
     post user_session_path, params: {
       user: {
         email: user.email,
-        password: 'invalid password'
+        password: "invalid password"
       },
       local: true
     }
 
     assert_response :unprocessable_content
-    assert_select 'div', text: I18n.t(:'devise.failure.invalid', authentication_keys: 'Email')
+    assert_select "div", text: I18n.t(:'devise.failure.invalid', authentication_keys: "Email")
     assert_select 'form[action="/users/sign_in"]' do
-      assert_select 'label', text: /Email/, count: 1
-      assert_select 'label', text: /Password/, count: 1
+      assert_select "label", text: /Email/, count: 1
+      assert_select "label", text: /Password/, count: 1
     end
-    assert_equal '/users/sign_in', request.path
+    assert_equal "/users/sign_in", request.path
   end
 
-  test 'should set Clear-Site-Data header on sign_out' do
+  test "should set Clear-Site-Data header on sign_out" do
     sign_in users(:john_doe)
 
     delete destroy_user_session_path
 
-    assert_equal '"cookies", "storage", "cache"', response.headers['Clear-Site-Data']
+    assert_equal '"cookies", "storage", "cache"', response.headers["Clear-Site-Data"]
   end
 
-  test 'should update the user locale when locale param is present on sign in' do
-    assert_changes -> { users(:john_doe).reload.locale }, from: 'en', to: 'fr' do
+  test "should update the user locale when locale param is present on sign in" do
+    assert_changes -> { users(:john_doe).reload.locale }, from: "en", to: "fr" do
       post user_session_path, params: {
         user: {
           email: users(:john_doe).email,
-          password: 'password1'
+          password: "password1"
         },
-        locale: 'fr'
+        locale: "fr"
       }
     end
   end
 
-  test 'should not update the user locale when locale param is not present on sign in' do
+  test "should not update the user locale when locale param is not present on sign in" do
     user = users(:john_doe)
     original_locale = user.locale
 
     post user_session_path, params: {
       user: {
         email: user.email,
-        password: 'password1'
+        password: "password1"
       }
     }
 
@@ -157,22 +157,22 @@ class SignInTest < ActionDispatch::IntegrationTest
     assert_equal original_locale, user.reload.locale
   end
 
-  test 'should render not_authorized when password authentication is disabled and user attempts to sign in' do
+  test "should render not_authorized when password authentication is disabled and user attempts to sign in" do
     Irida::CurrentSettings.current_application_settings.update(password_authentication_enabled: false)
     user = users(:john_doe)
 
     post user_session_path, params: {
       user: {
         email: user.email,
-        password: 'password1'
+        password: "password1"
       }
     }
 
     assert_response :forbidden
-    assert_select 'h1', text: I18n.t(:'application.errors.access_denied')
+    assert_select "h1", text: I18n.t(:'application.errors.access_denied')
   end
 
-  test 'should include locale param in links when I18n.locale is not default locale' do
+  test "should include locale param in links when I18n.locale is not default locale" do
     I18n.with_locale(:fr) do
       get new_user_session_path
 
@@ -182,13 +182,13 @@ class SignInTest < ActionDispatch::IntegrationTest
     end
   end
 
-  test 'should render shared links partial when no button based providers are enabled' do
+  test "should render shared links partial when no button based providers are enabled" do
     Thread.current[:stubbed_omniauth_providers] = []
     get new_user_session_path
 
     assert_response :success
     # The shared/links partial renders the forgot password link
-    assert_select 'a', text: I18n.t(:'devise.shared.links.forgot_password_link')
+    assert_select "a", text: I18n.t(:'devise.shared.links.forgot_password_link')
   ensure
     Thread.current[:stubbed_omniauth_providers] = nil
   end

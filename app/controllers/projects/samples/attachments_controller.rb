@@ -14,8 +14,8 @@ module Projects
       def new
         authorize! @project, to: :update_sample?
 
-        render turbo_stream: turbo_stream.update('sample_modal',
-                                                 partial: 'new_attachment_modal',
+        render turbo_stream: turbo_stream.update("sample_modal",
+                                                 partial: "new_attachment_modal",
                                                  locals: {
                                                    open: true,
                                                    attachment: Attachment.new(attachable: @sample),
@@ -30,11 +30,11 @@ module Projects
 
         status = if @attachments.none?
                    :unprocessable_content
-                 elsif @attachments.count(&:persisted?) == @attachments.count
+        elsif @attachments.count(&:persisted?) == @attachments.count
                    :ok
-                 else
+        else
                    :multi_status
-                 end
+        end
 
         # Refresh the current page
 
@@ -49,8 +49,8 @@ module Projects
 
       def new_destroy
         authorize! @sample, to: :destroy_attachment?
-        render turbo_stream: turbo_stream.update('sample_modal',
-                                                 partial: 'delete_attachment_modal',
+        render turbo_stream: turbo_stream.update("sample_modal",
+                                                 partial: "delete_attachment_modal",
                                                  locals: {
                                                    open: true,
                                                    attachment: @attachment,
@@ -72,7 +72,7 @@ module Projects
           else
             format.turbo_stream do
               render status: :unprocessable_content,
-                     locals: { message: t('.error',
+                     locals: { message: t(".error",
                                           filename: @attachment.file.filename,
                                           errors: error_message(@attachment)),
                                destroyed_attachments: nil }
@@ -92,10 +92,10 @@ module Projects
               @q = load_attachments.ransack(params.fetch(:q, {}).permit(:puid_or_file_blob_filename_i_cont, :sort))
               @q.result.each do |attachment|
                 @sample_attachment_ids << if attachment.associated_attachment
-                                            [attachment.id, attachment.associated_attachment.id].to_s
-                                          else
+                                            [ attachment.id, attachment.associated_attachment.id ].to_s
+                else
                                             attachment.id
-                                          end
+                end
               end
             end
           end
@@ -112,7 +112,7 @@ module Projects
       end
 
       def attachment_params
-        params.expect(attachment: [:attachable_id, :attachable_type, { files: [] }])
+        params.expect(attachment: [ :attachable_id, :attachable_type, { files: [] } ])
       end
 
       def attachment
@@ -125,7 +125,7 @@ module Projects
       end
 
       def destroy_status(attachment, count)
-        if attachment.metadata.key?('associated_attachment_id')
+        if attachment.metadata.key?("associated_attachment_id")
           case count
           when 2
             :ok

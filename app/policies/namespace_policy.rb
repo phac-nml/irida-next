@@ -8,7 +8,7 @@ class NamespacePolicy < ApplicationPolicy
                           include_project_namespaces: false,
                           include_route: true,
                           include_shared_links: true|
-    type = [Group.sti_name, Namespaces::UserNamespace.sti_name]
+    type = [ Group.sti_name, Namespaces::UserNamespace.sti_name ]
     type << Namespaces::ProjectNamespace.sti_name if include_project_namespaces
 
     scope = relation
@@ -31,7 +31,7 @@ class NamespacePolicy < ApplicationPolicy
                   Namespace
                     .where(id: NamespaceGroupLink
                       .not_expired
-                      .where(Arel.sql('group_id IN (SELECT id FROM accessible_namespaces)'))
+                      .where(Arel.sql("group_id IN (SELECT id FROM accessible_namespaces)"))
                       .with_group_access_level(access_level)
                       .select(:namespace_id))
                     .self_and_descendants

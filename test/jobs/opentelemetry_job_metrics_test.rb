@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'test_helper'
-require 'minitest/autorun'
+require "test_helper"
+require "minitest/autorun"
 
 class OpenTelemetryJobMetricsTest < ActiveJob::TestCase
   def setup
@@ -30,12 +30,12 @@ class OpenTelemetryJobMetricsTest < ActiveJob::TestCase
     end
   end
 
-  test 'metric instrument record' do
+  test "metric instrument record" do
     # mock instrument on meter that records values
     mock_instrument = Minitest::Mock.new
-    mock_instrument.expect(:record, nil, [234])
+    mock_instrument.expect(:record, nil, [ 234 ])
     # using 'default' as our queue name
-    @mock_meter.expect(:create_gauge, mock_instrument, ['default_queue_count'], description: String)
+    @mock_meter.expect(:create_gauge, mock_instrument, [ "default_queue_count" ], description: String)
 
     # call private method to test basic record
     @job_queue_metrics.instance_eval("metric_update_job_queue_count('default',234)", __FILE__, __LINE__)
@@ -45,12 +45,12 @@ class OpenTelemetryJobMetricsTest < ActiveJob::TestCase
     assert @mock_meter.verify
   end
 
-  test 'update queue counts' do
+  test "update queue counts" do
     # mock instrument on meter that records values
     mock_queue_count_instrument = Minitest::Mock.new
-    mock_queue_count_instrument.expect(:record, nil, [1])
+    mock_queue_count_instrument.expect(:record, nil, [ 1 ])
     # using 'default' as our queue name
-    @mock_meter.expect(:create_gauge, mock_queue_count_instrument, ['default_queue_count'], description: String)
+    @mock_meter.expect(:create_gauge, mock_queue_count_instrument, [ "default_queue_count" ], description: String)
 
     # queue a job
     DummyJob.set(wait: 2.minutes).perform_later(1)
@@ -66,7 +66,7 @@ class OpenTelemetryJobMetricsTest < ActiveJob::TestCase
     assert @mock_meter.verify
   end
 
-  test 'update queue latency' do
+  test "update queue latency" do
     # mock instrument on meter that records values
     mock_queue_latency_instrument = Minitest::Mock.new
     mock_queue_latency_instrument.expect(:record, nil) do |latency|
@@ -74,7 +74,7 @@ class OpenTelemetryJobMetricsTest < ActiveJob::TestCase
     end
     # using 'default' as our queue name
     @mock_meter.expect(
-      :create_gauge, mock_queue_latency_instrument, ['default_queue_min_wait_time'], unit: String, description: String
+      :create_gauge, mock_queue_latency_instrument, [ "default_queue_min_wait_time" ], unit: String, description: String
     )
 
     # queue a job
@@ -91,15 +91,15 @@ class OpenTelemetryJobMetricsTest < ActiveJob::TestCase
     assert @mock_meter.verify
   end
 
-  test 'update queue count to 0 when queue is empty' do
+  test "update queue count to 0 when queue is empty" do
     # mock instrument on meter that records values
     mock_queue_count_instrument = Minitest::Mock.new
-    mock_queue_count_instrument.expect(:record, nil, [3])
-    mock_queue_count_instrument.expect(:record, nil, [3])
-    mock_queue_count_instrument.expect(:record, nil, [0])
-    mock_queue_count_instrument.expect(:record, nil, [0])
+    mock_queue_count_instrument.expect(:record, nil, [ 3 ])
+    mock_queue_count_instrument.expect(:record, nil, [ 3 ])
+    mock_queue_count_instrument.expect(:record, nil, [ 0 ])
+    mock_queue_count_instrument.expect(:record, nil, [ 0 ])
     # using 'default' as our queue name
-    @mock_meter.expect(:create_gauge, mock_queue_count_instrument, ['default_queue_count'], description: String)
+    @mock_meter.expect(:create_gauge, mock_queue_count_instrument, [ "default_queue_count" ], description: String)
 
     # queue some jobs
     DummyJob.set(wait: 2.minutes).perform_later(1)
@@ -124,7 +124,7 @@ class OpenTelemetryJobMetricsTest < ActiveJob::TestCase
     assert @mock_meter.verify
   end
 
-  test 'update queue latency to 0 when queue is empty' do
+  test "update queue latency to 0 when queue is empty" do
     # mock instrument on meter that records values
     mock_queue_latency_instrument = Minitest::Mock.new
     mock_queue_latency_instrument.expect(:record, nil) do |latency|
@@ -133,11 +133,11 @@ class OpenTelemetryJobMetricsTest < ActiveJob::TestCase
     mock_queue_latency_instrument.expect(:record, nil) do |latency|
       latency > 55 && latency < 65 # Expect latency to be about a minute
     end
-    mock_queue_latency_instrument.expect(:record, nil, [0]) # should be 0 when jobs are cleared
-    mock_queue_latency_instrument.expect(:record, nil, [0])
+    mock_queue_latency_instrument.expect(:record, nil, [ 0 ]) # should be 0 when jobs are cleared
+    mock_queue_latency_instrument.expect(:record, nil, [ 0 ])
     # using 'default' as our queue name
     @mock_meter.expect(
-      :create_gauge, mock_queue_latency_instrument, ['default_queue_min_wait_time'], unit: String, description: String
+      :create_gauge, mock_queue_latency_instrument, [ "default_queue_min_wait_time" ], unit: String, description: String
     )
 
     # queue some jobs
@@ -163,24 +163,24 @@ class OpenTelemetryJobMetricsTest < ActiveJob::TestCase
     assert @mock_meter.verify
   end
 
-  test 'test_multiple_queues' do
+  test "test_multiple_queues" do
     @job_queue_metrics.init(%w[default other])
 
     # mock instrument on meter that records values
     mock_queue_count_instrument_default = Minitest::Mock.new
     mock_queue_count_instrument_other = Minitest::Mock.new
-    mock_queue_count_instrument_default.expect(:record, nil, [1])
-    mock_queue_count_instrument_default.expect(:record, nil, [1])
-    mock_queue_count_instrument_default.expect(:record, nil, [0])
-    mock_queue_count_instrument_default.expect(:record, nil, [0])
-    mock_queue_count_instrument_other.expect(:record, nil, [3])
-    mock_queue_count_instrument_other.expect(:record, nil, [3])
-    mock_queue_count_instrument_other.expect(:record, nil, [0])
-    mock_queue_count_instrument_other.expect(:record, nil, [0])
+    mock_queue_count_instrument_default.expect(:record, nil, [ 1 ])
+    mock_queue_count_instrument_default.expect(:record, nil, [ 1 ])
+    mock_queue_count_instrument_default.expect(:record, nil, [ 0 ])
+    mock_queue_count_instrument_default.expect(:record, nil, [ 0 ])
+    mock_queue_count_instrument_other.expect(:record, nil, [ 3 ])
+    mock_queue_count_instrument_other.expect(:record, nil, [ 3 ])
+    mock_queue_count_instrument_other.expect(:record, nil, [ 0 ])
+    mock_queue_count_instrument_other.expect(:record, nil, [ 0 ])
     # using 'default' as our queue name
-    @mock_meter.expect(:create_gauge, mock_queue_count_instrument_default, ['default_queue_count'], description: String)
+    @mock_meter.expect(:create_gauge, mock_queue_count_instrument_default, [ "default_queue_count" ], description: String)
     # using 'other' as our queue name
-    @mock_meter.expect(:create_gauge, mock_queue_count_instrument_other, ['other_queue_count'], description: String)
+    @mock_meter.expect(:create_gauge, mock_queue_count_instrument_other, [ "other_queue_count" ], description: String)
 
     # queue some jobs
     DummyJob.set(wait: 2.minutes).perform_later(1)

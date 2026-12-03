@@ -51,9 +51,9 @@ class WorkflowExecution
     #   - :translation_key [String, nil] I18n key prefix for translating values
     def enum_fields
       {
-        'state' => state_config,
-        'metadata.pipeline_id' => pipeline_id_config,
-        'metadata.workflow_version' => workflow_version_config
+        "state" => state_config,
+        "metadata.pipeline_id" => pipeline_id_config,
+        "metadata.workflow_version" => workflow_version_config
       }
     end
 
@@ -66,7 +66,7 @@ class WorkflowExecution
     #
     # @return [Array<Pipeline>] list of available pipelines, or empty array if unavailable
     def fetch_available_pipelines
-      Irida::Pipelines.instance.pipelines('available').values
+      Irida::Pipelines.instance.pipelines("available").values
     rescue StandardError => e
       Rails.logger.warn("FieldConfiguration: Irida::Pipelines unavailable: #{e.message}")
       []

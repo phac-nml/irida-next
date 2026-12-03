@@ -1,14 +1,14 @@
 # frozen_string_literal: true
 
-require 'test_helper'
-require 'webmock/minitest'
+require "test_helper"
+require "webmock/minitest"
 
 class PipelinesSchemaTest < ActiveSupport::TestCase
   setup do
     @original_mirror_repo_method = Irida::PipelineRepository.method(:mirror_repo)
     @pipeline_schema_file_dir = "#{ActiveStorage::Blob.service.root}/pipelines"
 
-    test_schema_body = Rails.root.join('test/fixtures/files/nextflow/nextflow_schema.json').read
+    test_schema_body = Rails.root.join("test/fixtures/files/nextflow/nextflow_schema.json").read
 
     file_contents_at_impl = lambda do |_sha, _path|
       test_schema_body
@@ -28,9 +28,9 @@ class PipelinesSchemaTest < ActiveSupport::TestCase
     FileUtils.remove_dir(@pipeline_schema_file_dir, true)
   end
 
-  test 'pipelines with bad schema' do
+  test "pipelines with bad schema" do
     assert_raises Irida::Pipelines::PipelinesJsonFormatException do
-      Irida::Pipelines.new(pipeline_config_file: 'test/config/pipelines_with_bad_schema/pipelines.json',
+      Irida::Pipelines.new(pipeline_config_file: "test/config/pipelines_with_bad_schema/pipelines.json",
                            pipeline_schema_file_dir: @pipeline_schema_file_dir)
     end
   end

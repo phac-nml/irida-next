@@ -5,7 +5,7 @@ module Resolvers
   class NamespaceResolver < BaseResolver
     argument :full_path, GraphQL::Types::ID,
              required: false,
-             description: 'Full path of the namespace. For example, `pathogen/surveillance`.'
+             description: "Full path of the namespace. For example, `pathogen/surveillance`."
     argument :puid, GraphQL::Types::ID,
              required: false,
              description: 'Persistent Unique Identifer of the namespace.
@@ -18,12 +18,12 @@ module Resolvers
       if args[:full_path]
         # Resolve Group or Namespaces::UserNamespace by full path
         Namespace.joins(:route).find_by(route: { path: args[:full_path] },
-                                        type: [Group.sti_name,
-                                               Namespaces::UserNamespace.sti_name])
+                                        type: [ Group.sti_name,
+                                               Namespaces::UserNamespace.sti_name ])
       else
         # Resolve Group or Namespaces::UserNamespace by puid
-        Namespace.find_by(puid: args[:puid], type: [Group.sti_name,
-                                                    Namespaces::UserNamespace.sti_name])
+        Namespace.find_by(puid: args[:puid], type: [ Group.sti_name,
+                                                    Namespaces::UserNamespace.sti_name ])
       end
     end
   end

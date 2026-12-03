@@ -28,9 +28,9 @@ module Attachments
     def concatenate(attachments, is_paired_end)
       concatenated_attachments = if is_paired_end
                                    concatenate_paired_end_reads(attachments)
-                                 else
+      else
                                    concatenate_single_end_reads(attachments)
-                                 end
+      end
 
       # if option is selected then destroy the original files
       attachments.each(&:destroy) if concatenation_form.delete_originals
@@ -41,7 +41,7 @@ module Attachments
     # Concatenates the single end reads into a single-end file
     def concatenate_single_end_reads(attachments)
       basename = concatenation_form.basename
-      zipped_extension = attachments.first.metadata['compression'] == 'gzip' ? '.gz' : ''
+      zipped_extension = attachments.first.metadata["compression"] == "gzip" ? ".gz" : ""
 
       files = []
       files << concatenate_attachments(attachments,
@@ -53,10 +53,10 @@ module Attachments
 
     # Concatenates the paired-end reads into a multiple paired-end files
     def concatenate_paired_end_reads(attachments)
-      zipped_extension = attachments.first.metadata['compression'] == 'gzip' ? '.gz' : ''
+      zipped_extension = attachments.first.metadata["compression"] == "gzip" ? ".gz" : ""
 
       fwd_filename, rev_filename = concatenated_paired_end_filenames(
-        attachments.first.metadata['type']
+        attachments.first.metadata["type"]
       )
 
       forward_reads, reverse_reads = attachments_to_paired_end_directional_reads(attachments)
@@ -77,11 +77,11 @@ module Attachments
     def concatenated_paired_end_filenames(attachment_type)
       basename = concatenation_form.basename
 
-      fwd_filename = attachment_type == 'illumina_pe' ? "#{basename}_S1_L001_R1_001" : "#{basename}_1"
+      fwd_filename = attachment_type == "illumina_pe" ? "#{basename}_S1_L001_R1_001" : "#{basename}_1"
 
-      rev_filename = attachment_type == 'illumina_pe' ? "#{basename}_S1_L001_R2_001" : "#{basename}_2"
+      rev_filename = attachment_type == "illumina_pe" ? "#{basename}_S1_L001_R2_001" : "#{basename}_2"
 
-      [fwd_filename, rev_filename]
+      [ fwd_filename, rev_filename ]
     end
 
     def concatenate_attachments(attachments, filename)
@@ -94,14 +94,14 @@ module Attachments
       forward_reads = []
       reverse_reads = []
       attachments.each do |attachment|
-        if attachment.metadata['direction'] == 'forward'
+        if attachment.metadata["direction"] == "forward"
           forward_reads << attachment
-        elsif attachment.metadata['direction'] == 'reverse'
+        elsif attachment.metadata["direction"] == "reverse"
           reverse_reads << attachment
         end
       end
 
-      [forward_reads, reverse_reads]
+      [ forward_reads, reverse_reads ]
     end
 
     # Gets the blobs for the passed in attachments

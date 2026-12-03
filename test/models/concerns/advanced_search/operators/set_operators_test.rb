@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module AdvancedSearch
   module Operators
@@ -25,120 +25,120 @@ module AdvancedSearch
       end
 
       # downcase_values tests
-      test 'downcase_values downcases all string values' do
+      test "downcase_values downcases all string values" do
         result = @test_instance.send(:downcase_values, %w[Test VALUE Mixed])
         assert_equal %w[test value mixed], result
       end
 
-      test 'downcase_values removes nil values' do
-        result = @test_instance.send(:downcase_values, ['Test', nil, 'Value'])
+      test "downcase_values removes nil values" do
+        result = @test_instance.send(:downcase_values, [ "Test", nil, "Value" ])
         assert_equal %w[test value], result
       end
 
-      test 'downcase_values converts non-strings to downcased strings' do
-        result = @test_instance.send(:downcase_values, [123, :Symbol])
+      test "downcase_values converts non-strings to downcased strings" do
+        result = @test_instance.send(:downcase_values, [ 123, :Symbol ])
         assert_equal %w[123 symbol], result
       end
 
-      test 'downcase_values handles scalar values' do
-        result = @test_instance.send(:downcase_values, 'TeSt')
-        assert_equal ['test'], result
+      test "downcase_values handles scalar values" do
+        result = @test_instance.send(:downcase_values, "TeSt")
+        assert_equal [ "test" ], result
       end
 
       # condition_in tests
-      test 'condition_in uses exact match IN for regular fields' do
+      test "condition_in uses exact match IN for regular fields" do
         result = @test_instance.send(:condition_in,
-                                     @scope, @state_node, %w[completed running], 'state')
+                                     @scope, @state_node, %w[completed running], "state")
         sql = result.to_sql
         assert_includes sql, '"workflow_executions"."state" IN'
-        assert_not_includes sql, 'LOWER'
+        assert_not_includes sql, "LOWER"
       end
 
-      test 'condition_in uses case-insensitive IN for metadata fields' do
+      test "condition_in uses case-insensitive IN for metadata fields" do
         result = @test_instance.send(:condition_in,
-                                     @scope, @node, %w[Test Value], 'metadata.some_field')
+                                     @scope, @node, %w[Test Value], "metadata.some_field")
         sql = result.to_sql
-        assert_includes sql, 'LOWER'
-        assert_includes sql, 'IN'
+        assert_includes sql, "LOWER"
+        assert_includes sql, "IN"
       end
 
-      test 'condition_in uses case-insensitive IN for name field' do
+      test "condition_in uses case-insensitive IN for name field" do
         result = @test_instance.send(:condition_in,
-                                     @scope, @node, %w[Test Value], 'name')
+                                     @scope, @node, %w[Test Value], "name")
         sql = result.to_sql
-        assert_includes sql, 'LOWER'
-        assert_includes sql, 'IN'
+        assert_includes sql, "LOWER"
+        assert_includes sql, "IN"
       end
 
-      test 'condition_in uses case-insensitive IN for enum metadata fields' do
+      test "condition_in uses case-insensitive IN for enum metadata fields" do
         result = @test_instance.send(:condition_in,
                                      @scope, @node, %w[phac-nml/pipeline1 phac-nml/pipeline2],
-                                     'metadata.pipeline_id')
+                                     "metadata.pipeline_id")
         sql = result.to_sql
-        assert_includes sql, 'IN'
-        assert_includes sql, 'LOWER'
+        assert_includes sql, "IN"
+        assert_includes sql, "LOWER"
       end
 
-      test 'condition_in uses case-insensitive IN for workflow_version enum field' do
+      test "condition_in uses case-insensitive IN for workflow_version enum field" do
         result = @test_instance.send(:condition_in,
-                                     @scope, @node, %w[1.0.0 2.0.0], 'metadata.workflow_version')
+                                     @scope, @node, %w[1.0.0 2.0.0], "metadata.workflow_version")
         sql = result.to_sql
-        assert_includes sql, 'IN'
-        assert_includes sql, 'LOWER'
+        assert_includes sql, "IN"
+        assert_includes sql, "LOWER"
       end
 
-      test 'condition_in handles scalar value for regular fields' do
+      test "condition_in handles scalar value for regular fields" do
         result = @test_instance.send(:condition_in,
-                                     @scope, @state_node, 'completed', 'state')
+                                     @scope, @state_node, "completed", "state")
         sql = result.to_sql
         assert_includes sql, '"workflow_executions"."state" IN'
       end
 
       # condition_not_in tests
-      test 'condition_not_in uses exact match NOT IN for regular fields' do
+      test "condition_not_in uses exact match NOT IN for regular fields" do
         result = @test_instance.send(:condition_not_in,
-                                     @scope, @state_node, %w[completed running], 'state')
+                                     @scope, @state_node, %w[completed running], "state")
         sql = result.to_sql
         assert_includes sql, '"workflow_executions"."state" NOT IN'
-        assert_not_includes sql, 'LOWER'
+        assert_not_includes sql, "LOWER"
       end
 
-      test 'condition_not_in uses case-insensitive NOT IN with null check for metadata fields' do
+      test "condition_not_in uses case-insensitive NOT IN with null check for metadata fields" do
         result = @test_instance.send(:condition_not_in,
-                                     @scope, @node, %w[Test Value], 'metadata.some_field')
+                                     @scope, @node, %w[Test Value], "metadata.some_field")
         sql = result.to_sql
-        assert_includes sql, 'LOWER'
-        assert_includes sql, 'NOT IN'
-        assert_includes sql, 'IS NULL'
+        assert_includes sql, "LOWER"
+        assert_includes sql, "NOT IN"
+        assert_includes sql, "IS NULL"
       end
 
-      test 'condition_not_in uses case-insensitive NOT IN for name field' do
+      test "condition_not_in uses case-insensitive NOT IN for name field" do
         result = @test_instance.send(:condition_not_in,
-                                     @scope, @node, %w[Test Value], 'name')
+                                     @scope, @node, %w[Test Value], "name")
         sql = result.to_sql
-        assert_includes sql, 'LOWER'
-        assert_includes sql, 'NOT IN'
+        assert_includes sql, "LOWER"
+        assert_includes sql, "NOT IN"
       end
 
-      test 'condition_not_in uses case-insensitive NOT IN for enum metadata fields' do
+      test "condition_not_in uses case-insensitive NOT IN for enum metadata fields" do
         result = @test_instance.send(:condition_not_in,
-                                     @scope, @node, %w[phac-nml/pipeline1 phac-nml/pipeline2], 'metadata.pipeline_id')
+                                     @scope, @node, %w[phac-nml/pipeline1 phac-nml/pipeline2], "metadata.pipeline_id")
         sql = result.to_sql
-        assert_includes sql, 'NOT IN'
-        assert_includes sql, 'LOWER'
+        assert_includes sql, "NOT IN"
+        assert_includes sql, "LOWER"
       end
 
-      test 'condition_not_in uses case-insensitive NOT IN for workflow_version enum field' do
+      test "condition_not_in uses case-insensitive NOT IN for workflow_version enum field" do
         result = @test_instance.send(:condition_not_in,
-                                     @scope, @node, %w[1.0.0 2.0.0], 'metadata.workflow_version')
+                                     @scope, @node, %w[1.0.0 2.0.0], "metadata.workflow_version")
         sql = result.to_sql
-        assert_includes sql, 'NOT IN'
-        assert_includes sql, 'LOWER'
+        assert_includes sql, "NOT IN"
+        assert_includes sql, "LOWER"
       end
 
-      test 'condition_not_in handles scalar value for regular fields' do
+      test "condition_not_in handles scalar value for regular fields" do
         result = @test_instance.send(:condition_not_in,
-                                     @scope, @state_node, 'completed', 'state')
+                                     @scope, @state_node, "completed", "state")
         sql = result.to_sql
         assert_includes sql, '"workflow_executions"."state" NOT IN'
       end

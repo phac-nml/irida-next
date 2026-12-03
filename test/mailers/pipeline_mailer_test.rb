@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class PipelineMailerTest < ActionMailer::TestCase
   def test_localized_complete_user_email # rubocop:disable Metrics/AbcSize
@@ -8,7 +8,7 @@ class PipelineMailerTest < ActionMailer::TestCase
       workflow_execution = workflow_executions(:irida_next_example_completed)
       workflow_execution.submitter.locale = locale
       email = PipelineMailer.complete_user_email(workflow_execution)
-      assert_equal [workflow_execution.submitter.email], email.to
+      assert_equal [ workflow_execution.submitter.email ], email.to
       assert_equal I18n.t(:'mailers.pipeline_mailer.complete_user_email.subject', name: workflow_execution.name,
                                                                                   locale:),
                    email.subject
@@ -38,7 +38,7 @@ class PipelineMailerTest < ActionMailer::TestCase
       workflow_execution = workflow_executions(:irida_next_example_error)
       workflow_execution.submitter.locale = locale
       email = PipelineMailer.error_user_email(workflow_execution)
-      assert_equal [workflow_execution.submitter.email], email.to
+      assert_equal [ workflow_execution.submitter.email ], email.to
       assert_equal I18n.t(:'mailers.pipeline_mailer.error_user_email.subject', name: workflow_execution.name, locale:),
                    email.subject
       message = I18n.t(:'mailers.pipeline_mailer.error_user_email.body_html', name: workflow_execution.name,

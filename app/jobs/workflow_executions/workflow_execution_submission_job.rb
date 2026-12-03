@@ -37,7 +37,7 @@ module WorkflowExecutions
     end
 
     def query_and_update_state
-      if validate_initial_state(@workflow_execution, [:prepared], validate_run_id: false)
+      if validate_initial_state(@workflow_execution, [ :prepared ], validate_run_id: false)
         run_id = WorkflowExecutions::SubmissionService.new(@workflow_execution).execute
 
         update_state(:submitted, run_id: run_id)

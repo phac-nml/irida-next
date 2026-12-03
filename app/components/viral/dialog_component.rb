@@ -15,15 +15,15 @@ module Viral
 
     SIZE_DEFAULT = :default
     SIZE_MAPPINGS = {
-      small: 'dialog--size-sm',
-      default: 'dialog--size-md',
-      large: 'dialog--size-lg',
-      extra_large: 'dialog--size-xl'
+      small: "dialog--size-sm",
+      default: "dialog--size-md",
+      large: "dialog--size-lg",
+      extra_large: "dialog--size-xl"
     }.freeze
 
     renders_one :trigger
 
-    def initialize(id: 'dialog', title: '', size: SIZE_DEFAULT, open: false, closable: true, header_system_arguments: {}, **system_arguments) # rubocop:disable Metrics/ParameterLists,Layout/LineLength
+    def initialize(id: "dialog", title: "", size: SIZE_DEFAULT, open: false, closable: true, header_system_arguments: {}, **system_arguments) # rubocop:disable Metrics/ParameterLists,Layout/LineLength
       @id = id
       @title = title
       @open = open
@@ -34,7 +34,7 @@ module Viral
 
       @system_arguments[:classes] = class_names(
         @system_arguments[:classes],
-        'dialog--contents'
+        "dialog--contents"
       )
     end
 

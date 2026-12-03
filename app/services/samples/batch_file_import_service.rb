@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'roo'
+require "roo"
 
 module Samples
   # Service used to batch create samples via a file
@@ -9,7 +9,7 @@ module Samples
       @sample_name_column = params[:sample_name_column]
       @sample_description_column = params[:sample_description_column]
       @metadata_fields = params[:metadata_fields] if params[:metadata_fields]
-      required_headers = [@sample_name_column]
+      required_headers = [ @sample_name_column ]
       initialize_namespace_specific_attributes(namespace, params, required_headers)
       @imported_samples_data = { project_data: {}, group_data: [] }
       @project_puid_map = {}
@@ -101,7 +101,7 @@ module Samples
         @broadcast_projects = []
       else
         @static_project = namespace.project
-        @broadcast_projects = [namespace.project]
+        @broadcast_projects = [ namespace.project ]
       end
     end
 
@@ -117,31 +117,31 @@ module Samples
 
     def errors_on_sample_row(sample_name, project_puid, response, index)
       if sample_name.blank? || (project_puid.nil? && @static_project.nil?)
-        [{
-          path: ['sample'],
-          message: I18n.t('services.spreadsheet_import.missing_field', index:)
-        }]
+        [ {
+          path: [ "sample" ],
+          message: I18n.t("services.spreadsheet_import.missing_field", index:)
+        } ]
       elsif response.key?(sample_name)
-        [{
-          path: ['sample'],
-          message: I18n.t('services.samples.batch_import.duplicate_sample_name', index:)
-        }]
+        [ {
+          path: [ "sample" ],
+          message: I18n.t("services.samples.batch_import.duplicate_sample_name", index:)
+        } ]
       end
     end
 
     def errors_with_project(project_puid, project)
       if project.nil?
-        [{
-          path: ['project'],
-          message: I18n.t('services.samples.batch_import.project_puid_not_found', project_puid: project_puid)
-        }]
+        [ {
+          path: [ "project" ],
+          message: I18n.t("services.samples.batch_import.project_puid_not_found", project_puid: project_puid)
+        } ]
       elsif !accessible_from_namespace?(project)
-        [{
-          path: ['project'],
-          message: I18n.t('services.samples.batch_import.project_puid_not_in_namespace',
+        [ {
+          path: [ "project" ],
+          message: I18n.t("services.samples.batch_import.project_puid_not_in_namespace",
                           project_puid: project_puid,
                           namespace: @namespace.full_path)
-        }]
+        } ]
       end
     end
 
@@ -163,7 +163,7 @@ module Samples
 
       if sample.persisted?
         Metadata::UpdateService.new(
-          sample.project, sample, current_user, { 'metadata' => metadata, include_activity: false }
+          sample.project, sample, current_user, { "metadata" => metadata, include_activity: false }
         ).execute
 
         add_imported_sample_to_data(sample, project.puid)
@@ -172,7 +172,7 @@ module Samples
       else
         sample.errors.map do |error|
           {
-            path: ['sample', error.attribute.to_s.camelize(:lower)], message: error.message
+            path: [ "sample", error.attribute.to_s.camelize(:lower) ], message: error.message
           }
         end
       end
@@ -191,7 +191,7 @@ module Samples
       if @imported_samples_data[:project_data].key?(project_puid)
         @imported_samples_data[:project_data][project_puid] << { sample_name: sample.name, sample_puid: sample.puid }
       else
-        @imported_samples_data[:project_data][project_puid] = [{ sample_name: sample.name, sample_puid: sample.puid }]
+        @imported_samples_data[:project_data][project_puid] = [ { sample_name: sample.name, sample_puid: sample.puid } ]
       end
 
       return unless @namespace.group_namespace?
@@ -214,17 +214,17 @@ module Samples
 
         project_namespace = Namespaces::ProjectNamespace.find_by(puid: project_puid)
         project_activity = project_namespace.create_activity(
-          key: 'namespaces_project_namespace.import_samples.create',
+          key: "namespaces_project_namespace.import_samples.create",
           owner: current_user,
           parameters:
           {
             imported_samples_count: imported_samples_count,
-            action: 'project_import_samples'
+            action: "project_import_samples"
           }
         )
 
         project_activity.create_activity_extended_detail(extended_detail_id: project_ext_details.id,
-                                                         activity_type: 'project_import_samples')
+                                                         activity_type: "project_import_samples")
         total_imported_samples_count += imported_samples_count
       end
 
@@ -236,15 +236,15 @@ module Samples
           imported_samples_count: total_imported_samples_count
         }
       )
-      group_activity = @namespace.create_activity key: 'group.import_samples.create',
+      group_activity = @namespace.create_activity key: "group.import_samples.create",
                                                   owner: current_user,
                                                   parameters:
                                  {
                                    imported_samples_count: total_imported_samples_count,
-                                   action: 'group_import_samples'
+                                   action: "group_import_samples"
                                  }
       group_activity.create_activity_extended_detail(extended_detail_id: group_ext_details.id,
-                                                     activity_type: 'group_import_samples')
+                                                     activity_type: "group_import_samples")
     end
   end
 end

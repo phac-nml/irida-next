@@ -32,10 +32,10 @@ class PersonalAccessToken < ApplicationRecord
   }, if: -> { new_record? || expires_at_changed? }
 
   scope :active, -> { not_revoked.not_expired }
-  scope :not_revoked, -> { where(revoked: [false, nil]) }
+  scope :not_revoked, -> { where(revoked: [ false, nil ]) }
   scope :revoked, -> { where(revoked: true) }
   scope :expired, -> { not_revoked.where.not(expires_at: nil).where(expires_at: ..Time.current) }
-  scope :not_expired, -> { not_revoked.where('expires_at IS NULL OR expires_at > ?', Time.current) }
+  scope :not_expired, -> { not_revoked.where("expires_at IS NULL OR expires_at > ?", Time.current) }
   scope :expiring_in_two_weeks, -> { active.where(expires_at: Time.current..14.days.from_now) }
   scope :inactive, -> { revoked.or(expired) }
 

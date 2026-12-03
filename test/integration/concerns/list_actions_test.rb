@@ -1,10 +1,10 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Concerns
   class ListActionsTest < ActionDispatch::IntegrationTest
-    test 'should list attachments' do
+    test "should list attachments" do
       sign_in users(:jeff_doe)
       project = projects(:projectA)
       sample = samples(:sampleC)
@@ -15,8 +15,8 @@ module Concerns
       non_pe_attachment = attachments(:attachmentG)
       post list_namespace_project_sample_attachments_path(namespace, project, sample, format: :turbo_stream), params: {
         page: 1,
-        attachment_ids: [pe_fwd_attachment.id, pe_rev_attachment.id, non_pe_attachment.id],
-        list_class: 'attachment'
+        attachment_ids: [ pe_fwd_attachment.id, pe_rev_attachment.id, non_pe_attachment.id ],
+        list_class: "attachment"
       }
       assert_response :success
 

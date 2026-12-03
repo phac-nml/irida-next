@@ -29,11 +29,11 @@ module Projects
     def context_crumbs
       super
       case action_name
-      when 'index'
-        @context_crumbs += [{
-          name: I18n.t('projects.members.index.title'),
+      when "index"
+        @context_crumbs += [ {
+          name: I18n.t("projects.members.index.title"),
           path: group_links_path
-        }]
+        } ]
       end
     end
 

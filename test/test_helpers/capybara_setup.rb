@@ -4,10 +4,10 @@
 
 Capybara.server = :puma, { Silent: true }
 
-if ENV.key?('BROWSERLESS_HOST')
-  Capybara.server_host = '0.0.0.0'
+if ENV.key?("BROWSERLESS_HOST")
+  Capybara.server_host = "0.0.0.0"
   Capybara.server_port = 43_567
-  Capybara.app_host = 'http://rails-app'
+  Capybara.app_host = "http://rails-app"
 end
 
 # Don't wait too long in `have_xyz` matchers
@@ -20,7 +20,7 @@ Capybara.default_normalize_ws = true
 Capybara.enable_aria_label = true
 
 # Where to store artifacts (e.g. screenshots, downloaded files, etc.)
-Capybara.save_path = ENV.fetch('CAPYBARA_ARTIFACTS', './tmp/capybara')
+Capybara.save_path = ENV.fetch("CAPYBARA_ARTIFACTS", "./tmp/capybara")
 
 Capybara.singleton_class.prepend(Module.new do
   attr_accessor :last_used_session

@@ -3,10 +3,10 @@
 module Types
   # Attachment Filter Input Type
   class AttachmentFilterInputType < BaseRansackFilterInputObject
-    graphql_name 'AttachmentFilter'
+    graphql_name "AttachmentFilter"
     Attachment.ransackable_attributes.excluding(DEFAULT_EXCLUDED_ATTRIBUTES).each do |attr|
       default_predicate_keys.map do |key|
-        value_type = Ransack.predicates[key].wants_array ? [String] : String
+        value_type = Ransack.predicates[key].wants_array ? [ String ] : String
         argument :"#{attr}_#{key}",
                  value_type,
                  required: false,
@@ -19,9 +19,9 @@ module Types
              prepare: lambda { |json, _ctx|
                JSON.generate(json)
              },
-             description: 'Filter attachments by metadata which contains the supplied key value pairs'
+             description: "Filter attachments by metadata which contains the supplied key value pairs"
     argument :metadata_jcont_key, String,
              required: false, camelize: false,
-             description: 'Filter attachments by metadata which contains the key'
+             description: "Filter attachments by metadata which contains the key"
   end
 end

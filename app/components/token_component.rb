@@ -10,7 +10,7 @@ class TokenComponent < Component
     @system_arguments = system_arguments
     @system_arguments[:classes] = class_names(
       @system_arguments[:classes],
-      'flex'
+      "flex"
     )
   end
 end

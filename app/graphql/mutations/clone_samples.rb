@@ -4,35 +4,35 @@ module Mutations
   # Base Mutation
   class CloneSamples < BaseMutation
     null true
-    description 'Copy samples to another project.'
+    description "Copy samples to another project."
     argument :new_project_id, ID,
              required: false,
-             description: 'The Node ID of the project to copy to. For example, `gid://irida/Project/a84cd757-dedb-4c64-8b01-097020163077`.' # rubocop:disable Layout/LineLength
+             description: "The Node ID of the project to copy to. For example, `gid://irida/Project/a84cd757-dedb-4c64-8b01-097020163077`." # rubocop:disable Layout/LineLength
     argument :new_project_puid, ID,
              required: false,
-             description: 'Persistent Unique Identifier of the project to copy to. For example, `INXT_PRJ_AAAAAAAAAA`.'
+             description: "Persistent Unique Identifier of the project to copy to. For example, `INXT_PRJ_AAAAAAAAAA`."
     argument :project_id, ID, # rubocop:disable GraphQL/ExtractInputType
              required: false,
-             description: 'The Node ID of the project to copy from. For example, `gid://irida/Project/a84cd757-dedb-4c64-8b01-097020163077`.' # rubocop:disable Layout/LineLength
+             description: "The Node ID of the project to copy from. For example, `gid://irida/Project/a84cd757-dedb-4c64-8b01-097020163077`." # rubocop:disable Layout/LineLength
     argument :project_puid, ID, # rubocop:disable GraphQL/ExtractInputType
              required: false,
-             description: 'Persistent Unique Identifier of the project to copy from. For example, `INXT_PRJ_AAAAAAAAAA`.' # rubocop:disable Layout/LineLength
+             description: "Persistent Unique Identifier of the project to copy from. For example, `INXT_PRJ_AAAAAAAAAA`." # rubocop:disable Layout/LineLength
 
-    argument :sample_ids, [ID], required: true, description: 'List of samples to copy.' # rubocop:disable GraphQL/ExtractInputType
+    argument :sample_ids, [ ID ], required: true, description: "List of samples to copy." # rubocop:disable GraphQL/ExtractInputType
     validates required: { one_of: %i[new_project_id new_project_puid] }
     validates required: { one_of: %i[project_id project_puid] }
 
-    field :errors, [Types::UserErrorType], null: false, description: 'A list of errors that prevented the mutation.'
-    field :samples, GraphQL::Types::JSON, description: 'List of original and copied sample ids.'
+    field :errors, [ Types::UserErrorType ], null: false, description: "A list of errors that prevented the mutation."
+    field :samples, GraphQL::Types::JSON, description: "List of original and copied sample ids."
 
     def resolve(args) # rubocop:disable Metrics/MethodLength
       project = get_project_from_id_or_puid_args(args)
 
       if project.nil? || !project.persisted?
-        user_errors = [{
-          path: ['project'],
-          message: 'Project not found by provided ID or PUID'
-        }]
+        user_errors = [ {
+          path: [ "project" ],
+          message: "Project not found by provided ID or PUID"
+        } ]
         return {
           samples: nil,
           errors: user_errors
@@ -43,10 +43,10 @@ module Mutations
       new_project = get_project_from_id_or_puid_args(new_project_args)
 
       if new_project.nil? || !new_project.persisted?
-        user_errors = [{
-          path: ['new_project'],
-          message: 'Project not found by provided ID or PUID'
-        }]
+        user_errors = [ {
+          path: [ "new_project" ],
+          message: "Project not found by provided ID or PUID"
+        } ]
         return {
           samples: nil,
           errors: user_errors
@@ -71,7 +71,7 @@ module Mutations
       rescue GraphQL::CoercionError => e
         user_errors.append(
           {
-            path: ['copySamples'],
+            path: [ "copySamples" ],
             message: e.message
           }
         )
@@ -95,7 +95,7 @@ module Mutations
       if project.namespace.errors.any?
         project_user_errors = project.namespace.errors.map do |error|
           {
-            path: ['samples', error.attribute.to_s.camelize(:lower)],
+            path: [ "samples", error.attribute.to_s.camelize(:lower) ],
             message: error.message
           }
         end

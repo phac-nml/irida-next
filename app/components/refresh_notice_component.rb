@@ -45,12 +45,12 @@ class RefreshNoticeComponent < Component
     super()
     @streamable = streamable
     @stream_name = stream_name
-    @message = message || I18n.t('components.refresh_notice.default_message')
-    @link_text = link_text || I18n.t('components.refresh_notice.default_link_text')
+    @message = message || I18n.t("components.refresh_notice.default_message")
+    @link_text = link_text || I18n.t("components.refresh_notice.default_link_text")
     @system_arguments = system_arguments
     @system_arguments[:data] ||= {}
-    @system_arguments[:data][:controller] = 'refresh'
-    @system_arguments[:data][:action] ||= ''
+    @system_arguments[:data][:controller] = "refresh"
+    @system_arguments[:data][:action] ||= ""
   end
 
   # Compose safe HTML attributes for the outer wrapper.

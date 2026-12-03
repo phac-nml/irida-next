@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 module PersonalAccessTokens
   class CleanupJobTest < ActiveJob::TestCase
     def setup
@@ -9,7 +9,7 @@ module PersonalAccessTokens
       @cleanup_inactive_access_tokens_after_days = Irida::CurrentSettings.current_application_settings.cleanup_inactive_access_tokens_after_days
     end
 
-    test 'cleanup user personal access tokens that are inactive for more than the specified number of days' do
+    test "cleanup user personal access tokens that are inactive for more than the specified number of days" do
       assert @personal_access_token.valid?
 
       @personal_access_token.update!(revoked: true,
@@ -22,18 +22,18 @@ module PersonalAccessTokens
       assert_raises(ActiveRecord::RecordNotFound) { @personal_access_token.reload }
     end
 
-    test 'cleanup personal access tokens fixtures that are inactive for more than the specified number of days' do
+    test "cleanup personal access tokens fixtures that are inactive for more than the specified number of days" do
       # Destroys fixtures expired and revoked tokens > cleanup_inactive_access_tokens_after_days
       assert_difference -> { PersonalAccessToken.count } => -3 do
         PersonalAccessTokens::CleanupJob.perform_now
       end
     end
 
-    test 'does not cleanup expired tokens that are not yet past the cutoff date' do
+    test "does not cleanup expired tokens that are not yet past the cutoff date" do
       token = PersonalAccessToken.create!(
         user: users(:john_doe),
-        name: 'Expired but young PAT',
-        scopes: ['api']
+        name: "Expired but young PAT",
+        scopes: [ "api" ]
       )
       # DateValidator forbids past expires_at on create; set in DB for an expired date still after the job cutoff.
       token.update_columns(expires_at: (@current_date - 10.days).to_date) # rubocop:disable Rails/SkipsModelValidations
@@ -47,11 +47,11 @@ module PersonalAccessTokens
       assert_equal token.id, PersonalAccessToken.find(token.id).id
     end
 
-    test 'does not cleanup revoked tokens that are not yet past the cutoff date' do
+    test "does not cleanup revoked tokens that are not yet past the cutoff date" do
       token = PersonalAccessToken.create!(
         user: users(:john_doe),
-        name: 'Expired but young PAT',
-        scopes: ['api'],
+        name: "Expired but young PAT",
+        scopes: [ "api" ],
         revoked: true,
         updated_at: @current_date
       )

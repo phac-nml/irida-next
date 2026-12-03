@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'git'
+require "git"
 
 module Irida
   # Handles Git repository operations for pipeline mirroring and getting file contents at revisions
@@ -15,9 +15,9 @@ module Irida
       @repo_dir = repo_dir.to_s
       @repo = if git_repo?(repo_dir)
                 Git.bare(repo_dir)
-              else
+      else
                 Git.clone(uri.to_s, repo_dir, mirror: true)
-              end
+      end
       @repo.fetch(prune: true)
     end
 

@@ -7,7 +7,7 @@ module Resolvers
 
     argument :include_sub_groups, GraphQL::Types::Boolean,
              required: false,
-             description: 'Include projects from subgroups.',
+             description: "Include projects from subgroups.",
              default_value: false
 
     alias namespace object

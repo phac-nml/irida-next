@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module GroupLinks
   class GroupLinkServiceTest < ActiveSupport::TestCase
@@ -8,7 +8,7 @@ module GroupLinks
       @user = users(:john_doe)
     end
 
-    test 'share group b with group a' do
+    test "share group b with group a" do
       group = groups(:group_one)
       namespace = groups(:group_six)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
@@ -22,31 +22,31 @@ module GroupLinks
         user_emails = Member.user_emails(group, locale)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_granted_user_email,
-                                     args: [user_emails, group, namespace, locale]
+                                     args: [ user_emails, group, namespace, locale ]
         end
 
         manager_emails = Member.manager_emails(namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_granted_manager_email,
-                                   args: [manager_emails, group, namespace, locale]
+                                   args: [ manager_emails, group, namespace, locale ]
       end
     end
 
-    test 'share group a with group a error' do
+    test "share group a with group a error" do
       group = groups(:group_one)
       # namespace = groups(:group_six)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
 
       assert_difference -> { NamespaceGroupLink.count } => 0 do
         namespace_group_link = GroupLinks::GroupLinkService.new(@user, group, params).execute
-        assert namespace_group_link.errors[:group_id].include? I18n.t('services.groups.share.group_self_reference')
+        assert namespace_group_link.errors[:group_id].include? I18n.t("services.groups.share.group_self_reference")
       end
 
       assert_enqueued_emails 0
     end
 
-    test 'share group b with group a with incorrect permissions' do
+    test "share group b with group a with incorrect permissions" do
       user = users(:ryan_doe)
       group = groups(:group_one)
       namespace = groups(:group_six)
@@ -65,34 +65,34 @@ module GroupLinks
       assert_no_enqueued_emails
     end
 
-    test 'share group b with group a where invalid group id' do
+    test "share group b with group a where invalid group id" do
       group_id = 1
       namespace = groups(:group_one)
       params = { group_id:, group_access_level: Member::AccessLevel::ANALYST }
 
-      assert_no_difference ['NamespaceGroupLink.count'] do
+      assert_no_difference [ "NamespaceGroupLink.count" ] do
         GroupLinks::GroupLinkService.new(@user, namespace, params).execute
       end
       assert_no_enqueued_emails
     end
 
-    test 'should not be able to share user namespace with group' do
+    test "should not be able to share user namespace with group" do
       user = users(:david_doe)
       group = groups(:group_one)
       namespace = namespaces_user_namespaces(:david_doe_namespace)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
 
-      assert_no_difference ['NamespaceGroupLink.count'] do
+      assert_no_difference [ "NamespaceGroupLink.count" ] do
         namespace_group_link = GroupLinks::GroupLinkService.new(user, namespace, params).execute
         assert namespace_group_link.errors.full_messages.include?(
-          I18n.t('services.groups.share.invalid_namespace_type')
+          I18n.t("services.groups.share.invalid_namespace_type")
         )
       end
 
       assert_no_enqueued_emails
     end
 
-    test 'valid authorization to share group with other groups' do
+    test "valid authorization to share group with other groups" do
       group = groups(:group_one)
       namespace = groups(:group_six)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
@@ -108,18 +108,18 @@ module GroupLinks
         user_emails = Member.user_emails(group, locale)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_granted_user_email,
-                                     args: [user_emails, group, namespace, locale]
+                                     args: [ user_emails, group, namespace, locale ]
         end
 
         manager_emails = Member.manager_emails(namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_granted_manager_email,
-                                   args: [manager_emails, group, namespace, locale]
+                                   args: [ manager_emails, group, namespace, locale ]
       end
     end
 
-    test 'group a shared with group b is logged using logidze' do
+    test "group a shared with group b is logged using logidze" do
       group = groups(:group_one)
       namespace = groups(:group_six)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
@@ -135,7 +135,7 @@ module GroupLinks
       assert_equal Member::AccessLevel::ANALYST, group_group_link.at(version: 1).group_access_level
     end
 
-    test 'share project with group' do
+    test "share project with group" do
       group = groups(:group_one)
       namespace = namespaces_project_namespaces(:project22_namespace)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
@@ -149,18 +149,18 @@ module GroupLinks
         user_emails = Member.user_emails(group, locale)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_granted_user_email,
-                                     args: [user_emails, group, namespace, locale]
+                                     args: [ user_emails, group, namespace, locale ]
         end
 
         manager_emails = Member.manager_emails(namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_granted_manager_email,
-                                   args: [manager_emails, group, namespace, locale]
+                                   args: [ manager_emails, group, namespace, locale ]
       end
     end
 
-    test 'share project with group with incorrect permissions' do
+    test "share project with group with incorrect permissions" do
       user = users(:ryan_doe)
       group = groups(:group_one)
       namespace = namespaces_project_namespaces(:project22_namespace)
@@ -179,18 +179,18 @@ module GroupLinks
       assert_no_enqueued_emails
     end
 
-    test 'share project with group where invalid group id' do
+    test "share project with group where invalid group id" do
       group_id = 1
       namespace = namespaces_project_namespaces(:project22_namespace)
       params = { group_id:, group_access_level: Member::AccessLevel::ANALYST }
 
-      assert_no_difference ['NamespaceGroupLink.count'] do
+      assert_no_difference [ "NamespaceGroupLink.count" ] do
         GroupLinks::GroupLinkService.new(@user, namespace, params).execute
       end
       assert_no_enqueued_emails
     end
 
-    test 'valid authorization to share project with group' do
+    test "valid authorization to share project with group" do
       group = groups(:group_one)
       namespace = namespaces_project_namespaces(:project22_namespace)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
@@ -207,18 +207,18 @@ module GroupLinks
         user_emails = Member.user_emails(group, locale)
         unless user_emails.empty?
           assert_enqueued_email_with GroupLinkMailer, :access_granted_user_email,
-                                     args: [user_emails, group, namespace, locale]
+                                     args: [ user_emails, group, namespace, locale ]
         end
 
         manager_emails = Member.manager_emails(namespace, locale, Member::AccessLevel::OWNER)
         next if manager_emails.empty?
 
         assert_enqueued_email_with GroupLinkMailer, :access_granted_manager_email,
-                                   args: [manager_emails, group, namespace, locale]
+                                   args: [ manager_emails, group, namespace, locale ]
       end
     end
 
-    test 'project shared with group is logged using logidze' do
+    test "project shared with group is logged using logidze" do
       group = groups(:group_one)
       namespace = namespaces_project_namespaces(:project22_namespace)
       params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }

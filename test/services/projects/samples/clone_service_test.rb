@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 module Projects
   module Samples
@@ -15,46 +15,46 @@ module Projects
         @sample30 = samples(:sample30)
       end
 
-      test 'not clone samples with blank new project id' do
+      test "not clone samples with blank new project id" do
         assert_empty Projects::Samples::CloneService.new(@project.namespace, @john_doe)
-                                                    .execute('', sample_ids: [@sample1.id])
+                                                    .execute("", sample_ids: [ @sample1.id ])
         assert_equal(@project.namespace.errors.full_messages_for(:base).first,
-                     I18n.t('services.samples.clone.empty_new_project_id'))
+                     I18n.t("services.samples.clone.empty_new_project_id"))
       end
 
-      test 'not clone samples with no sample ids' do
+      test "not clone samples with no sample ids" do
         clone_samples_params = { new_project_id: @new_project.id, sample_ids: [] }
         assert_empty Projects::Samples::CloneService.new(@project.namespace, @john_doe).execute(
           clone_samples_params[:new_project_id],
           clone_samples_params[:sample_ids]
         )
         assert_equal(@project.namespace.errors.full_messages_for(:base).first,
-                     I18n.t('services.samples.clone.empty_sample_ids'))
+                     I18n.t("services.samples.clone.empty_sample_ids"))
       end
 
-      test 'not clone samples into same project' do
-        clone_samples_params = { new_project_id: @project.id, sample_ids: [@sample1.id, @sample2.id] }
+      test "not clone samples into same project" do
+        clone_samples_params = { new_project_id: @project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         assert_empty Projects::Samples::CloneService.new(@project.namespace, @john_doe).execute(
           clone_samples_params[:new_project_id],
           clone_samples_params[:sample_ids]
         )
 
         assert_equal(@project.namespace.errors.full_messages_for(:base).first,
-                     I18n.t('services.samples.clone.same_project'))
+                     I18n.t("services.samples.clone.same_project"))
       end
 
-      test 'not clone samples with not matching sample ids' do
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: ['gid://irida/Sample/not_a_real_id'] }
+      test "not clone samples with not matching sample ids" do
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ "gid://irida/Sample/not_a_real_id" ] }
         assert_empty Projects::Samples::CloneService.new(@project.namespace, @john_doe).execute(
           clone_samples_params[:new_project_id],
           clone_samples_params[:sample_ids]
         )
-        assert_equal(I18n.t('services.samples.clone.samples_not_found', sample_ids: 'gid://irida/Sample/not_a_real_id'),
+        assert_equal(I18n.t("services.samples.clone.samples_not_found", sample_ids: "gid://irida/Sample/not_a_real_id"),
                      @project.namespace.errors.messages_for(:samples).first)
       end
 
-      test 'authorized to clone samples from source project' do
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+      test "authorized to clone samples from source project" do
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         assert_authorized_to(:clone_sample?, @project,
                              with: ProjectPolicy,
                              context: { user: @john_doe }) do
@@ -64,8 +64,8 @@ module Projects
         end
       end
 
-      test 'authorized for owner to clone samples into target project' do
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+      test "authorized for owner to clone samples into target project" do
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         assert_authorized_to(:clone_sample_into_project?, @new_project,
                              with: ProjectPolicy,
                              context: { user: @john_doe }) do
@@ -75,9 +75,9 @@ module Projects
         end
       end
 
-      test 'authorized for maintainer to clone samples into target project' do
+      test "authorized for maintainer to clone samples into target project" do
         joan_doe = users(:joan_doe)
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         assert_authorized_to(:clone_sample_into_project?, @new_project,
                              with: ProjectPolicy,
                              context: { user: joan_doe }) do
@@ -87,9 +87,9 @@ module Projects
         end
       end
 
-      test 'unauthorized for non-member to clone samples from source project' do
+      test "unauthorized for non-member to clone samples from source project" do
         jane_doe = users(:jane_doe)
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Projects::Samples::CloneService.new(@project.namespace, jane_doe)
                                          .execute(clone_samples_params[:new_project_id],
@@ -102,9 +102,9 @@ module Projects
                             name: @project.name), exception.result.message
       end
 
-      test 'unauthorized for guest to clone samples from source project' do
+      test "unauthorized for guest to clone samples from source project" do
         ryan_doe = users(:ryan_doe)
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Projects::Samples::CloneService.new(@project.namespace, ryan_doe)
                                          .execute(clone_samples_params[:new_project_id],
@@ -117,9 +117,9 @@ module Projects
                             name: @project.name), exception.result.message
       end
 
-      test 'unauthorized for non-member to clone samples into target project' do
+      test "unauthorized for non-member to clone samples into target project" do
         new_project = projects(:project33)
-        clone_samples_params = { new_project_id: new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Projects::Samples::CloneService.new(@project.namespace, @john_doe)
                                          .execute(clone_samples_params[:new_project_id],
@@ -132,10 +132,10 @@ module Projects
                             name: new_project.name), exception.result.message
       end
 
-      test 'unauthorized for guest to clone samples into target project' do
+      test "unauthorized for guest to clone samples into target project" do
         new_project = projects(:project33)
         james_doe = users(:james_doe)
-        clone_samples_params = { new_project_id: new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+        clone_samples_params = { new_project_id: new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Projects::Samples::CloneService.new(@project.namespace, james_doe)
                                          .execute(clone_samples_params[:new_project_id],
@@ -148,8 +148,8 @@ module Projects
                             name: new_project.name), exception.result.message
       end
 
-      test 'clone samples with permission' do
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+      test "clone samples with permission" do
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         cloned_sample_ids = Projects::Samples::CloneService.new(@project.namespace, @john_doe).execute(
           clone_samples_params[:new_project_id],
           clone_samples_params[:sample_ids]
@@ -169,11 +169,11 @@ module Projects
         end
       end
 
-      test 'clone samples with metadata' do
-        assert_equal({ 'metadatafield1' => 10, 'metadatafield2' => 35 }, @project.namespace.metadata_summary)
+      test "clone samples with metadata" do
+        assert_equal({ "metadatafield1" => 10, "metadatafield2" => 35 }, @project.namespace.metadata_summary)
         assert_equal({}, @new_project.namespace.metadata_summary)
-        assert_equal({ 'metadatafield1' => 633, 'metadatafield2' => 106 }, @group.metadata_summary)
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample30.id] }
+        assert_equal({ "metadatafield1" => 633, "metadatafield2" => 106 }, @group.metadata_summary)
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample30.id ] }
         cloned_sample_ids = Projects::Samples::CloneService.new(@project.namespace, @john_doe).execute(
           clone_samples_params[:new_project_id],
           clone_samples_params[:sample_ids]
@@ -192,26 +192,26 @@ module Projects
           clone_blobs = clone.attachments.map { |attachment| attachment.file.blob }
           assert_equal sample_blobs.sort, clone_blobs.sort
         end
-        assert_equal({ 'metadatafield1' => 10, 'metadatafield2' => 35 }, @project.namespace.metadata_summary)
-        assert_equal({ 'metadatafield1' => 1, 'metadatafield2' => 1 }, @new_project.namespace.reload.metadata_summary)
-        assert_equal({ 'metadatafield1' => 634, 'metadatafield2' => 107 }, @group.reload.metadata_summary)
+        assert_equal({ "metadatafield1" => 10, "metadatafield2" => 35 }, @project.namespace.metadata_summary)
+        assert_equal({ "metadatafield1" => 1, "metadatafield2" => 1 }, @new_project.namespace.reload.metadata_summary)
+        assert_equal({ "metadatafield1" => 634, "metadatafield2" => 107 }, @group.reload.metadata_summary)
       end
 
-      test 'not clone samples with same sample name' do
+      test "not clone samples with same sample name" do
         new_project = projects(:project34)
-        clone_samples_params = { new_project_id: new_project.id, sample_ids: [@sample2.id] }
+        clone_samples_params = { new_project_id: new_project.id, sample_ids: [ @sample2.id ] }
         cloned_sample_ids = Projects::Samples::CloneService.new(@project.namespace, @john_doe).execute(
           clone_samples_params[:new_project_id],
           clone_samples_params[:sample_ids]
         )
         assert_empty cloned_sample_ids
         assert @project.namespace.errors.messages_for(:samples).include?(
-          I18n.t('services.samples.clone.sample_exists',
+          I18n.t("services.samples.clone.sample_exists",
                  sample_name: @sample2.name, sample_puid: @sample2.puid)
         )
       end
 
-      test 'samples count updates after cloning sample' do
+      test "samples count updates after cloning sample" do
         # Reference group/projects descendants tree:
         # group12 < subgroup12b (project30 > sample 33)
         #    |
@@ -230,17 +230,17 @@ module Projects
                           -> { subgroup12a.reload.samples_count } => 1,
                           -> { subgroup12b.reload.samples_count } => 0,
                           -> { group12.reload.samples_count } => 1 do
-          Projects::Samples::CloneService.new(project30.namespace, @john_doe).execute(project31.id, [sample33.id])
+          Projects::Samples::CloneService.new(project30.namespace, @john_doe).execute(project31.id, [ sample33.id ])
         end
       end
 
-      test 'samples are not cloned if any exception is encountered' do
-        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [@sample1.id, @sample2.id] }
+      test "samples are not cloned if any exception is encountered" do
+        clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
 
         # raise a StandardError during the cloning process to trigger a rollback of all transactions
         ::Attachments::CreateService.any_instance.stubs(:identify_illumina_paired_end_files).raises(StandardError)
 
-        assert_no_difference [-> { Attachment.count }, -> { Sample.count }] do
+        assert_no_difference [ -> { Attachment.count }, -> { Sample.count } ] do
           assert_raises(StandardError) do
             Projects::Samples::CloneService.new(@project.namespace, @john_doe).execute(
               clone_samples_params[:new_project_id],

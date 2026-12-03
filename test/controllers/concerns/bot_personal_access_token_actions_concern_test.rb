@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  test 'project bot personal access tokens index' do
+  test "project bot personal access tokens index" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -19,7 +19,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'project bot personal access tokens index not accessible for user with incorrect permissions' do
+  test "project bot personal access tokens index not accessible for user with incorrect permissions" do
     sign_in users(:micha_doe)
 
     namespace = groups(:group_one)
@@ -33,7 +33,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test 'new project bot personal access token' do
+  test "new project bot personal access token" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -47,7 +47,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'project bot personal access tokens new not accessible for user with incorrect permissions' do
+  test "project bot personal access tokens new not accessible for user with incorrect permissions" do
     sign_in users(:micha_doe)
 
     namespace = groups(:group_one)
@@ -61,7 +61,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test 'project bot create personal access token' do
+  test "project bot create personal access token" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -72,13 +72,13 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     post namespace_project_bot_personal_access_tokens_path(namespace, project, bot_id: namespace_bot.id,
                                                                                format: :turbo_stream),
          params: { personal_access_token: {
-           name: 'Newest Token', scopes: %w[read_api api]
+           name: "Newest Token", scopes: %w[read_api api]
          } }
 
     assert_response :success
   end
 
-  test 'cannot create project bot personal access tokens for user with incorrect permissions' do
+  test "cannot create project bot personal access tokens for user with incorrect permissions" do
     sign_in users(:micha_doe)
 
     namespace = groups(:group_one)
@@ -89,13 +89,13 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     post namespace_project_bot_personal_access_tokens_path(namespace, project, bot_id: namespace_bot.id,
                                                                                format: :turbo_stream),
          params: { personal_access_token: {
-           name: 'Newest Token', scopes: %w[read_api api]
+           name: "Newest Token", scopes: %w[read_api api]
          } }
 
     assert_response :unauthorized
   end
 
-  test 'cannot create project bot personal access token with missing token name' do
+  test "cannot create project bot personal access token with missing token name" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -112,7 +112,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'cannot create project bot personal access token with missing scopes' do
+  test "cannot create project bot personal access token with missing scopes" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -123,13 +123,13 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     post namespace_project_bot_personal_access_tokens_path(namespace, project, bot_id: namespace_bot.id,
                                                                                format: :turbo_stream),
          params: { personal_access_token: {
-           name: 'Newest Token'
+           name: "Newest Token"
          } }
 
     assert_response :unprocessable_content
   end
 
-  test 'group bot personal access tokens index' do
+  test "group bot personal access tokens index" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -142,7 +142,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'group bot personal access tokens index not accessible for user with incorrect permissions' do
+  test "group bot personal access tokens index not accessible for user with incorrect permissions" do
     sign_in users(:micha_doe)
 
     namespace = groups(:group_one)
@@ -155,7 +155,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test 'new group bot personal access token' do
+  test "new group bot personal access token" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -168,7 +168,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'group bot personal access tokens new not accessible for user with incorrect permissions' do
+  test "group bot personal access tokens new not accessible for user with incorrect permissions" do
     sign_in users(:micha_doe)
 
     namespace = groups(:group_one)
@@ -181,7 +181,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test 'group bot create personal access token' do
+  test "group bot create personal access token" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -191,13 +191,13 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     post group_bot_personal_access_tokens_path(namespace, bot_id: namespace_bot.id,
                                                           format: :turbo_stream),
          params: { personal_access_token: {
-           name: 'Newest Token', scopes: %w[read_api api]
+           name: "Newest Token", scopes: %w[read_api api]
          } }
 
     assert_response :success
   end
 
-  test 'cannot create group bot personal access tokens for user with incorrect permissions' do
+  test "cannot create group bot personal access tokens for user with incorrect permissions" do
     sign_in users(:micha_doe)
 
     namespace = groups(:group_one)
@@ -207,13 +207,13 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     post group_bot_personal_access_tokens_path(namespace, bot_id: namespace_bot.id,
                                                           format: :turbo_stream),
          params: { personal_access_token: {
-           name: 'Newest Token', scopes: %w[read_api api]
+           name: "Newest Token", scopes: %w[read_api api]
          } }
 
     assert_response :unauthorized
   end
 
-  test 'cannot create group bot personal access token with missing token name' do
+  test "cannot create group bot personal access token with missing token name" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -229,7 +229,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'cannot create group bot personal access token with missing scopes' do
+  test "cannot create group bot personal access token with missing scopes" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -239,13 +239,13 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     post group_bot_personal_access_tokens_path(namespace, bot_id: namespace_bot.id,
                                                           format: :turbo_stream),
          params: { personal_access_token: {
-           name: 'Newest Token'
+           name: "Newest Token"
          } }
 
     assert_response :unprocessable_content
   end
 
-  test 'can open new revoke in group' do
+  test "can open new revoke in group" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)
@@ -261,7 +261,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'cannot open new revoke in group due to permissions' do
+  test "cannot open new revoke in group due to permissions" do
     sign_in users(:micha_doe)
 
     namespace = groups(:group_one)
@@ -277,7 +277,7 @@ class BotPersonalAcessTokenActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
-  test 'can open new revoke in project' do
+  test "can open new revoke in project" do
     sign_in users(:john_doe)
 
     namespace = groups(:group_one)

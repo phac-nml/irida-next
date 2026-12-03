@@ -23,7 +23,7 @@ module Activities
     end
 
     def project_crud_action?
-      @activity[:key].include?('group.projects.create') || @activity[:key].include?('group.projects.destroy')
+      @activity[:key].include?("group.projects.create") || @activity[:key].include?("group.projects.destroy")
     end
 
     def project_namespace_transfer_action?
@@ -45,33 +45,33 @@ module Activities
     end
 
     def subgroup_action?
-      @activity[:action] == 'group_subgroup_destroy' || (@activity[:action] == 'group_subgroup_create') ||
-        (@activity[:action] == 'group_namespace_transfer')
+      @activity[:action] == "group_subgroup_destroy" || (@activity[:action] == "group_subgroup_create") ||
+        (@activity[:action] == "group_namespace_transfer")
     end
 
     def transfer_in_action?
-      @activity[:key].include?('group.transfer_in')
+      @activity[:key].include?("group.transfer_in")
     end
 
     def transfer_out_action?
-      @activity[:key].include?('group.transfer_out')
+      @activity[:key].include?("group.transfer_out")
     end
 
     def project_transfer_action?
-      @activity[:action] == 'project_namespace_transfer'
+      @activity[:action] == "project_namespace_transfer"
     end
 
     def project_namespace_workflow_execution_action?
-      @activity[:action] == 'workflow_execution_destroy'
+      @activity[:action] == "workflow_execution_destroy"
     end
 
     # Selects which activity component to render for the current activity.
     def activity_component
-      if @activity[:type] == 'Namespace' && @activity[:key].include?('group')
+      if @activity[:type] == "Namespace" && @activity[:key].include?("group")
         group_activity_component
-      elsif @activity[:type] == 'Namespace' && @activity[:key].include?('project_namespace')
+      elsif @activity[:type] == "Namespace" && @activity[:key].include?("project_namespace")
         project_namespace_activity_component
-      elsif @activity[:type] == 'WorkflowExecution'
+      elsif @activity[:type] == "WorkflowExecution"
         Activities::WorkflowExecutionActivityComponent.new(activity: @activity)
       end
     end

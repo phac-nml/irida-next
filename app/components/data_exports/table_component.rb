@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 module DataExports
   # Component for rendering a table of Data Exports
@@ -27,22 +27,22 @@ module DataExports
     end
 
     def system_arguments
-      { tag: 'div' }.deep_merge(@system_arguments).tap do |args|
-        args[:id] = 'data-exports-table'
-        args[:classes] = class_names(args[:classes], 'overflow-auto scrollbar')
+      { tag: "div" }.deep_merge(@system_arguments).tap do |args|
+        args[:id] = "data-exports-table"
+        args[:classes] = class_names(args[:classes], "overflow-auto scrollbar")
       end
     end
 
     def wrapper_arguments
       {
-        tag: 'div',
-        classes: class_names('table-container flex flex-col shrink min-h-0')
+        tag: "div",
+        classes: class_names("table-container flex flex-col shrink min-h-0")
       }
     end
 
     def row_arguments(data_export)
-      { tag: 'tr' }.tap do |args|
-        args[:classes] = class_names('bg-white', 'border-b', 'dark:bg-slate-800', 'dark:border-slate-700')
+      { tag: "tr" }.tap do |args|
+        args[:classes] = class_names("bg-white", "border-b", "dark:bg-slate-800", "dark:border-slate-700")
         args[:id] = dom_id(data_export)
       end
     end
@@ -60,7 +60,7 @@ module DataExports
     def column_label(column)
       case column
       when :created_at
-        I18n.t('common.labels.created')
+        I18n.t("common.labels.created")
       else
         I18n.t("data_exports.index.table_header.#{column}")
       end

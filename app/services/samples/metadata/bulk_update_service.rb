@@ -64,9 +64,9 @@ module Samples
                                                project_name: sample.project.name,
                                                project_puid: }
             else
-              activity_data[project_puid] = [{ sample_puid: sample.puid, sample_name: sample.name,
+              activity_data[project_puid] = [ { sample_puid: sample.puid, sample_name: sample.name,
                                                project_name: sample.project.name,
-                                               project_puid: }]
+                                               project_puid: } ]
             end
             add_changes_to_metadata_summary(project_puid, metadata_changes)
           end
@@ -90,14 +90,14 @@ module Samples
       def validate_metadata_param(metadata, sample_name) # rubocop:disable Naming/PredicateMethod
         return true if metadata.present?
 
-        @namespace.errors.add(:sample, I18n.t('services.samples.metadata.empty_metadata', sample_name:))
+        @namespace.errors.add(:sample, I18n.t("services.samples.metadata.empty_metadata", sample_name:))
         false
       end
 
       def validate_metadata_value(key, value, sample_name) # rubocop:disable Naming/PredicateMethod
         return true unless value.is_a?(Hash)
 
-        @namespace.errors.add(:sample, I18n.t('services.samples.metadata.nested_metadata', sample_name:, key:))
+        @namespace.errors.add(:sample, I18n.t("services.samples.metadata.nested_metadata", sample_name:, key:))
         false
       end
 
@@ -106,7 +106,7 @@ module Samples
         return find_preloaded_group_sample(sample_identifier) if @preloaded_group_samples
 
         id_type = determine_sample_identifier_type(sample_identifier)
-        sample_identifier = parse_gid(sample_identifier) if id_type == 'gid'
+        sample_identifier = parse_gid(sample_identifier) if id_type == "gid"
 
         if @namespace.group_namespace?
           query_group_samples(id_type, sample_identifier)
@@ -117,13 +117,13 @@ module Samples
 
       def determine_sample_identifier_type(sample_identifier)
         if Irida::PersistentUniqueId.valid_puid?(sample_identifier, Sample)
-          'puid'
+          "puid"
         elsif sample_identifier.match?(/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/)
-          'id'
-        elsif sample_identifier.start_with?('gid://')
-          'gid'
+          "id"
+        elsif sample_identifier.start_with?("gid://")
+          "gid"
         else
-          'name'
+          "name"
         end
       end
 
@@ -135,13 +135,13 @@ module Samples
       end
 
       def query_group_samples(id_type, sample_identifier)
-        scope_args = if id_type == 'puid'
+        scope_args = if id_type == "puid"
                        { puid: sample_identifier }
-                     elsif %w[id gid].include?(id_type)
+        elsif %w[id gid].include?(id_type)
                        { id: sample_identifier }
-                     else
+        else
                        { name: sample_identifier }
-                     end
+        end
         sample = authorized_scope(Sample, type: :relation, as: :namespace_samples,
                                           scope_options: { namespace: @namespace,
                                                            minimum_access_level: Member::AccessLevel::MAINTAINER })
@@ -155,17 +155,17 @@ module Samples
 
       def query_project_samples(id_type, sample_identifier)
         project = @namespace.project
-        sample = if id_type == 'puid'
+        sample = if id_type == "puid"
                    Sample.find_by(puid: sample_identifier, project_id: project.id)
-                 elsif %w[id gid].include?(id_type)
+        elsif %w[id gid].include?(id_type)
                    Sample.find_by(id: sample_identifier, project_id: project.id)
-                 else
+        else
                    Sample.find_by(name: sample_identifier, project_id: project.id)
-                 end
+        end
         return sample unless sample.nil?
 
         @namespace.errors.add(:sample,
-                              I18n.t('services.samples.metadata.bulk_update.sample_not_found',
+                              I18n.t("services.samples.metadata.bulk_update.sample_not_found",
                                      sample_identifier:))
         nil
       end
@@ -175,10 +175,10 @@ module Samples
         project_samples = @namespace.project.samples
         @preloaded_project_samples = {}
 
-        assign_preloaded_project_samples(project_samples, :name, identifiers['name'])
-        assign_preloaded_project_samples(project_samples, :puid, identifiers['puid'])
-        assign_preloaded_project_samples(project_samples, :id, identifiers['id'])
-        assign_preloaded_global_id_samples(project_samples, identifiers['gid'])
+        assign_preloaded_project_samples(project_samples, :name, identifiers["name"])
+        assign_preloaded_project_samples(project_samples, :puid, identifiers["puid"])
+        assign_preloaded_project_samples(project_samples, :id, identifiers["id"])
+        assign_preloaded_global_id_samples(project_samples, identifiers["gid"])
       end
 
       def preload_group_samples
@@ -192,10 +192,10 @@ module Samples
         )
         @preloaded_group_samples = {}
 
-        assign_preloaded_group_samples(group_samples, :name, identifiers['name'])
-        assign_preloaded_group_samples(group_samples, :puid, identifiers['puid'])
-        assign_preloaded_group_samples(group_samples, :id, identifiers['id'])
-        assign_preloaded_global_id_group_samples(group_samples, identifiers['gid'])
+        assign_preloaded_group_samples(group_samples, :name, identifiers["name"])
+        assign_preloaded_group_samples(group_samples, :puid, identifiers["puid"])
+        assign_preloaded_group_samples(group_samples, :id, identifiers["id"])
+        assign_preloaded_global_id_group_samples(group_samples, identifiers["gid"])
       end
 
       def preload_samples
@@ -243,7 +243,7 @@ module Samples
       end
 
       def global_id_pairs(identifiers)
-        identifiers.filter_map { |identifier| [identifier, parse_gid(identifier)] }
+        identifiers.filter_map { |identifier| [ identifier, parse_gid(identifier) ] }
       end
 
       def remember_global_id_identifier(identifier, sample_id)
@@ -256,7 +256,7 @@ module Samples
         return sample unless sample.nil?
 
         @namespace.errors.add(:sample,
-                              I18n.t('services.samples.metadata.bulk_update.sample_not_found',
+                              I18n.t("services.samples.metadata.bulk_update.sample_not_found",
                                      sample_identifier: error_sample_identifier(sample_identifier)))
         nil
       end
@@ -265,7 +265,7 @@ module Samples
         samples = @preloaded_group_samples[sample_identifier] || []
         return samples.first if samples.one?
 
-        error_key = samples.empty? ? 'sample_not_found' : 'duplicate_identifier'
+        error_key = samples.empty? ? "sample_not_found" : "duplicate_identifier"
         @namespace.errors.add(:sample,
                               I18n.t("services.samples.metadata.bulk_update.#{error_key}",
                                      sample_identifier: error_sample_identifier(sample_identifier)))
@@ -277,7 +277,7 @@ module Samples
       end
 
       def add_group_sample_query_error(sample, sample_identifier)
-        error_key = sample.none? ? 'sample_not_found' : 'duplicate_identifier'
+        error_key = sample.none? ? "sample_not_found" : "duplicate_identifier"
         @namespace.errors.add(:sample, I18n.t("services.samples.metadata.bulk_update.#{error_key}", sample_identifier:))
       end
 
@@ -303,38 +303,38 @@ module Samples
                                                samples_imported_metadata_data: group_data.flatten
                                              })
 
-        activity = @namespace.create_activity key: 'group.samples.bulk_metadata_update',
+        activity = @namespace.create_activity key: "group.samples.bulk_metadata_update",
                                               owner: current_user,
                                               parameters:
                                               {
                                                 imported_metadata_samples_count: group_sample_count,
-                                                action: 'group_bulk_metadata_update'
+                                                action: "group_bulk_metadata_update"
                                               }
         activity.create_activity_extended_detail(extended_detail_id: ext_details.id,
-                                                 activity_type: 'group_bulk_metadata_update')
+                                                 activity_type: "group_bulk_metadata_update")
       end
 
       def create_project_activity_and_update_metadata_summary(project_puid, sample_data) # rubocop:disable Metrics/MethodLength
         project_namespace = if @namespace.group_namespace?
                               Namespaces::ProjectNamespace.find_by(puid: project_puid)
-                            else
+        else
                               @namespace
-                            end
+        end
 
         ext_details = ExtendedDetail.create!(details: {
                                                imported_metadata_samples_count: sample_data.count,
                                                samples_imported_metadata_data: sample_data
                                              })
 
-        activity = project_namespace.create_activity key: 'namespaces_project_namespace.samples.bulk_metadata_update',
+        activity = project_namespace.create_activity key: "namespaces_project_namespace.samples.bulk_metadata_update",
                                                      owner: current_user,
                                                      parameters:
                                                      {
                                                        imported_metadata_samples_count: sample_data.count,
-                                                       action: 'project_bulk_metadata_update'
+                                                       action: "project_bulk_metadata_update"
                                                      }
         activity.create_activity_extended_detail(extended_detail_id: ext_details.id,
-                                                 activity_type: 'project_bulk_metadata_update')
+                                                 activity_type: "project_bulk_metadata_update")
         update_namespace_metadata_summary(project_namespace,
                                           @metadata_summary_data[project_puid][:deleted],
                                           @metadata_summary_data[project_puid][:added],
@@ -348,7 +348,7 @@ module Samples
             @namespace.errors.add(:sample,
                                   I18n.t("services.samples.metadata.bulk_update.sample_metadata_fields_#{key}",
                                          sample_name: sample_identifier,
-                                         metadata_fields: fields.join(', ')))
+                                         metadata_fields: fields.join(", ")))
           end
         end
       end

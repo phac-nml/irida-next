@@ -52,7 +52,7 @@ class ResetSamplesCountJob < ApplicationJob
   end
 
   def log_completion
-    mode = @root_groups.nil? ? 'global' : 'root_scoped'
+    mode = @root_groups.nil? ? "global" : "root_scoped"
     Rails.logger.info(
       "ResetSamplesCountJob complete mode=#{mode} root_group_ids=#{@requested_root_group_ids.inspect}"
     )

@@ -33,8 +33,8 @@ module AttachmentActions # rubocop:disable Metrics/ModuleLength
   def new
     authorize! @authorize_object, to: :create_attachment?
 
-    render turbo_stream: turbo_stream.update('attachment_modal',
-                                             partial: 'new_attachment_modal',
+    render turbo_stream: turbo_stream.update("attachment_modal",
+                                             partial: "new_attachment_modal",
                                              locals: {
                                                open: true,
                                                attachment: Attachment.new(attachable: @namespace),
@@ -47,11 +47,11 @@ module AttachmentActions # rubocop:disable Metrics/ModuleLength
 
     status = if @attachments.none?
                :unprocessable_content
-             elsif @attachments.count(&:persisted?) == @attachments.count
+    elsif @attachments.count(&:persisted?) == @attachments.count
                :ok
-             else
+    else
                :multi_status
-             end
+    end
 
     respond_to do |format|
       format.turbo_stream do
@@ -63,8 +63,8 @@ module AttachmentActions # rubocop:disable Metrics/ModuleLength
 
   def new_destroy
     authorize! @authorize_object, to: :destroy_attachment?
-    render turbo_stream: turbo_stream.update('attachment_modal',
-                                             partial: 'delete_attachment_modal',
+    render turbo_stream: turbo_stream.update("attachment_modal",
+                                             partial: "delete_attachment_modal",
                                              locals: {
                                                open: true,
                                                attachment: @attachment,
@@ -83,7 +83,7 @@ module AttachmentActions # rubocop:disable Metrics/ModuleLength
       else
         format.turbo_stream do
           render status: :unprocessable_content,
-                 locals: { message: t('.error',
+                 locals: { message: t(".error",
                                       filename: @attachment.file.filename,
                                       errors: error_message(@attachment)),
                            destroyed_attachments: nil }
@@ -99,7 +99,7 @@ module AttachmentActions # rubocop:disable Metrics/ModuleLength
       @namespace.attachments.all
     else
       @namespace.attachments
-                .where.not(Attachment.arel_table[:metadata].contains({ direction: 'reverse' }))
+                .where.not(Attachment.arel_table[:metadata].contains({ direction: "reverse" }))
     end
   end
 
@@ -119,12 +119,12 @@ module AttachmentActions # rubocop:disable Metrics/ModuleLength
 
   def layout_fixed
     super
-    return unless action_name == 'index'
+    return unless action_name == "index"
 
     @fixed = false
   end
 
   def attachment_params
-    params.expect(attachment: [:attachable_id, :attachable_type, { files: [] }])
+    params.expect(attachment: [ :attachable_id, :attachable_type, { files: [] } ])
   end
 end

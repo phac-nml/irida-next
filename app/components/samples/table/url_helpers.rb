@@ -5,13 +5,13 @@ module Samples
     # URL generation helpers for samples table components.
     module UrlHelpers
       def sort_url(field)
-        sort_string = if field.to_s == @sort_key && @sort_direction == 'asc'
+        sort_string = if field.to_s == @sort_key && @sort_direction == "asc"
                         "#{field} desc"
-                      else
+        else
                         "#{field} asc"
-                      end
+        end
 
-        if @namespace.type == 'Group'
+        if @namespace.type == "Group"
           helpers.group_samples_url(@namespace, q: { sort: sort_string }, limit: @pagy.limit)
         else
           helpers.namespace_project_samples_url(@namespace.parent, @namespace.project, q: { sort: sort_string },
@@ -20,7 +20,7 @@ module Samples
       end
 
       def metadata_template_url
-        if @namespace.type == 'Group'
+        if @namespace.type == "Group"
           helpers.group_metadata_templates_path(@namespace)
         else
           helpers.namespace_project_metadata_templates_path(@namespace.parent, @namespace.project)

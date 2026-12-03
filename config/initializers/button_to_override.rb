@@ -13,8 +13,8 @@ module ButtonToOverride
 
     button_to_fragment = Nokogiri::HTML::DocumentFragment.parse(super)
 
-    button_fragment = button_to_fragment.at_css('button').remove
-    button_fragment['form'] = form_id
+    button_fragment = button_to_fragment.at_css("button").remove
+    button_fragment["form"] = form_id
     button_to_fragment.add_child(button_fragment)
 
     button_to_fragment.to_html.html_safe # rubocop:disable Rails/OutputSafety

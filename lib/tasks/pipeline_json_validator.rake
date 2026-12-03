@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'git'
-require 'irida/pipeline_repository'
+require "git"
+require "irida/pipeline_repository"
 
 # Rake task to validate pipeline JSON configuration files against a JSON schema
 # USAGE:
@@ -17,7 +17,7 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
   @invalid_json = false
   @required_translation_keys = %w[en fr]
 
-  desc 'Validate JSON files against a JSON schema'
+  desc "Validate JSON files against a JSON schema"
   task :validate do # rubocop:disable Rails/RakeEnvironment,Metrics/BlockLength
     input = ARGV[1]
 
@@ -36,11 +36,11 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
         json_file_path_input = input
         json_data = validate_json(Rails.root.join(json_file_path_input))
       else
-        @errors << 'No such file or directory'
+        @errors << "No such file or directory"
         early_exit
       end
     else
-      puts 'Please enter path to pipelines json configuration file to validate:'
+      puts "Please enter path to pipelines json configuration file to validate:"
       json_file_path_input = $stdin.gets.chomp
       json_data = validate_json(Rails.root.join(json_file_path_input))
     end
@@ -54,16 +54,16 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
     # Exit early if schema validation failed
     early_exit if @errors.any?
 
-    puts 'Verifying singular version entries for pipelines...'
+    puts "Verifying singular version entries for pipelines..."
     verify_singular_version_entry(json_data)
 
-    puts 'Verifying URLs exist and are reachable...'
+    puts "Verifying URLs exist and are reachable..."
     verify_url_exists_and_reachable(json_data)
 
-    puts 'Verifying translations...'
+    puts "Verifying translations..."
     translation_verification(json_data)
 
-    puts 'Validation results:'
+    puts "Validation results:"
     output_validation_results
 
     exit(@errors.empty? ? 0 : 1)
@@ -72,7 +72,7 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
   private
 
   def early_exit
-    puts 'Validation results:'
+    puts "Validation results:"
     output_validation_results
     exit(1)
   end
@@ -88,7 +88,7 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
 
   # Validate pipeline json config against the IRIDA Next pipelines schema
   def validate_schema(json_data)
-    schema_path = Rails.root.join('config/schemas/pipelines_schema.json')
+    schema_path = Rails.root.join("config/schemas/pipelines_schema.json")
     schema = JSON.parse(File.read(schema_path))
 
     schemer = JSONSchemer.schema(schema)
@@ -96,7 +96,7 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
 
     return if result.empty?
 
-    @errors << 'JSON file is NOT valid according to the schema'
+    @errors << "JSON file is NOT valid according to the schema"
 
     result.each do |res|
       @errors << "Error: #{res['error']}"
@@ -107,9 +107,9 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
   # Verify that each pipeline has singular version entries
   def verify_singular_version_entry(json_data)
     json_data.each do |pipeline_key, pipeline_hash|
-      next unless pipeline_hash.key?('versions') && pipeline_hash['versions'].is_a?(Array)
+      next unless pipeline_hash.key?("versions") && pipeline_hash["versions"].is_a?(Array)
 
-      duplicate_pipeline_versions = pipeline_hash['versions'].map { |v| v['name'] }
+      duplicate_pipeline_versions = pipeline_hash["versions"].map { |v| v["name"] }
       counts = duplicate_pipeline_versions.tally
       duplicates_with_counts = counts.select { |_version, count| count > 1 }
       only_duplicates = duplicates_with_counts.keys
@@ -122,21 +122,21 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
 
   # Verify that each pipeline version URL exists and is reachable
   def verify_url_exists_and_reachable(json_data) # rubocop:disable Metrics/MethodLength,Metrics/AbcSize
-    tmpdir = Dir.mktmpdir('pipeline_repos_for_validation')
-    progressbar = ProgressBar.create(title: 'Checking URLs', total: json_data.size, format: '%t: |%B| %p%% %e')
+    tmpdir = Dir.mktmpdir("pipeline_repos_for_validation")
+    progressbar = ProgressBar.create(title: "Checking URLs", total: json_data.size, format: "%t: |%B| %p%% %e")
     json_data.each_value do |pipeline_hash|
-      base_url = pipeline_hash['url']
+      base_url = pipeline_hash["url"]
       begin
         refs = Git.ls_remote(base_url)
 
-        pipeline_hash['versions'].each do |version|
-          next unless version.key?('name')
+        pipeline_hash["versions"].each do |version|
+          next unless version.key?("name")
 
           begin
-            version_exists = version_exists_in_remote?(refs, version['name'])
+            version_exists = version_exists_in_remote?(refs, version["name"])
 
             # If version not found in remote refs, try cloning and checking
-            version_exists ||= check_version_in_cloned_repo(base_url, version['name'], tmpdir)
+            version_exists ||= check_version_in_cloned_repo(base_url, version["name"], tmpdir)
 
             @errors << "Version/branch '#{version['name']}' not found in repository: #{base_url}" unless version_exists
           end
@@ -165,8 +165,8 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
   # Check if version exists by mirroring the repository and attempting checkout
   def check_version_in_cloned_repo(repo_url, version_name, tmpdir)
     uri = URI.parse(repo_url)
-    path = uri.path.sub(%r{\A/}, '')
-    path += '.git' unless path.end_with?('.git')
+    path = uri.path.sub(%r{\A/}, "")
+    path += ".git" unless path.end_with?(".git")
 
     clone_dir = File.join(tmpdir, path)
     try_mirror_and_checkout(uri, version_name, clone_dir)
@@ -186,11 +186,11 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
   # Verify that all required translation keys are present
   def translation_verification(json_data)
     json_data.each do |pipeline_key, pipeline_hash|
-      overrides = pipeline_hash['overrides'] || {}
+      overrides = pipeline_hash["overrides"] || {}
       # entry level overrides
       check_for_missing_translations(overrides, pipeline_key) unless overrides.nil?
-      pipeline_hash['versions'].each do |version|
-        overrides = version.key?('overrides') ? version['overrides'] : {}
+      pipeline_hash["versions"].each do |version|
+        overrides = version.key?("overrides") ? version["overrides"] : {}
         # version level overrides
         check_for_missing_translations(overrides, pipeline_key, version) unless overrides.nil?
       end
@@ -198,17 +198,17 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
   end
 
   def check_for_missing_translations(overrides, pipeline_key, version = nil) # rubocop:disable Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
-    definitions = overrides['definitions'] || {}
+    definitions = overrides["definitions"] || {}
     definitions.each do |key, definition|
-      if definition.key?('title') && definition['title'].is_a?(Hash)
-        add_missing_definition_translation_error(key, pipeline_key, definition, 'title', version)
+      if definition.key?("title") && definition["title"].is_a?(Hash)
+        add_missing_definition_translation_error(key, pipeline_key, definition, "title", version)
       end
 
-      if definition.key?('description') && definition['description'].is_a?(Hash)
-        add_missing_definition_translation_error(key, pipeline_key, definition, 'description', version)
+      if definition.key?("description") && definition["description"].is_a?(Hash)
+        add_missing_definition_translation_error(key, pipeline_key, definition, "description", version)
       end
 
-      properties = definition['properties'] || {}
+      properties = definition["properties"] || {}
       add_missing_definition_property_translation_error(key, pipeline_key, properties, version) unless properties.empty?
     end
   end
@@ -229,9 +229,9 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
     properties.each do |prop_key, property|
       next unless property.is_a?(Hash)
 
-      next unless property.key?('description') && property['description'].is_a?(Hash)
+      next unless property.key?("description") && property["description"].is_a?(Hash)
 
-      missing_keys = @required_translation_keys - property['description'].keys
+      missing_keys = @required_translation_keys - property["description"].keys
       unless missing_keys.empty?
         if version.nil?
           @errors << "Missing translation keys #{missing_keys.join(', ')} in definition #{key} property #{prop_key} description for pipeline: #{pipeline_key}" # rubocop:disable Layout/LineLength
@@ -245,7 +245,7 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
   # Output the validation results
   def output_validation_results
     if @errors.empty?
-      puts 'JSON file is valid.'
+      puts "JSON file is valid."
     else
       @errors.each do |error|
         puts error

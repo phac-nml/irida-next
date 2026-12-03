@@ -44,12 +44,12 @@ class BaseSampleService < BaseService
       if unauthorized_sample_ids.any? && @namespace.group_namespace?
         @namespace.errors.add(:samples,
                               I18n.t("services.samples.#{action_type}.unauthorized",
-                                     sample_ids: unauthorized_sample_ids.join(', ')))
+                                     sample_ids: unauthorized_sample_ids.join(", ")))
       end
       if invalid_ids.any?
         @namespace.errors.add(:samples,
                               I18n.t("services.samples.#{action_type}.samples_not_found",
-                                     sample_ids: invalid_ids.join(', ')))
+                                     sample_ids: invalid_ids.join(", ")))
       end
     end
     samples
@@ -93,7 +93,7 @@ class BaseSampleService < BaseService
 
     raise error_class,
           I18n.t("services.samples.#{action_type}.active_workflow_executions",
-                 sample_puids: active_workflow_sample_puids.join(', '))
+                 sample_puids: active_workflow_sample_puids.join(", "))
   end
 
   def active_workflow_execution_sample_puids(sample_ids)

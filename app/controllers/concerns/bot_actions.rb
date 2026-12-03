@@ -24,8 +24,8 @@ module BotActions
 
     @bot_account = NamespaceBot.new(namespace: @namespace,
                                     user_attributes:
-                                    { members_attributes: [{ namespace: @namespace }],
-                                      personal_access_tokens_attributes: [{ name: '', scopes: [] }] })
+                                    { members_attributes: [ { namespace: @namespace } ],
+                                      personal_access_tokens_attributes: [ { name: "", scopes: [] } ] })
 
     respond_to do |format|
       format.turbo_stream do
@@ -43,13 +43,13 @@ module BotActions
           @pagy, @bot_accounts = pagy(@bot_accounts, limit: 20, page: 1)
 
           render status: :ok, locals: {
-            type: 'success',
-            message: t('concerns.bot_actions.create.success'),
+            type: "success",
+            message: t("concerns.bot_actions.create.success"),
             personal_access_token: @bot_account.user.personal_access_tokens[0]
           }
         else
           render status: :unprocessable_content,
-                 locals: { type: 'alert', message: t(:'general.form.error_notification') }
+                 locals: { type: "alert", message: t(:'general.form.error_notification') }
 
         end
       end
@@ -58,8 +58,8 @@ module BotActions
 
   def destroy_confirmation
     authorize! @namespace, to: :destroy_bot_accounts?
-    render turbo_stream: turbo_stream.update('bot_modal',
-                                             partial: 'destroy_confirmation_modal',
+    render turbo_stream: turbo_stream.update("bot_modal",
+                                             partial: "destroy_confirmation_modal",
                                              locals: {
                                                open: true,
                                                bot_account: @bot_account
@@ -71,12 +71,12 @@ module BotActions
     respond_to do |format|
       format.turbo_stream do
         if @bot_account.deleted?
-          flash[:success] = t('concerns.bot_actions.destroy.success')
+          flash[:success] = t("concerns.bot_actions.destroy.success")
           redirect_to redirect_path
         else
           render status: :unprocessable_content,
                  locals: {
-                   type: 'alert',
+                   type: "alert",
                    message: error_message(@bot_account)
                  }
         end
@@ -87,10 +87,10 @@ module BotActions
   private
 
   def bot_params
-    params.expect(namespace_bot: [{ user_attributes: [
-                    { members_attributes: [%i[access_level]] },
-                    { personal_access_tokens_attributes: [[:name, :expires_at, { scopes: [] }]] }
-                  ] }])
+    params.expect(namespace_bot: [ { user_attributes: [
+                    { members_attributes: [ %i[access_level] ] },
+                    { personal_access_tokens_attributes: [ [ :name, :expires_at, { scopes: [] } ] ] }
+                  ] } ])
   end
 
   def view_authorizations

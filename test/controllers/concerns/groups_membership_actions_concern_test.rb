@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  test 'group members index' do
+  test "group members index" do
     sign_in users(:john_doe)
 
     group = groups(:group_one)
@@ -13,17 +13,17 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
 
     assert_response :success
 
-    w3c_validate 'Group Members Page'
+    w3c_validate "Group Members Page"
   end
 
-  test 'group members index invalid route get' do
+  test "group members index invalid route get" do
     sign_in users(:john_doe)
 
-    get group_members_path(group_id: 'test-group-not-exists')
+    get group_members_path(group_id: "test-group-not-exists")
     assert_response :not_found
   end
 
-  test 'group members new' do
+  test "group members new" do
     sign_in users(:john_doe)
 
     group = groups(:group_one)
@@ -32,14 +32,14 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'group members new invalid route get' do
+  test "group members new invalid route get" do
     sign_in users(:john_doe)
 
-    get new_group_member_path(group_id: 'test-group-not-exists')
+    get new_group_member_path(group_id: "test-group-not-exists")
     assert_response :not_found
   end
 
-  test 'group members create' do
+  test "group members create" do
     sign_in users(:john_doe)
 
     group = groups(:group_one)
@@ -56,7 +56,7 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'group members create invalid post data' do
+  test "group members create invalid post data" do
     sign_in users(:john_doe)
     user = users(:john_doe)
     group = groups(:group_one)
@@ -69,7 +69,7 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'group members destroy' do
+  test "group members destroy" do
     sign_in users(:john_doe)
 
     group = groups(:group_one)
@@ -83,16 +83,16 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :ok
   end
 
-  test 'group members destroy invalid route delete' do
+  test "group members destroy invalid route delete" do
     sign_in users(:john_doe)
 
     group_member = members(:group_one_member_james_doe)
-    delete group_member_path('test-group-not-exists', group_member)
+    delete group_member_path("test-group-not-exists", group_member)
 
     assert_response :not_found
   end
 
-  test 'group members create invalid' do
+  test "group members create invalid" do
     sign_in users(:john_doe)
 
     group = groups(:group_one)
@@ -108,7 +108,7 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'group members destroy invalid' do
+  test "group members destroy invalid" do
     sign_in users(:joan_doe)
 
     group = groups(:group_one)
@@ -121,7 +121,7 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'update group member access role as owner' do
+  test "update group member access role as owner" do
     sign_in users(:john_doe)
 
     group = groups(:group_five)
@@ -139,7 +139,7 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'update group member access role as maintainer' do
+  test "update group member access role as maintainer" do
     sign_in users(:micha_doe)
 
     group = groups(:group_five)
@@ -157,7 +157,7 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
-  test 'update project member access role to lower level than group' do
+  test "update project member access role to lower level than group" do
     sign_in users(:john_doe)
 
     group = groups(:subgroup_one_group_five)
@@ -177,7 +177,7 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
     assert_response :unprocessable_content
   end
 
-  test 'update project member access role to non existent access level' do
+  test "update project member access role to non existent access level" do
     sign_in users(:john_doe)
 
     group = groups(:subgroup_one_group_five)

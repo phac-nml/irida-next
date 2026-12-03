@@ -17,7 +17,7 @@ module Profiles
       opt_in_service = Profiles::ExperimentalFeatures::OptInService.new(@user, form)
       updated = opt_in_service.execute
       feature = opt_in_service.feature(form.feature_key, include_ineligible: !updated)
-      status_message = updated ? t('.success') : error_message_for(form)
+      status_message = updated ? t(".success") : error_message_for(form)
       status_variant = updated ? :success : :error
 
       respond_to do |format|

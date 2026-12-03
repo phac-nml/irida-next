@@ -20,7 +20,7 @@ module WorkflowExecutions
       @namespace = Namespace.find_by(id: @namespace_id)
       fields_for_namespace_or_template(
         namespace: @namespace,
-        template: 'all'
+        template: "all"
       )
       render status: :ok
     end
@@ -32,7 +32,7 @@ module WorkflowExecutions
     private
 
     def workflows
-      @workflows = Irida::Pipelines.instance.pipelines('executable').sort_by { |_key, pipeline| pipeline }
+      @workflows = Irida::Pipelines.instance.pipelines("executable").sort_by { |_key, pipeline| pipeline }
     end
 
     def workflow

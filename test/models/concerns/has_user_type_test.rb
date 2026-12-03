@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class HasUserTypeTest < ActiveSupport::TestCase
   def setup
@@ -9,13 +9,13 @@ class HasUserTypeTest < ActiveSupport::TestCase
     @user = users(:john_doe)
   end
 
-  test 'bot?' do
+  test "bot?" do
     assert @project1_automation_bot.bot?
     assert @user_group_bot_account.bot?
     assert_not @user.bot?
   end
 
-  test 'automation_bot?' do
+  test "automation_bot?" do
     assert @project1_automation_bot.automation_bot?
     assert_not @user_group_bot_account.automation_bot?
   end

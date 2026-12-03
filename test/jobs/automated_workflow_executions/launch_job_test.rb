@@ -1,17 +1,17 @@
 # frozen_string_literal: true
 
-require 'test_helper'
-require 'minitest/autorun'
+require "test_helper"
+require "minitest/autorun"
 
 module AutomatedWorkflowExecutions
   class LaunchJobTest < ActiveJob::TestCase
     def setup
       @user = users(:jeff_doe)
       @sample = samples(:sampleB)
-      @pe_attachment_pair = { 'forward' => attachments(:attachmentPEFWD1), 'reverse' => attachments(:attachmentPEREV1) }
+      @pe_attachment_pair = { "forward" => attachments(:attachmentPEFWD1), "reverse" => attachments(:attachmentPEREV1) }
     end
 
-    test 'calls AutomatedWorkflowExecutions::LaunchService for each configured AutomatedWorkflowExecution' do
+    test "calls AutomatedWorkflowExecutions::LaunchService for each configured AutomatedWorkflowExecution" do
       count = 0
       mock = Minitest::Mock.new
       def mock.execute(*) = true # rubocop:disable Naming/PredicateMethod
@@ -25,7 +25,7 @@ module AutomatedWorkflowExecutions
       assert_equal 4, count
     end
 
-    test 'doesn\'t call AutomatedWorkflowExecutions::LaunchService when no configured AutomatedWorkflowExecutions' do
+    test "doesn't call AutomatedWorkflowExecutions::LaunchService when no configured AutomatedWorkflowExecutions" do
       count = 0
       mock = Minitest::Mock.new
       def mock.execute(*) = true # rubocop:disable Naming/PredicateMethod

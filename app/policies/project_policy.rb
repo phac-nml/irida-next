@@ -226,7 +226,7 @@ class ProjectPolicy < NamespacePolicy # rubocop:disable Metrics/ClassLength
         private_project_namespaces:
           Namespaces::ProjectNamespace
             .archived(archived)
-            .where(Arel.sql('id IN (SELECT id FROM accessible_namespaces)'))
+            .where(Arel.sql("id IN (SELECT id FROM accessible_namespaces)"))
             .select(:id),
 
         # 3. Public project namespaces
@@ -260,9 +260,9 @@ class ProjectPolicy < NamespacePolicy # rubocop:disable Metrics/ClassLength
 
       top_level_ancestor = if obj.project_namespace?
                              obj.parent.self_and_ancestors.find_by(type: Group.sti_name, parent: nil)
-                           else
+      else
                              obj.self_and_ancestors.find_by(type: Group.sti_name, parent: nil)
-                           end
+      end
 
       group_and_subgroup_ids = top_level_ancestor.self_and_descendant_ids
 
@@ -296,7 +296,7 @@ class ProjectPolicy < NamespacePolicy # rubocop:disable Metrics/ClassLength
       )
       .where(
         Arel.sql(
-          'projects.namespace_id in (select id from personal_project_namespaces)'
+          "projects.namespace_id in (select id from personal_project_namespaces)"
         )
       ).include_route
   end
@@ -305,9 +305,9 @@ class ProjectPolicy < NamespacePolicy # rubocop:disable Metrics/ClassLength
     group = options[:group]
     minimum_access_level = if options.key?(:minimum_access_level)
                              options[:minimum_access_level]
-                           else
+    else
                              Member::AccessLevel::GUEST
-                           end
+    end
 
     next relation.none unless Member.effective_access_level(group, user) >= minimum_access_level
 

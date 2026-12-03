@@ -48,7 +48,7 @@ module Projects
     end
 
     def workflow_execution_update_params
-      params.expect(workflow_execution: [:name])
+      params.expect(workflow_execution: [ :name ])
     end
 
     def load_workflows
@@ -63,17 +63,17 @@ module Projects
     def context_crumbs
       super
       @context_crumbs +=
-        [{
-          name: I18n.t('shared.workflow_executions.index.title'),
+        [ {
+          name: I18n.t("shared.workflow_executions.index.title"),
           path: namespace_project_workflow_executions_path
-        }]
-      return unless action_name == 'show' && !@workflow_execution.nil?
+        } ]
+      return unless action_name == "show" && !@workflow_execution.nil?
 
       @context_crumbs +=
-        [{
+        [ {
           name: @workflow_execution.id,
           path: namespace_project_workflow_execution_path(@workflow_execution)
-        }]
+        } ]
     end
 
     # Paths that are needed for the destroy confirmation.
@@ -87,13 +87,13 @@ module Projects
 
     def destroy_multiple_paths
       @list_path = list_namespace_project_workflow_executions_path(@project.parent, @project,
-                                                                   list_class: 'workflow_execution')
+                                                                   list_class: "workflow_execution")
       @destroy_path = destroy_multiple_namespace_project_workflow_executions_path(@project.parent, @project)
     end
 
     def cancel_multiple_paths
       @list_path = list_namespace_project_workflow_executions_path(@project.parent, @project,
-                                                                   list_class: 'workflow_execution')
+                                                                   list_class: "workflow_execution")
       @cancel_path = cancel_multiple_namespace_project_workflow_executions_path(@project.parent, @project)
     end
 
@@ -109,12 +109,12 @@ module Projects
 
     def page_title
       case action_name
-      when 'index'
-        @title = [t(:'general.default_sidebar.workflows'), project_title].join(' · ')
-      when 'show'
+      when "index"
+        @title = [ t(:'general.default_sidebar.workflows'), project_title ].join(" · ")
+      when "show"
         workflow_identifier = @workflow_execution.name.presence || @workflow_execution.id
-        @title = ["#{t(:'activerecord.models.workflow_execution.one')}: #{workflow_identifier}",
-                  project_title].join(' · ')
+        @title = [ "#{t(:'activerecord.models.workflow_execution.one')}: #{workflow_identifier}",
+                  project_title ].join(" · ")
       end
     end
   end

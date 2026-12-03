@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'ransack/helpers/form_helper'
+require "ransack/helpers/form_helper"
 
 # Component for rendering the search box
 class SearchComponent < Component
@@ -8,7 +8,7 @@ class SearchComponent < Component
 
   # rubocop:disable-next Metrics/ParameterLists
   def initialize(query:, url:, search_attribute:, label:, placeholder:, total_count:, value: nil,
-                 search_field_arguments: {}, data: { turbo_action: 'replace' }, **kwargs)
+                 search_field_arguments: {}, data: { turbo_action: "replace" }, **kwargs)
     @query = query
     @url = url
     @search_attribute = search_attribute

@@ -9,7 +9,7 @@ module Projects
       def clone_samples(sample_ids, broadcast_target)
         cloned_sample_ids = {}
         cloned_samples_data = []
-        filtered_samples = filter_sample_ids(sample_ids, 'clone')
+        filtered_samples = filter_sample_ids(sample_ids, "clone")
 
         total_sample_count = filtered_samples.count
         filtered_samples.each.with_index(1) do |sample, index|

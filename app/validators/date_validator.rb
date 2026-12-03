@@ -8,7 +8,7 @@ class DateValidator < ActiveModel::EachValidator
 
     # Value is only present when the input can be coerced into a date.
     if value.blank?
-      record.errors.add(attribute, I18n.t('common.date.errors.invalid_input'))
+      record.errors.add(attribute, I18n.t("common.date.errors.invalid_input"))
       false
     else
       # validate if date input is later than today's date

@@ -3,7 +3,7 @@
 # Validator for Workflow Execution Samplesheet Params
 class WorkflowExecutionSamplesheetParamsValidator < ActiveModel::Validator
   def validate(record)
-    return unless record.workflow_execution.state == 'initial' # only validate on creation
+    return unless record.workflow_execution.state == "initial" # only validate on creation
 
     workflow = record.workflow_execution.workflow
 
@@ -22,14 +22,14 @@ class WorkflowExecutionSamplesheetParamsValidator < ActiveModel::Validator
   def validate_samplesheet_params(record)
     @properties.each do |property, entry|
       value = record.samplesheet_params[property]
-      case entry['cell_type']
-      when 'sample_cell'
+      case entry["cell_type"]
+      when "sample_cell"
         validate_sample_cell(record, value, property)
-      when 'sample_name_cell'
+      when "sample_name_cell"
         validate_sample_name_cell(record, value, property)
-      when 'fastq_cell'
+      when "fastq_cell"
         validate_fastq_cell(record, value, property, entry)
-      when 'file_cell'
+      when "file_cell"
         validate_file_cell(record, value, property, entry)
       end
     end
@@ -43,7 +43,7 @@ class WorkflowExecutionSamplesheetParamsValidator < ActiveModel::Validator
     return unless value != record.sample.puid
 
     record.errors.add :samplesheet_params,
-                      I18n.t('validators.workflow_execution_samplesheet_params_validator.sample_puid_error',
+                      I18n.t("validators.workflow_execution_samplesheet_params_validator.sample_puid_error",
                              property:, sample_id: record.sample.puid)
 
     false
@@ -57,7 +57,7 @@ class WorkflowExecutionSamplesheetParamsValidator < ActiveModel::Validator
     return unless value != record.sample.name
 
     record.errors.add :samplesheet_params,
-                      I18n.t('validators.workflow_execution_samplesheet_params_validator.sample_name_error',
+                      I18n.t("validators.workflow_execution_samplesheet_params_validator.sample_name_error",
                              property:, sample_id: record.sample.puid)
 
     false
@@ -79,7 +79,7 @@ class WorkflowExecutionSamplesheetParamsValidator < ActiveModel::Validator
     return if value.present?
 
     record.errors.add :samplesheet_params,
-                      I18n.t('validators.workflow_execution_samplesheet_params_validator.blank_error',
+                      I18n.t("validators.workflow_execution_samplesheet_params_validator.blank_error",
                              property:, sample_id: record.sample.puid)
   end
 
@@ -99,39 +99,39 @@ class WorkflowExecutionSamplesheetParamsValidator < ActiveModel::Validator
     return gid if gid && gid.model_class == Attachment
 
     record.errors.add :samplesheet_params,
-                      I18n.t('validators.workflow_execution_samplesheet_params_validator.attachment_gid_error',
+                      I18n.t("validators.workflow_execution_samplesheet_params_validator.attachment_gid_error",
                              property:, sample_id: record.sample.puid)
     nil
   end
 
   def validate_sample_attachment(record, attachment, property) # rubocop:disable Naming/PredicateMethod
-    return true if attachment.attachable_id == record.sample_id && attachment.attachable_type == 'Sample'
+    return true if attachment.attachable_id == record.sample_id && attachment.attachable_type == "Sample"
 
     record.errors.add :samplesheet_params,
-                      I18n.t('validators.workflow_execution_samplesheet_params_validator.sample_attachment_error',
+                      I18n.t("validators.workflow_execution_samplesheet_params_validator.sample_attachment_error",
                              property:, sample_id: record.sample.puid)
 
     false
   end
 
   def validate_attachment_format(record, attachment, property, entry)
-    expected_pattern = if entry.key?('pattern')
-                         entry['pattern']
-                       elsif entry.key?('anyOf')
-                         entry['anyOf'].select do |condition|
-                           condition.key?('pattern')
-                         end.pluck('pattern').join('|')
-                       end
+    expected_pattern = if entry.key?("pattern")
+                         entry["pattern"]
+    elsif entry.key?("anyOf")
+                         entry["anyOf"].select do |condition|
+                           condition.key?("pattern")
+                         end.pluck("pattern").join("|")
+    end
 
     return if attachment_format_valid?(attachment, entry, expected_pattern)
 
     record.errors.add :samplesheet_params,
-                      I18n.t('validators.workflow_execution_samplesheet_params_validator.attachment_format_error',
+                      I18n.t("validators.workflow_execution_samplesheet_params_validator.attachment_format_error",
                              property:, sample_id: record.sample.puid, file_format: expected_pattern)
   end
 
   def attachment_format_valid?(attachment, entry, expected_pattern)
-    return attachment.fastq? if entry['cell_type'] == 'fastq_cell'
+    return attachment.fastq? if entry["cell_type"] == "fastq_cell"
     return true unless expected_pattern
 
     attachment.filename.to_s.match?(expected_pattern)

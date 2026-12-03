@@ -42,12 +42,12 @@ module Activities
         class: active_link_classes,
         title:
           t(
-            'components.activity.workflow_executions.show.link_descriptive_text',
+            "components.activity.workflow_executions.show.link_descriptive_text",
             workflow_id: @activity[:workflow_id]
           ),
-        'aria-label' =>
+        "aria-label" =>
           t(
-            'components.activity.workflow_executions.show.link_descriptive_text',
+            "components.activity.workflow_executions.show.link_descriptive_text",
             workflow_id: @activity[:workflow_id]
           )
       )
@@ -62,12 +62,12 @@ module Activities
         class: active_link_classes,
         title:
           t(
-            'components.activity.samples.link_descriptive_text',
+            "components.activity.samples.link_descriptive_text",
             sample_puid: @activity[:sample_puid]
           ),
-        'aria-label' =>
+        "aria-label" =>
           t(
-            'components.activity.samples.link_descriptive_text',
+            "components.activity.samples.link_descriptive_text",
             sample_puid: @activity[:sample_puid]
           )
       )
@@ -87,12 +87,12 @@ module Activities
         class: active_link_classes,
         title:
           t(
-            'components.activity.workflow_executions.show.link_descriptive_text',
+            "components.activity.workflow_executions.show.link_descriptive_text",
             workflow_id: @activity[:workflow_id]
           ),
-        'aria-label' =>
+        "aria-label" =>
           t(
-            'components.activity.workflow_executions.show.link_descriptive_text',
+            "components.activity.workflow_executions.show.link_descriptive_text",
             workflow_id: @activity[:workflow_id]
           )
       )
@@ -115,12 +115,12 @@ module Activities
         class: active_link_classes,
         title:
           t(
-            'components.activity.samples.link_descriptive_text',
+            "components.activity.samples.link_descriptive_text",
             sample_puid: @activity[:sample_puid]
           ),
-        'aria-label' =>
+        "aria-label" =>
           t(
-            'components.activity.samples.link_descriptive_text',
+            "components.activity.samples.link_descriptive_text",
             sample_puid: @activity[:sample_puid]
           )
       )

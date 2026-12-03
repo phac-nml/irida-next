@@ -9,10 +9,10 @@ class NamespaceGroupLink < ApplicationRecord
 
   before_validation :set_namespace_type
 
-  belongs_to :group, class_name: 'Group'
-  belongs_to :namespace, class_name: 'Namespace'
+  belongs_to :group, class_name: "Group"
+  belongs_to :namespace, class_name: "Namespace"
 
-  validates :group_id, uniqueness: { scope: [:namespace_id] }
+  validates :group_id, uniqueness: { scope: [ :namespace_id ] }
 
   validates :group_id, comparison: { other_than: :namespace_id }
 
@@ -21,7 +21,7 @@ class NamespaceGroupLink < ApplicationRecord
 
   validates :namespace_type,
             inclusion: {
-              in: [Group.sti_name, Namespaces::ProjectNamespace.sti_name]
+              in: [ Group.sti_name, Namespaces::ProjectNamespace.sti_name ]
             }
 
   validates :expires_at, on: %i[create update], date: { allow_empty: true, greater_than: lambda {
@@ -34,7 +34,7 @@ class NamespaceGroupLink < ApplicationRecord
   after_destroy :send_access_revoked_emails, unless: :destroyed_by_association
   after_save :send_access_granted_emails, if: :previously_new_record?
 
-  scope :not_expired, -> { where('expires_at IS NULL OR expires_at > ?', Time.zone.now.beginning_of_day) }
+  scope :not_expired, -> { where("expires_at IS NULL OR expires_at > ?", Time.zone.now.beginning_of_day) }
   scope :with_access, -> { where.not(group_access_level: Member::AccessLevel::NO_ACCESS) }
   scope :for_namespace_and_ancestors, lambda { |namespace = nil|
                                         where(namespace:).or(where(namespace: namespace.parent&.self_and_ancestors))
@@ -49,7 +49,7 @@ class NamespaceGroupLink < ApplicationRecord
   end
 
   def self.with_group_access_level(access_level)
-    raise ArgumentError, 'access_level must be provided' if access_level.nil?
+    raise ArgumentError, "access_level must be provided" if access_level.nil?
 
     where(group_access_level: access_level)
   end

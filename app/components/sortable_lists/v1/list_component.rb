@@ -30,17 +30,17 @@ module SortableLists
           class_names('border border-slate-300 rounded-lg block dark:bg-slate-800 dark:border-slate-600 max-h-[225px]
           min-h-[225px] overflow-y-auto')
         @system_arguments[:container_classes] =
-          class_names('text-slate-900 dark:text-white grow block mb-1 text-sm font-medium')
-        @available_list = id.include?('available')
-        @selected_list = id.include?('selected')
+          class_names("text-slate-900 dark:text-white grow block mb-1 text-sm font-medium")
+        @available_list = id.include?("available")
+        @selected_list = id.include?("selected")
       end
 
       def add_remove_controls
-        [id, counterpart_list_id].compact.join(' ')
+        [ id, counterpart_list_id ].compact.join(" ")
       end
 
       def described_by_ids
-        [instructions_id, @describedby, (aria_required ? "#{id}-required" : nil)].compact.join(' ')
+        [ instructions_id, @describedby, (aria_required ? "#{id}-required" : nil) ].compact.join(" ")
       end
 
       def aria_required
@@ -51,9 +51,9 @@ module SortableLists
 
       def counterpart_list_id
         if available_list && id.match?(/available/i)
-          id.sub(/available/i, 'selected')
+          id.sub(/available/i, "selected")
         elsif selected_list && id.match?(/selected/i)
-          id.sub(/selected/i, 'available')
+          id.sub(/selected/i, "available")
         end
       end
 

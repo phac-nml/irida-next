@@ -29,7 +29,7 @@ module Versioning
 
       def normalize_versions(valid_versions)
         versions = Array(valid_versions).map { |candidate| normalize(candidate) }.uniq
-        raise ArgumentError, 'valid_versions must not be empty' if versions.empty?
+        raise ArgumentError, "valid_versions must not be empty" if versions.empty?
 
         versions
       end

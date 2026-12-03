@@ -1,11 +1,11 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class GroupShareActionsConcernTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
-  test 'group to group links index' do
+  test "group to group links index" do
     sign_in users(:john_doe)
 
     group = groups(:subgroup1)
@@ -15,7 +15,7 @@ class GroupShareActionsConcernTest < ActionDispatch::IntegrationTest
     assert_equal 4, group.shared_with_group_links.of_ancestors_and_self.count
   end
 
-  test 'group to group link' do
+  test "group to group link" do
     sign_in users(:john_doe)
     namespace = groups(:group_one)
     group = groups(:group_six)
@@ -31,7 +31,7 @@ class GroupShareActionsConcernTest < ActionDispatch::IntegrationTest
     assert_equal 3, namespace.shared_with_group_links.of_ancestors_and_self.count
   end
 
-  test 'group to self group link error' do
+  test "group to self group link error" do
     sign_in users(:john_doe)
     namespace = groups(:group_one)
 
@@ -49,7 +49,7 @@ class GroupShareActionsConcernTest < ActionDispatch::IntegrationTest
     assert_equal 2, namespace.shared_with_group_links.of_ancestors_and_self.count
   end
 
-  test 'group to group link destroy' do
+  test "group to group link destroy" do
     sign_in users(:john_doe)
     namespace_group_link = namespace_group_links(:namespace_group_link2)
     namespace = namespace_group_link.namespace
@@ -64,7 +64,7 @@ class GroupShareActionsConcernTest < ActionDispatch::IntegrationTest
     assert_equal 3, namespace.shared_with_group_links.of_ancestors_and_self.count
   end
 
-  test 'group to group link update' do
+  test "group to group link update" do
     sign_in users(:john_doe)
 
     namespace_group_link = namespace_group_links(:namespace_group_link2)

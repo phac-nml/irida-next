@@ -17,6 +17,6 @@ module Arel
 end
 
 Ransack.configure do |config|
-  config.add_predicate 'jcont', arel_predicate: 'contains_ci', formatter: proc { |v| JSON.parse(v.to_s.downcase) }
-  config.add_predicate 'jcont_key', arel_predicate: 'contains_key', formatter: proc { |v| v.to_s.downcase }
+  config.add_predicate "jcont", arel_predicate: "contains_ci", formatter: proc { |v| JSON.parse(v.to_s.downcase) }
+  config.add_predicate "jcont_key", arel_predicate: "contains_key", formatter: proc { |v| v.to_s.downcase }
 end

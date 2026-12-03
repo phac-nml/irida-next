@@ -8,7 +8,7 @@ module Layout
         def initialize(user: Current.user)
           @user = user
           @locale_options = I18n.available_locales.map do |locale|
-            [I18n.t(:"locales.#{locale}", locale: locale), locale]
+            [ I18n.t(:"locales.#{locale}", locale: locale), locale ]
           end
         end
 

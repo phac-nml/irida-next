@@ -4,7 +4,7 @@ module Resolvers
   module Metrics
     # Subgroups Resolver
     class SubgroupsResolver < BaseResolver
-      graphql_name 'MetricsSubgroupsResolver'
+      graphql_name "MetricsSubgroupsResolver"
       type Types::Metrics::GroupType, null: true
 
       alias parent object

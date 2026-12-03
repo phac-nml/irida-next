@@ -9,8 +9,8 @@ module WorkflowExecutions
     before_action :listing_attachments, only: %i[new create]
 
     def new
-      render turbo_stream: turbo_stream.update('file_selector_dialog',
-                                               partial: 'file_selector_dialog',
+      render turbo_stream: turbo_stream.update("file_selector_dialog",
+                                               partial: "file_selector_dialog",
                                                locals: { file_selector_params:,
                                                          listing_attachments: @listing_attachments,
                                                          open: true }), status: :ok
@@ -48,16 +48,16 @@ module WorkflowExecutions
     end
 
     def listing_attachments
-      @listing_attachments = case file_selector_params['property']
-                             when 'fastq_1', 'fastq_2'
-                               pe_only = file_selector_params.key?('required_properties') &&
-                                         file_selector_params['required_properties'].include?('fastq_1') &&
-                                         file_selector_params['required_properties'].include?('fastq_2')
-                               @attachable.file_selector_fastq_files(file_selector_params['property'],
-                                                                     file_selector_params['pattern'], pe_only)
-                             else
-                               @attachable.file_selector_other_files(file_selector_params['pattern'])
-                             end
+      @listing_attachments = case file_selector_params["property"]
+      when "fastq_1", "fastq_2"
+                               pe_only = file_selector_params.key?("required_properties") &&
+                                         file_selector_params["required_properties"].include?("fastq_1") &&
+                                         file_selector_params["required_properties"].include?("fastq_2")
+                               @attachable.file_selector_fastq_files(file_selector_params["property"],
+                                                                     file_selector_params["pattern"], pe_only)
+      else
+                               @attachable.file_selector_other_files(file_selector_params["pattern"])
+      end
     end
 
     def attachable
@@ -84,8 +84,8 @@ module WorkflowExecutions
       @attachments_params = { files: [] }
       @attachments_params[:attachable_id] = file_selector_params[:attachable_id]
 
-      property = file_selector_params['property']
-      if params[:attachment_id] == 'no_attachment'
+      property = file_selector_params["property"]
+      if params[:attachment_id] == "no_attachment"
         add_attachment_to_params(nil, property)
       else
         attachment = @attachable.attachments.find(params.expect(:attachment_id))
@@ -93,7 +93,7 @@ module WorkflowExecutions
 
         return unless %w[fastq_1 fastq_2].include?(property)
 
-        associated_property = property == 'fastq_1' ? 'fastq_2' : 'fastq_1'
+        associated_property = property == "fastq_1" ? "fastq_2" : "fastq_1"
         add_attachment_to_params(attachment.associated_attachment, associated_property)
       end
     end
@@ -104,12 +104,12 @@ module WorkflowExecutions
                                          global_id: attachment.to_global_id,
                                          id: attachment.id,
                                          property: }
-                                     else
-                                       { filename: '',
-                                         global_id: '',
-                                         id: '',
+      else
+                                       { filename: "",
+                                         global_id: "",
+                                         id: "",
                                          property: }
-                                     end
+      end
     end
 
     def authorized_namespace_ids

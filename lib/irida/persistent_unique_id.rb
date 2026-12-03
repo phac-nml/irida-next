@@ -10,7 +10,7 @@ module Irida
 
     module_function
 
-    FORMAT = '%<app_prefix>s_%<model_prefix>s_%<base32_string>s'
+    FORMAT = "%<app_prefix>s_%<model_prefix>s_%<base32_string>s"
 
     def generate(object = nil, object_class: nil, time: Time.now.utc)
       return if object.nil? && object_class.nil?
@@ -18,9 +18,9 @@ module Irida
       begin
         model_prefix = if object.present?
                          object.class.model_prefix
-                       else
+        else
                          object_class.model_prefix
-                       end
+        end
       rescue NoMethodError
         raise GenerationError
       end

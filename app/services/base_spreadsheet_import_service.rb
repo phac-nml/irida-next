@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'roo'
+require "roo"
 
 # Service base class for handling spreadsheet file imports
 class BaseSpreadsheetImportService < BaseService
@@ -39,7 +39,7 @@ class BaseSpreadsheetImportService < BaseService
 
     return file_extension if %w[.csv .tsv .xls .xlsx].include?(file_extension)
 
-    raise FileImportError, I18n.t('services.spreadsheet_import.invalid_file_extension')
+    raise FileImportError, I18n.t("services.spreadsheet_import.invalid_file_extension")
   end
 
   def download_batch_import_file(extension) # rubocop:disable Metrics/MethodLength
@@ -51,16 +51,16 @@ class BaseSpreadsheetImportService < BaseService
       @temp_import_file.close
     end
 
-    @spreadsheet = if extension.eql? '.tsv'
+    @spreadsheet = if extension.eql? ".tsv"
                      Roo::Spreadsheet.open(@temp_import_file.path,
-                                           { extension: '.csv', csv_options: { col_sep: "\t" } })
-                   else
+                                           { extension: ".csv", csv_options: { col_sep: "\t" } })
+    else
                      Roo::Spreadsheet.open(@temp_import_file.path, extension:)
-                   end
+    end
     begin
       @spreadsheet.parse(clean: true)
     rescue CSV::MalformedCSVError
-      raise FileImportError, I18n.t('services.spreadsheet_import.csv_file_malformed')
+      raise FileImportError, I18n.t("services.spreadsheet_import.csv_file_malformed")
     end
   end
 
@@ -68,18 +68,18 @@ class BaseSpreadsheetImportService < BaseService
     duplicate_headers = @headers.find_all { |header| @headers.count(header) > 1 }.uniq
     unless duplicate_headers.empty?
       raise FileImportError,
-            I18n.t('services.spreadsheet_import.duplicate_column_names')
+            I18n.t("services.spreadsheet_import.duplicate_column_names")
     end
 
     missing_headers = @required_headers - @headers
     unless missing_headers.empty?
-      raise FileImportError, I18n.t('services.spreadsheet_import.missing_header',
-                                    header_title: missing_headers.join(','))
+      raise FileImportError, I18n.t("services.spreadsheet_import.missing_header",
+                                    header_title: missing_headers.join(","))
     end
 
     return unless @headers.count < (@required_headers.count + @minimum_additional_data_columns)
 
-    raise FileImportError, I18n.t('services.spreadsheet_import.missing_data_columns')
+    raise FileImportError, I18n.t("services.spreadsheet_import.missing_data_columns")
   end
 
   def validate_file_rows
@@ -87,7 +87,7 @@ class BaseSpreadsheetImportService < BaseService
     first_row = @spreadsheet.row(2)
     return unless first_row.compact.empty?
 
-    raise FileImportError, I18n.t('services.spreadsheet_import.missing_data_row')
+    raise FileImportError, I18n.t("services.spreadsheet_import.missing_data_row")
   end
 
   def perform_file_import

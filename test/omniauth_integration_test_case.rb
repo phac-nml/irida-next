@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'test_helper'
-require 'test_helpers/omniauth_helpers'
+require "test_helper"
+require "test_helpers/omniauth_helpers"
 
 class OmniauthIntegrationTestCase < ActionDispatch::IntegrationTest
   include OmniauthDeveloperHelper

@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class GroupTest < ActiveSupport::TestCase
   def setup
@@ -12,23 +12,23 @@ class GroupTest < ActiveSupport::TestCase
     @sample23 = samples(:sample23)
   end
 
-  test 'valid group' do
+  test "valid group" do
     assert @group.valid?
   end
 
-  test 'invalid if parent is not a group' do
+  test "invalid if parent is not a group" do
     @group.parent = namespaces_user_namespaces(:john_doe_namespace)
     assert_not @group.valid?
     assert_not_nil @group.errors[:parent_id]
   end
 
-  test 'valid if namespace is public and parent is nil' do
+  test "valid if namespace is public and parent is nil" do
     @group.public = true
     assert @group.save
     assert_empty @group.errors[:public]
   end
 
-  test 'valid with namespace public if parent is public' do
+  test "valid with namespace public if parent is public" do
     @group.public = true
     @group.save
 
@@ -38,89 +38,89 @@ class GroupTest < ActiveSupport::TestCase
     assert_empty @subgroup_one.errors[:public]
   end
 
-  test 'invalid with namespace public if parent is private' do
+  test "invalid with namespace public if parent is private" do
     @subgroup_one.public = true
     @subgroup_one.save
 
     assert_not_nil @subgroup_one.errors[:public]
   end
 
-  test 'invalid if more than 9 ancestors' do
-    @subgroup = Group.new(name: 'Subgroup 10', path: 'subgroup-10', parent_id: groups(:subgroup9).id, owner: @user)
-    assert_not @subgroup.valid?, 'subgroup is invalid with more than 9 ancestors'
-    assert_not_nil @subgroup.errors[:parent_id], 'no validation error for parent'
+  test "invalid if more than 9 ancestors" do
+    @subgroup = Group.new(name: "Subgroup 10", path: "subgroup-10", parent_id: groups(:subgroup9).id, owner: @user)
+    assert_not @subgroup.valid?, "subgroup is invalid with more than 9 ancestors"
+    assert_not_nil @subgroup.errors[:parent_id], "no validation error for parent"
   end
 
-  test '#ancestors' do
-    assert_equal [@group], @subgroup_one.ancestors
+  test "#ancestors" do
+    assert_equal [ @group ], @subgroup_one.ancestors
   end
 
-  test '#ancestor_ids' do
-    assert_equal [@group.id], @subgroup_one.ancestor_ids.pluck(:id)
+  test "#ancestor_ids" do
+    assert_equal [ @group.id ], @subgroup_one.ancestor_ids.pluck(:id)
   end
 
-  test '#self_and_ancestors' do
+  test "#self_and_ancestors" do
     assert_includes @subgroup_one.self_and_ancestors, @subgroup_one
     assert_includes @subgroup_one.self_and_ancestors, @group
     assert_equal 2, @subgroup_one.self_and_ancestors.count
   end
 
-  test '#descendants' do
+  test "#descendants" do
     assert_includes @group_three.descendants, groups(:subgroup_one_group_three)
     assert_equal 1, @group_three.descendants.count
   end
 
-  test '#self_and_descendants' do
+  test "#self_and_descendants" do
     assert_includes @group_three.self_and_descendants, @group_three
     assert_includes @group_three.self_and_descendants, groups(:subgroup_one_group_three)
     assert_equal 2, @group_three.self_and_descendants.count
   end
 
-  test '#human_name' do
+  test "#human_name" do
     assert_equal @group.route.name, @group.human_name
   end
 
-  test '#group_namespace?' do
+  test "#group_namespace?" do
     assert @group.group_namespace?
   end
 
-  test '#project_namespace?' do
+  test "#project_namespace?" do
     assert_not @group.project_namespace?
   end
 
-  test '#user_namespace?' do
+  test "#user_namespace?" do
     assert_not @group.user_namespace?
   end
 
-  test '#owner_required?' do
+  test "#owner_required?" do
     assert_not @group.owner_required?
   end
 
-  test '#validate_type' do
+  test "#validate_type" do
     assert_nil @group.validate_type
   end
 
-  test '#validate_parent_type' do
+  test "#validate_parent_type" do
     assert_nil @group.validate_parent_type
   end
 
-  test '#full_name' do
+  test "#full_name" do
     assert_equal @group.route.name, @group.full_name
   end
 
-  test '#full_path' do
+  test "#full_path" do
     assert_equal @group.route.path, @group.full_path
   end
 
-  test '#abbreviated_path' do
-    assert_equal 'g/subgroup-1', @subgroup_one.abbreviated_path
+  test "#abbreviated_path" do
+    assert_equal "g/subgroup-1", @subgroup_one.abbreviated_path
   end
 
-  test '#abbreviated_path with nested group' do
-    assert_equal 'g/s/s/s/s/s/s/s/s/subgroup-9', groups(:subgroup9).abbreviated_path
+  test "#abbreviated_path with nested group" do
+    assert_equal "g/s/s/s/s/s/s/s/s/subgroup-9", groups(:subgroup9).abbreviated_path
   end
 
-  test '#destroy removes descendant groups, project namespaces, projects, and members' do
+  test "#destroy removes descendant groups, project namespaces, projects, and members" do
     self_and_descendants_count = @group_three.self_and_descendants.count
     project_namespaces = Namespaces::ProjectNamespace.where(parent: @group_three.self_and_descendants)
     projects_count = project_namespaces.count
@@ -136,7 +136,7 @@ class GroupTest < ActiveSupport::TestCase
     end
   end
 
-  test '#destroy removes descendant groups, project namespaces, projects, and members, then they are restored' do
+  test "#destroy removes descendant groups, project namespaces, projects, and members, then they are restored" do
     self_and_descendants_count = @group_three.self_and_descendants.count
     project_namespaces = Namespaces::ProjectNamespace.where(parent: @group_three.self_and_descendants)
     projects_count = project_namespaces.count
@@ -161,7 +161,7 @@ class GroupTest < ActiveSupport::TestCase
     end
   end
 
-  test 'get ancestor namespace_group_links for subgroup' do
+  test "get ancestor namespace_group_links for subgroup" do
     subgroup2 = groups(:subgroup2)
 
     group_group_link1 = namespace_group_links(:namespace_group_link5)
@@ -181,7 +181,7 @@ class GroupTest < ActiveSupport::TestCase
     assert_not group_group_links.include?(group_group_link3)
   end
 
-  test 'get self and ancestor namespace_group_links for subgroup' do
+  test "get self and ancestor namespace_group_links for subgroup" do
     subgroup2 = groups(:subgroup2)
 
     group_group_link1 = namespace_group_links(:namespace_group_link5)
@@ -201,7 +201,7 @@ class GroupTest < ActiveSupport::TestCase
     assert group_group_links.include?(namespace_group_links(:namespace_group_link14))
   end
 
-  test 'group should have metadata summary with metadata fields and their counts from projects within' do
+  test "group should have metadata summary with metadata fields and their counts from projects within" do
     expected_metadata_summary = @group.metadata_summary
     actual_metadata_summary = {}
 
@@ -213,51 +213,51 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal expected_metadata_summary, actual_metadata_summary
   end
 
-  test 'group has a puid' do
+  test "group has a puid" do
     assert @group.has_attribute?(:puid)
   end
 
-  test '#model_prefix' do
-    assert_equal 'GRP', Group.model_prefix
+  test "#model_prefix" do
+    assert_equal "GRP", Group.model_prefix
   end
 
-  test '#metadata_summary' do
-    assert_includes @group.metadata_fields, 'metadata field with spaces'
-    assert_includes @group.metadata_fields, 'metadatafield1'
-    assert_includes @group.metadata_fields, 'metadatafield2'
-    assert_includes @group.metadata_fields, 'unique.metadata.field'
+  test "#metadata_summary" do
+    assert_includes @group.metadata_fields, "metadata field with spaces"
+    assert_includes @group.metadata_fields, "metadatafield1"
+    assert_includes @group.metadata_fields, "metadatafield2"
+    assert_includes @group.metadata_fields, "unique.metadata.field"
     assert_equal 4, @group.metadata_fields.count
   end
 
-  test '#metadata_summary incorporates fields from shared groups' do
-    assert_includes groups(:david_doe_group_four).metadata_fields, 'metadata field with spaces'
-    assert_includes groups(:david_doe_group_four).metadata_fields, 'metadatafield1'
-    assert_includes groups(:david_doe_group_four).metadata_fields, 'metadatafield2'
-    assert_includes groups(:david_doe_group_four).metadata_fields, 'unique.metadata.field'
+  test "#metadata_summary incorporates fields from shared groups" do
+    assert_includes groups(:david_doe_group_four).metadata_fields, "metadata field with spaces"
+    assert_includes groups(:david_doe_group_four).metadata_fields, "metadatafield1"
+    assert_includes groups(:david_doe_group_four).metadata_fields, "metadatafield2"
+    assert_includes groups(:david_doe_group_four).metadata_fields, "unique.metadata.field"
     assert_equal 4, groups(:david_doe_group_four).metadata_fields.count
   end
 
-  test '#metadata_summary incorporates fields from shared projects' do
-    assert_includes groups(:group_alpha).metadata_fields, 'metadatafield1'
-    assert_includes groups(:group_alpha).metadata_fields, 'metadatafield2'
+  test "#metadata_summary incorporates fields from shared projects" do
+    assert_includes groups(:group_alpha).metadata_fields, "metadatafield1"
+    assert_includes groups(:group_alpha).metadata_fields, "metadatafield2"
     assert_equal 2, groups(:group_alpha).metadata_fields.count
   end
 
-  test '#has_samples' do
+  test "#has_samples" do
     assert @group.has_samples?
   end
 
-  test 'has_samples should return true for a group with only samples shared from other groups' do
+  test "has_samples should return true for a group with only samples shared from other groups" do
     group = groups(:group_kilo)
     assert group.has_samples?
   end
 
-  test 'has_samples should return false for a group with no direct or shared samples' do
+  test "has_samples should return false for a group with no direct or shared samples" do
     group = groups(:group_two)
     assert_not group.has_samples?
   end
 
-  test 'group with no samples should have aggregated_samples_count equal to shared groups samples_count' do
+  test "group with no samples should have aggregated_samples_count equal to shared groups samples_count" do
     group = groups(:group_kilo)
     shared_group = groups(:group_twelve)
 
@@ -266,14 +266,14 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal shared_group.samples_count, group.aggregated_samples_count
   end
 
-  test 'group with nothing being shared to, aggregated_samples_count should equal samples_count' do
+  test "group with nothing being shared to, aggregated_samples_count should equal samples_count" do
     group12 = groups(:group_twelve)
 
     assert_equal 4, group12.samples_count
     assert_equal group12.samples_count, group12.aggregated_samples_count
   end
 
-  test 'aggregated_samples_count should equal samples_count plus samples_counts of groups and projects shared to it' do
+  test "aggregated_samples_count should equal samples_count plus samples_counts of groups and projects shared to it" do
     group_alpha = groups(:group_alpha)
     shared_group = groups(:group_charlie)
     shared_project = projects(:projectBravo)
@@ -288,25 +288,25 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal aggregated_samples_count, group_alpha.aggregated_samples_count
   end
 
-  test 'group with a subproject as a shared project should not include subproject twice in aggregated_samples_count' do
+  test "group with a subproject as a shared project should not include subproject twice in aggregated_samples_count" do
     group = groups(:group_india)
 
     assert_equal 3, group.samples_count
     assert_equal group.samples_count, group.aggregated_samples_count
   end
 
-  test 'group with a subgroup as a shared group should not include subgroup twice in aggregated_samples_count' do
+  test "group with a subgroup as a shared group should not include subgroup twice in aggregated_samples_count" do
     group = groups(:group_juliett)
 
     assert_equal 3, group.samples_count
     assert_equal group.samples_count, group.aggregated_samples_count
   end
 
-  test 'aggregated_samples_count should not include shared projects that are descendants of groups in shared groups' do
+  test "aggregated_samples_count should not include shared projects that are descendants of groups in shared groups" do
     assert_equal 8, groups(:group_five).aggregated_samples_count
   end
 
-  test 'aggregated_samples_count should not include shared groups that are descendants of groups in shared groups' do
+  test "aggregated_samples_count should not include shared groups that are descendants of groups in shared groups" do
     group = groups(:group_lima)
     shared_group = groups(:group_twelve)
 
@@ -315,7 +315,7 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal shared_group.samples_count, group.aggregated_samples_count
   end
 
-  test 'shared group is an ancestor, aggregated_samples_count should not include ones own samples_count twice' do
+  test "shared group is an ancestor, aggregated_samples_count should not include ones own samples_count twice" do
     group = groups(:subgroup_mike_a)
     shared_group = groups(:group_mike)
 
@@ -324,7 +324,7 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal shared_group.samples_count, group.aggregated_samples_count
   end
 
-  test 'shared project is in an ancestor group, should include it in aggregated_samples_count' do
+  test "shared project is in an ancestor group, should include it in aggregated_samples_count" do
     group = groups(:subgroup_mike_a_a)
     shared_project = projects(:projectMike)
 
@@ -333,7 +333,7 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal shared_project.samples.size, group.aggregated_samples_count
   end
 
-  test 'aggregated_samples_count should include projects and groups shared with descendants' do
+  test "aggregated_samples_count should include projects and groups shared with descendants" do
     group = groups(:group_oscar)
     subgroup = groups(:subgroup_oscar_a)
 
@@ -343,7 +343,7 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal subgroup.aggregated_samples_count, group.aggregated_samples_count
   end
 
-  test 'aggregated_samples_count should not include shared projects/groups of shared groups' do
+  test "aggregated_samples_count should not include shared projects/groups of shared groups" do
     group = groups(:group_papa)
     subgroup = groups(:subgroup_papa_a)
     shared_group = groups(:group_lima)
@@ -356,7 +356,7 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal subgroup.aggregated_samples_count, group.aggregated_samples_count
   end
 
-  test 'group with expired links should not include those samples to aggregated_samples_count' do
+  test "group with expired links should not include those samples to aggregated_samples_count" do
     group = groups(:subgroup_mike_b)
     shared_group = groups(:group_twelve)
 
@@ -365,7 +365,7 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal group.samples_count, group.aggregated_samples_count
   end
 
-  test 'samples_count for each group fixture should be correct' do
+  test "samples_count for each group fixture should be correct" do
     # If you've added samples to fixtures, update the sample_count to the corresponding project/groups
     Group.find_each do |group|
       current_samples_count = group.samples_count

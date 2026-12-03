@@ -15,7 +15,7 @@ module Samples
           @project = project
           @sample = sample
           @create_fields = create_fields
-          @metadata_update_params = { 'metadata' => {}, 'existing_keys' => [] }
+          @metadata_update_params = { "metadata" => {}, "existing_keys" => [] }
         end
 
         def execute
@@ -31,7 +31,7 @@ module Samples
                                                                            @metadata_update_params).execute
 
           { added_keys: updated_metadata_fields[:added],
-            existing_keys: @metadata_update_params['existing_keys'] }
+            existing_keys: @metadata_update_params["existing_keys"] }
         rescue Samples::Metadata::Fields::CreateService::SampleMetadataFieldsCreateError => e
           @sample.errors.add(:base, e.message)
           @metadata_update_params
@@ -43,7 +43,7 @@ module Samples
           return unless @project.id != @sample.project.id
 
           raise SampleMetadataFieldsCreateError,
-                I18n.t('services.samples.metadata.fields.sample_does_not_belong_to_project',
+                I18n.t("services.samples.metadata.fields.sample_does_not_belong_to_project",
                        sample_name: @sample.name, project_name: @project.name)
         end
 
@@ -52,25 +52,25 @@ module Samples
           @create_fields.each do |k, v|
             formatted_key = strip_whitespaces(k)
             if @sample.metadata.transform_keys(&:downcase).key?(formatted_key.downcase)
-              @metadata_update_params['existing_keys'] << formatted_key
+              @metadata_update_params["existing_keys"] << formatted_key
             else
-              @metadata_update_params['metadata'][formatted_key] = strip_whitespaces(v)
+              @metadata_update_params["metadata"][formatted_key] = strip_whitespaces(v)
             end
           end
         end
 
         # Checks if all new keys already exist
         def validate_new_added_keys
-          return unless @metadata_update_params['metadata'].empty?
+          return unless @metadata_update_params["metadata"].empty?
 
-          if @metadata_update_params['existing_keys'].one?
+          if @metadata_update_params["existing_keys"].one?
             raise SampleMetadataFieldsCreateError,
-                  I18n.t('services.samples.metadata.fields.single_all_keys_exist',
-                         key: @metadata_update_params['existing_keys'][0])
+                  I18n.t("services.samples.metadata.fields.single_all_keys_exist",
+                         key: @metadata_update_params["existing_keys"][0])
           else
             raise SampleMetadataFieldsCreateError,
-                  I18n.t('services.samples.metadata.fields.multi_all_keys_exist',
-                         keys: @metadata_update_params['existing_keys'].join(', '))
+                  I18n.t("services.samples.metadata.fields.multi_all_keys_exist",
+                         keys: @metadata_update_params["existing_keys"].join(", "))
           end
         end
       end

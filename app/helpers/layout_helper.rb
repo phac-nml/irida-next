@@ -16,7 +16,7 @@ module LayoutHelper
   #   <%= parent_layout 'application' %>
   def parent_layout(layout)
     # Validate input
-    raise ArgumentError, 'Layout name cannot be nil or empty' if layout.nil? || layout.strip.empty?
+    raise ArgumentError, "Layout name cannot be nil or empty" if layout.nil? || layout.strip.empty?
 
     # Store current output buffer in the layout view flow
     view_flow.set(:layout, output_buffer)

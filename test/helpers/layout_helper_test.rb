@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 # Tests for the LayoutHelper module
 #
@@ -14,36 +14,36 @@ class LayoutHelperTest < ActionView::TestCase
   #
   # This test verifies that the parent_layout method properly validates its input
   # and raises an ArgumentError with an appropriate message when nil is provided.
-  test 'parent_layout raises ArgumentError when layout name is nil' do
+  test "parent_layout raises ArgumentError when layout name is nil" do
     error = assert_raises(ArgumentError) do
       parent_layout(nil)
     end
 
-    assert_equal 'Layout name cannot be nil or empty', error.message
+    assert_equal "Layout name cannot be nil or empty", error.message
   end
 
   # Test that parent_layout raises ArgumentError when layout name is empty
   #
   # This test verifies that the parent_layout method properly validates its input
   # and raises an ArgumentError with an appropriate message when an empty string is provided.
-  test 'parent_layout raises ArgumentError when layout name is empty' do
+  test "parent_layout raises ArgumentError when layout name is empty" do
     error = assert_raises(ArgumentError) do
-      parent_layout('')
+      parent_layout("")
     end
 
-    assert_equal 'Layout name cannot be nil or empty', error.message
+    assert_equal "Layout name cannot be nil or empty", error.message
   end
 
   # Test that parent_layout raises ArgumentError when layout name is only whitespace
   #
   # This test verifies that the parent_layout method properly validates its input
   # and raises an ArgumentError with an appropriate message when a string with only whitespace is provided.
-  test 'parent_layout raises ArgumentError when layout name is only whitespace' do
+  test "parent_layout raises ArgumentError when layout name is only whitespace" do
     error = assert_raises(ArgumentError) do
-      parent_layout('   ')
+      parent_layout("   ")
     end
 
-    assert_equal 'Layout name cannot be nil or empty', error.message
+    assert_equal "Layout name cannot be nil or empty", error.message
   end
 
   # Test that parent_layout renders the parent layout
@@ -54,8 +54,8 @@ class LayoutHelperTest < ActionView::TestCase
   # 3. Sets the output buffer to the rendered parent layout
   #
   # The test uses method overriding to track method calls and verify behavior.
-  test 'parent_layout with valid layout name renders the parent layout' do
-    layout_name = 'application'
+  test "parent_layout with valid layout name renders the parent layout" do
+    layout_name = "application"
 
     # Create a mock view_flow
     mock_view_flow = Object.new
@@ -71,10 +71,10 @@ class LayoutHelperTest < ActionView::TestCase
     end
 
     # Create a mock output buffer
-    mock_output_buffer = 'Current layout content'
+    mock_output_buffer = "Current layout content"
 
     # Create a mock output for render
-    mock_render_output = 'Parent layout content'
+    mock_render_output = "Parent layout content"
 
     # Create a flag to track if render was called with correct arguments
     render_called_correctly = false
@@ -101,9 +101,9 @@ class LayoutHelperTest < ActionView::TestCase
     parent_layout(layout_name)
 
     # Assert that the expected methods were called
-    assert render_called_correctly, 'render was not called with the expected arguments'
-    assert mock_view_flow.set_called?, 'view_flow.set was not called'
-    assert output_buffer_set, 'output_buffer= was not called'
+    assert render_called_correctly, "render was not called with the expected arguments"
+    assert mock_view_flow.set_called?, "view_flow.set was not called"
+    assert output_buffer_set, "output_buffer= was not called"
   end
 
   # Test that parent_layout logs and re-raises errors
@@ -113,9 +113,9 @@ class LayoutHelperTest < ActionView::TestCase
   # 2. The original error is re-raised to the caller
   #
   # This ensures proper error handling and debugging capabilities.
-  test 'parent_layout logs and re-raises error when layout rendering fails' do
-    layout_name = 'non_existent_layout'
-    render_error = StandardError.new('Layout not found')
+  test "parent_layout logs and re-raises error when layout rendering fails" do
+    layout_name = "non_existent_layout"
+    render_error = StandardError.new("Layout not found")
 
     # Create a mock view_flow
     mock_view_flow = Object.new
@@ -124,7 +124,7 @@ class LayoutHelperTest < ActionView::TestCase
     end
 
     # Create a mock output buffer
-    mock_output_buffer = 'Current layout content'
+    mock_output_buffer = "Current layout content"
 
     # Track if logger.error was called
     logger_called = false
@@ -160,7 +160,7 @@ class LayoutHelperTest < ActionView::TestCase
       assert_equal render_error, error
 
       # Verify logger was called
-      assert logger_called, 'Rails.logger.error was not called with the expected message'
+      assert logger_called, "Rails.logger.error was not called with the expected message"
     ensure
       # Restore original logger
       Rails.logger = original_logger

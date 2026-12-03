@@ -27,11 +27,11 @@
 # Any libraries that use a connection pool or another resource pool should
 # be configured to provide at least as many connections as the number of
 # threads. This includes Active Record's `pool` parameter in `database.yml`.
-threads 0, ENV.fetch('RAILS_MAX_THREADS', 3)
-max_io_threads ENV.fetch('RAILS_MAX_THREADS', 3)
+threads 0, ENV.fetch("RAILS_MAX_THREADS", 3)
+max_io_threads ENV.fetch("RAILS_MAX_THREADS", 3)
 
 # Specified that the worker count should equal the number of processors in production.
-workers ENV.fetch('WEB_CONCURRENCY', ENV['RAILS_ENV'] == 'production' ? 'auto' : 0)
+workers ENV.fetch("WEB_CONCURRENCY", ENV["RAILS_ENV"] == "production" ? "auto" : 0)
 
 cluster do
   # Use the `preload_app!` method when specifying a `workers` number.
@@ -48,11 +48,11 @@ cluster do
 end
 
 # Specifies the `port` that Puma will listen on to receive requests; default is 3000.
-port ENV.fetch('PORT', 3000)
+port ENV.fetch("PORT", 3000)
 
 # Allow puma to be restarted by `bin/rails restart` command.
 plugin :tmp_restart
 
 # Specify the PID file. Defaults to tmp/pids/server.pid in development.
 # In other environments, only set the PID file if requested.
-pidfile ENV['PIDFILE'] if ENV['PIDFILE']
+pidfile ENV["PIDFILE"] if ENV["PIDFILE"]

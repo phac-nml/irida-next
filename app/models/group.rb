@@ -5,13 +5,13 @@ class Group < Namespace
   include History
 
   has_many :group_members, foreign_key: :namespace_id, inverse_of: :group,
-                           class_name: 'Member', dependent: :destroy
+                           class_name: "Member", dependent: :destroy
   has_many :project_namespaces, foreign_key: :parent_id, inverse_of: :parent,
-                                class_name: 'Namespaces::ProjectNamespace', dependent: :destroy
+                                class_name: "Namespaces::ProjectNamespace", dependent: :destroy
   has_many :users, through: :group_members
 
   has_many :namespace_bots, foreign_key: :namespace_id, inverse_of: :namespace,
-                            class_name: 'NamespaceBot', dependent: :destroy
+                            class_name: "NamespaceBot", dependent: :destroy
 
   has_many :bots, through: :namespace_bots, source: :user
 
@@ -19,20 +19,20 @@ class Group < Namespace
            lambda {
              where(namespace_type: Group.sti_name)
            },
-           foreign_key: :group_id, class_name: 'NamespaceGroupLink', dependent: :destroy
+           foreign_key: :group_id, class_name: "NamespaceGroupLink", dependent: :destroy
   has_many :shared_project_namespace_links, # rubocop:disable Rails/InverseOf
            lambda {
              where(namespace_type: Namespaces::ProjectNamespace.sti_name)
            },
-           foreign_key: :group_id, class_name: 'NamespaceGroupLink', dependent: :destroy
+           foreign_key: :group_id, class_name: "NamespaceGroupLink", dependent: :destroy
 
-  has_many :shared_namespace_links, class_name: 'NamespaceGroupLink', dependent: :destroy
+  has_many :shared_namespace_links, class_name: "NamespaceGroupLink", dependent: :destroy
 
   has_many :shared_with_group_links, # rubocop:disable Rails/InverseOf
            lambda {
              where(namespace_type: Group.sti_name)
            },
-           foreign_key: :namespace_id, class_name: 'NamespaceGroupLink',
+           foreign_key: :namespace_id, class_name: "NamespaceGroupLink",
            dependent: :destroy do
     def of_ancestors
       group = proxy_association.owner
@@ -53,20 +53,20 @@ class Group < Namespace
 
   has_many :shared_groups, through: :shared_group_links, source: :namespace
   has_many :shared_project_namespaces, through: :shared_project_namespace_links,
-                                       class_name: 'Namespaces::ProjectNamespace', source: :namespace
+                                       class_name: "Namespaces::ProjectNamespace", source: :namespace
   has_many :shared_namespaces, through: :shared_namespace_links, source: :namespace
   has_many :active_shared_namespaces, -> { not_expired }, through: :shared_namespace_links, source: :namespace
-  has_many :shared_projects, through: :shared_project_namespaces, class_name: 'Project', source: :project
+  has_many :shared_projects, through: :shared_project_namespaces, class_name: "Project", source: :project
   has_many :shared_with_groups, through: :shared_with_group_links, source: :group
 
   validate :validate_public_namespace_type, if: -> { public_changed? || parent_id_changed? }
 
   def self.sti_name
-    'Group'
+    "Group"
   end
 
   def self.model_prefix
-    'GRP'
+    "GRP"
   end
 
   def self.icon
@@ -100,8 +100,8 @@ class Group < Namespace
                                      .with_access
                                      .where(group_id: self_and_descendant_ids)
                                      .select(:namespace_id)
-                               ).self_and_descendants.where(type: [Namespaces::ProjectNamespace.sti_name])
-                               .where.not(id: self_and_descendants_of_type([Namespaces::ProjectNamespace.sti_name]).ids)
+                               ).self_and_descendants.where(type: [ Namespaces::ProjectNamespace.sti_name ])
+                               .where.not(id: self_and_descendants_of_type([ Namespaces::ProjectNamespace.sti_name ]).ids)
 
     samples_count + Project.where(namespace_id: active_shared_namespaces.select(:id)).sum(:samples_count)
   end
@@ -109,7 +109,7 @@ class Group < Namespace
   def retrieve_group_activity
     PublicActivity::Activity.where(
       trackable_id: id,
-      trackable_type: 'Namespace'
+      trackable_type: "Namespace"
     ).order(created_at: :desc)
   end
 

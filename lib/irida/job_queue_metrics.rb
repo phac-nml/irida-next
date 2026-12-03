@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'singleton'
+require "singleton"
 
 module Irida
   # Functions for creating instruments and updating values on metrics meter
@@ -16,7 +16,7 @@ module Irida
       time_by_queue = GoodJob::Job
                       .queued
                       .group(:queue_name)
-                      .pluck(:queue_name, Arel.sql('min(coalesce(scheduled_at, created_at))'))
+                      .pluck(:queue_name, Arel.sql("min(coalesce(scheduled_at, created_at))"))
                       .to_h
 
       latency_hash = {}
@@ -55,7 +55,7 @@ module Irida
     end
 
     def meter
-      @meter ||= OpenTelemetry.meter_provider.meter('JOB_QUEUE_METER')
+      @meter ||= OpenTelemetry.meter_provider.meter("JOB_QUEUE_METER")
     end
 
     def job_queue_count_previous_value_map
@@ -81,11 +81,11 @@ module Irida
     def init_instrument(instrument_name, instrument_type)
       if instrument_type == :queue_count
         meter.create_gauge(
-          instrument_name, description: 'Current number of jobs in queue'
+          instrument_name, description: "Current number of jobs in queue"
         )
       else # queue_latency
         meter.create_gauge(
-          instrument_name, unit: 's', description: 'Minimum time a queued job is waiting to be performed.'
+          instrument_name, unit: "s", description: "Minimum time a queued job is waiting to be performed."
         )
       end
     end

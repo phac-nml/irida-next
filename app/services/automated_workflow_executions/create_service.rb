@@ -16,11 +16,11 @@ module AutomatedWorkflowExecutions
       @automated_workflow_execution.save
 
       if @automated_workflow_execution.persisted?
-        namespace.create_activity key: 'namespaces_project_namespace.automated_pipeline.create',
+        namespace.create_activity key: "namespaces_project_namespace.automated_pipeline.create",
                                   owner: current_user,
                                   parameters: {
                                     automated_pipeline_id: @automated_workflow_execution.id,
-                                    action: 'automated_pipeline_create'
+                                    action: "automated_pipeline_create"
                                   }
       end
 

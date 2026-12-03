@@ -1,6 +1,6 @@
 # frozen_string_literal: true
 
-require 'test_helper'
+require "test_helper"
 
 class GraphqlPolicyTest < ActiveSupport::TestCase
   def setup
@@ -12,27 +12,27 @@ class GraphqlPolicyTest < ActiveSupport::TestCase
     @policy_without_token = GraphqlPolicy.new(user: @user, token: nil)
   end
 
-  test '#query? when token has api scope' do
+  test "#query? when token has api scope" do
     assert @policy_with_api_scope_token.apply(:query?)
   end
 
-  test '#mutate? when token has api scope' do
+  test "#mutate? when token has api scope" do
     assert @policy_with_api_scope_token.apply(:mutate?)
   end
 
-  test '#query? when token has read api scope' do
+  test "#query? when token has read api scope" do
     assert @policy_with_read_api_scope_token.apply(:query?)
   end
 
-  test '#mutate? when token has read api scope' do
+  test "#mutate? when token has read api scope" do
     assert_not @policy_with_read_api_scope_token.apply(:mutate?)
   end
 
-  test '#query? when nil token' do
+  test "#query? when nil token" do
     assert @policy_without_token.apply(:query?)
   end
 
-  test '#mutate? when nil token' do
+  test "#mutate? when nil token" do
     assert @policy_without_token.apply(:mutate?)
   end
 end

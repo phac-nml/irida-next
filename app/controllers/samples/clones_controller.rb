@@ -26,7 +26,7 @@ module Samples
     private
 
     def clone_params
-      params.expect(clone: [:new_project_id, { sample_ids: [] }])
+      params.expect(clone: [ :new_project_id, { sample_ids: [] } ])
     end
 
     def namespace

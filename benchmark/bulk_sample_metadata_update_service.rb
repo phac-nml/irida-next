@@ -59,7 +59,7 @@ class BulkSampleMetadataUpdateBenchmark # rubocop:disable Metrics/ClassLength
   def metadata_payload(implementation)
     @counter += 1
     @sample_sets.fetch(implementation).to_h do |sample|
-      [sample.id, benchmark_metadata]
+      [ sample.id, benchmark_metadata ]
     end
   end
 
@@ -96,7 +96,7 @@ class BulkSampleMetadataUpdateBenchmark # rubocop:disable Metrics/ClassLength
 
   def initial_metadata_provenance
     initial_metadata.to_h do |field, _value|
-      [field, metadata_provenance(field)]
+      [ field, metadata_provenance(field) ]
     end
   end
 

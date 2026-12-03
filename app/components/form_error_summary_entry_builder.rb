@@ -2,7 +2,7 @@
 
 # Builds one linked summary entry per invalid form attribute.
 class FormErrorSummaryEntryBuilder
-  NESTED_ATTRIBUTE_PATH_SEGMENT = '[a-z][a-z0-9_]*_attributes'
+  NESTED_ATTRIBUTE_PATH_SEGMENT = "[a-z][a-z0-9_]*_attributes"
   NESTED_ATTRIBUTE_PATH_SEGMENT_WITH_INDEX = "#{NESTED_ATTRIBUTE_PATH_SEGMENT}\\[\\d+\\]".freeze
   FIELD_ID_ATTRIBUTE_PATH_REGEXP = /
     \A
@@ -78,13 +78,13 @@ class FormErrorSummaryEntryBuilder
   def field_id_parts_for(attribute)
     attribute_string = attribute.to_s
 
-    return [attribute_string] unless FIELD_ID_ATTRIBUTE_PATH_REGEXP.match?(attribute_string)
+    return [ attribute_string ] unless FIELD_ID_ATTRIBUTE_PATH_REGEXP.match?(attribute_string)
 
-    attribute_string.split('.').flat_map do |segment|
+    attribute_string.split(".").flat_map do |segment|
       if (match = segment.match(/\A([a-z][a-z0-9_]*_attributes)\[(\d+)\]\z/))
-        [match[1], match[2]]
+        [ match[1], match[2] ]
       else
-        [segment]
+        [ segment ]
       end
     end
   end

@@ -2,13 +2,13 @@
 
 # Site banners shown in application layouts.
 class SiteBanner < ApplicationRecord
-  SINGLETON_GUARD = 'global'
+  SINGLETON_GUARD = "global"
 
   enum :style, {
-    info: 'info',
-    warning: 'warning',
-    danger: 'danger',
-    success: 'success'
+    info: "info",
+    warning: "warning",
+    danger: "danger",
+    success: "success"
   }, validate: true
 
   scope :enabled, -> { where(enabled: true) }
@@ -22,7 +22,7 @@ class SiteBanner < ApplicationRecord
     %w[]
   end
 
-  validates :singleton_guard, inclusion: { in: [SINGLETON_GUARD] }
+  validates :singleton_guard, inclusion: { in: [ SINGLETON_GUARD ] }
   validate :all_locale_messages_present, if: :enabled?
 
   before_validation :set_singleton_guard

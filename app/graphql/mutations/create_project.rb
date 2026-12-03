@@ -4,30 +4,30 @@ module Mutations
   # Base Mutation
   class CreateProject < BaseMutation
     null true
-    description 'Create a new project..'
-    argument :description, String, required: false, description: 'The description to give the project.'
+    description "Create a new project.."
+    argument :description, String, required: false, description: "The description to give the project."
     argument :group_id, ID,
              required: false,
-             description: 'The Node ID of a group to create the project in. For example, `gid://irida/Group/a84cd757-dedb-4c64-8b01-097020163077`.' # rubocop:disable Layout/LineLength
+             description: "The Node ID of a group to create the project in. For example, `gid://irida/Group/a84cd757-dedb-4c64-8b01-097020163077`." # rubocop:disable Layout/LineLength
     argument :group_puid, ID, # rubocop:disable GraphQL/ExtractInputType
              required: false,
-             description: 'Persistent Unique Identifier of a group to create the project in. For example, `INXT_GRP_AAAAAAAAAA`.' # rubocop:disable Layout/LineLength
-    argument :name, String, required: true, description: 'The name to give the project.' # rubocop:disable GraphQL/ExtractInputType
-    argument :path, String, required: false, description: 'A custom path for the project.' # rubocop:disable GraphQL/ExtractInputType
+             description: "Persistent Unique Identifier of a group to create the project in. For example, `INXT_GRP_AAAAAAAAAA`." # rubocop:disable Layout/LineLength
+    argument :name, String, required: true, description: "The name to give the project." # rubocop:disable GraphQL/ExtractInputType
+    argument :path, String, required: false, description: "A custom path for the project." # rubocop:disable GraphQL/ExtractInputType
 
-    field :errors, [Types::UserErrorType], null: false, description: 'A list of errors that prevented the mutation.'
-    field :project, Types::ProjectType, description: 'The newly created project.'
+    field :errors, [ Types::UserErrorType ], null: false, description: "A list of errors that prevented the mutation."
+    field :project, Types::ProjectType, description: "The newly created project."
 
     def resolve(args)
       namespace = get_namespace(args)
 
       if namespace.nil? || !namespace.persisted?
-        user_errors = [{ path: ['group'], message: 'Group not found by provided ID or PUID' }]
+        user_errors = [ { path: [ "group" ], message: "Group not found by provided ID or PUID" } ]
         return { project: nil, errors: user_errors }
       end
 
       # if no path given slugify name to use as path
-      args[:path] = args[:name].to_s.parameterize(separator: '-') unless args[:path]
+      args[:path] = args[:name].to_s.parameterize(separator: "-") unless args[:path]
 
       create_project(namespace, args)
     end
@@ -68,7 +68,7 @@ module Mutations
       else
         user_errors = project.errors.map do |error|
           {
-            path: ['project', error.attribute.to_s.camelize(:lower)],
+            path: [ "project", error.attribute.to_s.camelize(:lower) ],
             message: error.message
           }
         end

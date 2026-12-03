@@ -66,9 +66,9 @@ class IconComponent < Component
   end
 
   def normalize_icon_name(name)
-    raise ArgumentError, 'Icon name cannot be nil or blank' if name.blank?
+    raise ArgumentError, "Icon name cannot be nil or blank" if name.blank?
 
-    normalized = name.is_a?(String) ? name : name.to_s.tr('_', '-')
+    normalized = name.is_a?(String) ? name : name.to_s.tr("_", "-")
     normalized.downcase
   end
 
@@ -98,12 +98,12 @@ class IconComponent < Component
 
   def development_error_indicator(error)
     suggestions = ICON_SUGGESTIONS.find { |pattern, _| icon_name.match?(pattern) }&.last || []
-    suggestion_text = suggestions.any? ? " (Suggestions: #{suggestions.join(', ')})" : ''
+    suggestion_text = suggestions.any? ? " (Suggestions: #{suggestions.join(', ')})" : ""
 
     helpers.content_tag(
       :span,
       "Icon '#{icon_name}' not found#{suggestion_text}",
-      class: 'text-red-500 text-xs font-mono border border-red-300 rounded px-2 py-1 bg-red-50',
+      class: "text-red-500 text-xs font-mono border border-red-300 rounded px-2 py-1 bg-red-50",
       title: "Icon rendering error: #{error.message}"
     )
   end

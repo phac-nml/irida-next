@@ -27,14 +27,14 @@ module Nextflow
 
         def metadata_fields_for_field
           field = default_header
-          options = @metadata_fields.include?(field) ? @metadata_fields : [field].concat(@metadata_fields)
-          default_label = I18n.t('components.nextflow.samplesheet.header_component.default', label: field)
-          options.map { |f| [f.eql?(field) ? default_label : f, f] }
+          options = @metadata_fields.include?(field) ? @metadata_fields : [ field ].concat(@metadata_fields)
+          default_label = I18n.t("components.nextflow.samplesheet.header_component.default", label: field)
+          options.map { |f| [ f.eql?(field) ? default_label : f, f ] }
         end
 
         def default_header
-          if @property.key?('meta') && @property['meta'] == [@header] && @property.key?('x-irida-next-selected')
-            @property['x-irida-next-selected']
+          if @property.key?("meta") && @property["meta"] == [ @header ] && @property.key?("x-irida-next-selected")
+            @property["x-irida-next-selected"]
           else
             @header
           end
