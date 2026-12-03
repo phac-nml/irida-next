@@ -11,6 +11,7 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
   def setup
     Flipper.enable(:advanced_search_v2)
     Flipper.enable(:advanced_search_with_auto_complete)
+    Flipper.enable(:advanced_search_metadata_operators)
   end
 
   [ true, false ].each do |autocomplete|
@@ -65,8 +66,8 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
 
         # The dialog controller drives the host-agnostic builder through the Stimulus outlet:
         # on open it clones the server-rendered groups/conditions into the live DOM.
-        assert_text I18n.t("components.advanced_search_component.description")
-        assert_text I18n.t("components.advanced_search_component.rules.standard_operators")
+        assert_selector '[data-advanced-search-connective="or"][aria-hidden="true"]', count: 1
+        assert_selector '[data-advanced-search-connective="and"][aria-hidden="true"]', count: 2
 
         assert_selector GROUPS, count: 2
         within all(GROUPS)[0] do
@@ -87,7 +88,7 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
     assert_selector CONDITIONS, count: 1
     within first(CONDITIONS) do
       assert_equal "metadata.country", find("input[name$='[field]']", visible: :all).value
-      assert_equal "=", find("select[name$='[operator]']").value
+      assert_equal "text_equals", find("select[name$='[operator]']").value
       assert_equal "Canada", find("input[name$='[value]']").value
     end
 
@@ -95,7 +96,7 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
     assert_selector CONDITIONS, count: 2
     within all(CONDITIONS)[1] do
       choose_field("country")
-      find("select[name$='[operator]']").find("option[value='=']").select_option
+      find("select[name$='[operator]']").find("option[value='text_equals']").select_option
       find("input[name$='[value]']").fill_in with: "Mexico"
     end
     within first(CONDITIONS) do
@@ -118,7 +119,7 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
     condition_name = "q[groups_attributes][0][conditions_attributes][1]"
     assert_equal [
       [ "#{condition_name}[field]", "metadata.country" ],
-      [ "#{condition_name}[operator]", "=" ],
+      [ "#{condition_name}[operator]", "text_equals" ],
       [ "#{condition_name}[value]", "Mexico" ]
     ], query_fields
   end
@@ -135,7 +136,7 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
       condition = group.all(CONDITIONS)[1]
       within condition do
         choose_field("country")
-        find("select[name$='[operator]']").find("option[value='in']").select_option
+        find("select[name$='[operator]']").find("option[value='text_in']").select_option
         find("input[data-list-input-target='input']").send_keys("Canada", ",")
         assert_selector ".search-tag", text: "Canada"
       end
@@ -164,7 +165,7 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
         assert_selector "[role='option'][data-value='metadata.age']"
         assert_combobox_references
         find("[role='option'][data-value='metadata.age']").click
-        find("select[name$='[operator]']").find("option[value='between']").select_option
+        find("select[name$='[operator]']").find("option[value='numeric_between']").select_option
         assert_selector "input[name='#{value_name}']", count: 2
         find("input[id$='from_value']").fill_in with: "10"
         find("input[id$='to_value']").fill_in with: "20"
@@ -177,7 +178,7 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
       condition_name = "q[groups_attributes][1][conditions_attributes][1]"
       assert_equal [
         [ "#{condition_name}[field]", "metadata.age" ],
-        [ "#{condition_name}[operator]", "between" ],
+        [ "#{condition_name}[operator]", "numeric_between" ],
         [ value_name, "10" ],
         [ value_name, "20" ]
       ], query_fields
@@ -215,6 +216,56 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
       assert_no_selector ".search-tag", text: "Canada"
     end
     assert_selector "dialog[open]"
+  end
+
+  %w[apply clear].each do |action|
+    test "#{action} submits the expected query through the Pathogen footer button" do
+      open_preview(:v2_list)
+      page.execute_script(<<~JS)
+        document.querySelector('#advanced-search-builder').closest('form').addEventListener('submit', (event) => {
+          event.preventDefault();
+          event.stopImmediatePropagation();
+          window.submittedQuery = Array.from(new FormData(event.target).entries())
+            .filter(([name]) => name.startsWith('q[groups_attributes]'));
+        }, { capture: true });
+      JS
+
+      within "dialog" do
+        click_button I18n.t("components.advanced_search_component.#{action}_filter_button")
+      end
+      assert_no_selector "dialog[open]"
+      submitted = page.evaluate_script("window.submittedQuery")
+      if action == "clear"
+        assert_equal [ [ "q[groups_attributes]", "" ] ], submitted
+      else
+        name = "q[groups_attributes][0][conditions_attributes][0]"
+        assert_equal [
+          [ "#{name}[field]", "metadata.country" ],
+          [ "#{name}[operator]", "text_in" ],
+          [ "#{name}[value][]", "Canada" ],
+          [ "#{name}[value][]", "Mexico" ],
+          [ "#{name}[value][]", "" ]
+        ], submitted
+      end
+    end
+  end
+
+  test "empty guidance survives opening and follows field selection" do
+    open_preview(:v2_empty)
+    within "dialog" do
+      prompt = I18n.t("components.advanced_search_component.v2.empty_state")
+      assert_text prompt
+      assert_no_button I18n.t("components.advanced_search_component.remove_group_button")
+      assert_selector GROUPS, count: 1
+      assert_selector CONDITIONS, count: 1
+      assert_no_selector "[data-advanced-search-connective]"
+      choose_field("country")
+      assert_no_text prompt
+      click_button I18n.t("components.advanced_search_component.remove_condition_aria_label")
+      assert_text prompt
+      assert_selector CONDITIONS, count: 1
+      assert_accessible
+    end
   end
 
   private

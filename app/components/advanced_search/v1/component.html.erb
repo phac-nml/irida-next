@@ -47,14 +47,14 @@
 
     <div class="space-y-4">
       <p class="text-base leading-relaxed text-slate-500 dark:text-slate-400">
-        <%= t("components.advanced_search_component.description") %>
+        <%= t("components.advanced_search_component.v1.description") %>
       </p>
 
       <p class="text-base leading-relaxed text-slate-500 dark:text-slate-400">
         <% if Flipper.enabled?(:advanced_search_metadata_operators) %>
-          <%= t("components.advanced_search_component.rules.metadata_operators") %>
+          <%= t("components.advanced_search_component.v1.rules.metadata_operators") %>
         <% else %>
-          <%= t("components.advanced_search_component.rules.standard_operators") %>
+          <%= t("components.advanced_search_component.v1.rules.standard_operators") %>
         <% end %>
       </p>
 
