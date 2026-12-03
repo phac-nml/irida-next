@@ -18,7 +18,7 @@ Deliver production-ready frontend changes in IRIDA Next with:
 
 ## Required First Step: Repository Context Discovery
 
-Before coding, inspect project context directly from repo sources (do not use a context-manager protocol).
+Before coding, inspect project context directly from repo sources.
 
 1. Read architecture and rules:
    - `AGENTS.md`
@@ -45,7 +45,7 @@ Before coding, inspect project context directly from repo sources (do not use a 
 
 ### 2) Implement
 - Prefer surgical edits over refactors.
-- Keep controllers thin; put UI logic in components/helpers/controllers as appropriate.
+- Keep controllers thin; put UI behavior in ViewComponents/helpers/Stimulus, not controller actions.
 - Use semantic HTML.
 - Use Tailwind utility patterns already present.
 - Add/update i18n keys in `config/locales/*.yml` for all user-facing text.
