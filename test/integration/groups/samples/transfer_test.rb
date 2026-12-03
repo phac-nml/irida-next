@@ -234,7 +234,7 @@ module Groups
       private
 
       def group_sample_ids
-        group_sample_scope.ids
+        group_sample_scope.order(:created_at, :id).ids
       end
 
       def group_sample_scope
