@@ -19,7 +19,7 @@
 
 ## Code Philosophy
 
-This project follows a 37signals/Omakase-inspired approach to Rails: favor the obvious, conventional solution over a generic or configurable one, and keep the codebase boring and easy to delete.
+This project follows a 37signals/Omakase-inspired approach to Rails: favor the obvious, conventional solution over a generic or configurable one, and keep the codebase boring and easy to delete. `.rubocop.yml` enforces this directly via `inherit_gem: rubocop-rails-omakase`, so RuboCop failures on style (e.g. double-quoted strings, spaced array literal brackets) reflect this philosophy, not arbitrary preference. Note that Omakase disables the `Metrics` cop department (no method-length/complexity checks) and most of the `Rails` department — RuboCop passing does not by itself mean a method/class is well-sized or idiomatic Rails; apply the other principles below by judgment.
 
 - **Majestic monolith.** One Rails app. Do not propose extracting internal features into separate services or microservices.
 - **Fat models, skinny controllers.** Put domain logic in the model via `app/models/concerns`, not in controllers. Controllers stay focused on request/response concerns (strong params, auth, rendering).

@@ -9,6 +9,7 @@ applyTo: "**/*.rb"
 - Use ActiveModel attributes API for defining model attributes
 - Use Rails built-in testing tools (Minitest) for all test cases
 - Use PostgreSQL for development and production environments
+- Style is enforced by RuboCop's `rubocop-rails-omakase` config (`.rubocop.yml`): prefer double-quoted strings and spaced array literal brackets (`[ a, b ]`); run `devenv shell -- bundle exec rubocop -A` to autocorrect
 
 ## Rails Controllers
 - Keep controllers thin, focused on HTTP concerns
