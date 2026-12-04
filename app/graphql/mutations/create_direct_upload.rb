@@ -9,7 +9,8 @@ module Mutations
                                                                       validates: { numericality: { greater_than: 0 } }
     argument :checksum, String, "MD5 file checksum as base64", required: true
     argument :content_type, String, "File content type", required: true # rubocop:disable GraphQL/ExtractInputType
-    argument :filename, String, "Original file name", required: true # rubocop:disable GraphQL/ExtractInputType
+    argument :filename, String, "Original file name", required: true,
+                         validates: { length: { minimum: 1, message: "cannot be blank" } } # rubocop:disable GraphQL/ExtractInputType
 
     # Represents direct upload credentials
     class DirectUpload < GraphQL::Schema::Object
@@ -28,7 +29,15 @@ module Mutations
     field :direct_upload, DirectUpload, null: false, description: "Represents direct upload credentials"
 
     def resolve(byte_size:, checksum:, content_type:, filename:)
-      blob = ActiveStorage::Blob.create_before_direct_upload!(byte_size:, checksum:, content_type:, filename:)
+      # Sanitize filename to prevent injection attacks
+      sanitized_filename = FilenameUtils.sanitize(filename)
+
+      blob = ActiveStorage::Blob.create_before_direct_upload!(
+        byte_size:,
+        checksum:,
+        content_type:,
+        filename: sanitized_filename
+      )
 
       {
         direct_upload: {
@@ -39,6 +48,8 @@ module Mutations
           signed_blob_id: blob.signed_id
         }
       }
+    rescue FilenameUtils::InvalidFilenameError => e
+      raise GraphQL::ExecutionError, e.message
     end
 
     def ready?(**_args)
