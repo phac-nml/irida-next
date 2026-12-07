@@ -570,7 +570,7 @@ export default class extends Controller {
    */
   #showFormError(message) {
     this.formFieldErrorTarget.classList.remove("hidden");
-    this.formFieldErrorMessageTarget.innerHTML = message;
+    this.formFieldErrorMessageTarget.textContent = message;
     this.formFieldErrorTarget.scrollIntoView({
       behavior: "smooth",
       block: "start",
@@ -582,6 +582,6 @@ export default class extends Controller {
    */
   #hideFormError() {
     this.formFieldErrorTarget.classList.add("hidden");
-    this.formFieldErrorMessageTarget.innerHTML = "";
+    this.formFieldErrorMessageTarget.textContent = "";
   }
 }

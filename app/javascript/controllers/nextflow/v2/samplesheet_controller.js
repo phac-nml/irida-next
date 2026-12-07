@@ -519,7 +519,7 @@ export default class extends Controller {
     for (let j = 0; j < options.length; j++) {
       const option = document.createElement("option");
       option.value = options[j];
-      option.innerHTML = options[j];
+      option.textContent = options[j];
       dropdownContent.querySelector("select").appendChild(option);
     }
 
