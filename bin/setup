@@ -15,6 +15,10 @@ FileUtils.chdir APP_ROOT do
   puts "== Installing dependencies =="
   system("bundle check") || system!("bundle install")
   system("pnpm install --frozen-lockfile")
+
+  puts "\n== Updating bundler-audit database =="
+  system!("bin/bundler-audit update")
+
   puts "\n== Installing git hooks =="
   system!("bundle exec lefthook install --force --reset-hooks-path")
 
