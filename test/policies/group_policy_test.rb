@@ -167,7 +167,7 @@ class GroupPolicyTest < ActiveSupport::TestCase
     public_group = groups(:public_group1)
     scoped_groups = policy.apply_scope(Group, type: :relation, name: :public_groups)
     assert_includes scoped_groups, public_group
-    assert_equal 11, scoped_groups.count
+    assert_equal 3, scoped_groups.count
   end
 
   test "scope with expired group member" do

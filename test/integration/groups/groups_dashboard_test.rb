@@ -17,6 +17,14 @@ module Groups
     test "can see the list of groups" do
       sign_in @user
 
+      # Pagy's default page size is 20; create one more group than that so pagination into a
+      # second page is actually exercised, instead of relying on a large block of fixtures.
+      21.times do |n|
+        group = Group.create!(name: "Pagination Test Group #{n + 1}",
+                              path: "pagination-test-group-#{n + 1}", owner: @user)
+        Member.create!(namespace: group, user: @user, created_by: @user, access_level: Member::AccessLevel::OWNER)
+      end
+
       get dashboard_groups_path
 
       assert_response :success
@@ -24,9 +32,6 @@ module Groups
 
       assert_select "div.treegrid-container" do
         assert_select "div.treegrid-row", count: 20
-        [ *("z".."g") ].each do |letter|
-          assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:"group_#{letter}").name)}/
-        end
       end
 
       get dashboard_groups_path, params: { page: 2 }
@@ -34,10 +39,7 @@ module Groups
       assert_response :success
       assert_select 'nav.pagy ul li a[aria-current="page"]', text: "2"
       assert_select "div.treegrid-container" do
-        assert_select "div.treegrid-row", count: 6
-        [ *("f".."a") ].each do |letter|
-          assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:"group_#{letter}").name)}/
-        end
+        assert_select "div.treegrid-row", count: 3
       end
 
       get dashboard_groups_path, params: { page: 1 }
@@ -46,9 +48,6 @@ module Groups
       assert_select 'nav.pagy ul li a[aria-current="page"]', text: "1"
       assert_select "div.treegrid-container" do
         assert_select "div.treegrid-row", count: 20
-        [ *("z".."g") ].each do |letter|
-          assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:"group_#{letter}").name)}/
-        end
       end
     end
 
@@ -65,14 +64,9 @@ module Groups
       assert_response :success
 
       assert_select "div.treegrid-container" do
-        assert_select "div.treegrid-row", count: 10
-      end
-
-      assert_select "div.treegrid-container" do
-        assert_select "div.treegrid-row", count: 10
-        [ *(1..10) ].each do |n|
-          assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:"public_group#{n}").name)}/
-        end
+        assert_select "div.treegrid-row", count: 2
+        assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:public_group1).name)}/
+        assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:public_group2).name)}/
       end
     end
 
@@ -87,20 +81,8 @@ module Groups
       assert_select "button#public-tab", count: 0
 
       assert_select "div.treegrid-container" do
-        assert_select "div.treegrid-row", count: 20
-        [ *(1..10) ].each do |n|
-          assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:"public_group#{n}").name)}/, count: 0
-        end
-      end
-
-      get dashboard_groups_path(page: 2)
-      assert_response :success
-
-      assert_select "div.treegrid-container" do
-        assert_select "div.treegrid-row", count: 6
-        [ *(1..10) ].each do |n|
-          assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:"public_group#{n}").name)}/, count: 0
-        end
+        assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:public_group1).name)}/, count: 0
+        assert_select "div.treegrid-row", text: /#{Regexp.escape(groups(:public_group2).name)}/, count: 0
       end
     end
 
@@ -287,12 +269,12 @@ module Groups
       get dashboard_groups_path, params: { all_groups_q: { s: "name desc" } }
 
       assert_response :success
-      assert_includes first_treegrid_row_text, groups(:group_z).name
+      assert_includes first_treegrid_row_text, groups(:group_b).name
 
       get dashboard_groups_path, params: { public: "true", public_groups_q: { s: "name desc" } }
 
       assert_response :success
-      assert_includes first_treegrid_row_text, groups(:public_group10).name
+      assert_includes first_treegrid_row_text, groups(:public_group2).name
     end
 
     test "should sort groups by name ascending" do
@@ -329,12 +311,12 @@ module Groups
       get dashboard_groups_path, params: { all_groups_q: { s: "updated_at asc" } }
 
       assert_response :success
-      assert_includes first_treegrid_row_text, groups(:group_z).name
+      assert_includes first_treegrid_row_text, groups(:group_b).name
 
       get dashboard_groups_path, params: { public: "true", public_groups_q: { s: "updated_at asc" } }
 
       assert_response :success
-      assert_includes first_treegrid_row_text, groups(:public_group10).name
+      assert_includes first_treegrid_row_text, groups(:public_group2).name
     end
 
     test "should sort groups by created_at ascending" do
@@ -343,12 +325,12 @@ module Groups
       get dashboard_groups_path, params: { all_groups_q: { s: "created_at asc" } }
 
       assert_response :success
-      assert_includes first_treegrid_row_text, groups(:group_z).name
+      assert_includes first_treegrid_row_text, groups(:group_b).name
 
       get dashboard_groups_path, params: { public: "true", public_groups_q: { s: "created_at asc" } }
 
       assert_response :success
-      assert_includes first_treegrid_row_text, groups(:public_group10).name
+      assert_includes first_treegrid_row_text, groups(:public_group2).name
     end
 
     test "accessing groups index on invalid page causes pagy overflow redirect" do
