@@ -640,7 +640,7 @@ project_shared_group_sample_actions_owner_namespace:
   path: project-shared-group-sample-actions-owner
   description: Project Shared Group Sample Actions Owner description
   parent_id: <%= ActiveRecord::FixtureSet.identify(:shared_group_sample_actions_owner, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   metadata_summary: { "metadatafield1": 1, "metadatafield2": 1 }
   puid: INXT_PRJ_AAAAAAAACG
 
@@ -650,7 +650,7 @@ project_shared_group_sample_actions_maintainer_namespace:
   path: project-shared-group-sample-actions-maintainer
   description: Project Shared Group Sample Actions Maintainer description
   parent_id: <%= ActiveRecord::FixtureSet.identify(:shared_group_sample_actions_maintainer, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   metadata_summary: { "metadatafield1": 1, "metadatafield2": 1 }
   puid: INXT_PRJ_AAAAAAAACH
 
@@ -660,7 +660,7 @@ project_shared_group_sample_actions_analyst_namespace:
   path: project-shared-group-sample-actions-analyst
   description: Project Shared Group Sample Actions Analyst description
   parent_id: <%= ActiveRecord::FixtureSet.identify(:shared_group_sample_actions_analyst, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   metadata_summary: { "metadatafield1": 1, "metadatafield2": 1 }
   puid: INXT_PRJ_AAAAAAAACI
 
@@ -670,7 +670,7 @@ project_shared_group_sample_actions_guest_namespace:
   path: project-shared-group-sample-actions-guest
   description: Project Shared Group Sample Actions Guest description
   parent_id: <%= ActiveRecord::FixtureSet.identify(:shared_group_sample_actions_guest, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   metadata_summary: { "metadatafield1": 1, "metadatafield2": 1 }
   puid: INXT_PRJ_AAAAAAAACJ
 

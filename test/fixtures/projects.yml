@@ -356,22 +356,22 @@ projectSubGroupSampleActions:
   samples_count: 1
 
 projectSharedGroupSampleActionsOwner:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_shared_group_sample_actions_owner_namespace, :uuid) %>
   samples_count: 1
 
 projectSharedGroupSampleActionsMaintainer:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_shared_group_sample_actions_maintainer_namespace, :uuid) %>
   samples_count: 1
 
 projectSharedGroupSampleActionsAnalyst:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_shared_group_sample_actions_analyst_namespace, :uuid) %>
   samples_count: 1
 
 projectSharedGroupSampleActionsGuest:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_shared_group_sample_actions_guest_namespace, :uuid) %>
   samples_count: 1
 

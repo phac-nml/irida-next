@@ -7,7 +7,7 @@ class DateValidatorTest < ActiveSupport::TestCase
     @group = groups(:group_one)
     @user = users(:john_doe)
     @member = users(:user25)
-    @group_to_group_link = groups(:group_y)
+    @group_to_group_link = groups(:group_b)
   end
 
   test "member with valid expires_at date" do
