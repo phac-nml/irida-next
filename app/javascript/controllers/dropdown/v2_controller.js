@@ -70,6 +70,9 @@ export default class extends Controller {
   }
 
   #onShow() {
+    this.application
+      .getControllerForElementAndIdentifier(this.element, "pathogen--tooltip")
+      ?.hide();
     if (this.hasCaretTarget) {
       this.caretTarget.classList.add("rotate-180");
     }
