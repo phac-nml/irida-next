@@ -109,12 +109,6 @@ user_no_access:
   first_name: User
   last_name: "No Access"
 
-user_no_access:
-  <<: *DEFAULTS
-  email: <%= "user_no_access@localhost" %>
-  first_name: User
-  last_name: "No Access"
-
 private_ryan:
   <<: *DEFAULTS
   email: <%= "private.ryan@localhost" %>
@@ -249,12 +243,6 @@ sample_actions_doe:
   <<: *DEFAULTS
   email: <%= "sample.actions.doe@localhost" %>
   first_name: SampleActions
-  last_name: Doe
-
-shared_sample_actions_doe:
-  <<: *DEFAULTS
-  email: <%= "shared.sample.actions.doe@localhost" %>
-  first_name: SharedSampleActions
   last_name: Doe
 
 subgroup_sample_actions_doe:

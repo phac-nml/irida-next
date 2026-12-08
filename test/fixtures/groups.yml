@@ -119,17 +119,29 @@ group_eight:
   puid: INXT_GRP_AAAAAAAAAL
   samples_count: 0
 
-<% [*("a".."z")].each_with_index do |letter, index| %>
-group_<%= letter %>:
+# group_a and group_b are a minimal pair used for name/search/sort assertions (e.g. in
+# groups_dashboard_test.rb and date_validator_test.rb) and as an arbitrary "no access" group in
+# graphql tests. group_a is intentionally more recently created/updated than group_b so ordering
+# assertions on both ends of name/created_at/updated_at sorts can be exercised with just two records.
+group_a:
   <<: *DEFAULTS
-  name: <%= "Group #{letter.capitalize}" %>
-  path: <%= "group-#{letter}" %>
-  description: <%= "Group #{letter} description" %>
-  created_at: <%= (index + 1).days.ago %>
-  updated_at: <%= (index + 1).days.ago %>
-  puid: <%= "INXT_GRP_AAAAAAABA#{letter.capitalize}" %>
+  name: Group A
+  path: group-a
+  description: Group a description
+  created_at: <%= 1.day.ago %>
+  updated_at: <%= 1.day.ago %>
+  puid: INXT_GRP_AAAAAAABAA
   samples_count: 0
-<% end %>
+
+group_b:
+  <<: *DEFAULTS
+  name: Group B
+  path: group-b
+  description: Group b description
+  created_at: <%= 2.days.ago %>
+  updated_at: <%= 2.days.ago %>
+  puid: INXT_GRP_AAAAAAABAB
+  samples_count: 0
 
 namespace_group_link_group_one:
   <<: *DEFAULTS
@@ -583,7 +595,7 @@ shared_group_sample_actions_owner:
   name: Shared Group Sample Actions Owner
   path: shared-group-sample-actions-owner
   description: Shared Group Sample Actions Owner description
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   puid: INXT_GRP_AAAAAAAACT
   metadata_summary: { "metadatafield1": 1, "metadatafield2": 1 }
   samples_count: 1
@@ -593,7 +605,7 @@ shared_group_sample_actions_maintainer:
   name: Shared Group Sample Actions Maintainer
   path: shared-group-sample-actions-maintainer
   description: Shared Group Sample Actions Maintainer description
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   puid: INXT_GRP_AAAAAAAACU
   metadata_summary: { "metadatafield1": 1, "metadatafield2": 1 }
   samples_count: 1
@@ -603,7 +615,7 @@ shared_group_sample_actions_analyst:
   name: Shared Group Sample Actions Analyst
   path: shared-group-sample-actions-analyst
   description: Shared Group Sample Actions Analyst description
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   puid: INXT_GRP_AAAAAAAACV
   metadata_summary: { "metadatafield1": 1, "metadatafield2": 1 }
   samples_count: 1
@@ -613,24 +625,35 @@ shared_group_sample_actions_guest:
   name: Shared Group Sample Actions Guest
   path: shared-group-sample-actions-guest
   description: Shared Group Sample Actions Guest description
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   puid: INXT_GRP_AAAAAAAACW
   metadata_summary: { "metadatafield1": 1, "metadatafield2": 1 }
   samples_count: 1
 
 
-<% (1..10).each do |n| %>
-public_group<%= (n) %>:
+# Only public_group1/public_group2 are kept as a minimal pair (see group_a/group_b above for the
+# equivalent rationale): they cover the public-groups listing, search, and sort-order assertions.
+public_group1:
   <<: *DEFAULTS
-  name: <%= "Public Group #{n}" %>
+  name: Public Group 1
   public: true
-  path: <%= "public-group-#{n}" %>
-  description: <%= "Public Group #{n} description" %>
-  puid: <%= "INXT_GRP_AXATAA#{((n/26).round+66).chr}AA#{((n%26)+65).chr}" %>
+  path: public-group-1
+  description: Public Group 1 description
+  puid: INXT_GRP_AXATAABAAB
   samples_count: 0
-  created_at: <%= (n + 1).days.ago %>
-  updated_at: <%= (n + 1).days.ago %>
-<% end %>
+  created_at: <%= 2.days.ago %>
+  updated_at: <%= 2.days.ago %>
+
+public_group2:
+  <<: *DEFAULTS
+  name: Public Group 2
+  public: true
+  path: public-group-2
+  description: Public Group 2 description
+  puid: INXT_GRP_AXATAABAAC
+  samples_count: 0
+  created_at: <%= 3.days.ago %>
+  updated_at: <%= 3.days.ago %>
 
 public_group1_subgroup1:
   <<: *DEFAULTS

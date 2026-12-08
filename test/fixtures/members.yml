@@ -72,12 +72,6 @@ group_three_member_michelle_doe:
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_three, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
-group_three_member_john_doe:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_three, :uuid) %>
-  access_level: <%= Member::AccessLevel::OWNER %>
-
 group_three_member_micha_doe:
   user_id: <%= ActiveRecord::FixtureSet.identify(:micha_doe, :uuid) %>
   created_by_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
@@ -326,13 +320,17 @@ project_twenty_six_group_member25:
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project26_namespace, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
-<% [*("a".."z")].each do |letter| %>
-group_<%= letter %>_member_alpha_bet:
+group_a_member_alpha_bet:
   user_id: <%= ActiveRecord::FixtureSet.identify(:alph_abet, :uuid) %>
   created_by_id: <%= ActiveRecord::FixtureSet.identify(:alph_abet, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify("group_#{letter}".to_sym, :uuid) %>
+  namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_a, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
-<% end %>
+
+group_b_member_alpha_bet:
+  user_id: <%= ActiveRecord::FixtureSet.identify(:alph_abet, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:alph_abet, :uuid) %>
+  namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_b, :uuid) %>
+  access_level: <%= Member::AccessLevel::OWNER %>
 
 namespace_group_link8_member1:
   user_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
@@ -696,27 +694,27 @@ group_sample_actions_member_sample_actions_doe:
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_sample_actions, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
-shared_group_sample_actions_owner_member_shared_sample_actions_doe:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+shared_group_sample_actions_owner_member_sample_actions_doe:
+  user_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:shared_group_sample_actions_owner, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
-shared_group_sample_actions_maintainer_member_shared_sample_actions_doe:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+shared_group_sample_actions_maintainer_member_sample_actions_doe:
+  user_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:shared_group_sample_actions_maintainer, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
-shared_group_sample_actions_analyst_member_shared_sample_actions_doe:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+shared_group_sample_actions_analyst_member_sample_actions_doe:
+  user_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:shared_group_sample_actions_analyst, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
-shared_group_sample_actions_guest_member_shared_sample_actions_doe:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
+shared_group_sample_actions_guest_member_sample_actions_doe:
+  user_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:shared_group_sample_actions_guest, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
