@@ -206,7 +206,7 @@ project37:
 project38:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project38_namespace, :uuid) %>
-  samples_count: 200
+  samples_count: 0
 
 user29_project1:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:user29, :uuid) %>
