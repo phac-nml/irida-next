@@ -276,7 +276,15 @@ module WorkflowExecutions
     end
 
     test "execution where namespace is removed before status is run" do
-      workflow_execution = workflow_executions(:workflow_execution_missing_namespace)
+      workflow_execution = WorkflowExecution.create!(
+        name: "Workflow With Removed Namespace",
+        namespace: groups(:group_one),
+        submitter: users(:james_doe),
+        run_id: "my_run_id",
+        metadata: { pipeline_id: "phac-nml/iridanextexample", workflow_version: "1.0.3" }
+      )
+      # Simulate the namespace having been deleted after the workflow execution was created.
+      workflow_execution.update_column(:namespace_id, nil)
       workflow_execution.create_logidze_snapshot!
 
       perform_enqueued_jobs(only: WorkflowExecutionStatusJob) do
@@ -291,7 +299,13 @@ module WorkflowExecutions
     end
 
     test "execution where run_id is missing" do
-      workflow_execution = workflow_executions(:workflow_execution_missing_run_id)
+      workflow_execution = WorkflowExecution.create!(
+        name: "Workflow Missing Run Id",
+        namespace: groups(:group_one),
+        submitter: users(:james_doe),
+        run_id: nil,
+        metadata: { pipeline_id: "phac-nml/iridanextexample", workflow_version: "1.0.3" }
+      )
       workflow_execution.create_logidze_snapshot!
 
       perform_enqueued_jobs(only: WorkflowExecutionStatusJob) do
