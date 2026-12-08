@@ -318,4 +318,20 @@ describe("dropdown/v2 controller", () => {
     expect(fd().isVisible()).toBe(true);
     expect(tooltipHideSpy).toHaveBeenCalledTimes(1);
   });
+
+  it("does not refocus the trigger when closed by something other than toggle-click or Escape", async () => {
+    // Regression test: v2 previously refocused the trigger unconditionally
+    // in #onHide, which re-triggers that trigger's tooltip on focusin (e.g.
+    // when another dropdown's outside-click handler closes this one).
+    application = await mount({ withTooltip: true });
+    const focusSpy = vi.spyOn(trigger(), "focus");
+
+    fd().show();
+    tooltipHideSpy.mockClear();
+    focusSpy.mockClear();
+
+    fd().hide();
+
+    expect(focusSpy).not.toHaveBeenCalled();
+  });
 });
