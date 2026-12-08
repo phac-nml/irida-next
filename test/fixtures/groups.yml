@@ -385,7 +385,7 @@ group_seventeen:
   description: Group 17 description
   owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   puid: INXT_GRP_AAAAAAAABI
-  samples_count: 200
+  samples_count: 0
 
 user30_group_one:
   <<: *DEFAULTS

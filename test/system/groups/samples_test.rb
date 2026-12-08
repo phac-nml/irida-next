@@ -997,7 +997,16 @@ module Groups
 
     test "pagy overflow redirects to first page" do
       group = groups(:group_seventeen)
-      sample = samples(:bulk_sample19)
+      project = projects(:project38)
+      samples = 200.times.map do |n|
+        Sample.create!(
+          name: "Project 38 Sample #{n + 1}",
+          description: "Project 38 Sample #{n + 1} description.",
+          project:,
+          puid: "INXT_SAM_AAAAAAAAC#{n + 1}"
+        )
+      end
+      sample = samples.fetch(18)
 
       visit group_samples_url(group)
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
