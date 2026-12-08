@@ -22,7 +22,18 @@ module Projects
       sign_in @user
       namespace = namespaces_user_namespaces(:john_doe_namespace)
       project = projects(:project26)
-      members_count = members.select { |member| member.namespace == project.namespace }.count
+
+      # Pagy's default page size is 20; project26 already has one owner member, so create enough
+      # additional members to exceed that and exercise a second page, instead of relying on a large
+      # block of fixtures.
+      20.times do |n|
+        member_user = User.create!(email: "project26-pagination-member-#{n}@localhost",
+                                   password: "password1", first_name: "Project26",
+                                   last_name: "Member #{n}")
+        Member.create!(namespace: project.namespace, user: member_user, created_by: @user,
+                       access_level: Member::AccessLevel::ANALYST)
+      end
+      members_count = project.namespace.project_members.count
 
       get namespace_project_members_path(namespace, project)
 
