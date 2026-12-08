@@ -253,29 +253,27 @@ class ProjectPolicyTest < ActiveSupport::TestCase
 
   test "scope" do
     scoped_projects = @policy.apply_scope(Project, type: :relation)
-    # John Doe has access to 33 projects. 32 through his namespace
-    # and projects under groups in which he is a member plus a project
-    # from David Doe's Group Four which is shared with subgroup 1 under
-    # John Doe's group Group 1
-    assert_equal 40, scoped_projects.count
+    # John Doe has access to 27 projects: those under his own namespace, projects under
+    # groups in which he is a member, plus a project from David Doe's Group Four which is
+    # shared with subgroup 1 under John Doe's group Group 1
+    assert_equal 27, scoped_projects.count
 
     user = users(:david_doe)
     policy = ProjectPolicy.new(user:)
     scoped_projects = policy.apply_scope(Project, type: :relation)
 
-    # David Doe has access to 22 projects via a namespace
+    # David Doe has access to 9 projects via a namespace
     # group link between one of his groups and group_one
     # and one project of their own under david_doe_group_four
-    assert_equal 23, scoped_projects.count
+    assert_equal 10, scoped_projects.count
   end
 
   test "scope archived projects" do
     scoped_projects = @policy.apply_scope(Project, type: :relation)
-    # John Doe has access to 33 projects. 32 through his namespace
-    # and projects under groups in which he is a member plus a project
-    # from David Doe's Group Four which is shared with subgroup 1 under
-    # John Doe's group Group 1
-    assert_equal 40, scoped_projects.count
+    # John Doe has access to 27 projects: those under his own namespace, projects under
+    # groups in which he is a member, plus a project from David Doe's Group Four which is
+    # shared with subgroup 1 under John Doe's group Group 1
+    assert_equal 27, scoped_projects.count
 
     project = projects(:project1)
     project.namespace.archived_at = Time.zone.now
@@ -288,6 +286,16 @@ class ProjectPolicyTest < ActiveSupport::TestCase
   end
 
   test "scope expired memberships" do
+    # Every project namespace directly under group_one, other than project1 (which John Doe
+    # also has direct project-level access to), should disappear once his group membership expires.
+    # project1 and project2 are excluded because John Doe also has direct project-level
+    # access to them independent of his group_one membership.
+    group_one_project_namespace_ids = Namespaces::ProjectNamespace
+      .where(parent_id: groups(:group_one).id)
+      .where.not(id: [ namespaces_project_namespaces(:project1_namespace).id,
+                        namespaces_project_namespaces(:project2_namespace).id ])
+      .pluck(:id)
+
     group_member = members(:group_one_member_john_doe)
     group_member.expires_at = 10.days.ago.to_date
     group_member.save(validate: false)
@@ -295,25 +303,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     scoped_projects = @policy.apply_scope(Project, type: :relation)
 
     assert_equal 21, scoped_projects.count
-    scoped_projects_names = Namespaces::ProjectNamespace.where(id: scoped_projects.select(:namespace_id)).pluck(:name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project5_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project6_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project7_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project8_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project9_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project10_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project11_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project12_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project13_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project14_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project15_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project16_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project17_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project18_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project19_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project20_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project21_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project24_namespace).name)
+    assert_empty scoped_projects.where(namespace_id: group_one_project_namespace_ids)
 
     project_member = members(:project_one_member_john_doe)
     project_member.expires_at = 10.days.ago.to_date
@@ -343,7 +333,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
 
     # John Doe has manageable access to just projects under his namespace
     # and projects under groups in which he is a member
-    assert_equal 39, scoped_projects.count
+    assert_equal 26, scoped_projects.count
 
     user = users(:david_doe)
     policy = ProjectPolicy.new(user:)
@@ -356,6 +346,16 @@ class ProjectPolicyTest < ActiveSupport::TestCase
   end
 
   test "manageable scope expired memberships" do
+    # Every project namespace directly under group_one, other than project1 (which John Doe
+    # also has direct project-level access to), should disappear once his group membership expires.
+    # project1 and project2 are excluded because John Doe also has direct project-level
+    # access to them independent of his group_one membership.
+    group_one_project_namespace_ids = Namespaces::ProjectNamespace
+      .where(parent_id: groups(:group_one).id)
+      .where.not(id: [ namespaces_project_namespaces(:project1_namespace).id,
+                        namespaces_project_namespaces(:project2_namespace).id ])
+      .pluck(:id)
+
     group_member = members(:group_one_member_john_doe)
     group_member.expires_at = 10.days.ago.to_date
     group_member.save(validate: false)
@@ -363,26 +363,8 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     scoped_projects = @policy.apply_scope(Project, type: :relation, name: :manageable)
 
     assert_equal 21, scoped_projects.count
-    scoped_projects_names = Namespaces::ProjectNamespace.where(id: scoped_projects.select(:namespace_id)).pluck(:name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project5_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project6_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project7_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project8_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project9_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project10_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project11_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project12_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project13_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project14_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project15_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project16_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project17_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project18_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project19_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project20_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project21_namespace).name)
-    assert_not scoped_projects_names.include?(namespaces_project_namespaces(:project24_namespace).name)
-    assert scoped_projects_names.include?(namespaces_project_namespaces(:project25_namespace).name)
+    assert_empty scoped_projects.where(namespace_id: group_one_project_namespace_ids)
+    assert_includes scoped_projects, projects(:project25)
 
     project_member = members(:project_one_member_john_doe)
     project_member.expires_at = 10.days.ago.to_date
