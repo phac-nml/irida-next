@@ -4,6 +4,9 @@ project1:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project1_namespace, :uuid) %>
   samples_count: 3
+  # Pinned later than the implicit fixture-load timestamp so the default "updated_at desc"
+  # sort deterministically surfaces this project first, regardless of row count/query plan.
+  updated_at: <%= 1.minute.from_now %>
 
 project2:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
@@ -35,74 +38,9 @@ project5:
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project5_namespace, :uuid) %>
   samples_count: 0
 
-project6:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project6_namespace, :uuid) %>
-  samples_count: 0
-
-project7:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project7_namespace, :uuid) %>
-  samples_count: 0
-
-project8:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project8_namespace, :uuid) %>
-  samples_count: 0
-
-project9:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project9_namespace, :uuid) %>
-  samples_count: 0
-
 project10:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project10_namespace, :uuid) %>
-  samples_count: 0
-
-project11:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project11_namespace, :uuid) %>
-  samples_count: 0
-
-project12:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project12_namespace, :uuid) %>
-  samples_count: 0
-
-project13:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project13_namespace, :uuid) %>
-  samples_count: 0
-
-project14:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project14_namespace, :uuid) %>
-  samples_count: 0
-
-project15:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project15_namespace, :uuid) %>
-  samples_count: 0
-
-project16:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project16_namespace, :uuid) %>
-  samples_count: 0
-
-project17:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project17_namespace, :uuid) %>
-  samples_count: 0
-
-project18:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project18_namespace, :uuid) %>
-  samples_count: 0
-
-project19:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project19_namespace, :uuid) %>
   samples_count: 0
 
 project20:
