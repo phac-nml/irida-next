@@ -61,42 +61,6 @@ project5_namespace:
   metadata_summary: { "metadatafield1": 623, "metadatafield2": 71 }
   puid: INXT_PRJ_AAAAAAAAAF
 
-project6_namespace:
-  <<: *DEFAULTS
-  name: Project 6
-  path: project-6
-  description: Project 6 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAG
-
-project7_namespace:
-  <<: *DEFAULTS
-  name: Project 7
-  path: project-7
-  description: Project 7 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAH
-
-project8_namespace:
-  <<: *DEFAULTS
-  name: Project 8
-  path: project-8
-  description: Project 8 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAI
-
-project9_namespace:
-  <<: *DEFAULTS
-  name: Project 9
-  path: project-9
-  description: Project 9 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAJ
-
 project10_namespace:
   <<: *DEFAULTS
   name: Project 10
@@ -105,87 +69,6 @@ project10_namespace:
   parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
   owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   puid: INXT_PRJ_AAAAAAAAAK
-
-project11_namespace:
-  <<: *DEFAULTS
-  name: Project 11
-  path: project-11
-  description: Project 11 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAL
-
-project12_namespace:
-  <<: *DEFAULTS
-  name: Project 12
-  path: project-12
-  description: Project 12 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAM
-
-project13_namespace:
-  <<: *DEFAULTS
-  name: Project 13
-  path: project-13
-  description: Project 13 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAN
-
-project14_namespace:
-  <<: *DEFAULTS
-  name: Project 14
-  path: project-14
-  description: Project 14 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAO
-
-project15_namespace:
-  <<: *DEFAULTS
-  name: Project 15
-  path: project-15
-  description: Project 15 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAP
-
-project16_namespace:
-  <<: *DEFAULTS
-  name: Project 16
-  path: project-16
-  description: Project 16 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAQ
-
-project17_namespace:
-  <<: *DEFAULTS
-  name: Project 17
-  path: project-17
-  description: Project 17 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAR
-
-project18_namespace:
-  <<: *DEFAULTS
-  name: Project 18
-  path: project-18
-  description: Project 18 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAS
-
-project19_namespace:
-  <<: *DEFAULTS
-  name: Project 19
-  path: project-19
-  description: Project 19 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  puid: INXT_PRJ_AAAAAAAAAT
 
 project20_namespace:
   <<: *DEFAULTS

@@ -62,7 +62,7 @@ module Projects
 
     test "can search the list of projects by name & puid" do
       search_cases = [
-        { search_term: @group_project.name, expected_rows: 13 },
+        { search_term: @group_project.name, expected_rows: 4 },
         { search_term: @group_project.puid, expected_rows: 1 }
       ]
 

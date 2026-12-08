@@ -30,7 +30,7 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     scoped_namespaces = @policy.apply_scope(Namespace, type: :relation,
                                                        scope_options: { include_project_namespaces: true })
 
-    assert_equal 34, scoped_namespaces.count
+    assert_equal 21, scoped_namespaces.count
 
     # should include project namespace
     assert scoped_namespaces.include?(namespaces_project_namespaces(:project28_namespace))
