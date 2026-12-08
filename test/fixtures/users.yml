@@ -88,13 +88,23 @@ alph_abet:
   first_name: Alph
   last_name: Abet
 
-<% 25.times do |n| %>
-user<%= (n) %>:
+user0:
   <<: *DEFAULTS
-  email: <%= "user#{n}@localhost" %>
+  email: <%= "user0@localhost" %>
   first_name: User
-  last_name: <%= n %>
-<% end %>
+  last_name: "0"
+
+user21:
+  <<: *DEFAULTS
+  email: <%= "user21@localhost" %>
+  first_name: User
+  last_name: "21"
+
+user24:
+  <<: *DEFAULTS
+  email: <%= "user24@localhost" %>
+  first_name: User
+  last_name: "24"
 
 user25:
   <<: *DEFAULTS
@@ -145,14 +155,21 @@ user28:
   first_name: User
   last_name: "28"
 
-<% 22.times do |n| %>
-user_bot_account<%= (n) %>:
+user_bot_account0:
   <<: *DEFAULTS
-  email: <%= "inxt_prj_aaaaaaaaaa_bot_#{format('%03d', (n + 1))}@localhost" %>
+  email: <%= "inxt_prj_aaaaaaaaaa_bot_001@localhost" %>
   first_name: Project
-  last_name: "Bot #{format('%03d', (n + 1))}"
+  last_name: "Bot 001"
   user_type: <%= User.user_types[:project_bot] %>
-<% end %>
+
+# Kept free of any namespace_bots fixture so it can be used as a project bot
+# that isn't yet linked to a namespace.
+user_bot_account21:
+  <<: *DEFAULTS
+  email: <%= "inxt_prj_aaaaaaaaaa_bot_022@localhost" %>
+  first_name: Project
+  last_name: "Bot 022"
+  user_type: <%= User.user_types[:project_bot] %>
 
 user29:
   <<: *DEFAULTS
@@ -178,14 +195,12 @@ user32:
   first_name: User
   last_name: "32"
 
-<% 22.times do |n| %>
-user_group_bot_account<%= (n) %>:
+user_group_bot_account0:
   <<: *DEFAULTS
-  email: <%= "inxt_grp_aaaaaaaaaa_bot#{format('%03d', (n + 1))}@localhost" %>
+  email: <%= "inxt_grp_aaaaaaaaaa_bot001@localhost" %>
   first_name: Group
-  last_name: "Bot #{format('%03d', (n + 1))}"
+  last_name: "Bot 001"
   user_type: <%= User.user_types[:group_bot] %>
-<% end %>
 
 project1_automation_bot:
   <<: *DEFAULTS

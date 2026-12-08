@@ -8,6 +8,16 @@ module Groups
       sign_in users(:john_doe)
       group = groups(:group_one)
 
+      # Pagy's default page size is 20; group_one already has one bot fixture, so create enough
+      # additional bots to exceed that and exercise a second page, instead of relying on a large
+      # block of fixtures.
+      20.times do |n|
+        bot_user = User.create!(email: "group-one-pagination-bot-#{n}@localhost",
+                                password: "password1", user_type: :group_bot,
+                                first_name: "Group", last_name: "Bot #{n}")
+        NamespaceBot.create!(namespace: group, user: bot_user)
+      end
+
       get group_bots_path(group)
       assert_response :success
 

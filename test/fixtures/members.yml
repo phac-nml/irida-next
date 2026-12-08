@@ -298,22 +298,6 @@ group_seven_group_member_john_doe:
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_seven, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
-<% 25.times do |n| %>
-group_seven_group_member<%= (n) %>:
-  user_id: <%= ActiveRecord::FixtureSet.identify("user#{n}".to_sym, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_seven, :uuid) %>
-  access_level: <%= Member::AccessLevel::ANALYST %>
-<% end %>
-
-<% 25.times do |n| %>
-project_twenty_six_group_member<%= (n) %>:
-  user_id: <%= ActiveRecord::FixtureSet.identify("user#{n}".to_sym, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project26_namespace, :uuid) %>
-  access_level: <%= Member::AccessLevel::ANALYST %>
-<% end %>
-
 project_twenty_six_group_member25:
   user_id: <%= ActiveRecord::FixtureSet.identify(:user25, :uuid) %>
   created_by_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>

@@ -9,6 +9,16 @@ module Projects
       namespace = groups(:group_one)
       project = projects(:project1)
 
+      # Pagy's default page size is 20; project1 already has one bot fixture, so create enough
+      # additional bots to exceed that and exercise a second page, instead of relying on a large
+      # block of fixtures.
+      20.times do |n|
+        bot_user = User.create!(email: "project1-pagination-bot-#{n}@localhost",
+                                password: "password1", user_type: :project_bot,
+                                first_name: "Project", last_name: "Bot #{n}")
+        NamespaceBot.create!(namespace: project.namespace, user: bot_user)
+      end
+
       get namespace_project_bots_path(namespace, project)
       assert_response :success
 
