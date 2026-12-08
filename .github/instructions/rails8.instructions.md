@@ -42,7 +42,7 @@ applyTo: "**/*.rb"
 - This project bundles JavaScript with esbuild (`esbuild.config.mjs`), not Rails Import Maps — there is no `config/importmap.rb`
 - Add new entry points in `esbuild.config.mjs`'s `entryPoints` map
 - Import JavaScript modules using ESM imports
-- Pin external dependencies with specific versions in `package.json` (managed via `pnpm`)
+- Manage dependencies with `pnpm`; keep `pnpm-lock.yaml` committed and in sync with `package.json`
 - Organize JavaScript code in modular files under `app/javascript`
 
 ## ActiveJob and GoodJob

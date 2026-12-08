@@ -209,7 +209,7 @@ end
 # In config/initializers/content_security_policy.rb
 Rails.application.config.content_security_policy do |policy|
   policy.default_src :self
-  policy.script_src :self, :https, :unsafe_eval, :nonce
+  policy.script_src :self, :https, :nonce
   policy.style_src :self, :https, :nonce
 
   # Report CSP violations to a specified URL
@@ -229,8 +229,7 @@ Rails.application.config.content_security_policy_nonce_generator = ->(request) {
 
 ### JavaScript Helper Techniques
 - Use `escape_javascript` (or alias `j`) to escape JS in ERB
-- Use `json_escape` (or alias `json`) for JSON in script tags
-- Generate dynamic JavaScript using JavaScript templates
+- Use `json_escape` for JSON in script tags
 - Use Turbo Stream responses for dynamic page updates
 - Consider Stimulus controllers for complex JavaScript behavior
 
@@ -247,6 +246,4 @@ Rails.application.config.content_security_policy_nonce_generator = ->(request) {
   console.log(userData.name);
 <% end %>
 
-# Using JavaScript templates (in app/javascript/templates)
-<%= javascript_include_tag "templates/chart_config", nonce: true %>
 ```

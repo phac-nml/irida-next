@@ -28,7 +28,8 @@ applyTo: "**/*.js,**/esbuild.config.mjs"
 - Lazy load modules for performance when appropriate (e.g. dynamic `import()` for worker scripts)
 
 ## Build & Watch Commands
-- Build once: `devenv shell -- pnpm run build:js` (or `devenv shell -- pnpm build` for JS+CSS)
+- Build once (JS): `devenv shell -- pnpm run build:js` (or `devenv shell -- pnpm build`)
+- Build CSS separately: `devenv shell -- pnpm run build:css`
 - Watch mode during development: `devenv shell -- pnpm run dev:js`
 - Production builds minify and omit sourcemaps automatically (`NODE_ENV=production` or `RAILS_ENV=production`)
 
