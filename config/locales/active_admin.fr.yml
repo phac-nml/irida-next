@@ -81,4 +81,4 @@ fr:
         parse_error: 'JSON invalide : %{message}'
         success: Champs d'exécution de flux de travail mis à jour.
       save: Enregistrer
-      title: Champs d'exécution de flux de travail
+      title: Paramètres WES supplémentaires

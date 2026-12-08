@@ -208,6 +208,68 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     assert settings.valid?
   end
 
+  test "workflow_execution_fields accepts multiple valid field definitions" do
+    settings = ApplicationSetting.build_from_defaults(
+      workflow_execution_fields: {
+        "compute_queue" => {
+          "type" => "string",
+          "title" => "Compute queue",
+          "enum" => %w[onprem azure],
+          "default" => "onprem"
+        },
+        "priority" => {
+          "type" => "integer",
+          "title" => "Priority",
+          "enum" => [ 1, 2, 3 ],
+          "default" => 1
+        },
+        "enable_notifications" => {
+          "type" => "boolean",
+          "title" => "Enable notifications",
+          "default" => true
+        }
+      }
+    )
+
+    assert settings.valid?
+  end
+
+  test "workflow_execution_fields rejects an enum value with the wrong type" do
+    settings = ApplicationSetting.build_from_defaults(
+      workflow_execution_fields: {
+        "priority" => { "type" => "integer", "enum" => %w[1 2 3] }
+      }
+    )
+
+    assert_not settings.valid?
+    assert settings.errors[:workflow_execution_fields].any?
+  end
+
+  test "workflow_execution_fields rejects a default value with the wrong type" do
+    settings = ApplicationSetting.build_from_defaults(
+      workflow_execution_fields: {
+        "priority" => { "type" => "integer", "default" => "1" }
+      }
+    )
+
+    assert_not settings.valid?
+    assert settings.errors[:workflow_execution_fields].any?
+  end
+
+  test "workflow_execution_fields accepts boolean enum shapes with custom labels" do
+    settings = ApplicationSetting.build_from_defaults(
+      workflow_execution_fields: {
+        "enable_feature" => {
+          "type" => "boolean",
+          "enum" => [ [ "on", "true" ], [ "off", "false" ] ],
+          "default" => true
+        }
+      }
+    )
+
+    assert settings.valid?
+  end
+
   test "workflow_execution_fields rejects an unknown type" do
     settings = ApplicationSetting.build_from_defaults(
       workflow_execution_fields: {
