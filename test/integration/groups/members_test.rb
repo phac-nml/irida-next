@@ -21,6 +21,17 @@ module Groups
       sign_in @user
       group = groups(:group_seven)
 
+      # Pagy's default page size is 20; group_seven already has one owner member, so create enough
+      # additional members to exceed that and exercise a second page, instead of relying on a large
+      # block of fixtures.
+      20.times do |n|
+        member_user = User.create!(email: "group-seven-pagination-member-#{n}@localhost",
+                                   password: "password1", first_name: "Group Seven",
+                                   last_name: "Member #{n}")
+        Member.create!(namespace: group, user: member_user, created_by: @user,
+                       access_level: Member::AccessLevel::ANALYST)
+      end
+
       get group_members_path(group)
 
       assert_response :success
