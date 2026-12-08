@@ -97,7 +97,7 @@ GEM
       activemodel (= 8.1.4.1)
       activesupport (= 8.1.4.1)
       timeout (>= 0.4.0)
-    activerecord-session_store (2.3.0)
+    activerecord-session_store (2.3.1)
       actionpack (>= 7.1)
       activerecord (>= 7.1)
       cgi (>= 0.3.6)
@@ -196,7 +196,7 @@ GEM
     crack (1.0.1)
       bigdecimal
       rexml
-    crass (1.0.8)
+    crass (1.0.9)
     cruise (0.3.0-arm64-darwin)
     cruise (0.3.0-x86_64-linux-gnu)
     css_parser (3.4.0)
