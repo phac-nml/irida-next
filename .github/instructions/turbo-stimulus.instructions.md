@@ -63,7 +63,7 @@ applyTo: "**/*.js,**/*.erb,**/*.html.erb"
 - Use values API for dynamic properties that can change
 - Document controllers with clear comments describing their purpose
 - Import controllers properly using esbuild entry points under `app/javascript`
-- You do not need to import each Stimulus controller individually in the `index.js` file.
+- Keep `app/javascript/controllers/index.js` aligned with controllers by running `devenv shell -- bin/rails stimulus:manifest:update` (the file is auto-generated and registers controllers explicitly).
 
 ## Stimulus Actions
 - Use meaningful action names based on the behavior (e.g., `submit`, `toggle`)
