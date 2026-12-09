@@ -367,7 +367,7 @@ group_fifteen:
   path: group-15
   description: Group 15 description
   puid: INXT_GRP_AAAAAAAABF
-  samples_count: 3
+  samples_count: 0
 
 group_sixteen:
   <<: *DEFAULTS

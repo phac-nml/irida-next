@@ -94,12 +94,6 @@ user0:
   first_name: User
   last_name: "0"
 
-user21:
-  <<: *DEFAULTS
-  email: <%= "user21@localhost" %>
-  first_name: User
-  last_name: "21"
-
 user24:
   <<: *DEFAULTS
   email: <%= "user24@localhost" %>
@@ -136,12 +130,6 @@ private_joan:
   email: <%= "private.joan@localhost" %>
   first_name: Private
   last_name: Joan
-
-private_micha:
-  <<: *DEFAULTS
-  email: <%= "private.micha@localhost" %>
-  first_name: Private
-  last_name: Micha
 
 user27:
   <<: *DEFAULTS

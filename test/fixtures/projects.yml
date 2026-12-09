@@ -76,7 +76,7 @@ project25:
 project26:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project26_namespace, :uuid) %>
-  samples_count: 3
+  samples_count: 1
 
 project32:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
@@ -159,13 +159,8 @@ projectEchoSubgroupB:
   samples_count: 0
 
 projectFoxtrotSubgroupA:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:private_micha, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:projectFoxtrotSubgroupA_namespace, :uuid) %>
-  samples_count: 0
-
-project27:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:user27, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:user27_project1_namespace, :uuid) %>
   samples_count: 0
 
 projectHotel:
@@ -191,7 +186,7 @@ project34:
 project35:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project35_namespace, :uuid) %>
-  samples_count: 3
+  samples_count: 0
 
 project36:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
@@ -199,9 +194,14 @@ project36:
   samples_count: 2
 
 project37:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:user21, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project37_namespace, :uuid) %>
   samples_count: 3
+
+project27:
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:user27, :uuid) %>
+  namespace_id: <%= ActiveRecord::FixtureSet.identify(:user27_project1_namespace, :uuid) %>
+  samples_count: 0
 
 project38:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
