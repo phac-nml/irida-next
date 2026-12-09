@@ -2,7 +2,13 @@
 
 lib.mkMerge [
   {
-    env.GA4GH_WES_URL = "http://localhost:1122";
+    # Derived (not hardcoded) from the sapporo process's allocated port so that
+    # overriding `processes.sapporo.ports.http.allocate` (e.g. per git worktree,
+    # in devenv.local.nix) is enough to keep this URL in sync.
+    env.GA4GH_WES_URL = lib.mkDefault "http://localhost:${toString config.processes.sapporo.ports.http.value}";
+    # Read by config/database.yml so overriding `services.postgres.port`
+    # (e.g. per git worktree) is enough to point Rails at the right Postgres.
+    env.DB_PORT = lib.mkDefault (toString config.services.postgres.port);
     env.PLAYWRIGHT_BROWSERS_PATH="${pkgs.playwright.passthru.browsers}";
     env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS="true";
 

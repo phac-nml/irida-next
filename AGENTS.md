@@ -53,6 +53,13 @@ The following choices intentionally depart from typical 37signals conventions. T
    - Restart service: `devenv processes restart <process-name>`
 5. **Playwright & Browsers:** Nix provides Chromium/Playwright via `PLAYWRIGHT_BROWSERS_PATH` and `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=true`. Never run `pnpm exec playwright install` to download external browser binaries.
 
+### Git Worktrees
+
+- **Use `bin/worktree <path> [<branch>]` to create a worktree**, not a bare `git worktree add`. `devenv.local.nix`, `config/master.key`, and `config/credentials.yml.enc` are all gitignored (this app manages credentials outside of git), so plain `git worktree add` leaves a new checkout without per-developer devenv overrides or the encrypted credentials; `bin/worktree` copies all three over.
+- For every worktree after the first, it also injects `lib.mkForce` port overrides (Postgres, the Sapporo/WES process, and the Rails dev server, stepped by 10 per worktree) into the copied `devenv.local.nix`, so `devenv up`/`bin/dev` can run concurrently in multiple worktrees without port collisions. The primary checkout (worktree #0) keeps the default ports (Postgres `5432`, Sapporo/WES `1122`, Rails `3000`).
+- `devenv.nix` derives `GA4GH_WES_URL` from `processes.sapporo.ports.http.value` (via `lib.mkDefault`) rather than hardcoding it, and `Procfile.dev`'s `web` process honors `$PORT`, so overriding just the Sapporo/Postgres/`PORT` ports in `devenv.local.nix` is sufficient — no other files need per-worktree edits.
+- After creating a worktree, `cd` into it and run `direnv allow .` (or `devenv shell`) followed by `devenv shell -- bin/setup --skip-server`.
+
 ---
 
 ## Essential Commands
