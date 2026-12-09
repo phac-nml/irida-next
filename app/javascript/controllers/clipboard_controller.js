@@ -20,7 +20,6 @@ export default class extends Controller {
     copied: String,
   };
 
-  #tooltip;
   #connection = 0;
   #feedbackTimeout;
   #resetFeedback;
@@ -38,19 +37,6 @@ export default class extends Controller {
 
   contentTargetDisconnected() {
     this.#clearFeedback();
-    if (this.#tooltip) {
-      this.#tooltip.destroy();
-      this.#tooltip = null;
-    }
-  }
-
-  contentTargetConnected(content) {
-    if (this.hasButtonTarget) {
-      this.#tooltip = new Tooltip(content, this.buttonTarget, {
-        placement: "top",
-        triggerType: "none",
-      });
-    }
   }
 
   /**
@@ -82,13 +68,13 @@ export default class extends Controller {
    * @private
    */
   #notify() {
-    if (!this.#tooltip) return;
+    if (!this.hasContentTarget) return;
 
     this.#clearFeedback();
-    const tooltip = this.#tooltip;
+    const feedback = this.contentTarget;
     const button = this.buttonTarget;
     const ariaLive = this.ariaLiveTarget;
-    tooltip.show();
+    feedback.classList.remove("invisible");
     this.buttonTarget.setAttribute("disabled", "");
     this.ariaLiveTarget.innerText = this.copiedValue;
     // Change the button to a check mark for 1 second
@@ -111,7 +97,7 @@ export default class extends Controller {
     `;
 
     this.#resetFeedback = () => {
-      tooltip.hide();
+      feedback.classList.add("invisible");
       button.removeAttribute("disabled");
       button.innerHTML = originalContent;
       ariaLive.innerText = "";
