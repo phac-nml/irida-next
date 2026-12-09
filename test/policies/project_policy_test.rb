@@ -272,7 +272,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
     traversal_ids_scope = @policy.apply_scope(Project, type: :relation)
     route_based_scope = @policy.apply_scope(Project, type: :relation, scope_options: { use_traversal_ids: false })
 
-    assert_equal 40, route_based_scope.count
+    assert_equal 27, route_based_scope.count
     assert_equal traversal_ids_scope.pluck(:id).sort, route_based_scope.pluck(:id).sort
   end
 

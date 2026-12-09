@@ -126,15 +126,6 @@ private_joan_namespace:
   traversal_ids:
     - <%= ActiveRecord::FixtureSet.identify(:private_joan_namespace, :uuid) %>
 
-private_micha_namespace:
-  name: private.micha@localhost
-  path: private.micha_at_localhost
-  type: User
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:private_micha, :uuid) %>
-  puid: INXT_USR_AAAAAAAAAN
-  traversal_ids:
-    - <%= ActiveRecord::FixtureSet.identify(:private_micha_namespace, :uuid) %>
-
 user27_namespace:
   name: user.27@localhost
   path: user.27_at_localhost
@@ -206,15 +197,6 @@ sample_actions_doe_namespace:
   puid: INXT_USR_AAAAAAAAAU
   traversal_ids:
     - <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe_namespace, :uuid) %>
-
-shared_sample_actions_doe_namespace:
-  name: shared.sample.actions.doe@localhost
-  path: shared.sample.actions.doe_at_localhost
-  type: User
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe, :uuid) %>
-  puid: INXT_USR_AAAAAAAAAV
-  traversal_ids:
-    - <%= ActiveRecord::FixtureSet.identify(:shared_sample_actions_doe_namespace, :uuid) %>
 
 subgroup_sample_actions_doe_namespace:
   name: subgroup.sample.actions.doe@localhost

@@ -165,6 +165,8 @@ group_a:
   updated_at: <%= 1.day.ago %>
   puid: INXT_GRP_AAAAAAABAA
   samples_count: 0
+  traversal_ids:
+    - <%= ActiveRecord::FixtureSet.identify(:group_a, :uuid) %>
 
 group_b:
   <<: *DEFAULTS
