@@ -43,6 +43,32 @@ class NamespaceGroupLinkTest < ActiveSupport::TestCase
     )
   end
 
+  test "cannot share a group with one of its own ancestor groups" do
+    group = groups(:group_three)
+    namespace = groups(:subgroup_one_group_three)
+    namespace_group_link = NamespaceGroupLink.new(group_id: group.id, namespace_id: namespace.id,
+                                                  group_access_level: Member::AccessLevel::ANALYST)
+
+    assert_not namespace_group_link.save
+    assert namespace_group_link.errors[:group_id].include?(
+      I18n.t("activerecord.errors.models.namespace_group_link.attributes.group_id.ancestor",
+             group_id: group.id)
+    )
+  end
+
+  test "cannot share a project with one of its ancestor groups" do
+    group = groups(:group_six)
+    namespace = namespaces_project_namespaces(:project23_namespace)
+    namespace_group_link = NamespaceGroupLink.new(group_id: group.id, namespace_id: namespace.id,
+                                                  group_access_level: Member::AccessLevel::ANALYST)
+
+    assert_not namespace_group_link.save
+    assert namespace_group_link.errors[:group_id].include?(
+      I18n.t("activerecord.errors.models.namespace_group_link.attributes.group_id.ancestor",
+             group_id: group.id)
+    )
+  end
+
   test "#validates access level out of range" do
     group_group_link = NamespaceGroupLink.new(group_id: @group_to_share.id, namespace_id: @group.id,
                                               group_access_level: Member::AccessLevel::ANALYST + 100_000)
