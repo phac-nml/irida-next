@@ -18,6 +18,7 @@ lib.mkMerge [
       libyaml.dev
       openssl.dev
       coreutils
+      curl
       postgresql_18
       nodejs_24
       jq
@@ -102,10 +103,20 @@ lib.mkMerge [
     '';
 
     # https://devenv.sh/tasks/
-    # tasks = {
-    #   "myproj:setup".exec = "mytool build";
-    #   "devenv:enterShell".after = [ "myproj:setup" ];
-    # };
+    tasks = {
+      # Ensures Postgres and Sapporo/WES are up and passing their readiness
+      # probes before handing off to bin/dev (foreman), without taking over
+      # bin/dev's own lifecycle: Postgres/Sapporo stay independently managed
+      # via `devenv up`/`devenv processes *`, so restarting bin/dev never
+      # restarts them.
+      "rails:up" = {
+        exec = "bin/dev";
+        after = [
+          "devenv:processes:postgres@ready"
+          "devenv:processes:sapporo@ready"
+        ];
+      };
+    };
 
     # https://devenv.sh/tests/
     enterTest = ''
