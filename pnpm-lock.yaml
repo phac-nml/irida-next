@@ -70,8 +70,8 @@ importers:
         specifier: ^10.0.1
         version: 10.0.1(eslint@10.15.0(jiti@2.7.0)(supports-color@7.2.0))
       '@herb-tools/formatter':
-        specifier: ^0.11.2
-        version: 0.11.2(tailwindcss@4.3.5)
+        specifier: ^0.11.3
+        version: 0.11.3(tailwindcss@4.3.5)
       '@herb-tools/linter':
         specifier: ^0.11.2
         version: 0.11.2(tailwindcss@4.3.5)
@@ -397,15 +397,25 @@ packages:
   '@herb-tools/config@0.11.2':
     resolution: {integrity: sha512-7zP+xr2QGlarJx1E95eIkeCALnnv6wEyX6NIgtdZ+nmBlVtoTugMMr83upjmpxxR4iwLmLTU4p24chZzP5LcJw==}
 
+  '@herb-tools/config@0.11.3':
+    resolution: {integrity: sha512-10YQKIG2OIjoyCu+Psr4onZUcBHcxfsd0cXnzAoWPKxFClGlOWLVSu4cK2raw3+wlqpjRTIRQ4WIQoPgNLtMsQ==}
+
   '@herb-tools/core@0.11.2':
     resolution: {integrity: sha512-5v4cd4PZ882tWHHBTKXXxbacN31PeH/i6UT8na43JWlw81qev2WRCpMTNe4LSLGAYuEA/nH12BO69IoKiYLn0Q==}
 
-  '@herb-tools/formatter@0.11.2':
-    resolution: {integrity: sha512-XzwBEDitVImC0rvknBZXIWg6rRYyQWWykurbGczbYoKZuAf/t2EHsK0Ljc82rcefv7H7ymZeubeWNxjIaFkJ5w==}
+  '@herb-tools/core@0.11.3':
+    resolution: {integrity: sha512-2TOeWikojgu+PuP3eM51xHy9jUsmG6dUsq2vAWm4W73kq8FcLyhMJVthI3SQyteO3QAJSZLr5CnpKlQx2a2Oxg==}
+
+  '@herb-tools/formatter@0.11.3':
+    resolution: {integrity: sha512-64slDfqDx7P76UQny/5fmoxbgJp+XabTwwmWSytctCR2NaN20EjMtjR2+1txgY5WbmJBakk+8YVbVsS/DAa9wQ==}
     hasBin: true
 
   '@herb-tools/highlighter@0.11.2':
     resolution: {integrity: sha512-GHvqh5/DoDX3hYQRFiLCWxqOGP03vwhu0054dDgNj67p1zGItdTLR9GChb0YnMPd6cPhdR7sVPbVxG0h3u9Reg==}
+    hasBin: true
+
+  '@herb-tools/highlighter@0.11.3':
+    resolution: {integrity: sha512-iW/zieZ5Y4ch9inP/fTTfTZlv2Qgmy5Q5LRfZsPXtJhs3NEE07pz5sB5qcQLA1MDBoe/QbTsvQgifO7EtrEwtA==}
     hasBin: true
 
   '@herb-tools/linter@0.11.2':
@@ -415,15 +425,34 @@ packages:
   '@herb-tools/node-wasm@0.11.2':
     resolution: {integrity: sha512-o8k2wjePfym17jdqzKypek+LyGzvLvJsQPpnVqAxRl4bg+CVtlbZonFW+1ScYgrffcJKdiUVeruOn//iOxFJug==}
 
+  '@herb-tools/node-wasm@0.11.3':
+    resolution: {integrity: sha512-ouCtSuhteHjyzERHzZwMhwSIW8xD/5VtidR1MUYWTHGMMk1F6cd2x6f9UGpeYRlUJ70qTcXa+37HRU7NPdj5eg==}
+
   '@herb-tools/printer@0.11.2':
     resolution: {integrity: sha512-D6VDvRZrz0a56l1XW0l+zJoxlF57w7WrrvA3Zfhg4c0hGRTL8cjEQWxr69gasn539K5Zs72gXlvUEIfbLuTlWg==}
+    hasBin: true
+
+  '@herb-tools/printer@0.11.3':
+    resolution: {integrity: sha512-zmkZq6VcCAfZoHz0zZyBkJ19dArQhbFQNUqWfA9i/UXKGnwwiIpg7jfRgOhNrfs9G5pxHRLS4lZCdeAPJbubsg==}
     hasBin: true
 
   '@herb-tools/rewriter@0.11.2':
     resolution: {integrity: sha512-ilIU2DbqSYK0wahP3HzFp5zSlMxqzYhXyCr8ZHNvDcIjc6E/PnbF6cLl+IJS1A+6hGJLc6DOyjk+UYd4t5MZOw==}
 
+  '@herb-tools/rewriter@0.11.3':
+    resolution: {integrity: sha512-AGV7N55NXxxyjE6O5hK2Kr4njFTqzAG7jrJdhAUivPiO21jM7uvy3tmmTuqbTIY5aaAijYSsTuJ67AiAJ3w4YQ==}
+
   '@herb-tools/tailwind-class-sorter@0.11.2':
     resolution: {integrity: sha512-DiAfzGIjiYz4IIZUkeqfThTli2eSskc8R/ccUNCFsAlgK7CW+Y+Rrhf4DjlYMHrITMnAoQ8iwQVju7TqNBuXjg==}
+    engines: {node: '>=14.21.3'}
+    peerDependencies:
+      tailwindcss: ^3.0 || ^4.0
+    peerDependenciesMeta:
+      tailwindcss:
+        optional: true
+
+  '@herb-tools/tailwind-class-sorter@0.11.3':
+    resolution: {integrity: sha512-yYQx7vYkDaOKhB9ogKkMvAHpgWSDV9Vz+z4w5qCe2YnWYFTo2soIXw4KolRGqlLHaQLLxwpUxEpIc7ZxE0aTDA==}
     engines: {node: '>=14.21.3'}
     peerDependencies:
       tailwindcss: ^3.0 || ^4.0
@@ -1677,6 +1706,10 @@ packages:
     resolution: {integrity: sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==}
     engines: {node: ^10 || ^12 || >=14}
 
+  postcss@8.5.34:
+    resolution: {integrity: sha512-P1Qzj0XXZjMda74C7qiVnBG90UKNbyNUAOeQRBW8X63RsIMV57gevRqjnkELdwtZ/S2/uQFksJhmwuN8xShLPw==}
+    engines: {node: ^10 || ^12 || >=14}
+
   prelude-ls@1.2.1:
     resolution: {integrity: sha512-vkcDPrRZo1QZLbn5RLGPpg/WmIQ65qoWWhcGKf/b5eplkkarX0m9z8ppCat4mlOqUsWpyNuYgO3VRyrYHSzX5g==}
     engines: {node: '>= 0.8.0'}
@@ -1814,6 +1847,10 @@ packages:
   source-map-js@1.2.2:
     resolution: {integrity: sha512-KGj/8Y43x35aZVDtt+J4mK1hoLGHULMYfSkODJNQjNDC3oW1PqPoxMwo0pLUsWM/UEGzON/NxeHywEfNXNP3Vw==}
     engines: {node: '>=0.10.0'}
+
+  source-map-js@1.3.0:
+    resolution: {integrity: sha512-pdUVfIWcK0kCgK831ibqkZDcL7I9zljjOu0TQFnA+fiQ6y1CYqYB7RkTOHHO45FGMg5P/Mvk/+4ToQ7gAYAL5Q==}
+    engines: {node: '>=6.0.0'}
 
   spark-md5@3.0.2:
     resolution: {integrity: sha512-wcFzz9cDfbuqe0FZzfi2or1sgyIrsDwmPwfZC4hiNidPdPINjeUwNfv5kldczoEAcjl9Y1L3SM7Uz2PUEQzxQw==}
@@ -2239,18 +2276,29 @@ snapshots:
       tinyglobby: 0.2.17
       yaml: 2.9.1
 
+  '@herb-tools/config@0.11.3':
+    dependencies:
+      '@herb-tools/core': 0.11.3
+      picomatch: 4.0.7
+      tinyglobby: 0.2.17
+      yaml: 2.9.1
+
   '@herb-tools/core@0.11.2':
     dependencies:
       '@ruby/prism': 2.1.0
 
-  '@herb-tools/formatter@0.11.2(tailwindcss@4.3.5)':
+  '@herb-tools/core@0.11.3':
     dependencies:
-      '@herb-tools/config': 0.11.2
-      '@herb-tools/core': 0.11.2
-      '@herb-tools/highlighter': 0.11.2
-      '@herb-tools/node-wasm': 0.11.2
-      '@herb-tools/printer': 0.11.2
-      '@herb-tools/rewriter': 0.11.2(tailwindcss@4.3.5)
+      '@ruby/prism': 2.1.0
+
+  '@herb-tools/formatter@0.11.3(tailwindcss@4.3.5)':
+    dependencies:
+      '@herb-tools/config': 0.11.3
+      '@herb-tools/core': 0.11.3
+      '@herb-tools/highlighter': 0.11.3
+      '@herb-tools/node-wasm': 0.11.3
+      '@herb-tools/printer': 0.11.3
+      '@herb-tools/rewriter': 0.11.3(tailwindcss@4.3.5)
       '@ruby/prism': 2.1.0
       tinyglobby: 0.2.17
     transitivePeerDependencies:
@@ -2260,6 +2308,12 @@ snapshots:
     dependencies:
       '@herb-tools/core': 0.11.2
       '@herb-tools/node-wasm': 0.11.2
+      ansi_up: 6.0.6
+
+  '@herb-tools/highlighter@0.11.3':
+    dependencies:
+      '@herb-tools/core': 0.11.3
+      '@herb-tools/node-wasm': 0.11.3
       ansi_up: 6.0.6
 
   '@herb-tools/linter@0.11.2(tailwindcss@4.3.5)':
@@ -2285,11 +2339,23 @@ snapshots:
       '@herb-tools/core': 0.11.2
       '@ruby/prism': 2.1.0
 
+  '@herb-tools/node-wasm@0.11.3':
+    dependencies:
+      '@herb-tools/core': 0.11.3
+      '@ruby/prism': 2.1.0
+
   '@herb-tools/printer@0.11.2':
     dependencies:
       '@herb-tools/config': 0.11.2
       '@herb-tools/core': 0.11.2
       '@herb-tools/node-wasm': 0.11.2
+      tinyglobby: 0.2.17
+
+  '@herb-tools/printer@0.11.3':
+    dependencies:
+      '@herb-tools/config': 0.11.3
+      '@herb-tools/core': 0.11.3
+      '@herb-tools/node-wasm': 0.11.3
       tinyglobby: 0.2.17
 
   '@herb-tools/rewriter@0.11.2(tailwindcss@4.3.5)':
@@ -2302,6 +2368,16 @@ snapshots:
     transitivePeerDependencies:
       - tailwindcss
 
+  '@herb-tools/rewriter@0.11.3(tailwindcss@4.3.5)':
+    dependencies:
+      '@herb-tools/core': 0.11.3
+      '@herb-tools/printer': 0.11.3
+      '@herb-tools/tailwind-class-sorter': 0.11.3(tailwindcss@4.3.5)
+      '@ruby/prism': 2.1.0
+      tinyglobby: 0.2.17
+    transitivePeerDependencies:
+      - tailwindcss
+
   '@herb-tools/tailwind-class-sorter@0.11.2(tailwindcss@4.3.5)':
     dependencies:
       clear-module: 4.1.3
@@ -2309,6 +2385,16 @@ snapshots:
       jiti: 2.7.0
       postcss: 8.5.33
       postcss-import: 17.0.1(postcss@8.5.33)
+    optionalDependencies:
+      tailwindcss: 4.3.5
+
+  '@herb-tools/tailwind-class-sorter@0.11.3(tailwindcss@4.3.5)':
+    dependencies:
+      clear-module: 4.1.3
+      escalade: 3.2.0
+      jiti: 2.7.0
+      postcss: 8.5.34
+      postcss-import: 17.0.1(postcss@8.5.34)
     optionalDependencies:
       tailwindcss: 4.3.5
 
@@ -3357,6 +3443,13 @@ snapshots:
       read-cache: 1.0.2
       resolve: 1.22.14
 
+  postcss-import@17.0.1(postcss@8.5.34):
+    dependencies:
+      postcss: 8.5.34
+      postcss-value-parser: 4.2.0
+      read-cache: 1.0.2
+      resolve: 1.22.14
+
   postcss-selector-parser@7.1.7:
     dependencies:
       cssesc: 3.0.0
@@ -3381,6 +3474,12 @@ snapshots:
       nanoid: 3.3.20
       picocolors: 1.1.1
       source-map-js: 1.2.2
+
+  postcss@8.5.34:
+    dependencies:
+      nanoid: 3.3.20
+      picocolors: 1.1.1
+      source-map-js: 1.3.0
 
   prelude-ls@1.2.1: {}
 
@@ -3498,6 +3597,8 @@ snapshots:
   source-map-js@1.2.1: {}
 
   source-map-js@1.2.2: {}
+
+  source-map-js@1.3.0: {}
 
   spark-md5@3.0.2: {}
 
