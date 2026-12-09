@@ -5,11 +5,6 @@ inputs:
     url: github:nixos/nixpkgs/1f6deaff6d3c8546398eadc710c3fb6fbcaf45e4
   nixpkgs:
     url: github:cachix/devenv-nixpkgs/rolling
-  nixpkgs-python:
-    inputs:
-      nixpkgs:
-        follows: nixpkgs
-    url: github:cachix/nixpkgs-python
   nixpkgs-ruby:
     inputs:
       nixpkgs:
@@ -27,7 +22,7 @@ inputs:
     url: github:pyproject-nix/pyproject.nix
   sapporo-service:
     flake: false
-    url: github:phac-nml/sapporo-service/devenv
+    url: github:phac-nml/sapporo-service/irida-next
   uv2nix:
     inputs:
       nixpkgs:

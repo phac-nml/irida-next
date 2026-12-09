@@ -3,11 +3,11 @@
     "devenv": {
       "locked": {
         "dir": "src/modules",
-        "lastModified": 1794919186,
-        "narHash": "sha256-28wJt3wsO/UqPMKI3plQtQF4TkBFTbRgxF2Vkj22a6M=",
+        "lastModified": 1796760515,
+        "narHash": "sha256-0oieTMDSXX2PMUDqaLJUK81+pwHOn9GfcYHRm1cshEU=",
         "owner": "cachix",
         "repo": "devenv",
-        "rev": "8efcb88c3fc5d110b0f1c499e01156cab23011d1",
+        "rev": "f8f65b8fd3e0a493a8071b495d72dae2ffedefc9",
         "type": "github"
       },
       "original": {
@@ -18,22 +18,6 @@
       }
     },
     "flake-compat": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1767039857,
-        "narHash": "sha256-vNpUSpF5Nuw8xvDLj2KCwwksIbjua2LZCqhV1LNRDns=",
-        "owner": "edolstra",
-        "repo": "flake-compat",
-        "rev": "5edf11c44bc78a0d334f6334cdaf7d60d732daab",
-        "type": "github"
-      },
-      "original": {
-        "owner": "edolstra",
-        "repo": "flake-compat",
-        "type": "github"
-      }
-    },
-    "flake-compat_2": {
       "flake": false,
       "locked": {
         "lastModified": 1767039857,
@@ -102,41 +86,20 @@
         "type": "github"
       }
     },
-    "nixpkgs-python": {
-      "inputs": {
-        "flake-compat": "flake-compat",
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1795162480,
-        "narHash": "sha256-Yuj3BarDzdSQa6KqfJQgWKBusEku+w/JCNb9VCPIvlU=",
-        "owner": "cachix",
-        "repo": "nixpkgs-python",
-        "rev": "bd2cb9c719f07bdd8405d2fe8274c965fe990113",
-        "type": "github"
-      },
-      "original": {
-        "owner": "cachix",
-        "repo": "nixpkgs-python",
-        "type": "github"
-      }
-    },
     "nixpkgs-ruby": {
       "inputs": {
-        "flake-compat": "flake-compat_2",
+        "flake-compat": "flake-compat",
         "flake-utils": "flake-utils",
         "nixpkgs": [
           "nixpkgs"
         ]
       },
       "locked": {
-        "lastModified": 1795120127,
-        "narHash": "sha256-qXWQvZlA0rsmYbYJct7fZer2LWcO55HVzNLPXH3i77M=",
+        "lastModified": 1796778191,
+        "narHash": "sha256-cdzxAvt/u6JFClfd4wUJNt9568imi+/IowT64Kyy7D4=",
         "owner": "bobvanderlinden",
         "repo": "nixpkgs-ruby",
-        "rev": "189ac8d78384c79bbf93fc311a09cc30e23c5937",
+        "rev": "4b91f927afd6ece8aedf048c2e1cf055fe8452b2",
         "type": "github"
       },
       "original": {
@@ -251,7 +214,6 @@
         "devenv": "devenv",
         "nextflow-pin": "nextflow-pin",
         "nixpkgs": "nixpkgs",
-        "nixpkgs-python": "nixpkgs-python",
         "nixpkgs-ruby": "nixpkgs-ruby",
         "pyproject-build-systems": "pyproject-build-systems",
         "pyproject-nix": "pyproject-nix_2",
@@ -262,16 +224,16 @@
     "sapporo-service": {
       "flake": false,
       "locked": {
-        "lastModified": 1794251041,
-        "narHash": "sha256-CqHyVBN+V6+uxgLajQx+zPRXYhgft14bfKFX0tbjzpA=",
+        "lastModified": 1796818432,
+        "narHash": "sha256-V5sbqc66Iks20zD2yLWznSs/fn1wg2wOi4K0ZVbp7Mo=",
         "owner": "phac-nml",
         "repo": "sapporo-service",
-        "rev": "cbd35db28179ead36593f5e405890cdf2b94e4ed",
+        "rev": "7f1253335209117fce2495487915ec9a8e559489",
         "type": "github"
       },
       "original": {
         "owner": "phac-nml",
-        "ref": "devenv",
+        "ref": "irida-next",
         "repo": "sapporo-service",
         "type": "github"
       }
