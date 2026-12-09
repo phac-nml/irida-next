@@ -27,40 +27,37 @@ class SignInTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     # Local Account button
-    assert_select "a", text: /#{Regexp.escape(I18n.t(:'devise.sessions.new.local_button'))}/
+    assert_select "a", text: I18n.t(:'devise.sessions.new.local_button')
     # Omniauth provider buttons with default text
     %w[developer saml entra_id].each do |provider|
-      expected_text = I18n.t(:'devise.sessions.new.omniauth').to_s.sub!(
-        "%{provider}", # rubocop:disable Style/FormatStringToken
-        OmniAuth::Utils.camelize(provider)
-      )
-      assert_select "button", text: /#{Regexp.escape(expected_text)}/
-      assert_select "svg.icon-#{provider}"
+      assert_select "button span span span", text: I18n.t(:'devise.sessions.new.omniauth', provider: OmniAuth::Utils.camelize(provider))
+      assert_select "button span svg.icon-#{provider}"
     end
   end
 
   test "should display sign in with custom text and icon" do
     custom_provider = "entra_id"
     custom_text = "Tyrell Corporation"
-    Rails.configuration.auth_config["#{custom_provider}_text"] = custom_text
-    Rails.configuration.auth_config["#{custom_provider}_icon"] = @test_file_relative_path
+    overrides = { "#{custom_provider}_text" => custom_text, "#{custom_provider}_icon" => @test_file_relative_path }
+    original_bracket = Rails.configuration.auth_config.method(:[])
 
-    get new_user_session_path
+    # Stub (rather than mutate) auth_config so the override only applies for the duration of this
+    # block and is automatically restored afterwards - otherwise it leaks into other tests sharing
+    # the same Rails.configuration singleton (e.g. the "default text and icon" test) within the
+    # same test worker process. Falling back to the original method for any other key (instead of
+    # a blanket stub) avoids breaking unrelated auth_config lookups, such as the 'omniauth_providers'
+    # key read when Devise lazily builds its omniauth routes/middleware.
+    Rails.configuration.auth_config.stub(:[], ->(key) { overrides.fetch(key) { original_bracket.call(key) } }) do
+      get new_user_session_path
 
-    assert_response :success
-    # Local Account button
-    assert_select "a", text: /#{Regexp.escape(I18n.t(:'devise.sessions.new.local_button'))}/
-    # Custom text for entra_id button
-    expected_text = I18n.t(:'devise.sessions.new.omniauth').to_s.sub!(
-      "%{provider}", # rubocop:disable Style/FormatStringToken
-      custom_text
-    )
-    assert_select "button", text: /#{Regexp.escape(expected_text)}/
-    # Custom icon for entra_id
-    assert_select "svg.icon-#{custom_provider}_icon"
-  ensure
-    Rails.configuration.auth_config.delete("#{custom_provider}_text")
-    Rails.configuration.auth_config.delete("#{custom_provider}_icon")
+      assert_response :success
+      # Local Account button
+      assert_select "a", text: I18n.t(:'devise.sessions.new.local_button')
+      # Custom text for entra_id button
+      assert_select "button span span span", text: I18n.t(:'devise.sessions.new.omniauth', provider: custom_text)
+      # Custom icon for entra_id
+      assert_select "button span svg.icon-#{custom_provider}_icon"
+    end
   end
 
   test "should display no authentication methods message when no providers and password authentication disabled" do
@@ -71,8 +68,8 @@ class SignInTest < ActionDispatch::IntegrationTest
     get new_user_session_path
 
     assert_response :success
-    assert_select 'div[role="alert"]',
-                  text: /#{Regexp.escape(I18n.t(:'devise.sessions.new.no_configured_authentication_methods'))}/
+    assert_select 'div[role="alert"] div span',
+                  text: I18n.t(:'devise.sessions.new.no_configured_authentication_methods')
   ensure
     Thread.current[:stubbed_omniauth_providers] = nil
   end
@@ -83,7 +80,7 @@ class SignInTest < ActionDispatch::IntegrationTest
     get new_user_session_path
 
     assert_response :success
-    assert_select "a", text: /#{Regexp.escape(I18n.t(:'devise.sessions.new.local_button'))}/, count: 0
+    assert_select "a", text: I18n.t(:'devise.sessions.new.local_button'), count: 0
   end
 
   test "should display sign in with local account" do
@@ -95,7 +92,7 @@ class SignInTest < ActionDispatch::IntegrationTest
     get new_user_session_path(local: true)
 
     assert_response :success
-    assert_select "body", text: /#{Regexp.escape(I18n.t(:'devise.sessions.new.return_button'))}/
+    assert_select "a", text: I18n.t(:'devise.sessions.new.return_button')
     assert_equal "/users/sign_in?local=true", request.fullpath
   end
 
@@ -119,7 +116,7 @@ class SignInTest < ActionDispatch::IntegrationTest
     }
 
     assert_response :unprocessable_content
-    assert_select "body", text: /Invalid Email or password/
+    assert_select "div", text: I18n.t(:'devise.failure.invalid', authentication_keys: "Email")
     assert_select 'form[action="/users/sign_in"]' do
       assert_select "label", text: /Email/, count: 1
       assert_select "label", text: /Password/, count: 1
@@ -223,7 +220,7 @@ class SignInTest < ActionDispatch::IntegrationTest
 
     assert_response :success
     # The shared/links partial renders the forgot password link
-    assert_select "a", text: /#{Regexp.escape(I18n.t(:'devise.shared.links.forgot_password_link'))}/
+    assert_select "a", text: I18n.t(:'devise.shared.links.forgot_password_link')
   ensure
     Thread.current[:stubbed_omniauth_providers] = nil
   end
