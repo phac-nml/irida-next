@@ -542,7 +542,7 @@ CREATE TABLE public.application_settings (
     cleanup_inactive_access_tokens_after_days integer DEFAULT 30 NOT NULL,
     user_opt_in_features jsonb DEFAULT '{}'::jsonb NOT NULL,
     max_data_export_size_gigabytes integer DEFAULT 30 NOT NULL,
-    workflow_execution_fields jsonb DEFAULT '{}'::jsonb NOT NULL
+    additional_wes_params jsonb DEFAULT '{}'::jsonb NOT NULL
 );
 
 

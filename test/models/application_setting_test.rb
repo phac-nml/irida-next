@@ -183,16 +183,16 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     assert settings.require_personal_access_token_expiry?
   end
 
-  test "workflow_execution_fields defaults to an empty hash" do
+  test "additional_wes_params defaults to an empty hash" do
     settings = ApplicationSetting.build_from_defaults
 
-    assert_equal({}, settings.workflow_execution_fields)
+    assert_equal({}, settings.additional_wes_params)
     assert settings.valid?
   end
 
-  test "workflow_execution_fields accepts a valid field definition" do
+  test "additional_wes_params accepts a valid field definition" do
     settings = ApplicationSetting.build_from_defaults(
-      workflow_execution_fields: {
+      additional_wes_params: {
         "compute_queue" => {
           "type" => "string",
           "title" => "Compute queue",
@@ -208,9 +208,9 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     assert settings.valid?
   end
 
-  test "workflow_execution_fields accepts multiple valid field definitions" do
+  test "additional_wes_params accepts multiple valid field definitions" do
     settings = ApplicationSetting.build_from_defaults(
-      workflow_execution_fields: {
+      additional_wes_params: {
         "compute_queue" => {
           "type" => "string",
           "title" => "Compute queue",
@@ -234,31 +234,31 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     assert settings.valid?
   end
 
-  test "workflow_execution_fields rejects an enum value with the wrong type" do
+  test "additional_wes_params rejects an enum value with the wrong type" do
     settings = ApplicationSetting.build_from_defaults(
-      workflow_execution_fields: {
+      additional_wes_params: {
         "priority" => { "type" => "integer", "enum" => %w[1 2 3] }
       }
     )
 
     assert_not settings.valid?
-    assert settings.errors[:workflow_execution_fields].any?
+    assert settings.errors[:additional_wes_params].any?
   end
 
-  test "workflow_execution_fields rejects a default value with the wrong type" do
+  test "additional_wes_params rejects a default value with the wrong type" do
     settings = ApplicationSetting.build_from_defaults(
-      workflow_execution_fields: {
+      additional_wes_params: {
         "priority" => { "type" => "integer", "default" => "1" }
       }
     )
 
     assert_not settings.valid?
-    assert settings.errors[:workflow_execution_fields].any?
+    assert settings.errors[:additional_wes_params].any?
   end
 
-  test "workflow_execution_fields accepts boolean enum shapes with custom labels" do
+  test "additional_wes_params accepts boolean enum shapes with custom labels" do
     settings = ApplicationSetting.build_from_defaults(
-      workflow_execution_fields: {
+      additional_wes_params: {
         "enable_feature" => {
           "type" => "boolean",
           "enum" => [ [ "on", "true" ], [ "off", "false" ] ],
@@ -270,60 +270,60 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     assert settings.valid?
   end
 
-  test "workflow_execution_fields rejects an unknown type" do
+  test "additional_wes_params rejects an unknown type" do
     settings = ApplicationSetting.build_from_defaults(
-      workflow_execution_fields: {
+      additional_wes_params: {
         "compute_queue" => { "type" => "object" }
       }
     )
 
     assert_not settings.valid?
-    assert settings.errors[:workflow_execution_fields].any?
+    assert settings.errors[:additional_wes_params].any?
   end
 
-  test "workflow_execution_fields rejects a missing type" do
+  test "additional_wes_params rejects a missing type" do
     settings = ApplicationSetting.build_from_defaults(
-      workflow_execution_fields: {
+      additional_wes_params: {
         "compute_queue" => { "title" => "Compute queue" }
       }
     )
 
     assert_not settings.valid?
-    assert settings.errors[:workflow_execution_fields].any?
+    assert settings.errors[:additional_wes_params].any?
   end
 
-  test "workflow_execution_fields rejects unknown properties" do
+  test "additional_wes_params rejects unknown properties" do
     settings = ApplicationSetting.build_from_defaults(
-      workflow_execution_fields: {
+      additional_wes_params: {
         "compute_queue" => { "type" => "string", "unexpected" => true }
       }
     )
 
     assert_not settings.valid?
-    assert settings.errors[:workflow_execution_fields].any?
+    assert settings.errors[:additional_wes_params].any?
   end
 
-  test "workflow_execution_fields rejects a non-lowercase key" do
+  test "additional_wes_params rejects a non-lowercase key" do
     settings = ApplicationSetting.build_from_defaults(
-      workflow_execution_fields: {
+      additional_wes_params: {
         "ComputeQueue" => { "type" => "string" }
       }
     )
 
     assert_not settings.valid?
-    assert settings.errors[:workflow_execution_fields].any?
+    assert settings.errors[:additional_wes_params].any?
   end
 
-  test "workflow_execution_fields rejects reserved system tag keys" do
-    ApplicationSetting::RESERVED_WORKFLOW_EXECUTION_FIELD_KEYS.each do |reserved_key|
+  test "additional_wes_params rejects reserved system tag keys" do
+    ApplicationSetting::RESERVED_ADDITIONAL_WES_PARAM_KEYS.each do |reserved_key|
       settings = ApplicationSetting.build_from_defaults(
-        workflow_execution_fields: {
+        additional_wes_params: {
           reserved_key => { "type" => "string" }
         }
       )
 
       assert_not settings.valid?, "expected #{reserved_key} to be rejected"
-      assert_includes settings.errors[:workflow_execution_fields].join(" "), reserved_key
+      assert_includes settings.errors[:additional_wes_params].join(" "), reserved_key
     end
   end
 
