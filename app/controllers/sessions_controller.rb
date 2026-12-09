@@ -22,6 +22,7 @@ class SessionsController < Devise::SessionsController
   def create
     super do
       resource.update!(locale: params[:locale]) if params[:locale].present?
+      User.sync_system_account_access!(resource)
     end
   end
 
