@@ -3,6 +3,8 @@
 require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
+  include SystemAccountsHelper
+
   def setup
     @user = users(:john_doe)
   end
@@ -117,5 +119,53 @@ class UserTest < ActiveSupport::TestCase
 
   test "full_name should combine the users first and last names" do
     assert_equal "#{@user.first_name} #{@user.last_name}", @user.full_name
+  end
+
+  test "sync_system_account_access! does nothing when system_accounts credentials are not configured" do
+    Rails.application.credentials.stubs(:system_accounts).returns(nil)
+    @user.update!(system: false)
+
+    User.sync_system_account_access!(@user)
+
+    assert_not @user.reload.system
+  end
+
+  test "sync_system_account_access! promotes a single user whose email is configured" do
+    stub_system_accounts([ @user.email ])
+    @user.update!(system: false)
+
+    User.sync_system_account_access!(@user)
+
+    assert @user.reload.system
+  end
+
+  test "sync_system_account_access! demotes a single user whose email is no longer configured" do
+    stub_system_accounts([])
+    @user.update!(system: true)
+
+    User.sync_system_account_access!(@user)
+
+    assert_not @user.reload.system
+  end
+
+  test "sync_system_account_access! leaves a single user unchanged when already in sync" do
+    stub_system_accounts([ @user.email ])
+    @user.update!(system: true)
+
+    assert_no_changes -> { @user.reload.updated_at } do
+      User.sync_system_account_access!(@user)
+    end
+  end
+
+  test "sync_system_account_access! reconciles all users when no user is given" do
+    other_user = users(:jane_doe)
+    @user.update!(system: false)
+    other_user.update!(system: true)
+    stub_system_accounts([ @user.email ])
+
+    User.sync_system_account_access!
+
+    assert @user.reload.system
+    assert_not other_user.reload.system
   end
 end
