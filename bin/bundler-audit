@@ -3,6 +3,38 @@
 
 require_relative "../config/boot"
 require "bundler/audit/cli"
+require "fileutils"
 
-ARGV.concat %w[ --config config/bundler-audit.yml ] if ARGV.empty? || ARGV.include?("check")
+# Tracks when we last refreshed/checked the local ruby-advisory-db, in our
+# own gitignored marker file under tmp/. We can't rely on
+# Database#last_updated_at for this: it reflects the latest commit date in
+# the upstream ruby-advisory-db repo, not when we last fetched it locally, so
+# it stays old whenever upstream has gone a day+ without a new advisory, even
+# right after a successful `git pull`.
+LAST_CHECKED_AT_FILE = File.expand_path("../tmp/bundler-audit-last-checked-at", __dir__)
+DATABASE_STALE_AFTER = 60 * 60 # seconds
+
+def bundler_audit_last_checked_stale?
+  !File.exist?(LAST_CHECKED_AT_FILE) || (Time.now - File.mtime(LAST_CHECKED_AT_FILE)) > DATABASE_STALE_AFTER
+end
+
+def record_bundler_audit_checked!
+  FileUtils.mkdir_p(File.dirname(LAST_CHECKED_AT_FILE))
+  FileUtils.touch(LAST_CHECKED_AT_FILE)
+end
+
+checking = ARGV.empty? || ARGV.include?("check")
+refreshes_database = checking || ARGV.include?("update")
+
+ARGV.concat %w[--config config/bundler-audit.yml] if checking
+
+# Keep the local ruby-advisory-db fresh automatically so callers (bin/setup,
+# rails:up, CI) don't need to remember to pass --update: only refresh it once
+# per hour to avoid a network round-trip on every invocation.
+ARGV << "--update" if checking && (ARGV & %w[--update -u]).empty? && bundler_audit_last_checked_stale?
+
+# Registered before CLI.start since Thor's `check` command calls `exit(1)`
+# directly on vulnerabilities found, which would otherwise skip this.
+at_exit { record_bundler_audit_checked! if refreshes_database }
+
 Bundler::Audit::CLI.start
