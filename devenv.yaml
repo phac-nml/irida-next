@@ -28,4 +28,3 @@ inputs:
       nixpkgs:
         follows: nixpkgs
     url: github:pyproject-nix/uv2nix
-strict_ports: true
