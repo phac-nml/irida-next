@@ -104,17 +104,101 @@ lib.mkMerge [
 
     # https://devenv.sh/tasks/
     tasks = {
-      # Ensures Postgres and Sapporo/WES are up and passing their readiness
-      # probes before handing off to bin/dev (foreman), without taking over
-      # bin/dev's own lifecycle: Postgres/Sapporo stay independently managed
-      # via `devenv up`/`devenv processes *`, so restarting bin/dev never
+      # Runs db:prepare (migrate/load schema) once Postgres is ready, but
+      # only when migrations/schema/seeds actually changed since the last
+      # successful run, so rails:up doesn't pay this cost on every restart.
+      "rails:db:prepare" = {
+        exec = "bin/rails db:prepare";
+        after = [ "devenv:processes:postgres@ready" ];
+        execIfModified = [
+          "db/migrate/**"
+          "db/structure.sql"
+          "db/seeds.rb"
+        ];
+      };
+
+      # Ensures the DB is migrated and Sapporo/WES is ready before handing
+      # off to bin/dev (foreman), without taking over bin/dev's own
+      # lifecycle: Postgres/Sapporo stay independently managed via
+      # `devenv up`/`devenv processes *`, so restarting bin/dev never
       # restarts them.
       "rails:up" = {
         exec = "bin/dev";
         after = [
+          "rails:db:prepare"
+          "devenv:processes:sapporo@ready"
+        ];
+      };
+
+      # Fast "is the environment actually usable" check, with no side
+      # effects, so an agent can confirm Postgres/Sapporo/Rails/pnpm are
+      # all healthy before making changes instead of guessing from errors.
+      "agent:preflight" = {
+        exec = ''
+          set -e
+          bin/rails runner 'puts "rails: ok"'
+          pnpm -v > /dev/null && echo "pnpm: ok"
+          echo "environment ready"
+        '';
+        after = [
           "devenv:processes:postgres@ready"
           "devenv:processes:sapporo@ready"
         ];
+      };
+
+      # The full lint/format suite from lefthook.yml and AGENTS.md's
+      # "Linting & Formatting" section, as one command. Prettier is scoped
+      # to files changed versus HEAD (mirroring lefthook's staged-files
+      # behavior) since reformatting the whole repo would produce unrelated
+      # diff noise; everything else is safe to run repo-wide.
+      "agent:lint" = {
+        exec = ''
+          set -e
+          bundle exec rubocop -A
+          bundle exec herb format
+          bundle exec herb lint
+          pnpm eslint --fix
+          files=$(git diff --name-only --diff-filter=ACMR -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.css' '*.json' '*.md')
+          if [ -n "$files" ]; then
+            pnpm exec prettier --write $files
+          fi
+          bundle exec i18n-tasks normalize
+        '';
+      };
+
+      # bin/rails test, skipped when nothing under app/test/db/migrate/config
+      # has changed since the last successful run.
+      "rails:test:targeted" = {
+        exec = "bin/rails test";
+        after = [ "devenv:processes:postgres@ready" ];
+        execIfModified = [
+          "app/**"
+          "test/**"
+          "db/migrate/**"
+          "config/**"
+          "Gemfile.lock"
+        ];
+      };
+
+      # Explicit, readiness-gated "reset the test DB to a known-good state"
+      # command, instead of reaching for raw `rails db:*` incantations that
+      # may race Postgres startup.
+      "agent:db:reset" = {
+        exec = "bin/rails db:test:prepare";
+        after = [ "devenv:processes:postgres@ready" ];
+      };
+
+      # Reduced, fast local CI subset (style + unit/integration tests only)
+      # for iterative feedback during agent-driven work; see bin/ci for the
+      # full parity suite (adds system tests, Brakeman, bundler-audit, and
+      # the seed replant check).
+      "agent:ci" = {
+        exec = ''
+          set -e
+          bin/rubocop
+          bin/rails test
+        '';
+        after = [ "devenv:processes:postgres@ready" ];
       };
     };
 
