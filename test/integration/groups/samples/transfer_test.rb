@@ -263,7 +263,7 @@ module Groups
 
       def post_list(sample_ids)
         post list_samples_path(format: :turbo_stream),
-             params: { page: 1, sample_ids:, list_class: "sample" },
+             params: { page: 1, sample_ids:, namespace_id: @group.id, list_class: "sample" },
              as: :turbo_stream
 
         assert_response :success
