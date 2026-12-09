@@ -133,7 +133,7 @@ lib.mkMerge [
       # Fast "is the environment actually usable" check, with no side
       # effects, so an agent can confirm Postgres/Sapporo/Rails/pnpm are
       # all healthy before making changes instead of guessing from errors.
-      "agent:preflight" = {
+      "repo:preflight" = {
         exec = ''
           set -e
           bin/rails runner 'puts "rails: ok"'
@@ -151,7 +151,7 @@ lib.mkMerge [
       # to files changed versus HEAD (mirroring lefthook's staged-files
       # behavior) since reformatting the whole repo would produce unrelated
       # diff noise; everything else is safe to run repo-wide.
-      "agent:lint" = {
+      "repo:lint" = {
         exec = ''
           set -e
           bundle exec rubocop -A
@@ -180,10 +180,11 @@ lib.mkMerge [
         ];
       };
 
-      # Explicit, readiness-gated "reset the test DB to a known-good state"
-      # command, instead of reaching for raw `rails db:*` incantations that
-      # may race Postgres startup.
-      "agent:db:reset" = {
+      # Readiness-gated test DB reset: drops and recreates the test
+      # database, then reloads the schema (db:test:purge + load_schema).
+      # Wipes all data unconditionally; does not run db:seed, since
+      # Minitest tests load their own data via test/fixtures per run.
+      "rails:db:test:reset" = {
         exec = "bin/rails db:test:prepare";
         after = [ "devenv:processes:postgres@ready" ];
       };
@@ -192,7 +193,7 @@ lib.mkMerge [
       # for iterative feedback during agent-driven work; see bin/ci for the
       # full parity suite (adds system tests, Brakeman, bundler-audit, and
       # the seed replant check).
-      "agent:ci" = {
+      "ci:fast" = {
         exec = ''
           set -e
           bin/rubocop
