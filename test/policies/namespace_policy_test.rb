@@ -17,7 +17,7 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert_not scoped_namespaces.include?(namespaces_project_namespaces(:project28_namespace))
   end
 
-  test 'scope with use_traversal_ids false matches traversal_ids-based scope' do
+  test "scope with use_traversal_ids false matches traversal_ids-based scope" do
     traversal_ids_scope = @policy.apply_scope(Namespace, type: :relation)
     route_based_scope = @policy.apply_scope(Namespace, type: :relation,
                                                        scope_options: { use_traversal_ids: false })

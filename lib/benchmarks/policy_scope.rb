@@ -5,8 +5,8 @@
 # printing results directly to stdout is intentional here.
 # rubocop:disable Rails/Output
 
-require 'benchmark/ips'
-require 'securerandom'
+require "benchmark/ips"
+require "securerandom"
 
 module Benchmarks
   # Builds a synthetic namespace hierarchy with members and namespace group
@@ -62,15 +62,15 @@ module Benchmarks
     def build_hierarchy
       puts "Building synthetic hierarchy (depth=#{depth})..."
 
-      @created_by = create_benchmark_user('creator')
-      @root = Group.create!(name: 'Policy Scope Benchmark Root', path: "ps-root-#{SecureRandom.hex(4)}")
-      @levels = [@root]
+      @created_by = create_benchmark_user("creator")
+      @root = Group.create!(name: "Policy Scope Benchmark Root", path: "ps-root-#{SecureRandom.hex(4)}")
+      @levels = [ @root ]
 
       build_remaining_levels
 
       @deepest_leaf = levels.last
       @deepest_project_namespace = Namespaces::ProjectNamespace.create!(
-        name: 'Policy Scope Benchmark Project', path: "ps-proj-#{SecureRandom.hex(4)}",
+        name: "Policy Scope Benchmark Project", path: "ps-proj-#{SecureRandom.hex(4)}",
         parent: deepest_leaf, owner: created_by
       )
     end
@@ -105,9 +105,9 @@ module Benchmarks
 
     def create_benchmark_user(label)
       User.create!(
-        first_name: 'Benchmark', last_name: label,
+        first_name: "Benchmark", last_name: label,
         email: "benchmark-#{label}-#{SecureRandom.hex(4)}@example.com",
-        password: 'password1'
+        password: "password1"
       )
     end
 
@@ -137,8 +137,8 @@ module Benchmarks
     end
 
     def benchmark_member_scope
-      benchmark_member_scope_for('group namespace', deepest_leaf)
-      benchmark_member_scope_for('project namespace', deepest_project_namespace)
+      benchmark_member_scope_for("group namespace", deepest_leaf)
+      benchmark_member_scope_for("project namespace", deepest_project_namespace)
     end
 
     def benchmark_member_scope_for(label, namespace)
@@ -155,8 +155,8 @@ module Benchmarks
     end
 
     def benchmark_namespace_group_link_scope
-      benchmark_namespace_group_link_scope_for('group namespace', deepest_leaf)
-      benchmark_namespace_group_link_scope_for('project namespace', deepest_project_namespace)
+      benchmark_namespace_group_link_scope_for("group namespace", deepest_leaf)
+      benchmark_namespace_group_link_scope_for("project namespace", deepest_project_namespace)
     end
 
     def benchmark_namespace_group_link_scope_for(label, namespace)
@@ -178,9 +178,9 @@ module Benchmarks
     # relative comparison when both are run.
     def benchmark_strategies(&block)
       Benchmark.ips do |x|
-        x.report('old (routes join + ORDER BY routes.path)') { block.call(false) } if %i[old both].include?(strategy)
+        x.report("old (routes join + ORDER BY routes.path)") { block.call(false) } if %i[old both].include?(strategy)
 
-        x.report('new (ORDER BY CARDINALITY(traversal_ids))') { block.call(true) } if %i[new both].include?(strategy)
+        x.report("new (ORDER BY CARDINALITY(traversal_ids))") { block.call(true) } if %i[new both].include?(strategy)
 
         x.compare! if strategy == :both
       end
@@ -194,8 +194,8 @@ module Benchmarks
     # chain) vs new (`Group.find(traversal_ids.first)`, a direct primary-key
     # lookup using the id already held in memory).
     def benchmark_top_level_ancestor_lookup
-      benchmark_top_level_ancestor_lookup_for('group namespace', deepest_leaf)
-      benchmark_top_level_ancestor_lookup_for('project namespace', deepest_project_namespace)
+      benchmark_top_level_ancestor_lookup_for("group namespace", deepest_leaf)
+      benchmark_top_level_ancestor_lookup_for("project namespace", deepest_project_namespace)
     end
 
     def benchmark_top_level_ancestor_lookup_for(label, namespace) # rubocop:disable Metrics/MethodLength
@@ -204,13 +204,13 @@ module Benchmarks
 
       Benchmark.ips do |x|
         if %i[old both].include?(strategy)
-          x.report('old (self_and_ancestors.find_by)') do
+          x.report("old (self_and_ancestors.find_by)") do
             base.self_and_ancestors.find_by(type: Group.sti_name, parent: nil)
           end
         end
 
         if %i[new both].include?(strategy)
-          x.report('new (Group.find(traversal_ids.first))') do
+          x.report("new (Group.find(traversal_ids.first))") do
             Group.find(base.traversal_ids.first)
           end
         end

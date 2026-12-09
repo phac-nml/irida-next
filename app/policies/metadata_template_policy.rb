@@ -29,7 +29,7 @@ class MetadataTemplatePolicy < ApplicationPolicy
 
     namespace_ids = if include_ancestral_templates
                       ancestor_namespace_ids(namespace)
-                    else
+    else
                       namespace.id
     end
 
@@ -49,7 +49,7 @@ class MetadataTemplatePolicy < ApplicationPolicy
     return namespace.traversal_ids if namespace.use_traversal_ids?
 
     if namespace.project_namespace?
-      [namespace.id] + namespace.parent&.self_and_ancestor_ids
+      [ namespace.id ] + namespace.parent&.self_and_ancestor_ids
     else
       namespace.self_and_ancestor_ids
     end

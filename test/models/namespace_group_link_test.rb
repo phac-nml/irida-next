@@ -101,7 +101,7 @@ class NamespaceGroupLinkTest < ActiveSupport::TestCase
     assert_same_unique_elements(namespace_group_links, shared_with_group_links)
   end
 
-  test '#scope for_namespace_and_ancestors includes an unsaved project namespace parent links' do
+  test "#scope for_namespace_and_ancestors includes an unsaved project namespace parent links" do
     group = groups(:group_one)
     project = Project.new
     project.build_namespace(parent: group)

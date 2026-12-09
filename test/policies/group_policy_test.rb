@@ -152,7 +152,7 @@ class GroupPolicyTest < ActiveSupport::TestCase
     assert_equal 11, scoped_groups.count
   end
 
-  test 'scope with use_traversal_ids false matches traversal_ids-based scope' do
+  test "scope with use_traversal_ids false matches traversal_ids-based scope" do
     traversal_ids_scope = @policy.apply_scope(Group, type: :relation)
     route_based_scope = @policy.apply_scope(Group, type: :relation, scope_options: { use_traversal_ids: false })
 

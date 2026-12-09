@@ -10,9 +10,9 @@ class NamespaceGroupLinkPolicy < ApplicationPolicy
 
     most_specific_link_ids = if use_traversal_ids
                                most_specific_link_ids_via_traversal_ids(namespace, namespace_ids)
-                             else
+    else
                                most_specific_link_ids_via_routes(namespace, namespace_ids)
-                             end
+    end
 
     relation.where(id: most_specific_link_ids)
   end
@@ -31,7 +31,7 @@ class NamespaceGroupLinkPolicy < ApplicationPolicy
     return namespace.traversal_ids if use_traversal_ids && namespace.use_traversal_ids?
 
     if namespace.project_namespace?
-      [namespace.id] + namespace.parent&.self_and_ancestor_ids
+      [ namespace.id ] + namespace.parent&.self_and_ancestor_ids
     else
       namespace.self_and_ancestor_ids
     end
@@ -44,17 +44,17 @@ class NamespaceGroupLinkPolicy < ApplicationPolicy
                       .where(namespace_id: namespace_ids)
                       .where.not(group_id: namespace.id)
                       .order(:group_id)
-                      .order(Arel.sql('CARDINALITY(namespaces.traversal_ids) DESC'))
-                      .select('DISTINCT ON (group_id) namespace_group_links.id')
+                      .order(Arel.sql("CARDINALITY(namespaces.traversal_ids) DESC"))
+                      .select("DISTINCT ON (group_id) namespace_group_links.id")
   end
 
   # Equivalent to the method above, via a routes join and ordering by
   # routes.path - kept for callers that pass use_traversal_ids: false.
   def most_specific_link_ids_via_routes(namespace, namespace_ids)
-    NamespaceGroupLink.joins(namespace: [:route])
+    NamespaceGroupLink.joins(namespace: [ :route ])
                       .where(namespace_id: namespace_ids)
                       .where.not(group_id: namespace.id)
                       .order(group_id: :asc, 'routes.path': :desc)
-                      .select('DISTINCT ON (group_id) namespace_group_links.id')
+                      .select("DISTINCT ON (group_id) namespace_group_links.id")
   end
 end

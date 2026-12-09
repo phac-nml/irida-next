@@ -5,8 +5,8 @@
 # so printing results directly to stdout is intentional here.
 # rubocop:disable Rails/Output
 
-require 'benchmark/ips'
-require 'securerandom'
+require "benchmark/ips"
+require "securerandom"
 
 module Benchmarks
   # Builds a synthetic namespace hierarchy and benchmarks the RouteBased vs
@@ -58,10 +58,10 @@ module Benchmarks
     def build_hierarchy
       puts "Building synthetic hierarchy (depth=#{depth}, children per level=#{children_per_level})..."
 
-      @root = Group.create!(name: 'Benchmark Root', path: "benchmark-root-#{SecureRandom.hex(4)}")
+      @root = Group.create!(name: "Benchmark Root", path: "benchmark-root-#{SecureRandom.hex(4)}")
       @deepest_leaf = build_branch(root, depth)
 
-      scope_branch_depth = [depth / 2, 1].max
+      scope_branch_depth = [ depth / 2, 1 ].max
       branch_heads = Array.new(3) do |i|
         branch_root = Group.create!(
           name: "Benchmark Branch #{i}", path: "benchmark-branch-#{i}-#{SecureRandom.hex(4)}", parent: root
@@ -101,12 +101,12 @@ module Benchmarks
     end
 
     def benchmark_ancestors
-      puts '--- ancestors / self_and_ancestors (from deepest leaf) ---'
+      puts "--- ancestors / self_and_ancestors (from deepest leaf) ---"
       benchmark_methods(deepest_leaf, %w[ancestors self_and_ancestors])
     end
 
     def benchmark_descendants
-      puts '--- descendants / self_and_descendants (from root) ---'
+      puts "--- descendants / self_and_descendants (from root) ---"
       benchmark_methods(root, %w[descendants self_and_descendants])
     end
 

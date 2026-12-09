@@ -117,7 +117,7 @@ module Namespaces
       # creation logs two logidze versions instead of one - an accepted
       # tradeoff in favour of letting the database generate the id.
       def write_traversal_ids
-        update_column(:traversal_ids, (parent&.traversal_ids || []) + [id]) # rubocop:disable Rails/SkipsModelValidations
+        update_column(:traversal_ids, (parent&.traversal_ids || []) + [ id ]) # rubocop:disable Rails/SkipsModelValidations
       end
 
       # Set traversal_ids for this namespace and resync it for all of its
@@ -133,7 +133,7 @@ module Namespaces
       # have populated.
       def sync_traversal_ids
         old_prefix = traversal_ids
-        new_prefix = (parent&.traversal_ids || []) + [id]
+        new_prefix = (parent&.traversal_ids || []) + [ id ]
         return if old_prefix == new_prefix
 
         update_column(:traversal_ids, new_prefix) # rubocop:disable Rails/SkipsModelValidations

@@ -6,8 +6,8 @@
 # intentional here.
 # rubocop:disable Rails/Output
 
-require 'benchmark/ips'
-require 'securerandom'
+require "benchmark/ips"
+require "securerandom"
 
 module Benchmarks
   # Builds several distinct, deeply branching group hierarchies ("trees")
@@ -73,7 +73,7 @@ module Benchmarks
     def build_tree(index)
       root = Group.create!(name: "Listing Benchmark Tree#{index} Root",
                            path: "lb-t#{index}-root-#{SecureRandom.hex(4)}")
-      nodes_by_level = [[root]]
+      nodes_by_level = [ [ root ] ]
 
       (depth - 1).times do |level|
         nodes_by_level << nodes_by_level.last.flat_map do |parent|
@@ -109,7 +109,7 @@ module Benchmarks
     end
 
     def owner
-      @owner ||= create_benchmark_user('owner')
+      @owner ||= create_benchmark_user("owner")
     end
 
     # Creates the user whose access we actually benchmark: direct membership
@@ -117,7 +117,7 @@ module Benchmarks
     # spans the whole depth of a single hierarchy), used as the subject of
     # every `apply_scope` call below.
     def build_benchmark_user
-      @benchmark_user = create_benchmark_user('subject')
+      @benchmark_user = create_benchmark_user("subject")
       @created_members_count = 0
 
       trees.first.nodes_by_level.each do |level_nodes|
@@ -173,11 +173,11 @@ module Benchmarks
     def unique_namespace_group_link_pair(index, own_nodes, used_pairs)
       loop do
         group, namespace = namespace_group_link_pair(index, own_nodes)
-        pair = [group.id, namespace.id]
+        pair = [ group.id, namespace.id ]
         next if used_pairs.include?(pair)
 
         used_pairs << pair
-        return [group, namespace]
+        return [ group, namespace ]
       end
     end
 
@@ -195,15 +195,15 @@ module Benchmarks
     def namespace_group_link_pair(index, own_nodes)
       if (index % trees_count).zero?
         group = Namespace.find(own_nodes.sample)
-        namespace = random_node(except_tree_indices: [0], exclude_root: true)
+        namespace = random_node(except_tree_indices: [ 0 ], exclude_root: true)
       else
         target_tree_index = index % trees_count
         namespace = random_node(tree_index: target_tree_index)
-        group = random_node(except_tree_indices: [0, target_tree_index])
+        group = random_node(except_tree_indices: [ 0, target_tree_index ])
       end
 
-      group = random_node(except_tree_indices: [0]) while group == namespace
-      [group, namespace]
+      group = random_node(except_tree_indices: [ 0 ]) while group == namespace
+      [ group, namespace ]
     end
 
     # Picks a random group node from a random level, optionally restricted
@@ -219,7 +219,7 @@ module Benchmarks
     end
 
     def candidate_trees(tree_index, except_tree_indices)
-      return [trees[tree_index]] if tree_index
+      return [ trees[tree_index] ] if tree_index
 
       if except_tree_indices.any?
         candidates = trees.each_with_index.reject { |_, i| except_tree_indices.include?(i) }.map(&:first)
@@ -231,9 +231,9 @@ module Benchmarks
 
     def create_benchmark_user(label)
       User.create!(
-        first_name: 'Benchmark', last_name: label,
+        first_name: "Benchmark", last_name: label,
         email: "benchmark-listing-#{label}-#{SecureRandom.hex(4)}@example.com",
-        password: 'password1'
+        password: "password1"
       )
     end
 
@@ -245,7 +245,7 @@ module Benchmarks
     end
 
     def benchmark_group_scope
-      puts '--- GroupPolicy relation scope ---'
+      puts "--- GroupPolicy relation scope ---"
       policy = GroupPolicy.new(user: benchmark_user)
       report_result_counts(policy, Group)
 
@@ -256,7 +256,7 @@ module Benchmarks
     end
 
     def benchmark_project_scope
-      puts '--- ProjectPolicy relation scope ---'
+      puts "--- ProjectPolicy relation scope ---"
       policy = ProjectPolicy.new(user: benchmark_user)
       report_result_counts(policy, Project)
 
@@ -281,9 +281,9 @@ module Benchmarks
     # relative comparison when both are run.
     def benchmark_strategies(&block)
       Benchmark.ips do |x|
-        x.report('old (route-based self_and_descendants)') { block.call(false) } if %i[old both].include?(strategy)
+        x.report("old (route-based self_and_descendants)") { block.call(false) } if %i[old both].include?(strategy)
 
-        x.report('new (traversal_ids self_and_descendants)') { block.call(true) } if %i[new both].include?(strategy)
+        x.report("new (traversal_ids self_and_descendants)") { block.call(true) } if %i[new both].include?(strategy)
 
         x.compare! if strategy == :both
       end

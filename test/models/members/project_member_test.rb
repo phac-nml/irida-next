@@ -145,7 +145,7 @@ class ProjectMemberTest < ActiveSupport::TestCase
     assert_same_unique_elements(members, memberships)
   end
 
-  test '#scope for_namespace_and_ancestors includes an unsaved project namespace parent memberships' do
+  test "#scope for_namespace_and_ancestors includes an unsaved project namespace parent memberships" do
     group = groups(:group_one)
     project = Project.new
     project.build_namespace(parent: group)

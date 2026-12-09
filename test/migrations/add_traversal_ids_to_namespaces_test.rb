@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
-require 'test_helper'
-require Rails.root.join('db/migrate/20261105201436_add_traversal_ids_to_namespaces')
+require "test_helper"
+require Rails.root.join("db/migrate/20261105201436_add_traversal_ids_to_namespaces")
 
 class AddTraversalIdsToNamespacesTest < ActiveSupport::TestCase
   setup do
@@ -23,26 +23,26 @@ class AddTraversalIdsToNamespacesTest < ActiveSupport::TestCase
     Namespace.reset_column_information
   end
 
-  test 'backfills traversal_ids for root namespaces' do
+  test "backfills traversal_ids for root namespaces" do
     migrate_up
 
     group_twelve = reload(groups(:group_twelve))
 
-    assert_equal [group_twelve.id], group_twelve.traversal_ids
+    assert_equal [ group_twelve.id ], group_twelve.traversal_ids
   end
 
-  test 'backfills traversal_ids for nested namespaces matching the parent chain' do
+  test "backfills traversal_ids for nested namespaces matching the parent chain" do
     migrate_up
 
     group_twelve = reload(groups(:group_twelve))
     subgroup_a = reload(groups(:subgroup_twelve_a))
     subgroup_a_a = reload(groups(:subgroup_twelve_a_a))
 
-    assert_equal [group_twelve.id, subgroup_a.id], subgroup_a.traversal_ids
-    assert_equal [group_twelve.id, subgroup_a.id, subgroup_a_a.id], subgroup_a_a.traversal_ids
+    assert_equal [ group_twelve.id, subgroup_a.id ], subgroup_a.traversal_ids
+    assert_equal [ group_twelve.id, subgroup_a.id, subgroup_a_a.id ], subgroup_a_a.traversal_ids
   end
 
-  test 'backfills traversal_ids for soft-deleted namespaces' do
+  test "backfills traversal_ids for soft-deleted namespaces" do
     groups(:subgroup_twelve_a_a).destroy
 
     migrate_up
@@ -52,19 +52,19 @@ class AddTraversalIdsToNamespacesTest < ActiveSupport::TestCase
     subgroup_a_a = reload(groups(:subgroup_twelve_a_a))
 
     assert subgroup_a_a.deleted?
-    assert_equal [group_twelve.id, subgroup_a.id, subgroup_a_a.id], subgroup_a_a.traversal_ids
+    assert_equal [ group_twelve.id, subgroup_a.id, subgroup_a_a.id ], subgroup_a_a.traversal_ids
   end
 
-  test 'adds a gin index on traversal_ids' do
+  test "adds a gin index on traversal_ids" do
     migrate_up
 
-    index = ActiveRecord::Base.connection.indexes(:namespaces).find { |i| i.columns == ['traversal_ids'] }
+    index = ActiveRecord::Base.connection.indexes(:namespaces).find { |i| i.columns == [ "traversal_ids" ] }
 
     assert_not_nil index
-    assert_equal 'gin', index.using.to_s
+    assert_equal "gin", index.using.to_s
   end
 
-  test 'down removes the traversal_ids column' do
+  test "down removes the traversal_ids column" do
     migrate_up
 
     migration = AddTraversalIdsToNamespaces.new

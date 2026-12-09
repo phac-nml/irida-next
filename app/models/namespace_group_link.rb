@@ -41,7 +41,7 @@ class NamespaceGroupLink < ApplicationRecord
                                         traversal_namespace ||= namespace&.parent
 
                                         where(namespace: traversal_namespace&.self_and_ancestors_of_type(
-                                          [Group.sti_name, Namespaces::ProjectNamespace.sti_name]
+                                          [ Group.sti_name, Namespaces::ProjectNamespace.sti_name ]
                                         ))
                                       }
 

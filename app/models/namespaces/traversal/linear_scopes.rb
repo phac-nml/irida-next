@@ -49,7 +49,7 @@ module Namespaces
         # `Group.where(...).self_and_ancestors` only returns Groups). Use
         # `self_and_ancestors_across_types` to query across STI types.
         def self_and_ancestors
-          unscoped.where(id: select(Arel.sql('unnest(namespaces.traversal_ids)')))
+          unscoped.where(id: select(Arel.sql("unnest(namespaces.traversal_ids)")))
         end
 
         def self_and_ancestor_ids
@@ -62,7 +62,7 @@ module Namespaces
         # `#self_and_ancestors_of_type` to find ancestors of a different STI
         # type than the receiver (e.g. a Project's Group ancestors).
         def self_and_ancestors_across_types
-          Namespace.unscoped.where(id: select(Arel.sql('unnest(namespaces.traversal_ids)')))
+          Namespace.unscoped.where(id: select(Arel.sql("unnest(namespaces.traversal_ids)")))
         end
 
         # Return a relation containing the namespaces in the receiver
@@ -122,15 +122,15 @@ module Namespaces
 
         def descendant_match_condition(base_ids)
           Arel::Nodes::InfixOperation.new(
-            '&&', Namespace.arel_table[:traversal_ids], Arel::Nodes::NamedFunction.new('ARRAY', [base_ids])
+            "&&", Namespace.arel_table[:traversal_ids], Arel::Nodes::NamedFunction.new("ARRAY", [ base_ids ])
           )
         end
 
         def ancestor_match_subquery(base_ids)
-          other = Arel::Table.new(table_name, as: 'other_namespaces')
+          other = Arel::Table.new(table_name, as: "other_namespaces")
           slice = Arel.sql("#{table_name}.traversal_ids[1:cardinality(other_namespaces.traversal_ids)]")
 
-          other.project(Arel.sql('1'))
+          other.project(Arel.sql("1"))
                .where(other[:id].in(base_ids))
                .where(other[:id].not_eq(Namespace.arel_table[:id]))
                .where(Arel::Nodes::Equality.new(slice, other[:traversal_ids]))

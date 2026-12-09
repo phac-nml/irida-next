@@ -9,7 +9,7 @@ class NamespacePolicy < ApplicationPolicy
                           include_route: true,
                           include_shared_links: true,
                           use_traversal_ids: true|
-    type = [Group.sti_name, Namespaces::UserNamespace.sti_name]
+    type = [ Group.sti_name, Namespaces::UserNamespace.sti_name ]
     type << Namespaces::ProjectNamespace.sti_name if include_project_namespaces
 
     # The user's personal namespace and the namespaces they have direct membership
@@ -35,7 +35,7 @@ class NamespacePolicy < ApplicationPolicy
                   self_and_descendants_of_type(
                     Namespace.where(id: NamespaceGroupLink
                                         .not_expired
-                                        .where(Arel.sql('group_id IN (SELECT id FROM accessible_namespaces)'))
+                                        .where(Arel.sql("group_id IN (SELECT id FROM accessible_namespaces)"))
                                         .with_group_access_level(access_level)
                                         .select(:namespace_id)),
                     type, use_traversal_ids
