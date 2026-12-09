@@ -50,6 +50,20 @@ module Projects
       end
     end
 
+    test "share-group selector excludes ancestor groups" do
+      sign_in @user
+      namespace = namespaces_project_namespaces(:project23_namespace)
+      project = projects(:project23)
+      ancestor_group = groups(:group_six)
+      unrelated_group = groups(:group_three)
+
+      get new_namespace_project_group_link_path(namespace.parent, project)
+      assert_response :success
+
+      assert_select %(li[data-value="#{ancestor_group.id}"]), count: 0
+      assert_select %(li[data-value="#{unrelated_group.id}"]), count: 1
+    end
+
     test "listing group links shows manage buttons for user with permission" do
       sign_in @user
 
@@ -385,7 +399,7 @@ module Projects
 
     test "project namespace already shared with group" do
       sign_in @user
-      group = groups(:group_one)
+      group = groups(:group_six)
       project_namespace = namespaces_project_namespaces(:project1_namespace)
 
       post namespace_project_group_links_path(project_namespace.parent, project_namespace.project,

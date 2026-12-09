@@ -46,6 +46,36 @@ module GroupLinks
       assert_enqueued_emails 0
     end
 
+    test "share subgroup three with its ancestor group error" do
+      group = groups(:group_three)
+      namespace = groups(:subgroup_one_group_three)
+      params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
+
+      assert_difference -> { NamespaceGroupLink.count } => 0 do
+        namespace_group_link = GroupLinks::GroupLinkService.new(@user, namespace, params).execute
+        assert namespace_group_link.errors[:group_id].include?(
+          I18n.t("services.groups.share.group_ancestor_reference", group_id: group.id)
+        )
+      end
+
+      assert_enqueued_emails 0
+    end
+
+    test "share project with its ancestor group error" do
+      group = groups(:group_six)
+      namespace = namespaces_project_namespaces(:project23_namespace)
+      params = { group_id: group.id, group_access_level: Member::AccessLevel::ANALYST }
+
+      assert_difference -> { NamespaceGroupLink.count } => 0 do
+        namespace_group_link = GroupLinks::GroupLinkService.new(@user, namespace, params).execute
+        assert namespace_group_link.errors[:group_id].include?(
+          I18n.t("services.groups.share.group_ancestor_reference", group_id: group.id)
+        )
+      end
+
+      assert_enqueued_emails 0
+    end
+
     test "share group b with group a with incorrect permissions" do
       user = users(:ryan_doe)
       group = groups(:group_one)

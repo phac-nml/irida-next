@@ -219,6 +219,7 @@ fr:
             group_access_level:
               inclusion: n’est pas inclus dans la liste des niveaux d’accès valides
             group_id:
+              ancestor: "%{group_id} est un groupe ancestral de cet espace de noms et en hérite déjà l’accès"
               blank: Le groupe doit exister
               comparison: Le groupe doit être autre que %{group_id}
               taken: A déjà été partagé avec cet espace de noms
@@ -2041,6 +2042,7 @@ fr:
         non_completed_workflow_executions: Impossible de créer une exportation en raison des exécutions de flux de travail sélectionnées ayant un état autre que « Terminé ».
     groups:
       share:
+        group_ancestor_reference: Le groupe %{group_id} est un groupe ancestral de cet espace de noms et en hérite déjà l’accès
         group_not_found: Le groupe avec l’identifiant %{group_id} avec lequel partager l’espace de noms est introuvable.
         group_required: Groupe requis
         group_self_reference: Le groupe ne peut pas être partagé avec lui-même.
