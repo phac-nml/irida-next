@@ -268,7 +268,14 @@ class WorkflowExecution::QueryTest < ActiveSupport::TestCase # rubocop:disable S
 
   test "exists operator with regular field" do
     we_with_run_id = workflow_executions(:workflow_execution_valid)
-    we_without_run_id = workflow_executions(:workflow_execution_missing_run_id)
+    we_without_run_id = WorkflowExecution.create!(
+      name: "Workflow Without Run Id",
+      namespace_id: @namespace.id,
+      state: :initial,
+      run_id: nil,
+      submitter_id: @user.id,
+      metadata: DEFAULT_METADATA
+    )
 
     query = WorkflowExecution::Query.new(
       namespace_ids: [ we_with_run_id.namespace_id, we_without_run_id.namespace_id ],

@@ -12,7 +12,6 @@ module WorkflowExecutions
       @workflow_execution_prepared = workflow_executions(:irida_next_example_prepared)
       @workflow_execution_new = workflow_executions(:irida_next_example_new)
       @workflow_execution_completed = workflow_executions(:irida_next_example_completed)
-      @workflow_execution_missing_run_id = workflow_executions(:workflow_execution_missing_run_id)
       @workflow_execution_valid = workflow_executions(:workflow_execution_valid)
       @workflow_execution_gas_clustering = workflow_executions(:workflow_execution_gasclustering)
     end
@@ -57,8 +56,16 @@ module WorkflowExecutions
     end
 
     test "run id validation failure" do
+      workflow_execution_missing_run_id = WorkflowExecution.create!(
+        name: "Workflow Missing Run Id",
+        namespace: groups(:group_one),
+        submitter: users(:james_doe),
+        run_id: nil,
+        metadata: { pipeline_id: "phac-nml/iridanextexample", workflow_version: "1.0.3" }
+      )
+
       assert_not WorkflowExecutionJob.new.validate_initial_state(
-        @workflow_execution_missing_run_id, validate_run_id: true
+        workflow_execution_missing_run_id, validate_run_id: true
       )
     end
 
