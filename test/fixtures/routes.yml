@@ -82,11 +82,6 @@ private_ryan_namespace_route:
   path: private.ryan_at_localhost
   source: private_ryan_namespace (Namespace)
 
-private_micha_namespace_route:
-  name: private.micha@localhost
-  path: private.micha_at_localhost
-  source: private_micha_namespace (Namespace)
-
 project1_namespace_route:
   name: Group 1 / Project 1
   path: group-1/project-1
