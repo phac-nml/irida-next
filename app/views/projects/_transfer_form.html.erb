@@ -1,12 +1,7 @@
 <%# locals: (authorized_namespaces:, project:, transfer_form:) -%>
 
 <%= form_with(model: transfer_form, url: namespace_project_transfer_path, method: :post, class: "grid gap-4", id: "edit_advanced_transfer",
-              data:
-              if Flipper.enabled?(:v2_select2, Current.user)
-                { turbo_confirm: "", turbo_content: ".confirm-transfer", confirm_value: project.name, controller: "select2--v2" }
-              else
-                { turbo_confirm: "", turbo_content: ".confirm-transfer", confirm_value: project.name, controller: "select2--v1" }
-              end) do |form| %>
+              data: { turbo_confirm: "", turbo_content: ".confirm-transfer", confirm_value: project.name, controller: "select2--v2" }) do |form| %>
   <div class="mb-2"><%= render partial: "shared/form/required_field_legend" %></div>
 
   <% invalid_new_namespace_id = transfer_form.errors.include?(:new_namespace_id) %>
@@ -63,13 +58,8 @@
                 tone: :danger,
                 emphasis: :outline,
                 disabled: "disabled",
-                data:
-                if Flipper.enabled?(:v2_select2, Current.user)
-                {
+                data: {
                   "select2--v2-target": "submitButton",
-                } else {
-                  "select2--v1-target": "submitButton",
-                }
-                end %>
+                } %>
   </div>
 <% end %>
