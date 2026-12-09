@@ -106,9 +106,10 @@ else
 
   override_block = <<~NIX
     # --- bin/worktree: port overrides for worktree ##{index} (#{File.basename(worktree_path)}) ---
+    # devenv.nix derives DB_PORT and GA4GH_WES_URL from these, so overriding
+    # just the allocated ports here is enough to keep everything in sync.
     services.postgres.port = lib.mkForce #{ports[:postgres]};
     processes.sapporo.ports.http.allocate = lib.mkForce #{ports[:sapporo]};
-    env.GA4GH_WES_URL = lib.mkForce "http://localhost:#{ports[:sapporo]}";
     env.PORT = lib.mkForce "#{ports[:rails]}";
     # --- end bin/worktree overrides ---
   NIX

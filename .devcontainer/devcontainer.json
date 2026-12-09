@@ -21,6 +21,8 @@
     "PARALLEL_WORKERS": "1",
     "BROWSERLESS_HOST": "browserless",
     "DB_HOST": "postgres",
+    "DB_USERNAME": "postgres",
+    "DB_PASSWORD": "postgres",
     "GA4GH_WES_URL": "http://sapporo:1122",
     "VALIDATOR_HOST": "vnu"
   },
