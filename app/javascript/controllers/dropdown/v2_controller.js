@@ -70,16 +70,23 @@ export default class extends Controller {
   }
 
   #onShow() {
+    this.application
+      .getControllerForElementAndIdentifier(this.element, "pathogen--tooltip")
+      ?.hide();
     if (this.hasCaretTarget) {
       this.caretTarget.classList.add("rotate-180");
     }
   }
 
+  // Note: does not refocus the trigger here. This runs for every hide reason,
+  // including another dropdown's outside-click closing this one; refocusing
+  // unconditionally would steal focus back and re-trigger this trigger's
+  // tooltip (it shows on focusin). Callers that want the trigger refocused
+  // on close (e.g. toggle-click, Escape) do so explicitly.
   #onHide() {
     this.#menuItems(this.menuTarget).forEach((menuitem) => {
       menuitem.setAttribute("tabindex", "-1");
     });
-    this.triggerTarget.focus();
     if (this.hasCaretTarget) {
       this.caretTarget.classList.remove("rotate-180");
     }
@@ -91,6 +98,7 @@ export default class extends Controller {
 
     if (this.#floatingDropdown.isVisible()) {
       this.#floatingDropdown.hide();
+      this.triggerTarget.focus();
     } else {
       this.#openMenuAndFocusMenuItem(0);
     }
@@ -171,6 +179,7 @@ export default class extends Controller {
       case "Escape":
         event.preventDefault();
         this.#floatingDropdown.hide();
+        this.triggerTarget.focus();
         break;
       case "ArrowUp": {
         event.preventDefault();

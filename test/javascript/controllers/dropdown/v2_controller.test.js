@@ -1,3 +1,4 @@
+import { Controller } from "@hotwired/stimulus";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { startApplication, stopApplication } from "../../helpers/stimulus.js";
 
@@ -35,6 +36,7 @@ function fixture({
   withCaret = true,
   empty = false,
   disabledMenuItem = false,
+  withTooltip = false,
 } = {}) {
   const caret = withCaret
     ? '<span data-dropdown--v2-target="caret">v</span>'
@@ -47,8 +49,9 @@ function fixture({
         <li role="menuitem"></li>
         <button role="menuitem">Item C</button>
       `;
+  const tooltipController = withTooltip ? " pathogen--tooltip" : "";
   return `
-    <div data-controller="dropdown--v2" data-dropdown--v2-distance-value="8">
+    <div data-controller="dropdown--v2${tooltipController}" data-dropdown--v2-distance-value="8">
       <button data-dropdown--v2-target="trigger">Open</button>
       ${caret}
       <div role="menu" data-dropdown--v2-target="menu">${items}</div>
@@ -76,10 +79,21 @@ function press(el, key, options = {}) {
   return event;
 }
 
+const tooltipHideSpy = vi.fn();
+
+class TooltipStubController extends Controller {
+  hide() {
+    tooltipHideSpy();
+  }
+}
+
 async function mount(options) {
   document.body.innerHTML = fixture(options);
   const application = startApplication();
   application.register("dropdown--v2", DropdownV2Controller);
+  if (options?.withTooltip) {
+    application.register("pathogen--tooltip", TooltipStubController);
+  }
   await Promise.resolve();
   await new Promise((resolve) => requestAnimationFrame(resolve));
   return application;
@@ -90,6 +104,7 @@ describe("dropdown/v2 controller", () => {
 
   beforeEach(() => {
     mockState.instances = [];
+    tooltipHideSpy.mockClear();
   });
 
   afterEach(async () => {
@@ -295,5 +310,28 @@ describe("dropdown/v2 controller", () => {
     expect(fd().isVisible()).toBe(true);
     trigger().click();
     expect(fd().isVisible()).toBe(false);
+  });
+
+  it("hides a sibling tooltip controller when the dropdown opens", async () => {
+    application = await mount({ withTooltip: true });
+    trigger().click();
+    expect(fd().isVisible()).toBe(true);
+    expect(tooltipHideSpy).toHaveBeenCalledTimes(1);
+  });
+
+  it("does not refocus the trigger when closed by something other than toggle-click or Escape", async () => {
+    // Regression test: v2 previously refocused the trigger unconditionally
+    // in #onHide, which re-triggers that trigger's tooltip on focusin (e.g.
+    // when another dropdown's outside-click handler closes this one).
+    application = await mount({ withTooltip: true });
+    const focusSpy = vi.spyOn(trigger(), "focus");
+
+    fd().show();
+    tooltipHideSpy.mockClear();
+    focusSpy.mockClear();
+
+    fd().hide();
+
+    expect(focusSpy).not.toHaveBeenCalled();
   });
 });
