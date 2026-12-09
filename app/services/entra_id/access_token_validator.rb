@@ -13,7 +13,7 @@ module EntraId
     # but should not be surfaced verbatim to API clients.
     class InvalidTokenError < StandardError; end
 
-    ALGORITHM = 'RS256'
+    ALGORITHM = "RS256"
     JWKS_CACHE_EXPIRY = 1.hour
     JWKS_REFRESH_THROTTLE = 5.minutes
 
@@ -21,12 +21,12 @@ module EntraId
     # accepted at all, regardless of which IRIDA Next API scopes (api/read_api) it also grants.
     # This is the scope exposed on this application's Entra app registration and consented to
     # by the integration performing the On-Behalf-Of exchange.
-    REQUIRED_SCOPE = 'access_as_user'
+    REQUIRED_SCOPE = "access_as_user"
 
     class << self
       # Whether bearer-token authentication via Entra ID is configured and available.
       def enabled?
-        Rails.configuration.auth_config['omniauth_providers'].to_a.include?('entra_id') && credentials.present?
+        Rails.configuration.auth_config["omniauth_providers"].to_a.include?("entra_id") && credentials.present?
       end
 
       def credentials
@@ -37,7 +37,7 @@ module EntraId
       #
       # @return [Array<String>]
       def scopes(payload)
-        payload['scp'].to_s.split
+        payload["scp"].to_s.split
       end
     end
 
@@ -52,8 +52,8 @@ module EntraId
     # @raise [InvalidTokenError] if the token is missing, malformed, expired, not configured, or
     #   missing the REQUIRED_SCOPE
     def validate!
-      raise InvalidTokenError, 'entra_id bearer token authentication is not configured' unless self.class.enabled?
-      raise InvalidTokenError, 'entra_id access token is blank' if token.blank?
+      raise InvalidTokenError, "entra_id bearer token authentication is not configured" unless self.class.enabled?
+      raise InvalidTokenError, "entra_id access token is blank" if token.blank?
 
       payload, = JWT.decode(token, nil, true, decode_options)
       verify_tenant!(payload)
@@ -81,7 +81,7 @@ module EntraId
       return Array(configured_audience) if configured_audience.present?
 
       client_id = self.class.credentials[:client_id]
-      [client_id, "api://#{client_id}"]
+      [ client_id, "api://#{client_id}" ]
     end
 
     def issuers
@@ -93,7 +93,7 @@ module EntraId
 
     def decode_options
       {
-        algorithms: [ALGORITHM],
+        algorithms: [ ALGORITHM ],
         verify_iss: true,
         iss: issuers,
         verify_aud: true,
@@ -108,9 +108,9 @@ module EntraId
     # matches the configured tenant, since a single app registration could in theory accept
     # tokens from unrelated tenants depending on how it is configured in Entra.
     def verify_tenant!(payload)
-      return if payload['tid'].blank? || payload['tid'] == tenant_id
+      return if payload["tid"].blank? || payload["tid"] == tenant_id
 
-      raise InvalidTokenError, 'entra_id access token was issued for an unexpected tenant'
+      raise InvalidTokenError, "entra_id access token was issued for an unexpected tenant"
     end
 
     # Rejects tokens that were not issued with explicit consent to act as the user against this

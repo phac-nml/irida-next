@@ -68,10 +68,10 @@ module SessionlessAuthentication
   # consistent with the UID assigned to users signing in interactively via the entra_id
   # OmniAuth provider (see User.from_omniauth).
   def user_from_entra_id_claims(claims)
-    oid = claims['oid']
+    oid = claims["oid"]
     return if oid.blank?
 
-    User.find_by(provider: 'entra_id', uid: "#{claims['tid']}#{oid}")
+    User.find_by(provider: "entra_id", uid: "#{claims['tid']}#{oid}")
   end
 
   def bearer_token_from_authorization(request)
@@ -79,7 +79,7 @@ module SessionlessAuthentication
 
     return unless header&.match?(/^Bearer /i)
 
-    header.sub(/^Bearer /i, '')
+    header.sub(/^Bearer /i, "")
   end
 
   def username_and_token_from_basic_authorization(request)
