@@ -3,7 +3,6 @@
 # Common workflow execution actions
 module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
   extend ActiveSupport::Concern
-  include ListActions
   include NamespacePathHelper
   include WorkflowExecutionAttachment
   include SearchResultsMessage
@@ -131,6 +130,18 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
 
     @query = workflow_execution_query
     @workflow_executions = @query.results.select(:id)
+  end
+
+  # scoped through namespace's load_workflows
+  def list
+    @page = params[:page].to_i
+    @workflow_executions = load_workflows.where(id: params[:workflow_execution_ids])
+
+    respond_to do |format|
+      format.turbo_stream do
+        render status: :ok
+      end
+    end
   end
 
   def destroy_confirmation

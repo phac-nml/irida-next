@@ -13,7 +13,7 @@
       data-infinite-scroll-plural-description-value="<%= t("samples.transfers.dialog.description.plural") %>"
     >
       <%= form_with(
-        url: path_with_params(list_samples_path, { list_class: 'sample' }),
+        url: path_with_params(list_samples_path, { list_class: 'sample', namespace_id: namespace.id }),
         data: { "infinite-scroll-target": "pageForm" }
       ) do %>
         <input type="hidden" name="format" value="turbo_stream">

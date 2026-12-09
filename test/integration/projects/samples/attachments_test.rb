@@ -1088,6 +1088,44 @@ module Projects
           end
         end
       end
+
+      test "should list attachments" do
+        sign_in users(:jeff_doe)
+        project = projects(:projectA)
+        sample = samples(:sampleC)
+        namespace = namespaces_user_namespaces(:jeff_doe_namespace)
+
+        pe_fwd_attachment = attachments(:attachmentPEFWD4)
+        pe_rev_attachment = attachments(:attachmentPEREV4)
+        non_pe_attachment = attachments(:attachmentG)
+        post list_namespace_project_sample_attachments_path(namespace, project, sample, format: :turbo_stream), params: {
+          page: 1,
+          attachment_ids: [ pe_fwd_attachment.id, pe_rev_attachment.id, non_pe_attachment.id ]
+        }
+        assert_response :success
+
+        assert_match pe_fwd_attachment.puid, response.body
+        assert_match pe_rev_attachment.puid, response.body
+        assert_match non_pe_attachment.puid, response.body
+      end
+
+      test "should exclude attachments that do not belong to the sample" do
+        sign_in users(:jeff_doe)
+        project = projects(:projectA)
+        sample = samples(:sampleC)
+        namespace = namespaces_user_namespaces(:jeff_doe_namespace)
+
+        pe_fwd_attachment = attachments(:attachmentPEFWD4)
+        other_sample_attachment = attachments(:attachment1)
+        post list_namespace_project_sample_attachments_path(namespace, project, sample, format: :turbo_stream), params: {
+          page: 1,
+          attachment_ids: [ pe_fwd_attachment.id, other_sample_attachment.id ]
+        }
+        assert_response :success
+
+        assert_match pe_fwd_attachment.puid, response.body
+        assert_no_match other_sample_attachment.puid, response.body
+      end
     end
   end
 end
