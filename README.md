@@ -40,6 +40,19 @@ At this point you should see the `nix` commands available in your terminal.
 
 Navigate in your browser to [http://localhost:3000](http://localhost:3000)
 
+### Working from multiple git worktrees
+
+`devenv.local.nix` (per-developer overrides), `config/master.key`, and `config/credentials.yml.enc` are all gitignored, so a plain `git worktree add` won't bring them into a new worktree. Use `bin/worktree` instead:
+
+```bash
+bin/worktree ../irida-next-feature-x feature-x
+cd ../irida-next-feature-x
+direnv allow .
+bin/setup --skip-server
+```
+
+This copies `devenv.local.nix`, `config/master.key`, and `config/credentials.yml.enc` into the new worktree and, for any worktree beyond the first, assigns it its own Postgres/Sapporo/Rails dev-server ports so it can run `devenv up`/`bin/dev` at the same time as other worktrees without port conflicts.
+
 ### Test
 
 ```bash
