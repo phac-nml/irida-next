@@ -137,7 +137,7 @@ class CreateDirectUploadTest < ActiveSupport::TestCase
     assert_not_empty data["directUpload"]["signedBlobId"]
   end
 
-  # Filename sanitization tests (Step 3)
+  # Filename sanitization tests
   def execute_mutation(filename:)
     IridaSchema.execute(
       CREATE_DIRECT_UPLOAD_MUTATION,
