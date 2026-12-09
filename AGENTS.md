@@ -90,7 +90,19 @@ Run these checks on modified files before finishing a task:
 - **JavaScript (ESLint):** `devenv shell -- pnpm eslint --fix`
 - **Formatting (Prettier):** `devenv shell -- pnpm prettier --write <files>`
 - **Locale normalization (i18n-tasks):** `devenv shell -- bundle exec i18n-tasks normalize` (required whenever `config/locales/*.yml` files are modified)
-- **Security scanning:** `devenv shell -- bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error` and `devenv shell -- bin/bundler-audit check --update` (part of CI; run when touching authorization, input handling, or dependencies)
+- **Security scanning:** `devenv shell -- bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error` and `devenv shell -- bin/bundler-audit check` (part of CI; run when touching authorization, input handling, or dependencies). `bin/bundler-audit` auto-refreshes the local advisory DB itself (at most once per hour, tracked in a gitignored `tmp/bundler-audit-last-checked-at` marker) — don't pass `--update` manually.
+
+### Devenv Tasks (Agent-Friendly Shortcuts)
+
+`devenv.nix` defines `tasks` that wrap common workflows with dependent-service readiness checks (Postgres, Sapporo/WES) and, where safe, skip redundant work via `execIfModified`. Run any of them with `devenv shell -- devenv tasks run <name>`; see the full dependency graph with `devenv shell -- devenv tasks list`.
+
+- **`rails:up`** — waits for Postgres and Sapporo to be ready, runs `rails:db:prepare`, then execs `bin/dev`. Prefer this over a bare `bin/dev` when dependent services may not be up yet.
+- **`rails:db:prepare`** — `bin/rails db:prepare`, skipped if nothing under `db/migrate/`, `db/structure.sql`, or `db/seeds.rb` changed since the last successful run.
+- **`rails:db:test:reset`** — `bin/rails db:test:prepare`: drops/recreates the test database and reloads the schema. Does **not** run `db:seed` (Minitest tests use `test/fixtures/`, not seed data).
+- **`rails:test:targeted`** — `bin/rails test`, skipped if nothing under `app/`, `test/`, `db/migrate/`, `config/`, or `Gemfile.lock` changed since the last successful run.
+- **`repo:preflight`** — no-side-effect check that Postgres, Sapporo, Rails, and pnpm are all healthy; run this first when debugging an unfamiliar or possibly broken environment instead of guessing from error output.
+- **`repo:lint`** — runs the full lint/format suite from lefthook.yml (RuboCop, Herb, ESLint, Prettier scoped to files changed vs. HEAD, i18n-tasks normalize) as one command.
+- **`ci:fast`** — reduced local CI subset (RuboCop + `bin/rails test`) for fast iterative feedback; see `bin/ci` for the full parity suite.
 
 ---
 

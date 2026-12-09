@@ -1,0 +1,22 @@
+#!/usr/bin/env sh
+# Polls the Rails health check endpoint (config/routes.rb's `/up`) until it
+# responds successfully, so good_job doesn't start processing jobs before the
+# web process is accepting connections.
+
+PORT="${PORT:-3000}"
+URL="http://localhost:${PORT}/up"
+TIMEOUT="${WAIT_FOR_WEB_TIMEOUT:-60}"
+elapsed=0
+
+echo "Waiting for web process to be ready at ${URL}..."
+
+until curl --silent --fail --output /dev/null "$URL"; do
+  if [ "$elapsed" -ge "$TIMEOUT" ]; then
+    echo "Timed out after ${TIMEOUT}s waiting for ${URL}" >&2
+    exit 1
+  fi
+  sleep 1
+  elapsed=$((elapsed + 1))
+done
+
+echo "Web process is ready."
