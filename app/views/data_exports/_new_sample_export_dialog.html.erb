@@ -19,7 +19,7 @@
       class="font-normal text-slate-500 dark:text-slate-400"
     >
       <%= form_with(
-        url: list_data_exports_path(list_class: 'sample'),
+        url: list_data_exports_path(list_class: 'sample', namespace_id: namespace_id),
         data: { "infinite-scroll-target": "pageForm" }
       ) do %>
         <div data-infinite-scroll-target="pageFormContent"></div>

@@ -5,7 +5,6 @@ module Groups
   class SamplesController < Groups::ApplicationController # rubocop:disable Metrics/ClassLength
     include Metadata
     include Storable
-    include ListActions
 
     before_action :group, :current_page
     before_action :query, only: %i[index search select]
