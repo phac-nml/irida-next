@@ -20,6 +20,8 @@ export default class extends Controller {
     this.idempotentConnect();
 
     document.addEventListener("turbo:morph", this.boundOnMorph);
+
+    this.element.setAttribute("data-controller-connected", "true");
   }
 
   idempotentConnect() {
