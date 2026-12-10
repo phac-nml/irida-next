@@ -4,41 +4,49 @@
 
 ## Contributing
 
-[`devenv`](https://devenv.sh/) is used to provide a reproducible development environment for this project. Follow the [getting started instructions](https://devenv.sh/getting-started/) (note: I recommend going with single-user mode for nix which can be found under the `WSL2` tab, and then installing `deven` under the `Nix profiles (requires experimental flags)`).
+[`devenv`](https://devenv.sh/) provides the reproducible development environment for this project. Follow the [devenv getting started instructions](https://devenv.sh/getting-started/) to install Nix and devenv. Nix must have flakes and the new CLI enabled:
 
-Note: to use `Nix profiles` you will need to create the following file with the following content
-
-`~/.config/nix/nix.conf`:
-
-```
+```ini
 experimental-features = nix-command flakes
 ```
 
-Note: If using a linux system with ldap auth via sssd, then install the following with nix.
+To load the environment automatically, [install direnv](https://devenv.sh/automatic-shell-activation/) and allow the project:
 
 ```bash
-nix profile install nixpkgs#sssd
-```
-
-To automatically load the environment you should [install direnv](https://devenv.sh/automatic-shell-activation/) and then load the `direnv`.
-
-```bash
-# The security mechanism didn't allow to load the `.envrc`.
-# Since we trust it, let's allow it execution.
 direnv allow .
 ```
 
-At this point you should see the `nix` commands available in your terminal.
+Once direnv is allowed, it automatically activates devenv when you enter the repository.
 
-### Startup the services
+### Setup and start the application
 
-    $ devenv up
+Run the idempotent setup script from inside devenv. It installs Ruby and JavaScript dependencies, installs the git hooks, syncs icons, builds JavaScript, and prepares the database:
 
-### Run the setup script (which will by default startup the application)
+```bash
+bin/setup --skip-server
+```
 
-    $ bin/setup
+Start the devenv-managed services in one terminal:
 
-Navigate in your browser to [http://localhost:3000](http://localhost:3000)
+```bash
+devenv up
+```
+
+Then start Rails, CSS, JavaScript, and GoodJob in another terminal:
+
+```bash
+devenv tasks run rails:up
+```
+
+Navigate in your browser to [http://localhost:3000](http://localhost:3000). To run setup and start the application directly, omit `--skip-server` from `bin/setup`.
+
+The following commands are useful when diagnosing or managing the development services:
+
+```bash
+devenv processes status
+devenv processes logs <process-name>
+devenv processes restart <process-name>
+```
 
 ### Working from multiple git worktrees
 
@@ -51,60 +59,61 @@ direnv allow .
 bin/setup --skip-server
 ```
 
-This copies `devenv.local.nix`, `config/master.key`, and `config/credentials.yml.enc` into the new worktree and, for any worktree beyond the first, assigns it its own Postgres/Sapporo/Rails dev-server ports so it can run `devenv up`/`bin/dev` at the same time as other worktrees without port conflicts.
+This copies the gitignored configuration and credentials into the new worktree. For worktrees beyond the first, it also assigns separate Postgres, Sapporo/WES, and Rails ports in `devenv.local.nix`, allowing multiple worktrees to run concurrently without port conflicts.
 
-### Test
+The `post-checkout` hook installed by `bin/setup` automatically performs the same provisioning when a worktree is created with another tool, such as a plain `git worktree add` or an editor. The hook is idempotent, so it is safe to use `bin/worktree` even if it has already run.
+
+### Devenv task shortcuts
+
+Run tasks with `devenv tasks run <task>`. Tasks wait for required services and some skip work when their inputs have not changed:
+
+- `repo:preflight` checks that Rails, PostgreSQL, Sapporo/WES, and pnpm are ready.
+- `rails:db:prepare` prepares the database only when migrations, schema, or seeds changed.
+- `rails:db:test:reset` recreates the test database and reloads the schema.
+- `rails:test:targeted` runs Rails tests when application or test inputs changed.
+- `repo:lint` runs the repository's formatting and linting suite.
+- `ci:fast` runs RuboCop and the Rails unit/integration tests.
+
+### Testing
 
 ```bash
-bin/rails test; bin/rails test:system
+bin/rails test
+bin/rails test:system
 ```
 
-### Running tests headful
+To run system tests with a visible browser:
 
 ```bash
 HEADLESS=false bin/rails test:system
 ```
 
-View Coverage:
+JavaScript tests can be run with:
 
-Open `coverage/index.html`
+```bash
+pnpm test:js
+pnpm test:js:coverage
+```
+
+Playwright and its browser are provided by devenv; do not install browser binaries separately.
+
+### Formatting and linting
+
+Lefthook installs pre-commit hooks automatically during setup. The hooks format and lint staged Ruby, JavaScript, TypeScript, CSS, JSON, Markdown, YAML, and ERB files, and normalize locale files.
+
+To run the complete suite manually:
+
+```bash
+devenv tasks run repo:lint
+```
+
+To bypass the hooks for a commit (not recommended):
+
+```bash
+git commit --no-verify
+```
+
+View test coverage by opening `coverage/index.html`.
 
 ## Documentation
 
 See [docs](https://phac-nml.github.io/irida-next/).
-
-## Pre-commit Hooks & Formatting
-
-This project uses [Lefthook](https://github.com/evilmartians/lefthook) (via Bundler) to automatically format and lint code before each commit. The following tools run on staged files:
-
-- **RuboCop**: Ruby files (`.rb`) are auto-corrected and linted
-- **Prettier**: JavaScript, TypeScript, CSS, JSON, and Markdown files are formatted
-- **ESLint**: JavaScript files are auto-fixed
-- **Herb**: HTML+ERB templates (`.erb`) are formatted and linted
-- **i18n-tasks**: Locale files are normalized (`i18n-tasks normalize`) when locale YAML changes are staged
-
-### How it works
-
-- Hooks are configured in `lefthook.yml`
-- Install hooks with `bundle exec lefthook install --reset-hooks-path` (also run automatically by `bin/setup`)
-- On commit, staged files matching configured patterns are checked and auto-fixed
-- You can bypass hooks with `git commit --no-verify` (not recommended)
-
-### Manual formatting
-
-- Run all formatters manually:
-
-  ```bash
-  bin/rubocop -a
-  pnpm run format
-  ```
-
-### Manual linting (ERB)
-
-```bash
-pnpm run herb:lint
-```
-
-### Ignore files
-
-- `.prettierignore` excludes build outputs, dependencies, and generated files from Prettier formatting
