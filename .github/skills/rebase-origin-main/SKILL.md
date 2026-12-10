@@ -1,8 +1,6 @@
 ---
 name: rebase-origin-main
-description: Rebase a branch onto origin/main with conflict resolution, lint and test validation, and force-with-lease push. Use when asked to rebase the current branch or a PR branch by number.
-tools: bash, rg, view, apply_patch
-model: sonnet
+description: GitHub Copilot workflow for rebasing an IRIDA Next branch or pull request onto origin/main, resolving conflicts, validating changed files and tests, and force-pushing safely. Use when asked to rebase the current branch or a PR branch by number.
 ---
 
 # Rebase Origin Main
@@ -25,7 +23,8 @@ Use this workflow for IRIDA Next when rebasing either:
 6. Before any push, run the validation gate in the bounded, serial workflow
    below. Never run more than four commands concurrently; default to one
    validation command at a time and never run Rails unit and system tests
-   together.
+   together. Lint only files changed by the branch; do not run the
+   repository-wide lint task because unrelated baseline offenses may exist.
 7. Push rewritten history only with `git push --force-with-lease`.
 8. If PR mode is used, remove temporary worktree after a successful push.
 
@@ -206,7 +205,7 @@ session remains responsive. Preserve logs long enough to report failures.
 Run this from the repository root or the rebased PR worktree:
 
 ```bash
-set -o pipefail
+set -u -o pipefail
 LOG_DIR="$(mktemp -d)"
 trap 'rm -rf "$LOG_DIR"' EXIT
 
@@ -224,15 +223,43 @@ run_check() {
   fi
 }
 
+changed_files() {
+  git diff --name-only --diff-filter=ACMR origin/main...HEAD -- "$@"
+}
+
+run_changed_lint() {
+  name="$1"
+  pattern="$2"
+  shift 2
+  log="$LOG_DIR/$name.log"
+  files="$(changed_files "$pattern")"
+  if [ -z "$files" ]; then
+    echo "== $name: no changed files =="
+    return 0
+  fi
+  echo "== $name =="
+  printf '%s\n' "$files" |
+    xargs -r -d '\n' env AI_AGENT=1 devenv shell -- "$@" >"$log" 2>&1
+  status=$?
+  tail -n 80 "$log"
+  if [ "$status" -ne 0 ]; then
+    echo "$name failed; full log: $log" >&2
+    return "$status"
+  fi
+}
+
 # Prerequisites. Stop before tests if either cannot complete.
-run_check database-prepare bin/rails db:test:prepare
-run_check asset-build pnpm build
+run_check database-prepare bin/rails db:test:prepare || exit $?
+run_check asset-build pnpm build || exit $?
 
-# Required checks. Keep this order; do not run concurrently.
-run_check repo-lint devenv tasks run repo:lint
+# Lint only changed files. Keep this order; do not run concurrently.
+run_changed_lint ruby-lint '*.rb' bundle exec rubocop --force-exclusion || exit $?
+run_changed_lint erb-lint '*.erb' bundle exec herb lint || exit $?
+run_changed_lint javascript-lint '*.js' pnpm exec eslint || exit $?
+run_changed_lint javascript-format '*.js' pnpm exec prettier --check || exit $?
+run_changed_lint stylesheet-format '*.css' pnpm exec prettier --check || exit $?
 
-# Formatting/lint tasks may rewrite unrelated files. Do not silently include
-# those changes in a rebase or push.
+# Validation commands must not modify the worktree.
 if [ -n "$(git status --porcelain)" ]; then
   echo "Validation changed files; inspect and stop before pushing." >&2
   git status --short
