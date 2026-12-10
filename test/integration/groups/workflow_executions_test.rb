@@ -155,7 +155,7 @@ module Groups
     end
 
     test "should not cancel a workflow if user is not the submitter " do
-      workflow_execution = workflow_executions(:workflow_execution_group_shared_new)
+      workflow_execution = workflow_executions(:workflow_execution_group_shared2)
 
       put cancel_group_workflow_execution_path(@group, workflow_execution), as: :turbo_stream
 
