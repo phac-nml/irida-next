@@ -19,7 +19,7 @@ module WorkflowExecutions
     end
 
     test "successful job on completed workflow execution" do
-      workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
+      workflow_execution = workflow_executions(:irida_next_example_completed_unclean)
 
       assert_not workflow_execution.cleaned?
       assert_not workflow_execution.stdout.attached?
@@ -44,7 +44,7 @@ module WorkflowExecutions
     end
 
     test "cleanup job resumes when interrupted after attach_stdout_log" do
-      workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
+      workflow_execution = workflow_executions(:irida_next_example_completed_unclean)
 
       assert_not workflow_execution.cleaned?
       assert_not workflow_execution.stdout.attached?
@@ -83,7 +83,7 @@ module WorkflowExecutions
     end
 
     test "cleanup job resumes when interrupted after attach_stderr_log" do
-      workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
+      workflow_execution = workflow_executions(:irida_next_example_completed_unclean)
 
       assert_not workflow_execution.cleaned?
       assert_not workflow_execution.stdout.attached?
@@ -122,7 +122,7 @@ module WorkflowExecutions
     end
 
     test "successful job on completed workflow execution when stdout endpoint is unavailable" do
-      workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
+      workflow_execution = workflow_executions(:irida_next_example_completed_unclean)
 
       assert_not workflow_execution.cleaned?
       assert_not workflow_execution.stdout.attached?
@@ -146,7 +146,7 @@ module WorkflowExecutions
     end
 
     test "successful job on canceled workflow execution" do
-      workflow_execution = workflow_executions(:irida_next_example_canceled_unclean_DELETE)
+      workflow_execution = workflow_executions(:irida_next_example_canceled_unclean)
 
       assert_not workflow_execution.cleaned?
       assert_not workflow_execution.stdout.attached?
@@ -170,7 +170,7 @@ module WorkflowExecutions
     end
 
     test "successful job on error workflow execution" do
-      workflow_execution = workflow_executions(:irida_next_example_error_unclean_DELETE)
+      workflow_execution = workflow_executions(:irida_next_example_error_unclean)
 
       assert_not workflow_execution.cleaned?
       assert_not workflow_execution.stdout.attached?
@@ -196,7 +196,7 @@ module WorkflowExecutions
     end
 
     test "successful job on error workflow execution with missing namespace" do
-      workflow_execution = workflow_executions(:irida_next_example_error_unclean_DELETE)
+      workflow_execution = workflow_executions(:irida_next_example_error_unclean)
 
       workflow_execution.namespace = nil
       workflow_execution.save
