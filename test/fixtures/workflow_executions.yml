@@ -795,7 +795,7 @@ irida_next_example_three_samples:
   workflow_params: { "assembler": "stub" }
   workflow_engine_parameters: { "-r": "dev" }
   workflow_url: "https://github.com/phac-nml/iridanextexample"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:user32, :uuid) %>
+  submitter_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:user32_project1_namespace, :uuid) %>
   email_notification: true
   cleaned: false

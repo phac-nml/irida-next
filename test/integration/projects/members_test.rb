@@ -400,7 +400,7 @@ module Projects
     end
 
     test 'can leave a project that is under a user namespace where user is the only owner "member" of the project' do
-      user = users(:user25)
+      user = users(:marie_dupont)
       sign_in user
       namespace = namespaces_user_namespaces(:john_doe_namespace)
       project = projects(:project26)
@@ -418,8 +418,8 @@ module Projects
 
       assert_select "div[role='alert'][aria-live='assertive'][data-viral--flash-type-value='success']" do
         assert_select "div",
-                      "#{I18n.t('common.statuses.success')}: #{I18n.t(
-                        'concerns.membership_actions.destroy.leave_success', name: project.name
+                      "#{I18n.t('common.statuses.success', locale: user.locale)}: #{I18n.t(
+                        'concerns.membership_actions.destroy.leave_success', name: project.name, locale: user.locale
                       )}"
       end
     end

@@ -267,7 +267,7 @@ module Groups
     end
 
     test "group member of Group C can access Group B as it is shared with Group C" do
-      sign_in users(:user25)
+      sign_in users(:marie_dupont)
       namespace_group_link = namespace_group_links(:namespace_group_link9)
 
       get group_path(namespace_group_link.namespace)
@@ -278,7 +278,7 @@ module Groups
     end
 
     test "group member of Group B can access Group A as it is shared with group B" do
-      sign_in users(:user24)
+      sign_in users(:jean_doe)
       namespace_group_link = namespace_group_links(:namespace_group_link8)
 
       get group_path(namespace_group_link.namespace)
@@ -289,7 +289,7 @@ module Groups
     end
 
     test "group member of Group B cannot access Group C as it is not shared with Group B" do
-      sign_in users(:user24)
+      sign_in users(:jean_doe)
       namespace_group_link = namespace_group_links(:namespace_group_link9)
 
       get group_path(namespace_group_link.group)
@@ -300,7 +300,7 @@ module Groups
     end
 
     test "group member of Group C cannot see Group A" do
-      sign_in users(:user25)
+      sign_in users(:marie_dupont)
       no_access_namespace_group_link = namespace_group_links(:namespace_group_link8)
 
       get group_path(no_access_namespace_group_link.namespace)
@@ -322,7 +322,7 @@ module Groups
     end
 
     test "group member of Group C cannot access Group B as the access has expired" do
-      sign_in users(:user25)
+      sign_in users(:marie_dupont)
       namespace_group_link = namespace_group_links(:namespace_group_link9)
 
       namespace_group_link.update_column(:expires_at, Time.zone.today - 1) # rubocop:disable Rails/SkipsModelValidations

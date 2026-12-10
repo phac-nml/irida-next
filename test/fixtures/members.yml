@@ -299,7 +299,7 @@ group_seven_group_member_john_doe:
   access_level: <%= Member::AccessLevel::OWNER %>
 
 project_twenty_six_group_member25:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user25, :uuid) %>
+  user_id: <%= ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid) %>
   created_by_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project26_namespace, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
@@ -323,13 +323,13 @@ namespace_group_link8_member1:
   access_level: <%= Member::AccessLevel::OWNER %>
 
 namespace_group_link_group_two_member1:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user24, :uuid) %>
+  user_id: <%= ActiveRecord::FixtureSet.identify(:jean_doe, :uuid) %>
   created_by_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:namespace_group_link_group_two, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
 namespace_group_link9_member1:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user25, :uuid) %>
+  user_id: <%= ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid) %>
   created_by_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:namespace_group_link_group_three, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
@@ -710,7 +710,7 @@ subgroup_sample_actions_group_member_subgroup_sample_actions_doe:
 
 project_1_user_31_member_micha_doe:
   user_id: <%= ActiveRecord::FixtureSet.identify(:micha_doe, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:user31, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:projectUser31_namespace, :uuid) %>
   access_level: <%= Member::AccessLevel::MAINTAINER %>
 

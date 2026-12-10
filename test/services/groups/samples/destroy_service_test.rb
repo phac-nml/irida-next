@@ -147,7 +147,7 @@ module Groups
 
       test "incorrect permission if user is not an owner within the group shared as owner" do
         group7 = groups(:group_seven)
-        user = users(:user0)
+        user = users(:user_no_access)
 
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Groups::Samples::DestroyService.new(group7, user, { sample_ids: [ @sample1.id ] }).execute
