@@ -73,7 +73,7 @@ module Groups
       end
 
       test "should not destroy sample, if the current user role is < Owner in group" do
-        sign_in users(:joan_doe)
+        sign_in users(:marie_dupont)
 
         assert_no_difference("Sample.count") do
           post samples_deletions_path,
@@ -102,7 +102,7 @@ module Groups
       end
 
       test "should not get new destroy with role < Owner at group level" do
-        sign_in users(:joan_doe)
+        sign_in users(:marie_dupont)
         get new_samples_deletions_path,
             params: {
               namespace_id: @group1.id,

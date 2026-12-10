@@ -617,7 +617,7 @@ class ProjectsTest < ActionDispatch::IntegrationTest
   end
 
   test "cannot destroy project if user does not have sufficient permissions" do
-    sign_in users(:joan_doe)
+    sign_in users(:marie_dupont)
 
     project = projects(:john_doe_project2)
 
@@ -657,12 +657,12 @@ class ProjectsTest < ActionDispatch::IntegrationTest
   end
 
   test "maintainer cannot see project transfer section in general settings" do
-    sign_in users(:joan_doe)
+    sign_in users(:marie_dupont)
     get namespace_project_edit_path(@project.namespace.parent, @project)
 
     assert_response :success
     assert_equal Member::AccessLevel::MAINTAINER,
-                 Member.find_by(user: users(:joan_doe), namespace: @project.namespace.parent).access_level
+                 Member.find_by(user: users(:marie_dupont), namespace: @project.namespace.parent).access_level
     assert_select "h2", text: I18n.t("projects.edit.advanced.transfer.title"), count: 0
   end
 
@@ -726,7 +726,7 @@ class ProjectsTest < ActionDispatch::IntegrationTest
   end
 
   test "maintainer should not transfer a project" do
-    sign_in users(:joan_doe)
+    sign_in users(:marie_dupont)
 
     assert_no_changes -> { @project.namespace.reload.parent } do
       post namespace_project_transfer_path(@old_namespace, @project),
@@ -735,7 +735,7 @@ class ProjectsTest < ActionDispatch::IntegrationTest
 
     assert_response :unauthorized
     assert_equal Member::AccessLevel::MAINTAINER,
-                 Member.find_by(user: users(:joan_doe), namespace: @project.namespace.parent).access_level
+                 Member.find_by(user: users(:marie_dupont), namespace: @project.namespace.parent).access_level
     assert_select "div[data-viral--flash-type-value='error']" do
       assert_select "div",
                     "#{I18n.t('common.statuses.error')}: #{I18n.t(

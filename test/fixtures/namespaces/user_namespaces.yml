@@ -49,11 +49,11 @@ private_ryan_namespace:
   owner_id: <%= ActiveRecord::FixtureSet.identify(:private_ryan, :uuid) %>
   puid: INXT_USR_AAAAAAAAAG
 
-joan_doe_namespace:
-  name: joan.doe@localhost
-  path: joan.doe_at_localhost
+marie_dupont_namespace:
+  name: marie.dupont@localhost
+  path: marie.dupont_at_localhost
   type: User
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:joan_doe, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid) %>
   puid: INXT_USR_AAAAAAAAAH
 
 micha_doe_namespace:

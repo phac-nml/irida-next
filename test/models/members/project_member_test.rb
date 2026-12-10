@@ -60,12 +60,12 @@ class ProjectMemberTest < ActiveSupport::TestCase
   end
 
   test "#validates uniquess of user in group namespace" do
-    @project_member.user_id = ActiveRecord::FixtureSet.identify(:joan_doe, :uuid)
+    @project_member.user_id = ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid)
     assert_not @project_member.valid?
   end
 
   test "should return correct access levels for access level MAINTAINER" do
-    project_member = members(:project_two_member_joan_doe)
+    project_member = members(:project_two_member_marie_dupont)
     assert_equal project_member.access_level, Member::AccessLevel::MAINTAINER
     access_levels = Member::AccessLevel.access_level_options_for_user(project_member.namespace, project_member.user)
     assert_not access_levels.key?(I18n.t("activerecord.models.member.access_level.owner"))
@@ -99,7 +99,7 @@ class ProjectMemberTest < ActiveSupport::TestCase
     assert_equal Member::AccessLevel.human_access(@project_member.access_level),
                  I18n.t("activerecord.models.member.access_level.owner")
 
-    project_member = members(:project_two_member_joan_doe)
+    project_member = members(:project_two_member_marie_dupont)
     assert_equal Member::AccessLevel.human_access(project_member.access_level),
                  I18n.t("activerecord.models.member.access_level.maintainer")
   end

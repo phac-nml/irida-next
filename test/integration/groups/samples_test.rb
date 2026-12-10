@@ -90,7 +90,7 @@ module Groups
     end
 
     test "delete samples action visibility by role" do
-      [ [ @user, true ], [ users(:joan_doe), false ] ].each do |user, present|
+      [ [ @user, true ], [ users(:marie_dupont), false ] ].each do |user, present|
         sign_in user
 
         get group_samples_url(@group)

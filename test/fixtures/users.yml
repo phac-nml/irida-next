@@ -37,11 +37,11 @@ james_doe:
   last_name: Doe
   locale: fr
 
-joan_doe:
+marie_dupont:
   <<: *DEFAULTS
-  email: joan.doe@localhost
-  first_name: Joan
-  last_name: Doe
+  email: marie.dupont@localhost
+  first_name: Marie
+  last_name: Dupont
   locale: fr
 
 steve_doe:
