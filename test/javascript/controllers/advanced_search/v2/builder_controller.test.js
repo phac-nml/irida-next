@@ -84,9 +84,15 @@ function renderFixture({ existingGroups = "", initialState = [] } = {}) {
   document.body.innerHTML = `
     <div
       data-controller="advanced-search--v2--builder"
-      data-advanced-search--v2--builder-enum-fields-value="{}"
-      data-advanced-search--v2--builder-enum-operations-value='{"standard":{}}'
-      data-advanced-search--v2--builder-operations-value='{"standard":{"Equals":"="}}'
+      data-advanced-search--v2--builder-fields-value='{
+        "name": {
+          "operators": { "Equals": "=" },
+          "enum": false,
+          "numeric": false,
+          "date": false,
+          "metadata": false
+        }
+      }'
     >
       <div data-advanced-search--v2--builder-target="searchGroupsContainer"></div>
       <template data-advanced-search--v2--builder-target="searchGroupsTemplate">${existingGroups}</template>
@@ -351,22 +357,15 @@ describe("advanced-search--v2--builder", () => {
       builderElement(),
       "advanced-search--v2--builder",
     );
-    controller.enumFieldsValue = {
+    controller.fieldsValue = {
       status: {
+        operators: {
+          Equals: "=",
+          In: "in",
+        },
+        enum: true,
         values: ["draft", "published"],
         labels: { draft: "Draft", published: "Published" },
-      },
-    };
-    controller.enumOperationsValue = {
-      standard: {
-        Equals: "=",
-        In: "in",
-      },
-    };
-    controller.operationsValue = {
-      standard: {
-        Equals: "=",
-        In: "in",
       },
     };
     controller.render();
@@ -580,7 +579,9 @@ describe("advanced-search--v2--builder", () => {
         builderElement(),
         "advanced-search--v2--builder",
       );
-      controller.operationsValue = { standard: { In: "in" } };
+      controller.fieldsValue = {
+        name: { operators: { In: "in" } },
+      };
       controller.listValueTemplateTarget.innerHTML = listValueTemplateInner();
       controller.render();
       await tick();
@@ -637,8 +638,12 @@ describe("advanced-search--v2--builder", () => {
   it("populates enum selects with derived labels when no label is provided", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.enumFieldsValue = {
-      status: { values: ["not_started", "in_progress"] },
+    controller.fieldsValue = {
+      status: {
+        operators: { Equals: "=" },
+        enum: true,
+        values: ["not_started", "in_progress"],
+      },
     };
     controller.selectValueTemplateTarget.innerHTML = `
       <div class="value form-field">
@@ -859,9 +864,11 @@ describe("advanced-search--v2--builder", () => {
   it("builds grouped metadata operator options for non-enum metadata fields", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.operationsValue = {
-      standard: { Equals: "=" },
-      metadata: { Numbers: { "Greater than": ">" } },
+    controller.fieldsValue = {
+      metadata: {
+        operators: { Numbers: { "Greater than": ">" } },
+        metadata: true,
+      },
     };
     controller.render();
     const condition = conditions(groups()[0])[0];
@@ -879,14 +886,13 @@ describe("advanced-search--v2--builder", () => {
   it("uses enum metadata operators for enum metadata fields", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.enumFieldsValue = { "metadata.status": { values: ["a"] } };
-    controller.operationsValue = {
-      standard: { Equals: "=" },
-      metadata: { Equals: "=" },
-    };
-    controller.enumOperationsValue = {
-      standard: { Equals: "=" },
-      metadata: { In: "in" },
+    controller.fieldsValue = {
+      "metadata.status": {
+        operators: { In: "in" },
+        enum: true,
+        metadata: true,
+        values: ["a"],
+      },
     };
     controller.render();
     const condition = conditions(groups()[0])[0];
@@ -906,10 +912,11 @@ describe("advanced-search--v2--builder", () => {
   it("restricts operator options to numeric operators for numeric fields", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.numericFieldsValue = ["byte_size"];
-    controller.numericOperationsValue = { Equals: "=", Between: "between" };
-    controller.operationsValue = {
-      standard: { Equals: "=", Contains: "contains", Between: "between" },
+    controller.fieldsValue = {
+      byte_size: {
+        operators: { Equals: "=", Between: "between" },
+        numeric: true,
+      },
     };
     controller.render();
     const condition = conditions(groups()[0])[0];
@@ -929,10 +936,14 @@ describe("advanced-search--v2--builder", () => {
   it("updates operator options correctly when switching between filename and byte_size fields", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.numericFieldsValue = ["byte_size"];
-    controller.numericOperationsValue = { Equals: "=", Between: "between" };
-    controller.operationsValue = {
-      standard: { Equals: "=", Contains: "contains", Between: "between" },
+    controller.fieldsValue = {
+      filename: {
+        operators: { Equals: "=", Contains: "contains", Between: "between" },
+      },
+      byte_size: {
+        operators: { Equals: "=", Between: "between" },
+        numeric: true,
+      },
     };
     controller.render();
     const condition = conditions(groups()[0])[0];
@@ -962,14 +973,11 @@ describe("advanced-search--v2--builder", () => {
   it("restricts operator options to date operators for date fields", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.dateFieldsValue = ["created_at"];
-    controller.dateOperationsValue = {
-      Equals: "=",
-      Between: "between",
-      Exists: "exists",
-    };
-    controller.operationsValue = {
-      standard: { Equals: "=", Contains: "contains", Between: "between" },
+    controller.fieldsValue = {
+      created_at: {
+        operators: { Equals: "=", Between: "between", Exists: "exists" },
+        date: true,
+      },
     };
     controller.render();
     const condition = conditions(groups()[0])[0];
@@ -990,10 +998,14 @@ describe("advanced-search--v2--builder", () => {
   it("updates operator options correctly when switching between filename and created_at fields", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.dateFieldsValue = ["created_at"];
-    controller.dateOperationsValue = { Equals: "=", Between: "between" };
-    controller.operationsValue = {
-      standard: { Equals: "=", Contains: "contains", Between: "between" },
+    controller.fieldsValue = {
+      filename: {
+        operators: { Equals: "=", Contains: "contains", Between: "between" },
+      },
+      created_at: {
+        operators: { Equals: "=", Between: "between" },
+        date: true,
+      },
     };
     controller.render();
     const condition = conditions(groups()[0])[0];
@@ -1281,7 +1293,12 @@ describe("advanced-search--v2--builder", () => {
   it("renders date value templates for single and between date operators", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.dateFieldsValue = ["created_at"];
+    controller.fieldsValue = {
+      created_at: {
+        operators: { Equals: "=", Between: "between" },
+        date: true,
+      },
+    };
     controller.dateValueTemplateTarget.innerHTML = `
       <div class="value form-field">
         <input type="date" name="q[groups_attributes][0][conditions_attributes][0][value]">
@@ -1318,7 +1335,13 @@ describe("advanced-search--v2--builder", () => {
   it("renders enum options from labels when values are omitted", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.enumFieldsValue = { status: { labels: { draft: "Draft" } } };
+    controller.fieldsValue = {
+      status: {
+        operators: { Equals: "=" },
+        enum: true,
+        labels: { draft: "Draft" },
+      },
+    };
     controller.selectValueTemplateTarget.innerHTML = `
       <div class="value form-field">
         <select name="q[groups_attributes][0][conditions_attributes][0][value]">
@@ -1345,7 +1368,13 @@ describe("advanced-search--v2--builder", () => {
   it("skips enum value population when the enum template has no value node", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.enumFieldsValue = { status: { values: ["a"] } };
+    controller.fieldsValue = {
+      status: {
+        operators: { Equals: "=" },
+        enum: true,
+        values: ["a"],
+      },
+    };
     controller.selectValueTemplateTarget.innerHTML = "<span>no value</span>";
     controller.render();
     const condition = conditions(groups()[0])[0];
@@ -1365,7 +1394,12 @@ describe("advanced-search--v2--builder", () => {
   it("skips enum population when the enum config has no values or labels", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.enumFieldsValue = { status: {} };
+    controller.fieldsValue = {
+      status: {
+        operators: { Equals: "=" },
+        enum: true,
+      },
+    };
     controller.selectValueTemplateTarget.innerHTML = `
       <div class="value form-field">
         <select name="q[groups_attributes][0][conditions_attributes][0][value]"></select>
@@ -1390,7 +1424,13 @@ describe("advanced-search--v2--builder", () => {
   it("skips enum population when the value container has no select", async () => {
     application = await startController();
     const controller = controllerInstance(application);
-    controller.enumFieldsValue = { status: { values: ["a"] } };
+    controller.fieldsValue = {
+      status: {
+        operators: { Equals: "=" },
+        enum: true,
+        values: ["a"],
+      },
+    };
     controller.selectValueTemplateTarget.innerHTML = `
       <div class="value form-field">
         <input name="q[groups_attributes][0][conditions_attributes][0][value]">

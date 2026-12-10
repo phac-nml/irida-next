@@ -51,14 +51,8 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
   ];
   static outlets = ["list-input"];
   static values = {
-    enumFields: Object,
-    enumOperations: Object,
+    fields: Object,
     initialState: Array,
-    numericFields: Array,
-    numericOperations: Object,
-    dateFields: Array,
-    dateOperations: Object,
-    operations: Object,
   };
 
   #hiddenClasses = ["invisible", "@max-xl:hidden"];
@@ -215,7 +209,8 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
     );
 
     const selectedField = this.#selectedConditionField(condition);
-    if (Object.hasOwn(this.enumFieldsValue, selectedField)) {
+    const fieldConfig = this.#fieldConfiguration(selectedField);
+    if (fieldConfig.enum) {
       const templateTarget = isListOperator(operator)
         ? this.listSelectValueTemplateTarget
         : this.selectValueTemplateTarget;
@@ -348,7 +343,7 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
     if (!operator) {
       return;
     }
-    const enumConfig = this.enumFieldsValue[selectedField];
+    const fieldConfig = this.#fieldConfiguration(selectedField);
 
     const parentContainer = operator.closest(".form-field");
     if (selectedField) {
@@ -365,35 +360,10 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
     blankOption.text = "";
     operator.appendChild(blankOption);
 
-    if (this.#enumHasValues(enumConfig)) {
-      if (
-        selectedField.startsWith("metadata.") &&
-        Object.hasOwn(this.operationsValue, "metadata")
-      ) {
-        this.#createOperatorOptions(
-          this.enumOperationsValue["metadata"],
-          operator,
-        );
-      } else {
-        this.#createOperatorOptions(
-          this.enumOperationsValue["standard"],
-          operator,
-        );
-      }
-    } else if (
-      selectedField.startsWith("metadata.") &&
-      Object.hasOwn(this.operationsValue, "metadata")
-    ) {
-      this.#createMetadataOperatorOptions(
-        this.operationsValue["metadata"],
-        operator,
-      );
-    } else if (this.numericFieldsValue.includes(selectedField)) {
-      this.#createOperatorOptions(this.numericOperationsValue, operator);
-    } else if (this.dateFieldsValue.includes(selectedField)) {
-      this.#createOperatorOptions(this.dateOperationsValue, operator);
+    if (this.#hasGroupedOperators(fieldConfig.operators)) {
+      this.#createMetadataOperatorOptions(fieldConfig.operators, operator);
     } else {
-      this.#createOperatorOptions(this.operationsValue["standard"], operator);
+      this.#createOperatorOptions(fieldConfig.operators ?? {}, operator);
     }
 
     operator.value = "";
@@ -463,15 +433,33 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
     return condition?.querySelector("[name$='[field]']")?.value?.trim() || "";
   }
 
-  #enumHasValues(enumConfig) {
-    if (!enumConfig) {
+  #fieldConfiguration(selectedField) {
+    if (Object.hasOwn(this.fieldsValue, selectedField)) {
+      return this.fieldsValue[selectedField];
+    }
+
+    if (selectedField.startsWith("metadata.")) {
+      return this.fieldsValue.metadata ?? {};
+    }
+
+    return {};
+  }
+
+  #hasGroupedOperators(operators) {
+    return Object.values(operators ?? {}).some(
+      (value) => value && typeof value === "object" && !Array.isArray(value),
+    );
+  }
+
+  #enumHasValues(fieldConfig) {
+    if (!fieldConfig) {
       return false;
     }
 
-    const values = Array.isArray(enumConfig.values) ? enumConfig.values : [];
+    const values = Array.isArray(fieldConfig.values) ? fieldConfig.values : [];
     const labels =
-      enumConfig.labels && typeof enumConfig.labels === "object"
-        ? Object.keys(enumConfig.labels)
+      fieldConfig.labels && typeof fieldConfig.labels === "object"
+        ? Object.keys(fieldConfig.labels)
         : [];
 
     return values.length > 0 || labels.length > 0;
@@ -482,7 +470,7 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
       return this.listValueTemplateTarget;
     }
 
-    if (this.dateFieldsValue.includes(selectedField)) {
+    if (this.#fieldConfiguration(selectedField).date) {
       return BETWEEN_OPERATORS.test(operator)
         ? this.dateBetweenValueTemplateTarget
         : this.dateValueTemplateTarget;
@@ -500,8 +488,8 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
       return;
     }
 
-    const enumConfig = this.enumFieldsValue[selectedField];
-    if (!this.#enumHasValues(enumConfig)) {
+    const fieldConfig = this.#fieldConfiguration(selectedField);
+    if (!this.#enumHasValues(fieldConfig)) {
       return;
     }
 
@@ -513,10 +501,10 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
       return;
     }
 
-    const values = Array.isArray(enumConfig.values) ? enumConfig.values : [];
+    const values = Array.isArray(fieldConfig.values) ? fieldConfig.values : [];
     const labels =
-      enumConfig.labels && typeof enumConfig.labels === "object"
-        ? enumConfig.labels
+      fieldConfig.labels && typeof fieldConfig.labels === "object"
+        ? fieldConfig.labels
         : {};
 
     replaceChildrenWithFragment(
