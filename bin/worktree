@@ -3,15 +3,14 @@
 
 # Creates a `git worktree` for this repository and provisions it for devenv.
 #
-# `devenv.local.nix` is intentionally gitignored (it holds per-developer
-# overrides), so `git worktree add` never brings it along on its own. This
-# script copies it into the new worktree and injects `lib.mkForce` overrides
-# for the ports devenv allocates (Postgres, the Sapporo/WES process, and the
-# Rails dev server), so multiple worktrees can run `devenv up` / `bin/dev` at
-# the same time without colliding on ports. `config/master.key` and
-# `config/credentials.yml.enc` (also gitignored, since this app manages
-# credentials outside of git) are copied as-is, since they're shared secrets
-# rather than per-developer settings.
+# See bin/worktree_setup.rb for what provisioning does and why (gitignored
+# devenv overrides and credentials that plain `git worktree add` can't bring
+# along on its own). A `post-checkout` git hook
+# (.lefthook/post-checkout/worktree_setup.rb, wired via lefthook.yml) runs
+# the same provisioning automatically as a safety net for worktrees created
+# by other means (e.g. a bare `git worktree add` or an editor's built-in
+# worktree creation), so this script mainly adds friendlier branch handling
+# and "next steps" output.
 #
 # Usage:
 #   bin/worktree <path> [<branch>]
@@ -19,57 +18,16 @@
 #   bin/worktree ../irida-next-feature-x feature-x   # new branch "feature-x"
 #   bin/worktree ../irida-next-review origin/main    # check out an existing ref
 
-require "fileutils"
+require_relative "worktree_setup"
 
 APP_ROOT = File.expand_path("..", __dir__)
-PORT_STEP = 10
-BASE_PORTS = {
-  postgres: 5432,
-  sapporo: 1122,
-  rails: 3000
-}.freeze
-HEADER_PATTERN = /\A(.*?\}:)/m
-DEFAULT_LOCAL_NIX = <<~NIX
-  { pkgs, lib, ... }:
-
-  {
-  }
-NIX
 
 def system!(*args)
   system(*args, exception: true)
 end
 
-def capture!(*args)
-  output = IO.popen(args, chdir: APP_ROOT, &:read)
-  raise "Command failed: #{args.join(' ')}" unless $?.success?
-
-  output
-end
-
 def branch_exists?(branch)
   system("git", "show-ref", "--verify", "--quiet", "refs/heads/#{branch}", chdir: APP_ROOT)
-end
-
-# `lib` needs to be a bound argument of the devenv.local.nix function for
-# `lib.mkForce` to be usable in the body we inject below.
-def ensure_lib_arg(header)
-  return header if header.include?("lib")
-
-  header.sub(/\{\s*/, "{ lib, ")
-end
-
-def inject_overrides(contents, override_block)
-  match = HEADER_PATTERN.match(contents)
-  raise "devenv.local.nix must start with a Nix function header ending in '}:'" unless match
-
-  header = ensure_lib_arg(match[1])
-  body = contents[match[1].length..]
-  brace_index = body.index("{")
-  raise "Could not find the opening '{' of the devenv.local.nix attribute set" unless brace_index
-
-  insertion_point = brace_index + 1
-  "#{header}#{body[0...insertion_point]}\n#{override_block}#{body[insertion_point..]}"
 end
 
 worktree_path, branch = ARGV
@@ -79,11 +37,6 @@ if worktree_path.nil? || worktree_path.start_with?("-")
 end
 
 worktree_path = File.expand_path(worktree_path)
-
-# `git worktree list --porcelain` lists the main checkout first, followed by
-# every linked worktree in creation order; its size (before adding the new
-# one) is a stable, collision-free index to base port offsets on.
-index = capture!("git", "worktree", "list", "--porcelain").scan(/^worktree /).size
 
 git_add_args = ["git", "worktree", "add"]
 if branch
@@ -95,47 +48,7 @@ else
 end
 system!(*git_add_args)
 
-source_local_nix = File.join(APP_ROOT, "devenv.local.nix")
-dest_local_nix = File.join(worktree_path, "devenv.local.nix")
-
-if index.zero?
-  puts "Primary worktree detected (index 0): no port overrides needed."
-else
-  offset = index * PORT_STEP
-  ports = BASE_PORTS.transform_values { |port| port + offset }
-
-  override_block = <<~NIX
-    # --- bin/worktree: port overrides for worktree ##{index} (#{File.basename(worktree_path)}) ---
-    # devenv.nix derives DB_PORT and GA4GH_WES_URL from these, so overriding
-    # just the allocated ports here is enough to keep everything in sync.
-    services.postgres.port = lib.mkForce #{ports[:postgres]};
-    processes.sapporo.ports.http.allocate = lib.mkForce #{ports[:sapporo]};
-    env.PORT = lib.mkForce "#{ports[:rails]}";
-    # --- end bin/worktree overrides ---
-  NIX
-
-  base_contents = File.exist?(source_local_nix) ? File.read(source_local_nix) : DEFAULT_LOCAL_NIX
-  File.write(dest_local_nix, inject_overrides(base_contents, override_block))
-  puts "Wrote #{dest_local_nix} (Postgres=#{ports[:postgres]}, Sapporo=#{ports[:sapporo]}, Rails=#{ports[:rails]})"
-end
-
-source_master_key = File.join(APP_ROOT, "config/master.key")
-dest_master_key = File.join(worktree_path, "config/master.key")
-if File.exist?(source_master_key)
-  FileUtils.cp(source_master_key, dest_master_key)
-  puts "Copied config/master.key"
-else
-  warn "config/master.key not found in #{APP_ROOT}; copy it manually before running bin/setup in the new worktree."
-end
-
-source_credentials = File.join(APP_ROOT, "config/credentials.yml.enc")
-dest_credentials = File.join(worktree_path, "config/credentials.yml.enc")
-if File.exist?(source_credentials)
-  FileUtils.cp(source_credentials, dest_credentials)
-  puts "Copied config/credentials.yml.enc"
-else
-  warn "config/credentials.yml.enc not found in #{APP_ROOT}; copy it manually before running bin/setup in the new worktree."
-end
+WorktreeSetup.call(app_root: APP_ROOT, worktree_path: worktree_path)
 
 puts "\nNext steps:"
 puts "  cd #{worktree_path}"
