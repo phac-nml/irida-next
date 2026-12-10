@@ -22,11 +22,10 @@ Use this workflow for IRIDA Next when rebasing either:
 3. Always use `git --no-pager` for inspect/read commands.
 4. Stop if the working tree is dirty before starting.
 5. Rebase target is always `origin/main`.
-6. Before any push, run all required checks:
-   - `AI_AGENT=1 devenv shell -- devenv tasks run repo:lint`
-   - `AI_AGENT=1 devenv shell -- bin/rails test`
-   - `AI_AGENT=1 devenv shell -- pnpm test:js`
-   - `AI_AGENT=1 devenv shell -- bin/rails test:system`
+6. Before any push, run the validation gate in the bounded, serial workflow
+   below. Never run more than four commands concurrently; default to one
+   validation command at a time and never run Rails unit and system tests
+   together.
 7. Push rewritten history only with `git push --force-with-lease`.
 8. If PR mode is used, remove temporary worktree after a successful push.
 
@@ -199,14 +198,56 @@ When `git rebase ...` stops with conflicts:
 
 ## Validation gate
 
-Run all commands below. If any command fails, do not push.
+Run checks serially. Long Rails commands can generate substantial output and
+consume significant resources; do not launch them in parallel. Capture each
+command's output to a temporary log and print only a bounded tail so the agent
+session remains responsive. Preserve logs long enough to report failures.
+
+Run this from the repository root or the rebased PR worktree:
 
 ```bash
-AI_AGENT=1 devenv shell -- devenv tasks run repo:lint
-AI_AGENT=1 devenv shell -- bin/rails test
-AI_AGENT=1 devenv shell -- pnpm test:js
-AI_AGENT=1 devenv shell -- bin/rails test:system
+set -o pipefail
+LOG_DIR="$(mktemp -d)"
+trap 'rm -rf "$LOG_DIR"' EXIT
+
+run_check() {
+  name="$1"
+  shift
+  log="$LOG_DIR/$name.log"
+  echo "== $name =="
+  AI_AGENT=1 devenv shell -- "$@" >"$log" 2>&1
+  status=$?
+  tail -n 80 "$log"
+  if [ "$status" -ne 0 ]; then
+    echo "$name failed; full log: $log" >&2
+    return "$status"
+  fi
+}
+
+# Prerequisites. Stop before tests if either cannot complete.
+run_check database-prepare bin/rails db:test:prepare
+run_check asset-build pnpm build
+
+# Required checks. Keep this order; do not run concurrently.
+run_check repo-lint devenv tasks run repo:lint
+
+# Formatting/lint tasks may rewrite unrelated files. Do not silently include
+# those changes in a rebase or push.
+if [ -n "$(git status --porcelain)" ]; then
+  echo "Validation changed files; inspect and stop before pushing." >&2
+  git status --short
+  exit 1
+fi
+
+run_check rails-test bin/rails test
+run_check javascript-test pnpm test:js
+run_check system-test bin/rails test:system
 ```
+
+If a prerequisite fails, fix the environment or report the blocker; do not
+continue with dependent tests. If a check fails, do not push. If a formatter
+changes files, do not auto-revert them: inspect and ask whether they are
+intentional before proceeding.
 
 ## Required output
 
