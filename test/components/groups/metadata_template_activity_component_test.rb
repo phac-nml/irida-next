@@ -11,7 +11,7 @@ module Groups
       valid_params = { name: "newgroup", path: "newgroup" }
       @group ||= Groups::CreateService.new(@user, valid_params).execute
       params = { name: "test template", fields: %w[a b c] }
-      @template ||= MetadataTemplates::CreateService.new(@user, @group, params).execute
+      @template ||= @group.create_metadata_template(params, created_by: @user)
     end
     test "add template activity" do
       template = metadata_templates(:valid_group_metadata_template)
@@ -41,9 +41,7 @@ module Groups
       group = groups(:group_one)
       params = { name: "Valid Group Template Updated" }
 
-      MetadataTemplates::UpdateService.new(
-        @user, template, params
-      ).execute
+      template.update_metadata_template(params, updated_by: @user)
 
       activities = group.human_readable_activity(group.retrieve_group_activity)
 
@@ -69,9 +67,7 @@ module Groups
       group = groups(:group_one)
       params = { name: "Valid Group Template Updated" }
 
-      MetadataTemplates::UpdateService.new(
-        @user, template, params
-      ).execute
+      template.update_metadata_template(params, updated_by: @user)
 
       # Permanently destroyed
       MetadataTemplate.find_by(id: template.id).really_destroy!
@@ -99,9 +95,7 @@ module Groups
       template = metadata_templates(:valid_group_metadata_template)
       group = groups(:group_one)
 
-      MetadataTemplates::DestroyService.new(
-        @user, template
-      ).execute
+      template.destroy_metadata_template(destroyed_by: @user)
 
       activities = group.human_readable_activity(group.retrieve_group_activity)
 
@@ -127,9 +121,7 @@ module Groups
       template = metadata_templates(:valid_group_metadata_template)
       group = groups(:group_one)
 
-      MetadataTemplates::DestroyService.new(
-        @user, template
-      ).execute
+      template.destroy_metadata_template(destroyed_by: @user)
 
       MetadataTemplate.only_deleted.find_by(id: template.id).really_destroy!
 

@@ -35,6 +35,37 @@ class MetadataTemplate < ApplicationRecord
     %w[created_by namespace]
   end
 
+  def update_metadata_template(attributes, updated_by:)
+    updated = update(attributes)
+    record_activity(:update, updated_by) if updated
+    updated
+  end
+
+  def destroy_metadata_template(destroyed_by:)
+    destroy
+    record_activity(:destroy, destroyed_by) if deleted?
+    self
+  end
+
+  def record_activity(action, owner)
+    activity_key = if namespace.group_namespace?
+                     "group.metadata_template.#{action}"
+    else
+                     "namespaces_project_namespace.metadata_template.#{action}"
+    end
+
+    namespace.create_activity(
+      key: activity_key,
+      owner:,
+      parameters: {
+        template_id: id,
+        template_name: name,
+        namespace_id: namespace.id,
+        action: "metadata_template_#{action}"
+      }
+    )
+  end
+
   # rubocop:disable-next Metrics/CyclomaticComplexity, Metrics/MethodLength
   def self.format_json_error(error)
     case error["type"]
