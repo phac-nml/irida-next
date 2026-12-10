@@ -162,6 +162,14 @@ lib.mkMerge [
           if [ -n "$files" ]; then
             pnpm exec prettier --write $files
           fi
+
+          yaml_files=$(git diff --name-only --diff-filter=ACMR -- '*.yml' '*.yaml' \
+            | grep -Ev '(^|/)(\.herb\.yml|\.octocov\.yml|\.rubocop\.yml|lefthook\.yml|pnpm-lock\.yaml|pnpm-workspace\.yaml)$|^config/i18n-tasks\.yml$|^config/locales/|^\.github/workflows/|^test/fixtures/' \
+            || true)
+          if [ -n "$yaml_files" ]; then
+            yq -i -S '.' -Y $yaml_files
+          fi
+
           bundle exec i18n-tasks normalize
         '';
       };
