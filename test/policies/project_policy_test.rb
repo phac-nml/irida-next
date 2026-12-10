@@ -492,7 +492,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
   end
 
   test "project_samples_transferable scope includes all manageable projects under a top-level group for a maintainer" do
-    user = users(:joan_doe)
+    user = users(:marie_dupont)
     group = groups(:group_one)
     policy = ProjectPolicy.new(user:)
 
@@ -512,7 +512,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
 
   test "project_samples_transferable scope returns an empty relation for a user with " \
        "maintainer access on a personal project" do
-    user = users(:joan_doe)
+    user = users(:marie_dupont)
     project = namespaces_project_namespaces(:john_doe_project4_namespace)
     policy = ProjectPolicy.new(user:)
 

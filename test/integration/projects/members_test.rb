@@ -13,7 +13,7 @@ module Projects
       @members_count = members.select { |member| member.namespace == @project.namespace }.count
       @member_john = members(:project_two_member_john_doe)
       @member_james = members(:project_two_member_james_doe)
-      @member_joan = members(:project_two_member_joan_doe)
+      @member_marie = members(:project_two_member_marie_dupont)
       @member_jean = members(:project_two_member_jean_doe)
       @member_ryan = members(:project_two_member_ryan_doe)
     end
@@ -175,7 +175,7 @@ module Projects
                                                                members_q: { s: "expires_at asc" })
       assert_response :success
       assert_sort_state(5, "ascending")
-      assert_first_rows_include(@member_joan.user.email, @member_ryan.user.email,
+      assert_first_rows_include(@member_marie.user.email, @member_ryan.user.email,
                                 row_scope: "#members-table-body")
     end
 
@@ -365,7 +365,7 @@ module Projects
       sign_in @user
       namespace = namespaces_user_namespaces(:john_doe_namespace)
       project = projects(:john_doe_project4)
-      project_member = members(:project_four_member_joan_doe)
+      project_member = members(:project_four_member_marie_dupont)
 
       get namespace_project_members_path(namespace, project)
       assert_response :success
@@ -390,7 +390,7 @@ module Projects
     end
 
     test "cannot remove a member with with insufficient permissions" do
-      sign_in users(:joan_doe)
+      sign_in users(:marie_dupont)
 
       assert_no_difference -> { @project.namespace.project_members.count } do
         delete namespace_project_member_path(@namespace, @project, @member_james), as: :turbo_stream
