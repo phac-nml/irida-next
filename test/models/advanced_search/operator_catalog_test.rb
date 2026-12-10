@@ -142,6 +142,21 @@ module AdvancedSearch
       assert_equal %w[= != <= >= exists not_exists between], OperatorCatalog.date_operator_options.values
     end
 
+    test "field operator options resolve field-specific UI options" do
+      assert_equal OperatorCatalog.numeric_operator_options,
+      OperatorCatalog.field_operator_options(field: "byte_size", numeric: true)
+      assert_equal OperatorCatalog.date_operator_options,
+      OperatorCatalog.field_operator_options(field: "created_at", date: true)
+      assert_equal OperatorCatalog.metadata_operator_options,
+      OperatorCatalog.field_operator_options(field: "metadata", metadata_operators_enabled: true)
+      assert_equal OperatorCatalog.enum_operator_options(metadata_operators_enabled: true).fetch("metadata"),
+      OperatorCatalog.field_operator_options(
+        field: "metadata.type",
+        enum: true,
+        metadata_operators_enabled: true
+      )
+    end
+
     # The standard comparison operators must forward field_name so that
     # non-metadata date fields (e.g. created_at) route to date-aware comparison.
     test "standard comparison operators forward field_name to their handler" do
