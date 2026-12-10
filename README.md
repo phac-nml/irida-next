@@ -117,3 +117,7 @@ View test coverage by opening `coverage/index.html`.
 ## Documentation
 
 See [docs](https://phac-nml.github.io/irida-next/).
+
+## Repository subagents
+
+Specialized subagents are configured in [`.github/agents/`](.github/agents/) for feature planning, implementation, research, issue writing, code review, and security review. See the [subagent guide](docs/development/subagents.md) for their purposes and when to use each one.
