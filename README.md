@@ -4,7 +4,7 @@
 
 ## Contributing
 
-[`devenv`](https://devenv.sh/) provides the reproducible development environment for this project. Follow the [devenv getting started instructions](https://devenv.sh/getting-started/) to install Nix and devenv. Nix must have flakes and the new CLI enabled:
+[`devenv`](https://devenv.sh/) provides the reproducible development environment for this project. Follow the [devenv getting started instructions](https://devenv.sh/getting-started/) to install Nix and devenv. Nix must have flakes and the new CLI enabled. Add the following to `~/.config/nix/nix.conf`:
 
 ```ini
 experimental-features = nix-command flakes
