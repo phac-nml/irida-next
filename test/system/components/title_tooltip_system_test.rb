@@ -42,29 +42,26 @@ class TitleTooltipSystemTest < ApplicationSystemTestCase
     assert_selector '#pathogen-tooltip-portal [role="tooltip"][data-state="open"]', count: 1
   end
 
-  %w[v1 v2].each do |version|
-    test "#{version} URL prefix exposes the full URL and preserves select keyboard operation" do
-      Flipper.public_send(version == "v2" ? :enable : :disable, :v2_prefixed_select2)
-      visit "/rails/view_components/prefixed_select2_component/default"
+  test "URL prefix exposes the full URL and preserves select keyboard operation" do
+    visit "/rails/view_components/prefixed_select2_component/default"
 
-      trigger = find('[data-pathogen--tooltip-target="trigger"]')
-      tooltip = "##{trigger['aria-describedby']}"
-      trigger.hover
-      assert_selector "#{tooltip}[data-state='open']", text: trigger.text
-      find("body").send_keys(:escape)
-      assert_selector "#{tooltip}[data-state='closed'][hidden]", visible: :all
+    trigger = find('[data-pathogen--tooltip-target="trigger"]')
+    tooltip = "##{trigger['aria-describedby']}"
+    trigger.hover
+    assert_selector "#{tooltip}[data-state='open']", text: trigger.text
+    find("body").send_keys(:escape)
+    assert_selector "#{tooltip}[data-state='closed'][hidden]", visible: :all
 
-      find("label").hover
-      find("input.select2-input").send_keys(%i[shift tab])
-      assert_selector '[data-pathogen--tooltip-target="trigger"]:focus-visible'
-      assert_selector "#{tooltip}[data-state='open']", text: trigger.text
-      assert_component_accessible
-      capture_tooltip("url-prefix-tooltip-#{version}")
-      trigger.send_keys(:tab)
-      assert_selector "input.select2-input:focus"
-      assert_selector "#{tooltip}[data-state='closed'][hidden]", visible: :all
-      assert_no_selector '[data-pathogen--tooltip-target="trigger"][title]'
-    end
+    find("label").hover
+    find("input.select2-input").send_keys(%i[shift tab])
+    assert_selector '[data-pathogen--tooltip-target="trigger"]:focus-visible'
+    assert_selector "#{tooltip}[data-state='open']", text: trigger.text
+    assert_component_accessible
+    capture_tooltip("url-prefix-tooltip")
+    trigger.send_keys(:tab)
+    assert_selector "input.select2-input:focus"
+    assert_selector "#{tooltip}[data-state='closed'][hidden]", visible: :all
+    assert_no_selector '[data-pathogen--tooltip-target="trigger"][title]'
   end
 
   private

@@ -45,8 +45,7 @@
              data: { "dropdown--v2-target": "menu" },
              role: "menu",
              class: class_names("z-20 w-max rounded-lg border border-slate-200 bg-white py-2 text-sm text-slate-700 shadow dark:border-slate-800 dark:bg-slate-700 dark:text-slate-200", styles[:dropdown]),
-             aria: { labelledby: system_arguments[:id] },
-             aria_hidden: true,
+             aria: { labelledby: system_arguments[:id], hidden: true },
              tabindex: -1,
              hidden: true) do %>
     <% items.each do |item| %>

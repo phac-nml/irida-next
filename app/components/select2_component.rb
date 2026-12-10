@@ -7,7 +7,5 @@ class Select2Component < Versioning::VersionedComponent
     v2: Select2::V2::Component
   }.freeze
 
-  VERSION_RESOLVER = lambda {
-    Flipper.enabled?(:v2_select2, Current.user) ? :v2 : :v1
-  }
+  VERSION_RESOLVER = -> { :v2 }
 end

@@ -28,9 +28,9 @@ class DropdownComponentTest < ViewComponentTestCase
 
     button = page.find('button[aria-label="Custom Menu"]')
 
-    # Should have dropdown--v1-target (base)
-    assert_equal "trigger", button["data-dropdown--v1-target"],
-                 "Should preserve dropdown--v1-target from base args"
+    # Should have dropdown--v2-target (base)
+    assert_equal "trigger", button["data-dropdown--v2-target"],
+                 "Should preserve dropdown--v2-target from base args"
 
     # Should have custom data attributes
     assert_equal "trigger", button["data-custom-target"],
@@ -67,7 +67,7 @@ class DropdownComponentTest < ViewComponentTestCase
                  "Should merge custom aria-describedby attribute"
   end
 
-  test "preserves both dropdown--v1 and custom stimulus targets" do
+  test "preserves both dropdown--v2 and custom stimulus targets" do
     render_inline(
       DropdownComponent.new(
         icon: :dots,
@@ -83,8 +83,8 @@ class DropdownComponentTest < ViewComponentTestCase
     button = page.find('button[aria-label="Test Menu"]')
 
     # Should have both targets
-    assert_equal "trigger", button["data-dropdown--v1-target"],
-                 "Should preserve dropdown--v1-target"
+    assert_equal "trigger", button["data-dropdown--v2-target"],
+                 "Should preserve dropdown--v2-target"
     assert_equal "trigger", button["data-pathogen--tooltip-target"],
                  "Should preserve pathogen--tooltip-target"
   end

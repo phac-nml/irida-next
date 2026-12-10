@@ -109,14 +109,9 @@ module Projects
         end
       end
 
-      [
-        [ ::Samples::TransferJob, false, false ], [ ::Samples::TransferJobV2, true, false ],
-        [ ::Samples::TransferJob, false, true ], [ ::Samples::TransferJobV2, true, true ]
-      ].each do |job_class, v2_job, v2_select|
-        v2_select_text = v2_select ? "with v2_select2" : "with v1_select2"
-        test "dialog close button hidden during transfer samples with #{job_class.name} and #{v2_select_text}" do
+      [ [ ::Samples::TransferJob, false ], [ ::Samples::TransferJobV2, true ] ].each do |job_class, v2_job|
+        test "dialog close button hidden during transfer samples with #{job_class.name}" do
           Flipper.enable(:v2_sample_transfer) if v2_job
-          Flipper.enable(:v2_select2) if v2_select
 
           assert_samples_page(@project, 3)
           get new_samples_transfer_path(namespace_id: @namespace.id, format: :turbo_stream)
@@ -132,7 +127,6 @@ module Projects
           end
         ensure
           Flipper.disable(:v2_sample_transfer) if v2_job
-          Flipper.disable(:v2_select2) if v2_select
         end
       end
 
@@ -212,7 +206,7 @@ module Projects
         get new_samples_transfer_path(namespace_id: @namespace.id, format: :turbo_stream)
         assert_response :success
         assert_select 'turbo-stream[target="samples_dialog"]' do
-          assert_select '[data-select2--v1-target="empty"], [data-select2--v2-target="empty"]', count: 1
+          assert_select '[data-select2--v2-target="empty"]', count: 1
         end
       end
 

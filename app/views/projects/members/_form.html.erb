@@ -4,12 +4,7 @@
   <p class="dark:text-slate-400"><%= I18n.t("projects.members.new.description", name: namespace.human_name) %></p>
 </div>
 
-<%= form_with(model: new_member, url: namespace_project_members_path(tab: tab), data:
-  if Flipper.enabled?(:v2_select2, Current.user)
-    { controller: "select2--v2" }
-  else
-    { controller: "select2--v1" }
-  end, method: :post,  html: { novalidate: true }) do |form| %>
+<%= form_with(model: new_member, url: namespace_project_members_path(tab: tab), data: { controller: "select2--v2" }, method: :post,  html: { novalidate: true }) do |form| %>
   <% form_id = "add-user-select2" %>
   <% expires_at_id = "add-user-expires-at" %>
 
@@ -123,12 +118,7 @@
                     tone: :primary,
                     emphasis: :solid,
                   disabled: true,
-                  data:
-                    if Flipper.enabled?(:v2_select2, Current.user)
-                      { "select2--v2-target": "submitButton" }
-                    else
-                      { "select2--v1-target": "submitButton" }
-                    end %>
+                  data: { "select2--v2-target": "submitButton" } %>
     </div>
   </div>
 <% end %>

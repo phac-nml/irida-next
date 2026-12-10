@@ -179,14 +179,10 @@ class ProjectsTest < ActionDispatch::IntegrationTest
   end
 
   test "can view the new project form with v2 select2 controls" do
-    Flipper.enable(:v2_prefixed_select2)
-
     get new_project_path
 
     assert_response :success
     assert_select 'form[data-controller="select2--v2"]', count: 1
-  ensure
-    Flipper.disable(:v2_prefixed_select2)
   end
 
   test "cannot create project under another user's namespace" do
@@ -671,16 +667,12 @@ class ProjectsTest < ActionDispatch::IntegrationTest
   end
 
   test "owner sees the transfer form with v2 select2 controls" do
-    Flipper.enable(:v2_select2)
-
     get namespace_project_edit_path(@project.namespace.parent, @project)
 
     assert_response :success
     assert_select 'form#edit_advanced_transfer[data-controller="select2--v2"]' do
       assert_select '[data-select2--v2-target="submitButton"]', disabled: "disabled", count: 1
     end
-  ensure
-    Flipper.disable(:v2_select2)
   end
 
   test "owner sees a disabled transfer namespace input when no namespaces are available" do

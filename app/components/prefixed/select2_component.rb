@@ -8,8 +8,6 @@ module Prefixed
       v2: Prefixed::Select2::V2::Component
     }.freeze
 
-    VERSION_RESOLVER = lambda {
-      Flipper.enabled?(:v2_prefixed_select2, Current.user) ? :v2 : :v1
-    }
+    VERSION_RESOLVER = -> { :v2 }
   end
 end

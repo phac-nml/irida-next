@@ -6,10 +6,6 @@ module Prefixed
   module Select2
     module V2
       class ComponentSystemTest < ApplicationSystemTestCase
-        setup do
-          Flipper.enable(:v2_prefixed_select2)
-        end
-
         test "default" do
           visit "/rails/view_components/prefixed_select2_component/default"
           assert_selector 'input[type="hidden"][name="user"]', visible: :hidden, count: 1
