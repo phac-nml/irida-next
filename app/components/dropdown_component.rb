@@ -7,7 +7,5 @@ class DropdownComponent < Versioning::VersionedComponent
     v2: Dropdown::V2::Component
   }.freeze
 
-  VERSION_RESOLVER = lambda {
-    Flipper.enabled?(:v2_dropdown, Current.user) ? :v2 : :v1
-  }
+  VERSION_RESOLVER = -> { :v2 }
 end

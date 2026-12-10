@@ -147,7 +147,7 @@ class GroupsTest < ApplicationSystemTestCase
     click_link I18n.t("groups.show.create_subgroup_button")
 
     within %(div[data-controller="slugify"][data-controller-connected="true"]) do
-      assert_selector %(input[data-select2--v1-target="input"]) do |input|
+      assert_selector %(input[data-select2--v2-target="input"]) do |input|
         assert_equal group1.path, input["value"]
       end
     end

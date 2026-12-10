@@ -9,12 +9,7 @@
   </p>
 </div>
 
-<%= form_with(model: new_group_link, url: group_group_links_path(namespace, tab: tab), data:
-if Flipper.enabled?(:v2_select2, Current.user)
-    { controller: "select2--v2" }
-  else
-    { controller: "select2--v1" }
-  end, html: { novalidate: true }) do |form| %>
+<%= form_with(model: new_group_link, url: group_group_links_path(namespace, tab: tab), data: { controller: "select2--v2" }, html: { novalidate: true }) do |form| %>
   <% form_id = "invite-group-select2" %>
   <% expires_at_id = "new-group-link-expires-at" %>
 
@@ -136,12 +131,7 @@ if Flipper.enabled?(:v2_select2, Current.user)
                     tone: :primary,
                     emphasis: :solid,
                   disabled: true,
-                  data:
-                    if Flipper.enabled?(:v2_select2, Current.user)
-                      { "select2--v2-target": "submitButton" }
-                    else
-                      { "select2--v1-target": "submitButton" }
-                    end %>
+                  data: { "select2--v2-target": "submitButton" } %>
     </div>
   </div>
 <% end %>

@@ -5,10 +5,6 @@ require "application_system_test_case"
 module Select2
   module V2
     class ComponentSystemTest < ApplicationSystemTestCase
-      setup do
-        Flipper.enable(:v2_select2)
-      end
-
       test "default" do
         visit "/rails/view_components/select2_component/default"
         assert_selector 'input[type="hidden"][name="user"]', visible: :hidden, count: 1

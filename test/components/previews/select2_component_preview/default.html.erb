@@ -1,9 +1,4 @@
-<%= form_with(url: "#", data:
-if Flipper.enabled?(:v2_select2, Current.user)
-    { controller: "select2--v2" }
-  else
-    { controller: "select2--v1" }
-  end) do |form| %>
+<%= form_with(url: "#", data: { controller: "select2--v2" }) do |form| %>
   <label for="unique_id">Select User</label>
 
   <%= render Select2Component.new(form:, name: :user, id: "unique_id") do |select| %>
@@ -25,10 +20,5 @@ if Flipper.enabled?(:v2_select2, Current.user)
               tone: :primary,
               emphasis: :solid,
               disabled: true,
-              data:
-              if Flipper.enabled?(:v2_select2, Current.user)
-                { "select2--v2-target": "submitButton" }
-              else
-                { "select2--v1-target": "submitButton" }
-              end %>
+              data: { "select2--v2-target": "submitButton" } %>
 <% end %>

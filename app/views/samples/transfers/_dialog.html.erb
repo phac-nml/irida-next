@@ -6,7 +6,7 @@
 
   <%= turbo_frame_tag "transfer_samples_dialog_content" do %>
     <div
-      data-controller="infinite-scroll <%= Flipper.enabled?(:v2_select2, Current.user) ? 'select2--v2' : 'select2--v1' %>"
+      data-controller="infinite-scroll select2--v2"
       data-infinite-scroll-selection-outlet="#samples-table"
       data-infinite-scroll-paged-field-name-value="sample_ids[]"
       data-infinite-scroll-singular-description-value="<%= t("samples.transfers.dialog.description.singular") %>"
@@ -112,19 +112,11 @@
                             emphasis: :solid,
                           disabled: true,
                           data:
-                          if Flipper.enabled?(:v2_select2, Current.user)
                           {
                             action: "viral--dialog#setClosable",
                             "viral--dialog-closable-param": "false",
                             "select2--v2-target": "submitButton",
-                          }
-                          else
-                          {
-                            action: "viral--dialog#setClosable",
-                            "viral--dialog-closable-param": "false",
-                            "select2--v1-target": "submitButton",
-                          }
-                          end %>
+                          } %>
             </div>
           </div>
         <% end %>
