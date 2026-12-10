@@ -18,16 +18,17 @@ Use this workflow for IRIDA Next when rebasing either:
 ## Hard rules
 
 1. Keep operations non-interactive.
-2. Always use `git --no-pager` for inspect/read commands.
-3. Stop if the working tree is dirty before starting.
-4. Rebase target is always `origin/main`.
-5. Before any push, run all required checks:
+2. Run every terminal command through `AI_AGENT=1 devenv shell --`; command blocks below show command bodies and must be wrapped while preserving one shell session for multi-command blocks.
+3. Always use `git --no-pager` for inspect/read commands.
+4. Stop if the working tree is dirty before starting.
+5. Rebase target is always `origin/main`.
+6. Before any push, run all required checks:
    - `AI_AGENT=1 devenv shell -- devenv tasks run repo:lint`
    - `AI_AGENT=1 devenv shell -- bin/rails test`
    - `AI_AGENT=1 devenv shell -- pnpm test:js`
    - `AI_AGENT=1 devenv shell -- bin/rails test:system`
-6. Push rewritten history only with `git push --force-with-lease`.
-7. If PR mode is used, remove temporary worktree after a successful push.
+7. Push rewritten history only with `git push --force-with-lease`.
+8. If PR mode is used, remove temporary worktree after a successful push.
 
 ## Preflight
 
@@ -54,7 +55,7 @@ Use this workflow for IRIDA Next when rebasing either:
    ```
 
 2. Refuse default branches:
-   - If `BRANCH` is `main` or `master`, stop and ask for an explicit feature branch.
+   - If `BRANCH` is `HEAD`, `main`, or `master`, stop and ask for an explicit feature branch.
 
 3. Rebase:
 
@@ -82,13 +83,23 @@ Use this workflow for IRIDA Next when rebasing either:
    HEAD_OWNER="$(gh pr view "$PR_NUMBER" --json headRepositoryOwner --jq '.headRepositoryOwner.login')"
    HEAD_REPO="$(gh pr view "$PR_NUMBER" --json headRepository --jq '.headRepository.name')"
    BASE_OWNER="$(gh repo view --json owner --jq '.owner.login')"
+   BASE_REPO="$(gh repo view --json name --jq '.name')"
    ```
 
 2. Prepare local branch and push target:
    - Set `LOCAL_PR_BRANCH="pr-${PR_NUMBER}-${HEAD_REF//\//-}"`.
-   - If `HEAD_OWNER == BASE_OWNER`:
+   - Refuse to overwrite an existing local temporary branch:
+
+     ```bash
+     if git show-ref --verify --quiet "refs/heads/${LOCAL_PR_BRANCH}"; then
+       echo "Refusing to overwrite existing branch: $LOCAL_PR_BRANCH" >&2
+       exit 1
+     fi
+     ```
+
+   - If `HEAD_OWNER == BASE_OWNER` and `HEAD_REPO == BASE_REPO`:
      - `git fetch origin "${HEAD_REF}:${LOCAL_PR_BRANCH}"`
-     - push target is `origin HEAD:${HEAD_REF}`.
+     - set `PUSH_REMOTE="origin"`.
    - Else:
      - Create or update temporary remote:
 
@@ -98,15 +109,23 @@ Use this workflow for IRIDA Next when rebasing either:
        git fetch "$FORK_REMOTE" "${HEAD_REF}:${LOCAL_PR_BRANCH}"
        ```
 
-     - push target is `$FORK_REMOTE HEAD:${HEAD_REF}`.
+     - set `PUSH_REMOTE="$FORK_REMOTE"`.
+   - Capture the remote head before rebasing:
+
+     ```bash
+     EXPECTED_HEAD_OID="$(git rev-parse "$LOCAL_PR_BRANCH")"
+     ```
+
+   - The explicit lease for the later push is `--force-with-lease="refs/heads/${HEAD_REF}:${EXPECTED_HEAD_OID}"`.
 
 3. Create isolated worktree with project helper:
 
    ```bash
    REPO_ROOT="$(git rev-parse --show-toplevel)"
    WORKTREE_PATH="../irida-next-pr-${PR_NUMBER}-rebase"
-   if [ -d "$WORKTREE_PATH" ]; then
-     git worktree remove --force "$WORKTREE_PATH"
+   if [ -e "$WORKTREE_PATH" ] || [ -L "$WORKTREE_PATH" ]; then
+     echo "Refusing to overwrite existing path: $WORKTREE_PATH" >&2
+     exit 1
    fi
    bin/worktree "$WORKTREE_PATH" "$LOCAL_PR_BRANCH"
    ```
@@ -124,16 +143,8 @@ Use this workflow for IRIDA Next when rebasing either:
 6. Run required checks inside worktree.
 
 7. Push rebased PR branch:
-   - Same-repo PR:
-
      ```bash
-     git push --force-with-lease origin "HEAD:${HEAD_REF}"
-     ```
-
-   - Fork PR:
-
-     ```bash
-     git push --force-with-lease "$FORK_REMOTE" "HEAD:${HEAD_REF}"
+     git push --force-with-lease="refs/heads/${HEAD_REF}:${EXPECTED_HEAD_OID}" "$PUSH_REMOTE" "HEAD:${HEAD_REF}"
      ```
 
 8. Cleanup after successful push:
@@ -174,7 +185,7 @@ When `git rebase ...` stops with conflicts:
 4. Continue rebase:
 
    ```bash
-   git rebase --continue
+   GIT_EDITOR=true git rebase --continue
    ```
 
 5. Repeat until rebase completes.
