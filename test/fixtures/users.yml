@@ -88,24 +88,6 @@ alph_abet:
   first_name: Alph
   last_name: Abet
 
-user0:
-  <<: *DEFAULTS
-  email: <%= "user0@localhost" %>
-  first_name: User
-  last_name: "0"
-
-user24:
-  <<: *DEFAULTS
-  email: <%= "user24@localhost" %>
-  first_name: User
-  last_name: "24"
-
-user25:
-  <<: *DEFAULTS
-  email: <%= "user25@localhost" %>
-  first_name: User
-  last_name: "25"
-
 # Do not link this user to anything
 user_no_access:
   <<: *DEFAULTS
@@ -170,18 +152,6 @@ user30:
   email: <%= "user30@localhost" %>
   first_name: User
   last_name: "30"
-
-user31:
-  <<: *DEFAULTS
-  email: <%= "user31@localhost" %>
-  first_name: User
-  last_name: "31"
-
-user32:
-  <<: *DEFAULTS
-  email: <%= "user32@localhost" %>
-  first_name: User
-  last_name: "32"
 
 user_group_bot_account0:
   <<: *DEFAULTS

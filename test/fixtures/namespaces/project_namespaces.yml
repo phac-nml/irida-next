@@ -166,7 +166,7 @@ namespace_group_link_group_one_project1_namespace:
   path: project-1
   description: Group One Project 1 description
   parent_id: <%= ActiveRecord::FixtureSet.identify(:namespace_group_link_group_one, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:user24, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:jean_doe, :uuid) %>
   puid: INXT_PRJ_AAAAAAAAA6
 
 namespace_group_link_group_three_project1_namespace:
@@ -175,7 +175,7 @@ namespace_group_link_group_three_project1_namespace:
   path: project-1
   description: Group Three Project 1 description
   parent_id: <%= ActiveRecord::FixtureSet.identify(:namespace_group_link_group_three, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:user24, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:jean_doe, :uuid) %>
   puid: INXT_PRJ_AAAAAAAAA7
 
 project28_namespace:
@@ -224,8 +224,8 @@ user32_project1_namespace:
   name: Personal Project 1
   path: personal-project-1
   description: Personal Project 1 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:user32_namespace, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:user32, :uuid) %>
+  parent_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe_namespace, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
   metadata_summary: { "metadatafield1": 1, "metadatafield2": 1 }
   puid: INXT_PRJ_AAAAAAAZBD
 
@@ -562,8 +562,8 @@ projectUser31_namespace:
   name: Project 1
   path: project-1
   description: Project 1 description
-  parent_id: <%= ActiveRecord::FixtureSet.identify(:user31_namespace, :uuid) %>
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:user31, :uuid) %>
+  parent_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe_namespace, :uuid) %>
+  owner_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
   puid: INXT_PRJ_AAAAAAAACK
 
 project_chunked_samples_namespace:
