@@ -11,7 +11,7 @@ module Projects
       valid_params = { namespace_attributes: { name: "proj1", path: "proj1", parent_id: @user.namespace.id } }
       @project ||= Projects::CreateService.new(@user, valid_params).execute
       params = { name: "test template", fields: %w[a b c] }
-      @template ||= MetadataTemplates::CreateService.new(@user, @project.namespace, params).execute
+      @template ||= @project.namespace.create_metadata_template(params, created_by: @user)
     end
     test "add template activity" do
       template = metadata_templates(:valid_metadata_template)
@@ -41,9 +41,7 @@ module Projects
       project_namespace = namespaces_project_namespaces(:project1_namespace)
       params = { name: "Valid Template Updated" }
 
-      MetadataTemplates::UpdateService.new(
-        @user, template, params
-      ).execute
+      template.update_metadata_template(params, updated_by: @user)
 
       activities = project_namespace.human_readable_activity(project_namespace.retrieve_project_activity)
 
@@ -69,9 +67,7 @@ module Projects
       project_namespace = namespaces_project_namespaces(:project1_namespace)
       params = { name: "Valid Template Updated" }
 
-      MetadataTemplates::UpdateService.new(
-        @user, template, params
-      ).execute
+      template.update_metadata_template(params, updated_by: @user)
 
       # Permanently destroyed
       MetadataTemplate.find_by(id: template.id).really_destroy!
@@ -99,9 +95,7 @@ module Projects
       template = metadata_templates(:valid_metadata_template)
       project_namespace = namespaces_project_namespaces(:project1_namespace)
 
-      MetadataTemplates::DestroyService.new(
-        @user, template
-      ).execute
+      template.destroy_metadata_template(destroyed_by: @user)
 
       activities = project_namespace.human_readable_activity(project_namespace.retrieve_project_activity)
       assert_equal(1, activities.count do |activity|
@@ -126,9 +120,7 @@ module Projects
       template = metadata_templates(:valid_metadata_template)
       project_namespace = namespaces_project_namespaces(:project1_namespace)
 
-      MetadataTemplates::DestroyService.new(
-        @user, template
-      ).execute
+      template.destroy_metadata_template(destroyed_by: @user)
 
       MetadataTemplate.only_deleted.find_by(id: template.id).really_destroy!
 

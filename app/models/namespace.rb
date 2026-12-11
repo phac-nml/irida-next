@@ -4,6 +4,7 @@
 class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include FileSelector
   include HasPuid
+  include Namespace::MetadataTemplateable
   include Routable
   include TrackActivity
   include Namespaces::Traversal::RouteBased
@@ -24,8 +25,6 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
            class_name: "Namespace", foreign_key: :parent_id, inverse_of: :parent, dependent: :destroy
 
   has_many :attachments, as: :attachable, dependent: :destroy
-
-  has_many :metadata_templates, dependent: :destroy
 
   has_many :workflow_executions # rubocop:disable Rails/HasManyOrHasOneDependent
 
@@ -433,10 +432,6 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def metadata_fields
     metadata_summary.keys.sort
-  end
-
-  def metadata_templates
-    MetadataTemplate.where(namespace: self)
   end
 
   # Return IDs of group namespace ancestors (excluding user namespaces and project namespaces)
