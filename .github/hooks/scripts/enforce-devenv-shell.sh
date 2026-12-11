@@ -62,10 +62,13 @@ if "devenv shell" in command:
 
 # Only commands that actually invoke a devenv-managed toolchain binary are
 # enforced, to avoid blocking harmless commands (ls, cat, grep, ...) that
-# don't need the Nix-provided environment.
+# don't need the Nix-provided environment. `bin/*` is matched generically
+# (not an enumerated list) so it covers every script under bin/ (bin/rubocop,
+# bin/bundle, bin/rdbg, bin/wait-for-web, bin/thrust, ...) without needing
+# manual upkeep as new scripts are added.
 NEEDS_DEVENV = re.compile(
     r"^(git|gh|bundle|rails|rake|rspec|ruby|pnpm|node|herb|i18n-tasks|"
-    r"bin/(rails|rake|setup|brakeman|bundler-audit|ci|dev|worktree)|"
+    r"bin/[^/\s]+|"
     r"devenv\s+tasks\s+run)\b"
 )
 
@@ -73,6 +76,9 @@ for segment in re.split(r"&&|\|\||;|\|", command):
     segment = segment.strip()
     # Strip leading inline env assignments, e.g. `AI_AGENT=1 bin/rails test`.
     segment = re.sub(r"^([A-Za-z_][A-Za-z0-9_]*=\S+\s+)+", "", segment)
+    # Strip a leading `./` so `./bin/rails test` is matched the same as
+    # `bin/rails test`.
+    segment = re.sub(r"^\./", "", segment)
     match = NEEDS_DEVENV.match(segment)
     if match:
         binary = segment.split()[0] if segment.split() else match.group(1)
