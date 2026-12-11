@@ -58,7 +58,7 @@ module AdvancedSearch
 
       def operator_select_options
         operators = field_configuration.fetch(:operators, {})
-        if operators.values.all? { |value| value.is_a?(Hash) }
+        if field_configuration.fetch(:grouped, false)
           grouped_options_for_select(operators, @condition.operator)
         else
           options_for_select(operators, @condition.operator)

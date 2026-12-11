@@ -157,6 +157,12 @@ module AdvancedSearch
       )
     end
 
+    test "field operator options tolerate empty enum options" do
+      OperatorCatalog.stubs(:enum_operator_options).returns({ "standard" => {} })
+
+      assert_equal({}, OperatorCatalog.field_operator_options(field: "state", enum: true))
+    end
+
     # The standard comparison operators must forward field_name so that
     # non-metadata date fields (e.g. created_at) route to date-aware comparison.
     test "standard comparison operators forward field_name to their handler" do
