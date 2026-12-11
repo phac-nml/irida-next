@@ -76,7 +76,7 @@ pathogen_view_components_opts =
   elsif ENV["USE_LOCAL_PATHOGEN"] == "1"
     { path: File.expand_path("../pathogen-view-components", __dir__) }
   else
-    { github: "phac-nml/pathogen-view-components", tag: "v1.1.19" }
+    { github: "phac-nml/pathogen-view-components", tag: "v1.1.22" }
   end
 gem "pathogen_view_components", **pathogen_view_components_opts
 
@@ -211,6 +211,7 @@ group :development do
   gem "actioncable"
   gem "listen"
   gem "lookbook", "~> 2.3"
+  gem "websocket-driver", ">= 0.9.0"
 
   # i18n-tasks
   gem "i18n-tasks", "~> 1.2.1", require: false

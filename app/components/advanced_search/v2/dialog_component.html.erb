@@ -13,25 +13,32 @@
   <%= render Viral::DialogComponent.new(id: 'advanced-search-dialog', size: :large, open: @open) do |dialog| %>
     <% dialog.with_trigger do %>
       <div class="flex w-full grow flex-row rounded-lg" role="group">
-        <button
-          type="button"
-          class="<%= class_names("button button-default w-full focus-visible:z-10", { "rounded-e-none border-e-0": @status }) %>"
-          data-viral--dialog-target="trigger"
-          data-action="advanced-search--v2--dialog#renderSearch viral--dialog#open"
-          aria-label="<%= t("components.advanced_search_component.title") %>"
-        >
-          <%= t("components.advanced_search_component.title") %>
-        </button>
+        <%= render Pathogen::Button.new(
+          type: :button,
+          tone: :neutral,
+          emphasis: :outline,
+          block: true,
+          text: t("components.advanced_search_component.title"),
+          class: class_names("focus-visible:z-10", { "rounded-e-none border-e-0": @status }),
+          data: {
+            "viral--dialog-target": "trigger",
+            action: "advanced-search--v2--dialog#renderSearch viral--dialog#open",
+          },
+          aria: { label: t("components.advanced_search_component.title") },
+        ) %>
 
         <% if @status %>
-          <button
-            type="button"
-            class="button rounded-s-none button-default"
-            data-action="advanced-search--v2--dialog#clearForm filters#submit"
-            aria-label="<%= t("components.advanced_search_component.clear_aria_label") %>"
-          >
-            <%= icon(:x, size: :sm) %>
-          </button>
+          <%= render Pathogen::Button.new(
+            type: :button,
+            tone: :neutral,
+            emphasis: :outline,
+            icon_only: true,
+            class: "rounded-s-none",
+            data: { action: "advanced-search--v2--dialog#clearForm filters#submit" },
+            aria: { label: t("components.advanced_search_component.clear_aria_label") },
+          ) do |button| %>
+            <% button.with_leading_visual { icon(:x, size: :sm) } %>
+          <% end %>
         <% end %>
       </div>
     <% end %>

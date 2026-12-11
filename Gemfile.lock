@@ -9,8 +9,8 @@ GIT
 
 GIT
   remote: https://github.com/phac-nml/pathogen-view-components.git
-  revision: 60d15af570a338831ddb74f359f7904dd8e38be3
-  tag: v1.1.19
+  revision: f771ea8d4c609ed5f96d7fbbd205818dacb97c6f
+  tag: v1.1.22
   specs:
     pathogen_view_components (1.0.0)
       actionview (>= 8.1.0)
@@ -920,6 +920,7 @@ DEPENDENCIES
   w3c_validators
   web-console
   webmock
+  websocket-driver (>= 0.9.0)
   zip_kit
 
 RUBY VERSION
