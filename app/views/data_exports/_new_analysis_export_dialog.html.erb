@@ -15,7 +15,7 @@
     <%= render "data_exports/dialog_errors" %>
 
     <%= form_with(
-      url: list_data_exports_path(list_class: 'workflow_execution'),
+      url: list_data_exports_path(list_class: 'workflow_execution', analysis_type:, namespace_id:),
       data: { "infinite-scroll-target": "pageForm" }
     ) do %>
       <div data-infinite-scroll-target="pageFormContent"></div>

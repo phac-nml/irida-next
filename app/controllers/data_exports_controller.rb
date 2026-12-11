@@ -3,7 +3,6 @@
 # Controller actions for Data Exports
 class DataExportsController < ApplicationController # rubocop:disable Metrics/ClassLength
   include BreadcrumbNavigation
-  include ListActions
   include Metadata
 
   before_action :data_export, only: %i[destroy show]
@@ -81,7 +80,39 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
     end
   end
 
+  def list
+    @page = params[:page].to_i
+    case params[:list_class]
+    when "sample"
+      namespace = Namespace.find(params.expect(:namespace_id))
+      @samples = authorized_scope(Sample, type: :relation, as: :namespace_samples,
+                                          scope_options: { namespace: }).where(id: params[:sample_ids])
+    when "workflow_execution"
+      @workflow_executions = workflow_executions_for_list.where(id: params[:workflow_execution_ids])
+    end
+
+    respond_to do |format|
+      format.turbo_stream do
+        render status: :ok
+      end
+    end
+  end
+
   private
+
+  # scopes workflow executions for the list based on the analysis_type and originating namespace
+  def workflow_executions_for_list
+    case params[:analysis_type]
+    when "project"
+      project = Namespace.find(params.expect(:namespace_id)).project
+      authorized_scope(WorkflowExecution, type: :relation, as: :automated_and_shared, scope_options: { project: })
+    when "group"
+      group = Group.find(params.expect(:namespace_id))
+      authorized_scope(WorkflowExecution, type: :relation, as: :group_shared, scope_options: { group: })
+    else
+      authorized_scope(WorkflowExecution, type: :relation, as: :user, scope_options: { user: current_user })
+    end
+  end
 
   def export_dialog_render_method
     return :render_analysis_single_workflow_export_dialog if analysis_single_workflow_export_dialog?
