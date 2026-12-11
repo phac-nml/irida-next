@@ -10,6 +10,11 @@ module Admin
       ApplicationSetting.create_from_defaults
     end
 
+    teardown do
+      ApplicationSetting.delete_all
+      ApplicationSetting.create_from_defaults
+    end
+
     test "system user can view the additional WES params page" do
       get admin_additional_wes_params_path
 
