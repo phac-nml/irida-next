@@ -40,75 +40,29 @@ module AdvancedSearch
         @condition.class.human_attribute_name(:operator)
       end
 
-      def metadata_operators
-        AdvancedSearch::OperatorCatalog.metadata_operator_options.transform_values(&:to_a)
-      end
-
       def enum_field?
-        enum_fields.key?(selected_field)
+        field_configuration.fetch(:enum, false)
       end
 
       def selected_field
         @condition.field.to_s
       end
 
-      def enum_fields
-        @fields.fetch(:enum_fields, {})
-      end
-
-      def numeric_fields
-        @fields.fetch(:numeric_fields, [])
-      end
-
       def numeric_field?
-        numeric_fields.include?(selected_field)
-      end
-
-      def numeric_operator_options
-        AdvancedSearch::OperatorCatalog.numeric_operator_options
-      end
-
-      def date_fields
-        @fields.fetch(:date_fields, [])
+        field_configuration.fetch(:numeric, false)
       end
 
       def date_field?
-        date_fields.include?(selected_field)
-      end
-
-      def date_operator_options
-        AdvancedSearch::OperatorCatalog.date_operator_options
+        field_configuration.fetch(:date, false)
       end
 
       def operator_select_options
-        if enum_field?
-          options_for_select(enum_operator_options, @condition.operator)
-        elsif Flipper.enabled?(:advanced_search_metadata_operators) && selected_field.starts_with?("metadata.")
-          grouped_options_for_select(metadata_operators, @condition.operator)
+        operators = field_configuration.fetch(:operators, {})
+        if field_configuration.fetch(:grouped, false)
+          grouped_options_for_select(operators, @condition.operator)
         else
-          options_for_select(standard_operator_options, @condition.operator)
+          options_for_select(operators, @condition.operator)
         end
-      end
-
-      def standard_operator_options
-        return date_operator_options if date_field?
-        return numeric_operator_options if numeric_field?
-
-        @operations["standard"]
-      end
-
-      def enum_operator_options
-        metadata_operators_enabled = Flipper.enabled?(:advanced_search_metadata_operators)
-        options = AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled:)
-        option_key = if selected_field.starts_with?("metadata.") &&
-                        metadata_operators_enabled &&
-                        options.key?("metadata")
-                       "metadata"
-        else
-                       "standard"
-        end
-
-        options.fetch(option_key, {})
       end
 
       def field_options_for_select
@@ -118,9 +72,7 @@ module AdvancedSearch
       end
 
       def enum_field_config
-        return if selected_field.blank?
-
-        enum_fields.fetch(selected_field, nil)
+        field_configuration if enum_field?
       end
 
       def enum_field_values
@@ -140,6 +92,14 @@ module AdvancedSearch
         return I18n.t("#{translation_key}.#{value}", default: value.to_s.humanize) if translation_key
 
         value.to_s.humanize
+      end
+
+      def field_configuration
+        configurations = @fields.fetch(:fields, {})
+        return configurations[selected_field] if configurations.key?(selected_field)
+        return configurations.fetch("metadata", {}) if selected_field.start_with?("metadata.")
+
+        { operators: @operations.fetch("standard", {}) }
       end
     end
   end

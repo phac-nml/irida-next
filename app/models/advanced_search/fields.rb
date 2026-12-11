@@ -24,12 +24,23 @@ module AdvancedSearch
 
     class << self
       def build(options:, groups: {}, enum_fields: {}, numeric_fields: [], date_fields: [])
+        enum_fields = enum_fields.to_h
+        numeric_fields = Array(numeric_fields)
+        date_fields = Array(date_fields)
+
         {
           options: Array(options),
           groups: groups || {},
           enum_fields:,
-          numeric_fields: Array(numeric_fields),
-          date_fields: Array(date_fields)
+          numeric_fields:,
+          date_fields:,
+          fields: field_configurations(
+            options:,
+            groups:,
+            enum_fields:,
+            numeric_fields:,
+            date_fields:
+          )
         }
       end
 
@@ -89,6 +100,35 @@ module AdvancedSearch
         return {} unless field_configuration.respond_to?(:enum_fields)
 
         field_configuration.enum_fields.to_h
+      end
+
+      def field_configurations(options:, groups:, enum_fields:, numeric_fields:, date_fields:)
+        field_names = Array(options).map(&:last) +
+                      groups.to_h.values.flatten(1).map(&:last) +
+                      enum_fields.keys
+        field_names = field_names.compact.map(&:to_s).uniq
+        field_names << "metadata"
+
+        field_names.index_with do |field|
+          metadata = field == "metadata" || field.start_with?("metadata.")
+          enum_config = enum_fields[field]
+          {
+            operators: OperatorCatalog.field_operator_options(
+              field:,
+              enum: enum_config.present?,
+              numeric: numeric_fields.include?(field),
+              date: date_fields.include?(field),
+              metadata_operators_enabled: Flipper.enabled?(:advanced_search_metadata_operators)
+            ),
+            date: date_fields.include?(field),
+            numeric: numeric_fields.include?(field),
+            enum: enum_config.present?,
+            grouped: metadata && !enum_config.present? && Flipper.enabled?(:advanced_search_metadata_operators),
+            metadata:
+          }.tap do |configuration|
+            configuration.merge!(enum_config) if enum_config
+          end
+        end
       end
 
       def metadata_group(metadata_options)
