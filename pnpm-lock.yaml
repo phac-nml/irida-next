@@ -47,8 +47,8 @@ importers:
         specifier: ^4.3.1
         version: 4.3.1
       flowbite:
-        specifier: ^3.1.2
-        version: 3.1.2(rollup@4.62.2)
+        specifier: ^5.0.0
+        version: 5.0.0
       focus-trap:
         specifier: ^8.2.5
         version: 8.2.5
@@ -1289,6 +1289,9 @@ packages:
 
   flowbite@3.1.2:
     resolution: {integrity: sha512-MkwSgbbybCYgMC+go6Da5idEKUFfMqc/AmSjm/2ZbdmvoKf5frLPq/eIhXc9P+rC8t9boZtUXzHDgt5whZ6A/Q==}
+
+  flowbite@5.0.0:
+    resolution: {integrity: sha512-nxidEu9Y8kE1Kb7LQKUzkoT0W/KTFMaQM0M6llQQCiWMzfzaSoFoq5fOgd3On9gm+4AzbYv30W5aFX4Hsa6fCg==}
 
   focus-trap@8.2.5:
     resolution: {integrity: sha512-VrqfyRXaHZ0EkhXlfyalszmhnSN9yjdYXwlwLSRoJrDJ0/eswY5J5Avj/Hcd/PrOHCMnsMhwx7+7+s1kmv9Asg==}
@@ -3011,6 +3014,13 @@ snapshots:
       postcss: 8.5.33
     transitivePeerDependencies:
       - rollup
+
+  flowbite@5.0.0:
+    dependencies:
+      '@popperjs/core': 2.11.8
+      mini-svg-data-uri: 1.4.4
+      postcss: 8.5.33
+      tailwindcss: 4.3.5
 
   focus-trap@8.2.5:
     dependencies:
