@@ -16,6 +16,8 @@ class User < ApplicationRecord
 end
 
 class SignInTest < ActionDispatch::IntegrationTest
+  include SystemAccountsHelper
+
   setup do
     @test_file_relative_path = "../../../test/fixtures/files/tyrell.svg"
   end
@@ -155,6 +157,36 @@ class SignInTest < ActionDispatch::IntegrationTest
 
     assert_response :see_other
     assert_equal original_locale, user.reload.locale
+  end
+
+  test "should promote the user to a system account when their email is configured on sign in" do
+    user = users(:john_doe)
+    user.update!(system: false)
+    stub_system_accounts([ user.email ])
+
+    post user_session_path, params: {
+      user: {
+        email: user.email,
+        password: "password1"
+      }
+    }
+
+    assert user.reload.system
+  end
+
+  test "should demote the user from a system account when their email is no longer configured on sign in" do
+    user = users(:john_doe)
+    user.update!(system: true)
+    stub_system_accounts([])
+
+    post user_session_path, params: {
+      user: {
+        email: user.email,
+        password: "password1"
+      }
+    }
+
+    assert_not user.reload.system
   end
 
   test "should render not_authorized when password authentication is disabled and user attempts to sign in" do

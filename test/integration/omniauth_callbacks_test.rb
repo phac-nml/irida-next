@@ -3,6 +3,8 @@
 require "omniauth_integration_test_case"
 
 class OmniauthCallbacksDeveloperTest < OmniauthIntegrationTestCase
+  include SystemAccountsHelper
+
   test "get first user or create" do
     valid_developer_login_setup
     assert_difference "User.count" do
@@ -23,6 +25,35 @@ class OmniauthCallbacksDeveloperTest < OmniauthIntegrationTestCase
     assert_equal :invalid_credentials, request.env["omniauth.error.type"]
     assert_not session.key? "warden.user.user.key"
     assert_redirected_to new_user_session_path
+  end
+
+  test "promotes the user to a system account when their email is configured on sign in" do
+    valid_developer_login_setup
+    stub_system_accounts([ OmniauthDeveloperHelper::RESPONSE[:info][:email] ])
+
+    get "/users/auth/developer/callback"
+
+    assert User.last.system
+  end
+
+  test "demotes the user from a system account when their email is no longer configured on sign in" do
+    existing_user = User.create!(
+      provider: "developer",
+      uid: OmniauthDeveloperHelper::RESPONSE[:uid],
+      email: OmniauthDeveloperHelper::RESPONSE[:info][:email],
+      first_name: "Jeff",
+      last_name: "Thiessen",
+      password: "password1",
+      system: true
+    )
+    valid_developer_login_setup
+    stub_system_accounts([])
+
+    assert_no_difference "User.count" do
+      get "/users/auth/developer/callback"
+    end
+
+    assert_not existing_user.reload.system
   end
 end
 

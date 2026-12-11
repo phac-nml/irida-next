@@ -50,6 +50,34 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     %w[first_name last_name email created_at]
   end
 
+  # Promotes/demotes users' `system` (metrics) access based on the configured credentials.
+  # When a user is given, only that user's access is reconciled (used at login time);
+  # otherwise all users are reconciled (used at boot time).
+  def self.sync_system_account_access!(user = nil)
+    system_accounts = Rails.application.credentials.system_accounts
+    return if system_accounts.nil?
+
+    user_emails = system_accounts.user_emails
+
+    user ? sync_single_system_account_access!(user, user_emails) : sync_all_system_account_access!(user_emails)
+  end
+
+  def self.sync_single_system_account_access!(user, user_emails)
+    should_have_access = user_emails.include?(user.email)
+    user.update(system: true) if should_have_access && !user.system
+    user.update(system: false) if !should_have_access && user.system
+  end
+  private_class_method :sync_single_system_account_access!
+
+  def self.sync_all_system_account_access!(user_emails)
+    # Remove users who are no longer given `system` (metrics) access
+    where(system: true).where.not(email: user_emails).find_each { |existing_user| existing_user.update(system: false) }
+
+    # Only update users to be given `system` (metrics) access if they have not already been provided access
+    where(email: user_emails, system: false).find_each { |new_user| new_user.update(system: true) }
+  end
+  private_class_method :sync_all_system_account_access!
+
   def self.ransackable_associations(_auth_object = nil)
     %w[]
   end
