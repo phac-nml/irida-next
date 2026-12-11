@@ -1,7 +1,7 @@
 # Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
 
 namespace_group_link1:
-  group_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
+  group_id: <%= ActiveRecord::FixtureSet.identify(:group_a, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project20_namespace, :uuid) %>
   group_access_level: <%= Member::AccessLevel::MAINTAINER %>
   namespace_type: "Project"

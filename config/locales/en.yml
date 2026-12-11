@@ -219,6 +219,7 @@ en:
             group_access_level:
               inclusion: provided is not included in the list of valid access levels
             group_id:
+              ancestor: "%{group_id} is an ancestor of this namespace and already inherits access to it"
               blank: Group must exist
               comparison: Group must be other than %{group_id}
               taken: has already been shared with this namespace
@@ -2037,6 +2038,7 @@ en:
         non_completed_workflow_executions: Unable to create export due to selected workflow executions having a state other than 'Completed'.
     groups:
       share:
+        group_ancestor_reference: Group %{group_id} is an ancestor of this namespace and already inherits access to it
         group_not_found: Group with id %{group_id} to share namespace with cannot be found.
         group_required: Group is required
         group_self_reference: Group cannot be shared with itself.

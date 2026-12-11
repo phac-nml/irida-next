@@ -48,6 +48,19 @@ module Groups
       end
     end
 
+    test "share-group selector excludes ancestor groups" do
+      sign_in @user
+      namespace = groups(:subgroup_one_group_three)
+      ancestor_group = groups(:group_three)
+      unrelated_group = groups(:group_six)
+
+      get new_group_group_link_path(namespace)
+      assert_response :success
+
+      assert_select %(li[data-value="#{ancestor_group.id}"]), count: 0
+      assert_select %(li[data-value="#{unrelated_group.id}"]), count: 1
+    end
+
     test "listing group links shows manage buttons for users with permission" do
       sign_in @user
 
