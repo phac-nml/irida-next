@@ -2,6 +2,10 @@
 
 This is a Rails 8.1 application built with modern practices including Turbo, Stimulus, GoodJob, and ViewComponent. Follow these guidelines for all code generation.
 
+## Environment (CRITICAL)
+
+Prefix **every** terminal command with `devenv shell --` (e.g., `devenv shell -- bin/rails test`, `devenv shell -- git status`, `devenv shell -- gh pr view`) — this applies to `git` and `gh` too, not just Ruby/Node tooling. Non-interactive agent shells bypass `direnv`, so skipping the prefix runs commands against the wrong (or missing) toolchain. This is enforced by a `preToolUse` hook ([.github/hooks/enforce-devenv-shell.json](/.github/hooks/enforce-devenv-shell.json)) that denies unwrapped invocations of `git`, `gh`, `bundle`, `rails`, `rake`, `rspec`, `ruby`, `pnpm`, `node`, `herb`, `i18n-tasks`, `bin/*`, or `devenv tasks run` — see `AGENTS.md`'s "Environment & devenv.sh Rules (CRITICAL)" section for the full rules and essential commands.
+
 ## General Coding Guidelines
 
 - Use semantic and clean HTML in ERB templates

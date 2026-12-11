@@ -1,0 +1,12 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "type": "command",
+        "bash": ".github/hooks/scripts/enforce-devenv-shell.sh",
+        "timeoutSec": 10
+      }
+    ]
+  }
+}
