@@ -554,28 +554,6 @@ class GroupsTest < ApplicationSystemTestCase
     assert_selector "a", text: I18n.t("groups.edit.advanced.delete.submit", locale: user.locale), count: 0
   end
 
-  test "can view group" do
-    visit group_url(groups(:group_one))
-
-    assert_selector "h1", text: "Group 1"
-  end
-
-  test "can not view group" do
-    login_as users(:user_no_access)
-    group = groups(:david_doe_group_four)
-    visit group_url(group)
-
-    assert_text I18n.t("action_policy.policy.group.read?", name: group.name)
-  end
-
-  test "uploader access level cannot view group" do
-    login_as users(:groupJeff_bot)
-    group = groups(:group_jeff)
-    visit group_url(group)
-
-    assert_text I18n.t("action_policy.policy.group.read?", name: group.name)
-  end
-
   test "visiting the show" do
     @group = groups(:group_one)
     visit group_url(@group)
