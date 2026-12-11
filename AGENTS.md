@@ -44,6 +44,8 @@ The following choices intentionally depart from typical 37signals conventions. T
 
 ## Environment & `devenv.sh` Rules (CRITICAL)
 
+> This is enforced, not just documented: [.github/hooks/enforce-devenv-shell.json](.github/hooks/enforce-devenv-shell.json) registers a `preToolUse` hook ([.github/hooks/scripts/enforce-devenv-shell.sh](.github/hooks/scripts/enforce-devenv-shell.sh)) that denies any agent `bash` tool call invoking `git`, `gh`, `bundle`, `rails`, `rake`, `rspec`, `ruby`, `pnpm`, `node`, `herb`, `i18n-tasks`, a `bin/*` script, or `devenv tasks run` unless the command is wrapped in `devenv shell --`. This runs for GitHub Copilot sessions in VS Code (Session Target: Copilot), Copilot CLI, and the cloud coding agent, since they share the same hook format. If a command is unexpectedly denied, the hook's `permissionDecisionReason` explains which binary triggered it and how to fix the command — rewrap it with `devenv shell --` rather than trying to bypass the hook.
+
 1. **Always execute commands inside `devenv`:** Non-interactive agent subshells bypass `direnv`. Prefix **every** terminal command with `devenv shell --` (e.g., `devenv shell -- bin/rails test`).
 2. **Dash-dash is mandatory:** Use `devenv shell -- <command>`, never `devenv shell -c <command>` — `-c` runs a clean environment and produces unexpected results (missing gems/tools).
 3. **Suppress interactive TUIs:** Set `AI_AGENT=1` when running `devenv` commands or processes so `devenv` runs in non-interactive, agent-friendly quiet mode.
