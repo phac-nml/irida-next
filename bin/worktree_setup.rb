@@ -71,7 +71,7 @@ module WorktreeSetup
       # just the allocated ports here is enough to keep everything in sync.
       services.postgres.port = lib.mkForce #{ports[:postgres]};
       processes.sapporo.ports.http.allocate = lib.mkForce #{ports[:sapporo]};
-      env.PORT = lib.mkForce "#{ports[:rails]}";
+      env.WEB_PORT = lib.mkForce "#{ports[:rails]}";
       # --- end bin/worktree overrides ---
     NIX
 

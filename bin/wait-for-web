@@ -3,8 +3,8 @@
 # responds successfully, so good_job doesn't start processing jobs before the
 # web process is accepting connections.
 
-PORT="${PORT:-3000}"
-URL="http://localhost:${PORT}/up"
+WEB_PORT="${WEB_PORT:-3000}"
+URL="http://localhost:${WEB_PORT}/up"
 TIMEOUT="${WAIT_FOR_WEB_TIMEOUT:-60}"
 elapsed=0
 
