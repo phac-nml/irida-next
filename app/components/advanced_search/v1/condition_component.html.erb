@@ -79,7 +79,7 @@
       condition: @condition,
       condition_index: @condition_index,
       options: value_options,
-      datepicker: date_fields.include?(@condition.field)
+      datepicker: field_configuration.fetch(:date, false)
     ) %>
   <% end %>
 

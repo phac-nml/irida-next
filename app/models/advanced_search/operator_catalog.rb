@@ -125,6 +125,22 @@ module AdvancedSearch
         ui_options(metadata_operators_enabled: true).fetch("metadata")
       end
 
+      def field_operator_options(field:, enum: false, numeric: false, date: false, metadata_operators_enabled: false)
+        metadata = field.to_s == "metadata" || field.to_s.start_with?("metadata.")
+
+        if enum
+          enum_operator_options(metadata_operators_enabled:).fetch(metadata && metadata_operators_enabled ? "metadata" : "standard")
+        elsif metadata && metadata_operators_enabled
+          metadata_operator_options
+        elsif date
+          date_operator_options
+        elsif numeric
+          numeric_operator_options
+        else
+          ui_options(metadata_operators_enabled: false).fetch("standard")
+        end
+      end
+
       # Standard operators valid for non-metadata date fields (e.g. created_at).
       def date_operator_values
         @date_operator_values ||=
