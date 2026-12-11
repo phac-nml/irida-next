@@ -129,7 +129,9 @@ module AdvancedSearch
         metadata = field.to_s == "metadata" || field.to_s.start_with?("metadata.")
 
         if enum
-          enum_operator_options(metadata_operators_enabled:).fetch(metadata && metadata_operators_enabled ? "metadata" : "standard")
+          enum_operator_options(metadata_operators_enabled:).fetch(
+            metadata && metadata_operators_enabled ? "metadata" : "standard", {}
+          )
         elsif metadata && metadata_operators_enabled
           metadata_operator_options
         elsif date

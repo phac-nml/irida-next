@@ -33,6 +33,7 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
     assert_equal AdvancedSearch::OperatorCatalog.date_operator_options, fields[:fields]["created_at"][:operators]
     assert fields[:fields]["metadata"][:metadata]
     assert_equal false, fields[:fields]["metadata"][:enum]
+    assert_equal false, fields[:fields]["metadata"][:grouped]
   end
 
   test "for_attachments reuses attachment table labels for metadata fields" do
@@ -106,5 +107,20 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
     assert fields[:fields]["metadata.pipeline_id"][:enum]
     assert fields[:fields]["metadata.workflow_version"][:enum]
     assert fields[:fields]["metadata.pipeline_id"][:metadata]
+    assert_equal false, fields[:fields]["metadata.pipeline_id"][:grouped]
+  end
+
+  test "unified field configurations mark metadata operators as grouped" do
+    Flipper.enable(:advanced_search_metadata_operators)
+
+    fields = AdvancedSearch::Fields.for_samples(
+      sample_fields: %w[name],
+      metadata_fields: %w[country]
+    )
+
+    assert fields[:fields]["metadata"][:grouped]
+    assert fields[:fields]["metadata.country"][:grouped]
+  ensure
+    Flipper.disable(:advanced_search_metadata_operators)
   end
 end

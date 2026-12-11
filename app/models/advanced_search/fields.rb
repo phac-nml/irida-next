@@ -103,7 +103,9 @@ module AdvancedSearch
       end
 
       def field_configurations(options:, groups:, enum_fields:, numeric_fields:, date_fields:)
-        field_names = Array(options).map(&:last) + groups.to_h.values.flatten(1).map(&:last)
+        field_names = Array(options).map(&:last) +
+                      groups.to_h.values.flatten(1).map(&:last) +
+                      enum_fields.keys
         field_names = field_names.compact.map(&:to_s).uniq
         field_names << "metadata"
 
@@ -121,6 +123,7 @@ module AdvancedSearch
             date: date_fields.include?(field),
             numeric: numeric_fields.include?(field),
             enum: enum_config.present?,
+            grouped: metadata && !enum_config.present? && Flipper.enabled?(:advanced_search_metadata_operators),
             metadata:
           }.tap do |configuration|
             configuration.merge!(enum_config) if enum_config
