@@ -1,13 +1,4 @@
 GIT
-  remote: https://github.com/phac-nml/azure-blob.git
-  revision: e4254b16f3852be8808986d48658ea6dae81c69c
-  branch: put-blob-from-url_single_and_multiple
-  specs:
-    azure-blob (0.8.0)
-      cgi
-      rexml
-
-GIT
   remote: https://github.com/phac-nml/pathogen-view-components.git
   revision: f771ea8d4c609ed5f96d7fbbd205818dacb97c6f
   tag: v1.1.22
@@ -564,11 +555,6 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    pathogen_view_components (1.1.19)
-      actionview (>= 8.1.0)
-      activesupport (>= 8.1.0)
-      turbo-rails
-      view_component (>= 4.0, < 5.0)
     pg (1.7.1-arm64-darwin)
     pg (1.7.1-x86_64-linux)
     playwright-ruby-client (1.64.1)
@@ -899,7 +885,7 @@ DEPENDENCIES
   opentelemetry-sdk
   pagy (~> 43.6.1)
   paranoia
-  pathogen_view_components (= 1.1.19)
+  pathogen_view_components!
   pg
   playwright-ruby-client (= 1.64.1)
   propshaft
