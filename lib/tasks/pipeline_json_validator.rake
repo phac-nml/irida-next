@@ -177,7 +177,7 @@ namespace :pipeline_json_validator do # rubocop:disable Metrics/BlockLength
   # Attempt to clone and checkout a specific version
   def try_mirror_and_checkout(uri, version_name, clone_dir)
     pipeline_repo = Irida::PipelineRepository.mirror_repo(uri, clone_dir)
-    pipeline_repo.repo.revparse(version_name)
+    pipeline_repo.repo.rev_parse(version_name)
     true
   rescue Git::Error
     false
