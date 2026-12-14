@@ -7,6 +7,11 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     ApplicationSetting.delete_all
   end
 
+  teardown do
+    ApplicationSetting.delete_all
+    ApplicationSetting.create_from_defaults
+  end
+
   test "only one instance allowed" do
     current_settings = ApplicationSetting.create_from_defaults
     assert current_settings.persisted?
@@ -181,6 +186,150 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     assert_not settings.require_personal_access_token_expiry?
     settings.update(require_personal_access_token_expiry: true)
     assert settings.require_personal_access_token_expiry?
+  end
+
+  test "additional_wes_params defaults to an empty hash" do
+    settings = ApplicationSetting.build_from_defaults
+
+    assert_equal({}, settings.additional_wes_params)
+    assert settings.valid?
+  end
+
+  test "additional_wes_params accepts a valid field definition" do
+    settings = ApplicationSetting.build_from_defaults(
+      additional_wes_params: {
+        "compute_queue" => {
+          "type" => "string",
+          "title" => "Compute queue",
+          "description" => "Where this workflow execution will run.",
+          "enum" => %w[onprem azure],
+          "default" => "onprem",
+          "required" => true,
+          "pipelines" => [ "phac-nml/iridanextexample" ]
+        }
+      }
+    )
+
+    assert settings.valid?
+  end
+
+  test "additional_wes_params accepts multiple valid field definitions" do
+    settings = ApplicationSetting.build_from_defaults(
+      additional_wes_params: {
+        "compute_queue" => {
+          "type" => "string",
+          "title" => "Compute queue",
+          "enum" => %w[onprem azure],
+          "default" => "onprem"
+        },
+        "priority" => {
+          "type" => "integer",
+          "title" => "Priority",
+          "enum" => [ 1, 2, 3 ],
+          "default" => 1
+        },
+        "enable_notifications" => {
+          "type" => "boolean",
+          "title" => "Enable notifications",
+          "default" => true
+        }
+      }
+    )
+
+    assert settings.valid?
+  end
+
+  test "additional_wes_params rejects an enum value with the wrong type" do
+    settings = ApplicationSetting.build_from_defaults(
+      additional_wes_params: {
+        "priority" => { "type" => "integer", "enum" => %w[1 2 3] }
+      }
+    )
+
+    assert_not settings.valid?
+    assert settings.errors[:additional_wes_params].any?
+  end
+
+  test "additional_wes_params rejects a default value with the wrong type" do
+    settings = ApplicationSetting.build_from_defaults(
+      additional_wes_params: {
+        "priority" => { "type" => "integer", "default" => "1" }
+      }
+    )
+
+    assert_not settings.valid?
+    assert settings.errors[:additional_wes_params].any?
+  end
+
+  test "additional_wes_params accepts boolean enum shapes with custom labels" do
+    settings = ApplicationSetting.build_from_defaults(
+      additional_wes_params: {
+        "enable_feature" => {
+          "type" => "boolean",
+          "enum" => [ [ "on", "true" ], [ "off", "false" ] ],
+          "default" => true
+        }
+      }
+    )
+
+    assert settings.valid?
+  end
+
+  test "additional_wes_params rejects an unknown type" do
+    settings = ApplicationSetting.build_from_defaults(
+      additional_wes_params: {
+        "compute_queue" => { "type" => "object" }
+      }
+    )
+
+    assert_not settings.valid?
+    assert settings.errors[:additional_wes_params].any?
+  end
+
+  test "additional_wes_params rejects a missing type" do
+    settings = ApplicationSetting.build_from_defaults(
+      additional_wes_params: {
+        "compute_queue" => { "title" => "Compute queue" }
+      }
+    )
+
+    assert_not settings.valid?
+    assert settings.errors[:additional_wes_params].any?
+  end
+
+  test "additional_wes_params rejects unknown properties" do
+    settings = ApplicationSetting.build_from_defaults(
+      additional_wes_params: {
+        "compute_queue" => { "type" => "string", "unexpected" => true }
+      }
+    )
+
+    assert_not settings.valid?
+    assert settings.errors[:additional_wes_params].any?
+  end
+
+  test "additional_wes_params rejects a non-lowercase key" do
+    settings = ApplicationSetting.build_from_defaults(
+      additional_wes_params: {
+        "ComputeQueue" => { "type" => "string" }
+      }
+    )
+
+    assert_not settings.valid?
+    assert settings.errors[:additional_wes_params].any?
+  end
+
+  test "additional_wes_params rejects reserved system tag keys" do
+    ApplicationSetting::RESERVED_ADDITIONAL_WES_PARAM_KEYS.each do |reserved_key|
+      settings = ApplicationSetting.build_from_defaults(
+        additional_wes_params: {
+          reserved_key => { "type" => "string" }
+        }
+      )
+
+      assert_not settings.valid?, "expected #{reserved_key} to be rejected"
+      assert_includes settings.errors[:additional_wes_params].join(" "), reserved_key
+    end
   end
 
   test "#max_personal_access_token_lifetime_in_days returns the value of max_personal_access_token_lifetime_in_days" do
