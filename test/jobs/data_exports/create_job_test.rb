@@ -1,6 +1,5 @@
 # frozen_string_literal: true
 
-require "minitest/mock"
 require "test_helper"
 module DataExports
   class CreateJobTest < ActiveJob::TestCase
