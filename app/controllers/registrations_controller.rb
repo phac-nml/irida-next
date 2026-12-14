@@ -18,6 +18,7 @@ class RegistrationsController < Devise::RegistrationsController
     super do
       resource.errors.delete(:'namespace.name') unless resource.persisted?
       resource.errors.delete(:'namespace.path') unless resource.persisted?
+      User.sync_system_account_access!(resource) if resource.persisted?
     end
   end
 
