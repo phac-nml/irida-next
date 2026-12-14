@@ -43,9 +43,8 @@ module MetadataTemplateActions # rubocop:disable Metrics/ModuleLength
   end
 
   def create # rubocop:disable Metrics/MethodLength
-    @metadata_template = MetadataTemplates::CreateService.new(
-      current_user, @namespace, metadata_template_params
-    ).execute
+    authorize! @namespace, to: :create_metadata_templates?
+    @metadata_template = @namespace.create_metadata_template(metadata_template_params, created_by: current_user)
 
     respond_to do |format|
       format.turbo_stream do
@@ -65,7 +64,8 @@ module MetadataTemplateActions # rubocop:disable Metrics/ModuleLength
   end
 
   def destroy
-    MetadataTemplates::DestroyService.new(current_user, @metadata_template).execute
+    authorize! @metadata_template, to: :destroy_metadata_template?
+    @metadata_template.destroy_metadata_template(destroyed_by: current_user)
     respond_to do |format|
       format.turbo_stream do
         if @metadata_template.deleted?
@@ -79,7 +79,8 @@ module MetadataTemplateActions # rubocop:disable Metrics/ModuleLength
   end
 
   def update # rubocop:disable Metrics/MethodLength
-    @updated = MetadataTemplates::UpdateService.new(current_user, @metadata_template, metadata_template_params).execute
+    authorize! @metadata_template, to: :update_metadata_template?
+    @updated = @metadata_template.update_metadata_template(metadata_template_params, updated_by: current_user)
 
     respond_to do |format|
       if @updated
