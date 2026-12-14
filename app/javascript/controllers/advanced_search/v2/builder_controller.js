@@ -348,6 +348,10 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
   }
 
   #updateEmptyState() {
+    if (!this.hasEmptyStateTarget) {
+      return;
+    }
+
     const groups = this.#groupElements();
     const hasSelectedField = groups.some((group) =>
       this.#conditionElements(group).some((condition) =>
