@@ -168,4 +168,24 @@ class UserTest < ActiveSupport::TestCase
     assert @user.reload.system
     assert_not other_user.reload.system
   end
+
+  test "sync_system_account_access! promotes and demotes multiple users simultaneously" do
+    promoted_user1 = @user
+    promoted_user2 = users(:jane_doe)
+    demoted_user1 = users(:jean_doe)
+    demoted_user2 = users(:james_doe)
+
+    promoted_user1.update!(system: false)
+    promoted_user2.update!(system: false)
+    demoted_user1.update!(system: true)
+    demoted_user2.update!(system: true)
+    stub_system_accounts([ promoted_user1.email, promoted_user2.email ])
+
+    User.sync_system_account_access!
+
+    assert promoted_user1.reload.system
+    assert promoted_user2.reload.system
+    assert_not demoted_user1.reload.system
+    assert_not demoted_user2.reload.system
+  end
 end
