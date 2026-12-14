@@ -8,15 +8,6 @@ GIT
       rexml
 
 GEM
-  remote: https://rubygems.pkg.github.com/phac-nml/
-  specs:
-    pathogen_view_components (1.1.19)
-      actionview (>= 8.1.0)
-      activesupport (>= 8.1.0)
-      turbo-rails
-      view_component (>= 4.0, < 5.0)
-
-GEM
   remote: https://rubygems.org/
   specs:
     action_policy (0.7.8)
@@ -561,6 +552,11 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
+    pathogen_view_components (1.1.19)
+      actionview (>= 8.1.0)
+      activesupport (>= 8.1.0)
+      turbo-rails
+      view_component (>= 4.0, < 5.0)
     pg (1.7.1-arm64-darwin)
     pg (1.7.1-x86_64-linux)
     playwright-ruby-client (1.64.1)
