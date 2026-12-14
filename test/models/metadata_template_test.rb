@@ -38,6 +38,41 @@ class MetadataTemplateTest < ActiveSupport::TestCase
     assert duplicate.valid?
   end
 
+  test "creates a metadata template through its namespace" do
+    namespace = @valid_metadata_template.namespace
+    attributes = { name: "Created through namespace", fields: [ "field1" ] }
+
+    template = assert_difference -> { MetadataTemplate.count } => 1 do
+      namespace.create_metadata_template(attributes, created_by: @user)
+    end
+
+    assert_equal namespace, template.namespace
+    assert_equal @user, template.created_by
+    assert_predicate template, :persisted?
+  end
+
+  test "updates a metadata template and records activity" do
+    namespace = @valid_metadata_template.namespace
+
+    assert_difference -> { namespace.activities.count } do
+      assert @valid_metadata_template.update_metadata_template(
+        { name: "Updated through model" }, updated_by: @user
+      )
+    end
+
+    assert_equal "Updated through model", @valid_metadata_template.reload.name
+  end
+
+  test "destroys a metadata template and records activity" do
+    namespace = @valid_metadata_template.namespace
+
+    assert_difference -> { namespace.activities.count } do
+      @valid_metadata_template.destroy_metadata_template(destroyed_by: @user)
+    end
+
+    assert_predicate @valid_metadata_template, :deleted?
+  end
+
   test "description length validation" do
     @valid_metadata_template.description = "a" * 1001
     assert_not @valid_metadata_template.valid?

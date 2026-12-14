@@ -227,7 +227,7 @@ module Groups
     end
 
     test "group metadata templates update renders translated error when service fails with no model errors" do
-      MetadataTemplates::UpdateService.any_instance.stubs(:execute).returns(false)
+      MetadataTemplate.any_instance.stubs(:update_metadata_template).returns(false)
 
       metadata_template_params = { metadata_template: { name: "Valid Name", fields: %w[field1] } }
       assert_no_changes -> { @group_metadata_template.reload } do
@@ -282,7 +282,7 @@ module Groups
     test "group metadata templates destroy renders error from error_message when not deleted" do
       error_message = "Destroy failed from error_message"
       metadata_template = metadata_templates(:group_one_metadata_template0)
-      MetadataTemplates::DestroyService.any_instance.stubs(:execute).returns(nil)
+      MetadataTemplate.any_instance.stubs(:destroy_metadata_template).returns(nil)
       Groups::MetadataTemplatesController.any_instance.stubs(:error_message)
                                          .returns(error_message)
 
