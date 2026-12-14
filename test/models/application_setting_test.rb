@@ -7,6 +7,11 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     ApplicationSetting.delete_all
   end
 
+  teardown do
+    ApplicationSetting.delete_all
+    ApplicationSetting.create_from_defaults
+  end
+
   test "only one instance allowed" do
     current_settings = ApplicationSetting.create_from_defaults
     assert current_settings.persisted?
