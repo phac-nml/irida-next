@@ -126,7 +126,7 @@ gem "activerecord_json_validator", "~> 3.1.0"
 # ActiveStorage
 gem "active_storage_validations"
 gem "aws-sdk-s3", require: false
-gem "azure-blob", github: "phac-nml/azure-blob", branch: "put-blob-from-url_single_and_multiple", require: false
+gem "azure-blob", require: false
 gem "google-cloud-storage", "~> 1.63", require: false
 
 # job queueing
