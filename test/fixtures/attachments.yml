@@ -209,54 +209,6 @@ attachmentH:
   attachable: sampleC (Sample)
   puid: INXT_ATT_AAAAAAAAAO
 
-attachmentPEFWD6:
-  metadata:
-    {
-      "type": "illumina_pe",
-      "format": "fastq",
-      "direction": "forward",
-      "compression": "none",
-      "associated_attachment_id": <%= ActiveRecord::FixtureSet.identify(:attachmentPEREV6, :uuid) %>,
-    }
-  attachable: sampleC (Sample)
-  puid: INXT_ATT_AAAAAAAAAP
-
-attachmentPEREV6:
-  metadata:
-    {
-      "type": "illumina_pe",
-      "format": "fastq",
-      "direction": "reverse",
-      "compression": "none",
-      "associated_attachment_id": <%= ActiveRecord::FixtureSet.identify(:attachmentPEFWD6, :uuid) %>,
-    }
-  attachable: sampleC (Sample)
-  puid: INXT_ATT_AAAAAAAAAP
-
-attachmentPEFWD7:
-  metadata:
-    {
-      "type": "illumina_pe",
-      "format": "fastq",
-      "direction": "forward",
-      "compression": "none",
-      "associated_attachment_id": <%= ActiveRecord::FixtureSet.identify(:attachmentPEREV7, :uuid) %>,
-    }
-  attachable: sampleC (Sample)
-  puid: INXT_ATT_AAAAAAAAAQ
-
-attachmentPEREV7:
-  metadata:
-    {
-      "type": "illumina_pe",
-      "format": "fastq",
-      "direction": "reverse",
-      "compression": "none",
-      "associated_attachment_id": <%= ActiveRecord::FixtureSet.identify(:attachmentPEFWD7, :uuid) %>,
-    }
-  attachable: sampleC (Sample)
-  puid: INXT_ATT_AAAAAAAAAQ
-
 attachmentI:
   metadata: { "compression": "gzip", "format": "fastq" }
   attachable: sampleC (Sample)

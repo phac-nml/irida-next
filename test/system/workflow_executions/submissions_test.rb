@@ -369,10 +369,10 @@ module WorkflowExecutions
       ### SETUP START ###
       sample_c = samples(:sampleC)
       attachment_d = attachments(:attachmentD)
-      attachment_fwd5 = attachments(:attachmentPEFWD5)
-      attachment_rev5 = attachments(:attachmentPEREV5)
-      attachment_fwd6 = attachments(:attachmentPEFWD6)
-      attachment_rev6 = attachments(:attachmentPEREV6)
+      attachment_fwd4 = attachments(:attachmentPEFWD5)
+      attachment_rev4 = attachments(:attachmentPEREV5)
+      attachment_fwd5 = attachments(:attachmentPEFWD4)
+      attachment_rev5 = attachments(:attachmentPEREV4)
       visit namespace_project_samples_url(@jeff_doe_namespace, @project_a)
       # verify samples table loaded
       assert_text CGI.unescapeHTML(strip_tags(I18n.t(:'components.viral.pagy.limit_component.summary_html',
@@ -402,8 +402,8 @@ module WorkflowExecutions
                   text: I18n.t("components.nextflow.samplesheet.file_cell_component.no_selected_file")
       assert_link "#{@sample_b.id}_fastq_1_file_link", text: @attachment_fwd3.file.filename.to_s
       assert_link "#{@sample_b.id}_fastq_2_file_link", text: @attachment_rev3.file.filename.to_s
-      assert_link "#{sample_c.id}_fastq_1_file_link", text: attachment_fwd6.file.filename.to_s
-      assert_link "#{sample_c.id}_fastq_2_file_link", text: attachment_rev6.file.filename.to_s
+      assert_link "#{sample_c.id}_fastq_1_file_link", text: attachment_fwd4.file.filename.to_s
+      assert_link "#{sample_c.id}_fastq_2_file_link", text: attachment_rev4.file.filename.to_s
 
       # select non-pe file
       click_link "#{@sample_b.id}_fastq_1_file_link"
