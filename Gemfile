@@ -66,7 +66,7 @@ gem "openssl", "~> 4.0"
 
 gem "heroicon-rails", ">= 0.2.9"
 
-# Pathogen View Components: default to the GitHub Packages release. For local design sync with a
+# Pathogen View Components: default to the RubyGems release. For local design sync with a
 # sibling checkout at ../pathogen-view-components, set USE_LOCAL_PATHOGEN=1 (or
 # PATHOGEN_VIEW_COMPONENTS_PATH to an absolute/relative path) before bundle install.
 # Do not commit Gemfile.lock changes produced by local-path mode.
