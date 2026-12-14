@@ -1,21 +1,20 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 project1_bot0:
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project1_namespace, :uuid) %>
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user_bot_account0, :uuid) %>
-
+  id: 61849367-1d0c-56ec-a5f1-47a553f5e5be
+  user_id: 93ced0c8-e21a-562c-a187-81aedac9adda
+  namespace_id: e38c793a-8939-5946-b08b-d4b460067164
 group1_bot0:
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user_group_bot_account0, :uuid) %>
-
+  id: 30968a36-974f-50d3-8236-54f58f66b1c9
+  user_id: a30c2714-9eb8-535e-80c4-e1f32264ddad
+  namespace_id: aa899913-e3de-58b9-a238-4e8babcd153c
 invalid_user_bot:
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:john_doe_namespace, :uuid) %>
-  user_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
-
+  id: 45137c3b-54a5-54bd-a823-66aca9f8aa5b
+  user_id: 6baa496f-dd99-53f6-87e6-bc66d848154e
+  namespace_id: 585120fa-2837-5b5d-917e-3d7beb4b588e
 projectJeff_bot:
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_jeff_namespace, :uuid) %>
-  user_id: <%= ActiveRecord::FixtureSet.identify(:projectJeff_bot, :uuid) %>
-
+  id: afa82ece-dfc5-583c-a41b-b84534b96de8
+  user_id: c4aad11e-4241-5744-a0ab-ac3dc297683a
+  namespace_id: '042679e2-d4b8-5188-b429-6b3cc44761c3'
 groupJeff_bot:
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_jeff, :uuid) %>
-  user_id: <%= ActiveRecord::FixtureSet.identify(:groupJeff_bot, :uuid) %>
+  id: 89e04446-bd04-5ab5-b7a8-8d73e1a9d00b
+  user_id: 8344c97b-e3e7-5e6d-91c7-079e03e0dfc5
+  namespace_id: a59fa570-0896-5746-ab2a-0a5c68633890
