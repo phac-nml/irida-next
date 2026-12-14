@@ -60,7 +60,7 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
       within "dialog" do
         assert_accessible
 
-        assert_text I18n.t("components.advanced_search_component.rules.standard_operators")
+        assert_text I18n.t("components.advanced_search_component.v1.rules.standard_operators")
         assert_selector "fieldset[data-advanced-search--v1-target='groupsContainer']", count: 2
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           assert_selector "fieldset[data-advanced-search--v1-target='conditionsContainer']", count: 3
@@ -133,7 +133,7 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
       within "dialog" do
         assert_accessible
 
-        assert_text I18n.t("components.advanced_search_component.rules.metadata_operators")
+        assert_text I18n.t("components.advanced_search_component.v1.rules.metadata_operators")
         within first("select[name$='[operator]']") do
           assert_no_text I18n.t("components.advanced_search_component.operations.standard.equals")
           assert_no_text I18n.t("components.advanced_search_component.operations.standard.not_equals")
@@ -245,7 +245,7 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
       within "dialog" do
         assert_accessible
         assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
-        assert_text I18n.t("components.advanced_search_component.rules.metadata_operators")
+        assert_text I18n.t("components.advanced_search_component.v1.rules.metadata_operators")
         assert_selector ".dialog--header button[aria-label='#{I18n.t('components.dialog.close')}']"
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
@@ -276,7 +276,7 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
       within "dialog" do
         assert_accessible
         assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
-        assert_text I18n.t("components.advanced_search_component.rules.metadata_operators")
+        assert_text I18n.t("components.advanced_search_component.v1.rules.metadata_operators")
         assert_selector ".dialog--header button[aria-label='#{I18n.t('components.dialog.close')}']"
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
@@ -557,7 +557,7 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
       within "dialog" do
         assert_accessible
         assert_selector "h1", text: I18n.t(:'components.advanced_search_component.title')
-        assert_text I18n.t("components.advanced_search_component.rules.standard_operators")
+        assert_text I18n.t("components.advanced_search_component.v1.rules.standard_operators")
         assert_selector ".dialog--header button[aria-label='#{I18n.t('components.dialog.close')}']"
         within all("fieldset[data-advanced-search--v1-target='groupsContainer']")[0] do
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
