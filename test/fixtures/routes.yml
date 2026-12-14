@@ -52,11 +52,6 @@ james_doe_namespace_route:
   path: james.doe_at_localhost
   source: james_doe_namespace (Namespace)
 
-user_27_namespace_route:
-  name: user.27@localhost
-  path: user.27_at_localhost
-  source: user27_namespace (Namespace)
-
 user_28_namespace_route:
   name: user.28@localhost
   path: user.28_at_localhost
@@ -402,10 +397,10 @@ group_golf_route:
   path: group-golf
   source: group_golf (Namespace)
 
-user27_project_1_namespace_route:
-  name: user.27@localhost / Project 1
-  path: user.27_at_localhost/project-1
-  source: user27_project1_namespace (Namespace)
+user30_project1_namespace_route:
+  name: user.30@localhost / Personal Project 1
+  path: user.30_at_localhost/personal-project-1
+  source: user30_project1_namespace (Namespace)
 
 group_hotel_route:
   name: Group Hotel

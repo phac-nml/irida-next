@@ -420,20 +420,20 @@ class ProjectPolicyTest < ActiveSupport::TestCase
   end
 
   test "relation scope with direct linked projects" do
-    user = users(:user27)
+    user = users(:user30)
     policy = ProjectPolicy.new(user:)
     scoped_projects = policy.apply_scope(Project, type: :relation)
     scoped_projects_namespaces = Namespace.where(id: scoped_projects.select(:namespace_id))
     scoped_projects_names = scoped_projects_namespaces.pluck(:name)
 
-    assert_equal 3, scoped_projects.count
+    assert_equal 4, scoped_projects.count
 
-    assert scoped_projects_names.include?(namespaces_project_namespaces(:user27_project1_namespace).name)
+    assert scoped_projects_names.include?(namespaces_project_namespaces(:user30_project1_namespace).name)
     assert scoped_projects_names.include?(namespaces_project_namespaces(:projectFoxtrotSubgroupA_namespace).name)
   end
 
   test "manageable scope with direct linked projects" do
-    user = users(:user27)
+    user = users(:user30)
     policy = ProjectPolicy.new(user:)
 
     scoped_projects = policy.apply_scope(Project, type: :relation, name: :manageable)
@@ -442,7 +442,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
 
     assert_equal 1, scoped_projects.count
 
-    assert scoped_projects_names.include?(namespaces_project_namespaces(:user27_project1_namespace).name)
+    assert scoped_projects_names.include?(namespaces_project_namespaces(:user30_project1_namespace).name)
     assert_not scoped_projects_names.include?(namespaces_project_namespaces(:projectFoxtrotSubgroupA_namespace).name)
   end
 
@@ -456,7 +456,7 @@ class ProjectPolicyTest < ActiveSupport::TestCase
 
     scoped_projects = policy.apply_scope(Project, type: :relation)
 
-    assert_equal 2, scoped_projects.count
+    assert_equal 4, scoped_projects.count
 
     assert_equal true, policy.submit_workflow?
   end
@@ -478,12 +478,12 @@ class ProjectPolicyTest < ActiveSupport::TestCase
   end
 
   test "project_samples_transferable scope includes all manageable projects for an owner" do
-    user = users(:user27)
+    user = users(:user30)
     policy = ProjectPolicy.new(user:)
 
     scoped_projects = policy.apply_scope(Project, type: :relation, name: :project_samples_transferable,
                                                   scope_options: {
-                                                    project: namespaces_project_namespaces(:user27_project1_namespace)
+                                                    project: namespaces_project_namespaces(:user30_project1_namespace)
                                                   })
     manageable_scoped_projects = policy.apply_scope(Project, type: :relation, name: :manageable)
 

@@ -198,9 +198,9 @@ project37:
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project37_namespace, :uuid) %>
   samples_count: 3
 
-project27:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:user27, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:user27_project1_namespace, :uuid) %>
+user30_project1:
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:user30, :uuid) %>
+  namespace_id: <%= ActiveRecord::FixtureSet.identify(:user30_project1_namespace, :uuid) %>
   samples_count: 0
 
 project38:

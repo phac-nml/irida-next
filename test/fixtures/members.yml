@@ -496,9 +496,9 @@ group_delta_member_joan_doe:
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_delta, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
-group_golf_member_user_27:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user27, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:user27, :uuid) %>
+group_golf_member_user_30:
+  user_id: <%= ActiveRecord::FixtureSet.identify(:user30, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:user30, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_golf, :uuid) %>
   access_level: <%= Member::AccessLevel::GUEST %>
 
