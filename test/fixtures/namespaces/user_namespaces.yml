@@ -84,13 +84,6 @@ private_joan_namespace:
   owner_id: <%= ActiveRecord::FixtureSet.identify(:private_joan, :uuid) %>
   puid: INXT_USR_AAAAAAAAAM
 
-user27_namespace:
-  name: user.27@localhost
-  path: user.27_at_localhost
-  type: User
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:user27, :uuid) %>
-  puid: INXT_USR_AAAAAAAAAO
-
 user28_namespace:
   name: user.28@localhost
   path: user.28_at_localhost
