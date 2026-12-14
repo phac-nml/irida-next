@@ -70,13 +70,6 @@ ryan_doe_namespace:
   owner_id: <%= ActiveRecord::FixtureSet.identify(:ryan_doe, :uuid) %>
   puid: INXT_USR_AAAAAAAAAJ
 
-user_26_namespace:
-  name: user.26@localhost
-  path: user.26_at_localhost
-  type: User
-  owner_id: <%= ActiveRecord::FixtureSet.identify(:user26, :uuid) %>
-  puid: INXT_USR_AAAAAAAAAK
-
 alph_abet_namespace:
   name: alph.abet@localhost
   path: alph.abet_at_localhost

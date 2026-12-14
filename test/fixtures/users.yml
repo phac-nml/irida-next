@@ -101,12 +101,6 @@ private_ryan:
   first_name: Private
   last_name: Ryan
 
-user26:
-  <<: *DEFAULTS
-  email: <%= "user26@localhost" %>
-  first_name: User
-  last_name: "26"
-
 private_joan:
   <<: *DEFAULTS
   email: <%= "private.joan@localhost" %>
