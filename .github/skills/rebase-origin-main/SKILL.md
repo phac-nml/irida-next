@@ -128,24 +128,43 @@ Use this workflow for IRIDA Next when rebasing either:
    bin/worktree "$WORKTREE_PATH" "$LOCAL_PR_BRANCH"
    ```
 
-4. Rebase inside worktree:
+4. Bootstrap the new worktree before anything else runs in it. A fresh
+   worktree has no installed gems/JS deps and inherits environment variables
+   (e.g. `BUNDLE_PATH`) from the parent shell, which can point bundler at the
+   wrong location; unset any inherited `BUNDLE_PATH`/`BUNDLE_GEMFILE` first:
 
    ```bash
    cd "$WORKTREE_PATH"
+   unset BUNDLE_PATH BUNDLE_GEMFILE
+   AI_AGENT=1 devenv shell -- bin/setup --skip-server
+   ```
+
+5. Start dependent background services (Postgres, Sapporo/WES) for this
+   worktree; `db:test:prepare` and the test suite will fail with a connection
+   error otherwise:
+
+   ```bash
+   AI_AGENT=1 devenv up -d
+   AI_AGENT=1 devenv shell -- devenv tasks run repo:preflight
+   ```
+
+6. Rebase inside worktree:
+
+   ```bash
    git fetch --prune origin main
    git rebase origin/main
    ```
 
-5. If conflicts happen, run the conflict loop in [Conflict loop](#conflict-loop).
+7. If conflicts happen, run the conflict loop in [Conflict loop](#conflict-loop).
 
-6. Run required checks inside worktree.
+8. Run required checks inside worktree.
 
-7. Push rebased PR branch:
+9. Push rebased PR branch:
      ```bash
      git push --force-with-lease="refs/heads/${HEAD_REF}:${EXPECTED_HEAD_OID}" "$PUSH_REMOTE" "HEAD:${HEAD_REF}"
      ```
 
-8. Cleanup after successful push:
+10. Cleanup after successful push:
 
    ```bash
    cd "$REPO_ROOT"
@@ -276,12 +295,27 @@ continue with dependent tests. If a check fails, do not push. If a formatter
 changes files, do not auto-revert them: inspect and ask whether they are
 intentional before proceeding.
 
+A `run_changed_lint` step reporting "no changed files" is a pass, not a
+skip requiring follow-up (e.g. a docs-only PR with no `.rb`/`.erb`/`.js`/`.css`
+changes legitimately no-ops every lint category); report it as such and move
+on.
+
+A failing `rails-test`, `javascript-test`, or `system-test` run is not
+automatically a regression. Re-run only the specific failing test(s) once
+(not the full suite) to check for flakiness before deciding:
+- If the retry passes and the failure looks environment-related (timing,
+  network, shared external state), treat it as flaky, note it in the report,
+  and proceed.
+- If it fails again or the failure is clearly tied to the rebase/changes,
+  treat it as a real regression: do not push, and report the failure.
+Do not retry more than once per failing test; a second failure is a stop.
+
 ## Required output
 
 Report:
 - mode used (`current-branch` or `pr-worktree`),
 - branch rebased and target (`origin/main`),
 - whether conflicts occurred and which files were resolved,
-- each validation command with pass/fail,
+- each validation command with pass/fail (note any flaky-test retry and why),
 - push destination,
 - PR mode cleanup result.
