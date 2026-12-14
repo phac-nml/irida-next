@@ -61,7 +61,7 @@ class NamespacePolicyTest < ActiveSupport::TestCase
   end
 
   test "named scope with modify access to namespace via many namespace group links" do
-    user = users(:user26)
+    user = users(:user29)
     policy = NamespacePolicy.new(user:)
     scoped_namespaces = policy.apply_scope(Namespace, type: :relation, name: :manageable)
     group_self_and_descendants_count = groups(:group_one).self_and_descendants.count
