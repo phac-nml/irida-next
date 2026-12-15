@@ -79,12 +79,12 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
             "addresses, got #{user_emails.class}."
     end
 
-    user_emails
+    user_emails.map { |email| email.to_s.downcase }
   end
   private_class_method :system_account_user_emails
 
   def self.sync_single_system_account_access!(user, user_emails)
-    should_have_access = user_emails.include?(user.email)
+    should_have_access = user_emails.include?(user.email.downcase)
     user.update(system: true) if should_have_access && !user.system
     user.update(system: false) if !should_have_access && user.system
   end
@@ -92,10 +92,12 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def self.sync_all_system_account_access!(user_emails)
     # Remove users who are no longer given `system` (metrics) access
-    where(system: true).where.not(email: user_emails).find_each { |existing_user| existing_user.update(system: false) }
+    where(system: true).where(arel_table[:email].lower.not_in(user_emails))
+                        .find_each { |existing_user| existing_user.update(system: false) }
 
     # Only update users to be given `system` (metrics) access if they have not already been provided access
-    where(email: user_emails, system: false).find_each { |new_user| new_user.update(system: true) }
+    where(arel_table[:email].lower.in(user_emails)).where(system: false)
+                                                    .find_each { |new_user| new_user.update(system: true) }
   end
   private_class_method :sync_all_system_account_access!
 

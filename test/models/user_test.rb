@@ -151,6 +151,36 @@ class UserTest < ActiveSupport::TestCase
     assert_raises(ArgumentError) { User.sync_system_account_access!(@user) }
   end
 
+  test "sync_system_account_access! promotes a single user whose email matches case-insensitively" do
+    stub_system_accounts([ @user.email.upcase ])
+    @user.update!(system: false)
+
+    User.sync_system_account_access!(@user)
+
+    assert @user.reload.system
+  end
+
+  test "sync_system_account_access! does not demote a single user whose email matches case-insensitively" do
+    stub_system_accounts([ @user.email.upcase ])
+    @user.update!(system: true)
+
+    User.sync_system_account_access!(@user)
+
+    assert @user.reload.system
+  end
+
+  test "sync_system_account_access! promotes/demotes all users whose emails match case-insensitively" do
+    other_user = users(:jane_doe)
+    @user.update!(system: false)
+    other_user.update!(system: true)
+    stub_system_accounts([ @user.email.upcase ])
+
+    User.sync_system_account_access!
+
+    assert @user.reload.system
+    assert_not other_user.reload.system
+  end
+
   test "sync_system_account_access! promotes a single user whose email is configured" do
     stub_system_accounts([ @user.email ])
     @user.update!(system: false)
