@@ -75,7 +75,7 @@ if (local_pathogen = ENV.fetch("PATHOGEN_VIEW_COMPONENTS_PATH", "")).strip != ""
 elsif ENV["USE_LOCAL_PATHOGEN"] == "1"
   gem "pathogen_view_components", path: File.expand_path("../pathogen-view-components", __dir__)
 else
-  gem "pathogen_view_components", "1.1.19"
+  gem "pathogen_view_components", "1.1.23"
 end
 
 gem "reactionview", "~> 0.6.2"

@@ -544,7 +544,7 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    pathogen_view_components (1.1.19)
+    pathogen_view_components (1.1.23)
       actionview (>= 8.1.0)
       activesupport (>= 8.1.0)
       turbo-rails
@@ -879,7 +879,7 @@ DEPENDENCIES
   opentelemetry-sdk
   pagy (~> 43.6.1)
   paranoia
-  pathogen_view_components (= 1.1.19)
+  pathogen_view_components (= 1.1.23)
   pg
   playwright-ruby-client (= 1.64.1)
   propshaft
