@@ -983,7 +983,7 @@ fr:
             warning_html: Vous allez transférer <strong>%{group_name}</strong> vers un autre espace de noms. Une fois que vous avez confirmé, cette action ne peut pas être annulée.
           descriptions:
           - Transférer le groupe à un autre groupe parent
-          empty_state: Aucun espace de noms n’est associé à ce nom ou à cet identifiant
+          empty_state: Aucun espace de noms admissible n’est associé à ce nom ou à cet identifiant
           new_parent_id: Choisissez un groupe parent
           no_available_namespaces: Vous n’avez accès à aucun espace de noms de destination pour transférer ce groupe
           points:
@@ -1018,7 +1018,7 @@ fr:
           placeholder: Chercher par nom de groupe
       new:
         access_level_hint: Niveau d’accès maximal à attribuer au groupe
-        empty_state: Aucun groupe n’est associé à ce nom ou à cet identifiant
+        empty_state: Aucun groupe admissible n’est associé à ce nom ou à cet identifiant
         group_hint: Sélectionner un groupe avec lequel partager l’espace de noms
         label:
           access_expiration: Expiration de l’accès (facultatif)
@@ -1086,7 +1086,7 @@ fr:
           label: Publique
         title: Visibilité
     new_subgroup:
-      empty_state: Aucun espace de noms n’est associé à ce nom ou à cet identifiant
+      empty_state: Aucun espace de noms admissible n’est associé à ce nom ou à cet identifiant
       select_group: Sélectionner un groupe
       submit: Créer un sous-groupe
       subtitle: Les groupes vous permettent de gérer et de collaborer sur plusieurs projets. Les membres d’un groupe ont accès à tous ses projets
@@ -1660,7 +1660,7 @@ fr:
           - Transférer votre projet dans un autre espace de noms.
           - Lorsque vous transférez votre projet à un groupe, vous pouvez facilement gérer plusieurs projets et utilisateurs.
           - 'Ce qu’il faut savoir avant de transférer votre projet:'
-          empty_state: Aucun espace de noms n’est associé à ce nom ou à cet identifiant
+          empty_state: Aucun espace de noms admissible n’est associé à ce nom ou à cet identifiant
           new_namespace_id: Sélectionnez un nouvel espace de noms
           no_available_namespaces: Vous n’avez accès à aucun espace de noms de destination pour transférer ce projet
           points:
@@ -1701,7 +1701,7 @@ fr:
           placeholder: Chercher par nom de groupe
       new:
         access_level_hint: Niveau d’accès maximal à attribuer au groupe
-        empty_state: Aucun groupe n’est associé à ce nom ou à cet identifiant
+        empty_state: Aucun groupe admissible n’est associé à ce nom ou à cet identifiant
         group_hint: Sélectionner un groupe avec lequel partager l’espace de noms du projet
         label:
           access_expiration: Expiration de l’accès (facultatif)
@@ -1762,7 +1762,7 @@ fr:
         title: Modèles de métadonnées
     new:
       description: Description
-      empty_state: Aucun espace de noms n’est associé à ce nom ou à cet identifiant
+      empty_state: Aucun espace de noms admissible n’est associé à ce nom ou à cet identifiant
       help: Le chemin est utilisé dans les URL et doit comporter au moins 3 caractères et ne peut contenir que des lettres, des chiffres, des tirets et des traits de soulignement
       placeholder: Nom du projet génial
       select_namespace: Sélectionnez l’espace de noms
@@ -1960,7 +1960,7 @@ fr:
           plural: Les échantillons COUNT_PLACEHOLDER suivants sont sur le point d’être copiés dans un autre projet.
           singular: L’exemple suivant est sur le point d’être copié dans un autre projet.
           zero: Aucun échantillon n’a été sélectionné pour être copier
-        empty_state: Aucun projet n’est associé à ce nom ou à cet identifiant
+        empty_state: Aucun projet admissible n’est associé à ce nom ou à cet identifiant
         new_project_id: Projeter de copier les échantillons vers
         no_available_projects: Aucun projet disponible
         samples: Échantillons
@@ -2022,7 +2022,7 @@ fr:
           plural: Les échantillons COUNT_PLACEHOLDER suivants sont sur le point d’être transférés, ce qui fera en sorte que ces échantillons ne seront plus accessibles dans le cadre de ce projet. Les responsables ne peuvent transférer des échantillons qu’à un autre projet dans la même hiérarchie.
           singular: L’échantillon suivant est sur le point d’être transféré, ce qui fera en sorte que l’échantillon ne sera plus accessible dans le cadre de ce projet. Les responsables ne peuvent transférer des échantillons qu’à un autre projet dans la même hiérarchie.
           zero: Aucun échantillon n’a été sélectionné pour être transféré
-        empty_state: Aucun projet n’est associé à ce nom ou à cet identifiant
+        empty_state: Aucun projet admissible n’est associé à ce nom ou à cet identifiant
         new_project_id: Projet de transférer les échantillons à
         no_available_projects: Aucun projet disponible
         samples: Échantillons
@@ -2230,7 +2230,7 @@ fr:
           selected_list_title: Métadonnées sélectionnées
           static_project: Projet statique
           static_project_description: Attribue chaque échantillon au projet statique si la colonne d’identifiant du projet n’est pas attribuée, ou si la colonne d’identifiant du projet est attribuée mais que la valeur du projet dans le tableur est vide ou non valide.
-          static_project_empty_state: Aucun projet n’est associé à ce nom ou à cet identifiant
+          static_project_empty_state: Aucun projet admissible n’est associé à ce nom ou à cet identifiant
           submit_button: Importer des échantillons
           title: Importer des échantillons
           uploading: Téléchargement
