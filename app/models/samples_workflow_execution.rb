@@ -11,5 +11,8 @@ class SamplesWorkflowExecution < ApplicationRecord
   has_many :outputs, dependent: :destroy, class_name: "Attachment", as: :attachable
 
   validates :sample, presence: true, on: :create
-  validates_with WorkflowExecutionSamplesheetParamsValidator
+  # samplesheet_params is only ever written at creation time (and bulk-inserted via insert_all,
+  # bypassing callbacks/validations there too); scoping to :create avoids re-running this validator's
+  # GlobalID lookups on every subsequent save of an already-persisted record.
+  validates_with WorkflowExecutionSamplesheetParamsValidator, on: :create
 end
