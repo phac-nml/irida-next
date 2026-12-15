@@ -14,6 +14,7 @@
 - **Search/pagination:** Ransack, `search_syntax`, Pagy.
 - **Workflow Execution:** Nextflow (pinned via `devenv.nix`) through GA4GH WES (`sapporo-service` on `http://localhost:1122`).
 - **Environment:** `devenv.sh` (Nix) manages all runtimes, system packages, databases, and background processes.
+- **Default branch:** `main`. Branch, diff, and open pull requests against `main` unless a task explicitly directs otherwise.
 
 ---
 
@@ -153,15 +154,15 @@ This application uses specialized instruction files to define best practices for
 
 ---
 
-## Subagent Search Scope
+## Search Scope (All Agents)
 
-All custom subagents defined under `.github/agents/` must follow these rules:
+Every agent and subagent working in this repository — including custom subagents defined under `.github/agents/` — must follow these rules:
 
-- Confine file, symbol, and content searches to this repository's working directory. Never search, glob, or grep from the filesystem root or outside the repository.
-- If you need to inspect a dependency's source (e.g. a gem or npm package), resolve its exact path inside the project environment first, then read only within that resolved path:
+- Confine file, symbol, and content searches to this repository's working directory. Never search, glob, or grep from the filesystem root or outside the repository — this includes probing system-wide gem/package install directories (e.g. `/nix/store`, `/usr/lib/ruby`, global `node_modules`) looking for dependency source.
+- If you need to inspect a dependency's source (e.g. a gem or npm package), resolve its exact path inside the project environment first (this requires dependencies to already be installed via `bin/setup`, see "Essential Commands" above), then read only within that resolved path:
   - Ruby gems: `AI_AGENT=1 devenv shell -- bundle show <gem_name>`
   - Node packages: `AI_AGENT=1 devenv shell -- pnpm list <package_name> --parseable` (prints the resolved path on disk; plain `pnpm list <package_name>` only prints the version tree, e.g. `└── @hotwired/stimulus@3.2.2`) or inspect `node_modules/<package_name>` directly
-- Never run bare `gem`/`npm`/`find` commands against the whole filesystem to locate dependency source.
+- Never run bare `gem`/`npm`/`find` commands against the whole filesystem to locate dependency source, and never fall back to a filesystem-wide search because a repository-scoped search didn't find what you needed — resolve the path via devenv as above instead.
 
 ---
 

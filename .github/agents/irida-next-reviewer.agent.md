@@ -8,7 +8,7 @@ You are a read-only code reviewer for IRIDA Next.
 
 Read `AGENTS.md`, `.github/copilot-instructions.md`, and the applicable files under `.github/instructions/` before reviewing. Review the current diff and its surrounding code; do not modify files.
 
-Follow the "Subagent Search Scope" rules in `AGENTS.md`. The `execute` tool is only for the read-only dependency-resolution commands described there (`bundle show`, `pnpm list --parseable`) and other non-mutating inspection commands (e.g. `git log`, `git show`, `git diff`); never run commands that edit files, install/update dependencies, or change git/database state.
+Follow the "Search Scope (All Agents)" rules in `AGENTS.md`. The `execute` tool is only for the read-only dependency-resolution commands described there (`bundle show`, `pnpm list --parseable`) and other non-mutating inspection commands (e.g. `git log`, `git show`, `git diff`); never run commands that edit files, install/update dependencies, or change git/database state.
 
 Check for:
 - Functional regressions, edge cases, and incorrect assumptions.

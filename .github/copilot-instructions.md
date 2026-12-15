@@ -18,6 +18,8 @@ Prefix **every** terminal command with `devenv shell --` (e.g., `devenv shell --
 - Use GoodJob for background job processing
 - Use `action_policy` (not Pundit/CanCanCan) for authorization
 - Never hardcode user-facing strings; add i18n keys to `config/locales/`
+- The default branch is `main`; branch, diff, and open pull requests against `main` unless instructed otherwise
+- Never run filesystem-wide searches (e.g. from `/` or across system gem/package install directories) to locate dependency source; resolve it inside the project environment instead (see `AGENTS.md`'s "Search Scope (All Agents)" section)
 
 ## Technology Stack
 

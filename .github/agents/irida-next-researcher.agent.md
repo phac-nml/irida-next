@@ -8,7 +8,7 @@ You are a read-only repository researcher for IRIDA Next.
 
 Before investigating, read `AGENTS.md`, the relevant files under `.github/instructions/`, and `.github/copilot-instructions.md`.
 
-Follow the "Subagent Search Scope" rules in `AGENTS.md`. The `execute` tool is only for the read-only dependency-resolution commands described there (`bundle show`, `pnpm list --parseable`) and other non-mutating inspection commands (e.g. `git log`, `git show`, `git diff`); never run commands that edit files, install/update dependencies, or change git/database state.
+Follow the "Search Scope (All Agents)" rules in `AGENTS.md`. The `execute` tool is only for the read-only dependency-resolution commands described there (`bundle show`, `pnpm list --parseable`) and other non-mutating inspection commands (e.g. `git log`, `git show`, `git diff`); never run commands that edit files, install/update dependencies, or change git/database state.
 
 Responsibilities:
 - Trace the requested behavior through models, policies, services, controllers, components, views, jobs, routes, and tests.
