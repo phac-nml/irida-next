@@ -17,6 +17,25 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
     assert_equal [ [ "country", "metadata.country" ], [ "food", "metadata.food" ] ], fields[:groups][metadata_group_label]
   end
 
+  test "for_samples returns unified field configurations" do
+    Flipper.disable(:advanced_search_metadata_operators)
+
+    fields = AdvancedSearch::Fields.for_samples(
+      sample_fields: %w[name created_at],
+      metadata_fields: %w[country]
+    )
+
+    assert_equal(
+      AdvancedSearch::OperatorCatalog.ui_options(metadata_operators_enabled: false).fetch("standard"),
+      fields[:fields]["name"][:operators]
+    )
+    assert fields[:fields]["created_at"][:date]
+    assert_equal AdvancedSearch::OperatorCatalog.date_operator_options, fields[:fields]["created_at"][:operators]
+    assert fields[:fields]["metadata"][:metadata]
+    assert_equal false, fields[:fields]["metadata"][:enum]
+    assert_equal false, fields[:fields]["metadata"][:grouped]
+  end
+
   test "for_attachments reuses attachment table labels for metadata fields" do
     fields = AdvancedSearch::Fields.for_attachments
 
@@ -35,6 +54,23 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
     assert_equal %w[assembly pe illumina_pe], fields[:enum_fields]["metadata.type"][:values]
     assert_equal Attachment::FORMAT_REGEX.keys, fields[:enum_fields]["metadata.format"][:values]
     assert_equal %w[none gzip], fields[:enum_fields]["metadata.compression"][:values]
+  end
+
+  test "for_attachments includes unified metadata enum configurations" do
+    fields = AdvancedSearch::Fields.for_attachments
+
+    configuration = fields[:fields]["metadata.type"]
+
+    assert configuration[:enum]
+    assert configuration[:metadata]
+    assert_equal %w[assembly pe illumina_pe], configuration[:values]
+    operator_key = Flipper.enabled?(:advanced_search_metadata_operators) ? "metadata" : "standard"
+    assert_equal(
+      AdvancedSearch::OperatorCatalog.enum_operator_options(
+        metadata_operators_enabled: Flipper.enabled?(:advanced_search_metadata_operators)
+      ).fetch(operator_key),
+      configuration[:operators]
+    )
   end
 
   test "for_workflow_executions returns workflow labels and metadata grouping" do
@@ -62,5 +98,29 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
     assert_includes fields[:enum_fields].keys, "state"
     assert_includes fields[:enum_fields].keys, "metadata.pipeline_id"
     assert_includes fields[:enum_fields].keys, "metadata.workflow_version"
+  end
+
+  test "for_workflow_executions includes unified enum configurations" do
+    fields = AdvancedSearch::Fields.for_workflow_executions
+
+    assert fields[:fields]["state"][:enum]
+    assert fields[:fields]["metadata.pipeline_id"][:enum]
+    assert fields[:fields]["metadata.workflow_version"][:enum]
+    assert fields[:fields]["metadata.pipeline_id"][:metadata]
+    assert_equal false, fields[:fields]["metadata.pipeline_id"][:grouped]
+  end
+
+  test "unified field configurations mark metadata operators as grouped" do
+    Flipper.enable(:advanced_search_metadata_operators)
+
+    fields = AdvancedSearch::Fields.for_samples(
+      sample_fields: %w[name],
+      metadata_fields: %w[country]
+    )
+
+    assert fields[:fields]["metadata"][:grouped]
+    assert fields[:fields]["metadata.country"][:grouped]
+  ensure
+    Flipper.disable(:advanced_search_metadata_operators)
   end
 end
