@@ -54,6 +54,7 @@ describe("bulk_sample_metadata_update_worker foundation", () => {
       filter: { name_or_puid_i_cont: "INXT" },
       pageSize: 2,
       metadataKeys: ["country"],
+      csrfToken: "csrf-token",
       onProgress: (update) => progress.push(update),
     });
 
@@ -190,7 +191,7 @@ describe("bulk_sample_metadata_update_worker foundation", () => {
 
     const fetchMock = vi
       .fn()
-      .mockRejectedValueOnce(new Error("offline"))
+      .mockRejectedValueOnce(new Error())
       .mockResolvedValueOnce(
         jsonResponse({
           data: {
@@ -245,5 +246,289 @@ describe("bulk_sample_metadata_update_worker foundation", () => {
 
     expect(fetchMock).toHaveBeenCalledTimes(4);
     expect(retries).toHaveLength(3);
+  });
+
+  it("supports project IDs and PUIDs while filtering invalid and duplicate nodes", async () => {
+    const connection = {
+      nodes: [
+        { puid: "INXT_SAM_1", metadata: null },
+        { puid: "INXT_SAM_1", metadata: { country: "Canada" } },
+        { puid: "", metadata: {} },
+        { name: "missing puid" },
+      ],
+      pageInfo: { hasNextPage: false, endCursor: null },
+      totalCount: 4,
+    };
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValue(
+        jsonResponse({ data: { project: { id: "pid", samples: connection } } }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    const byPuid = await snapshotSamplesByFilter({
+      graphqlUrl: "/graphql",
+      projectPuid: "INXT_PRJ_0001",
+      pageSize: null,
+      metadataKeys: null,
+      onProgress: undefined,
+      onRetry: undefined,
+    });
+    const byId = await snapshotSamplesByFilter({
+      graphqlUrl: "/graphql",
+      projectId: "gid://irida/Project/1",
+      pageSize: 1,
+      metadataKeys: [],
+    });
+
+    expect(byPuid.samples).toEqual([{ puid: "INXT_SAM_1", metadata: {} }]);
+    expect(byId.matchedCount).toBe(1);
+    expect(JSON.parse(fetchMock.mock.calls[0][1].body).operationName).toBe(
+      "ProjectFilteredSamplesSnapshotByPuid",
+    );
+    expect(JSON.parse(fetchMock.mock.calls[1][1].body).operationName).toBe(
+      "ProjectFilteredSamplesSnapshotById",
+    );
+  });
+
+  it("validates snapshot and apply inputs", async () => {
+    await expect(snapshotSamplesByFilter({})).rejects.toThrow(
+      "Missing GraphQL endpoint",
+    );
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql" }),
+    ).rejects.toThrow("One of groupId");
+    await expect(
+      snapshotSamplesByFilter({
+        graphqlUrl: "/graphql",
+        groupId: "gid",
+        pageSize: 0,
+      }),
+    ).rejects.toThrow("Page size");
+    await expect(
+      snapshotSamplesByFilter({
+        graphqlUrl: "/graphql",
+        groupId: "gid",
+        metadataKeys: ["country", 1],
+      }),
+    ).rejects.toThrow("metadataKeys");
+    await expect(
+      applyBulkUpdateSampleMetadataBatches({
+        graphqlUrl: "/graphql",
+        projectId: "pid",
+        metadata: [],
+      }),
+    ).rejects.toThrow("Metadata payload");
+    await expect(
+      applyBulkUpdateSampleMetadataBatches({
+        graphqlUrl: "/graphql",
+        projectId: "pid",
+        metadata: {},
+      }),
+    ).rejects.toThrow("at least one sample");
+    await expect(
+      applyBulkUpdateSampleMetadataBatches({
+        graphqlUrl: "/graphql",
+        projectId: "pid",
+        metadata: { sample: {} },
+        batchSize: -1,
+      }),
+    ).rejects.toThrow("Batch size");
+  });
+
+  it("reports malformed and missing GraphQL responses", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({}, { ok: false, status: 400 }))
+      .mockResolvedValueOnce({
+        ok: true,
+        status: 200,
+        json: async () => {
+          throw new Error("bad json");
+        },
+      })
+      .mockResolvedValueOnce(
+        jsonResponse({ errors: [{ message: "GraphQL exploded" }] }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ errors: [{}] }))
+      .mockResolvedValueOnce(jsonResponse({ data: { group: null } }))
+      .mockResolvedValueOnce(jsonResponse({ data: { project: null } }))
+      .mockResolvedValueOnce(jsonResponse({ data: { project: null } }))
+      .mockResolvedValueOnce(
+        jsonResponse({ data: { project: { id: "pid", samples: null } } }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: { project: { id: "pid", samples: { nodes: null } } },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", groupId: "gid" }),
+    ).rejects.toThrow("(400)");
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", groupId: "gid" }),
+    ).rejects.toThrow("valid JSON");
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", groupId: "gid" }),
+    ).rejects.toThrow("GraphQL exploded");
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", groupId: "gid" }),
+    ).rejects.toThrow("GraphQL request failed");
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", groupPuid: "missing" }),
+    ).rejects.toThrow("Group not found");
+    await expect(
+      snapshotSamplesByFilter({
+        graphqlUrl: "/graphql",
+        projectPuid: "missing",
+      }),
+    ).rejects.toThrow("Project not found");
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", projectId: "missing" }),
+    ).rejects.toThrow("Project not found");
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", projectId: "pid" }),
+    ).rejects.toThrow("samples connection");
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", projectId: "pid" }),
+    ).rejects.toThrow("sample nodes");
+  });
+
+  it("handles all aggregate statuses and worker messages", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: { bulkUpdateSampleMetadata: { overallStatus: "unsuccessful" } },
+        }),
+      )
+      .mockResolvedValueOnce(jsonResponse({ data: {} }));
+    vi.stubGlobal("fetch", fetchMock);
+
+    const unsuccessful = await applyBulkUpdateSampleMetadataBatches({
+      graphqlUrl: "/graphql",
+      groupId: "gid",
+      metadata: { one: {} },
+    });
+    const noStatus = await applyBulkUpdateSampleMetadataBatches({
+      graphqlUrl: "/graphql",
+      groupId: "gid",
+      metadata: { two: {} },
+      batchSize: null,
+      onProgress: undefined,
+      onRetry: undefined,
+    });
+    expect(unsuccessful.overallStatus).toBe("unsuccessful");
+    expect(noStatus.overallStatus).toBe("unsuccessful");
+
+    const messages = [];
+    const worker = self.onmessage;
+    self.postMessage = (message) => messages.push(message);
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [],
+              pageInfo: { hasNextPage: false },
+              totalCount: 0,
+            },
+          },
+        }),
+      ),
+    );
+    await worker({
+      data: { type: "snapshot", graphql_url: "/graphql", group_id: "gid" },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({}, { ok: false, status: 500 }))
+        .mockResolvedValueOnce(
+          jsonResponse({
+            data: {
+              samples: {
+                nodes: [{ puid: "retry_sample" }],
+                pageInfo: { hasNextPage: false },
+                totalCount: 1,
+              },
+            },
+          }),
+        ),
+    );
+    await worker({
+      data: { type: "snapshot", graphql_url: "/graphql", group_id: "gid" },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi.fn().mockResolvedValue(
+        jsonResponse({
+          data: {
+            bulkUpdateSampleMetadata: {
+              overallStatus: "successful",
+              status: {},
+              errors: [],
+            },
+          },
+        }),
+      ),
+    );
+    await worker({
+      data: {
+        type: "apply",
+        graphql_url: "/graphql",
+        group_id: "gid",
+        metadata: { one: {} },
+      },
+    });
+    vi.stubGlobal(
+      "fetch",
+      vi
+        .fn()
+        .mockResolvedValueOnce(jsonResponse({}, { ok: false, status: 500 }))
+        .mockResolvedValueOnce(
+          jsonResponse({
+            data: {
+              bulkUpdateSampleMetadata: {
+                overallStatus: "successful",
+                status: {},
+                errors: [],
+              },
+            },
+          }),
+        ),
+    );
+    await worker({
+      data: {
+        type: "apply",
+        graphql_url: "/graphql",
+        group_id: "gid",
+        metadata: { retry: {} },
+      },
+    });
+    await worker({ data: { type: "unknown" } });
+    await worker({
+      data: {
+        type: "apply",
+        graphql_url: null,
+        group_id: "gid",
+        metadata: { one: {} },
+      },
+    });
+    await worker({});
+
+    expect(messages.some(({ type }) => type === "snapshot_done")).toBe(true);
+    expect(messages).toContainEqual({
+      type: "error",
+      message: "Unsupported worker message type.",
+    });
+    expect(messages).toContainEqual({
+      type: "error",
+      message: "Missing GraphQL endpoint for bulk metadata update.",
+    });
   });
 });

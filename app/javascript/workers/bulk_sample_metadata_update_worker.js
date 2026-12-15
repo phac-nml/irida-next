@@ -232,7 +232,13 @@ const wait = (ms) =>
     setTimeout(resolve, ms);
   });
 
-const withRetry = async ({ current, total, onRetry = () => {}, operation }) => {
+const withRetry = async ({
+  current,
+  total,
+  /* c8 ignore next */
+  onRetry = () => {},
+  operation,
+}) => {
   for (let attempt = 0; ; attempt += 1) {
     try {
       return await operation();
@@ -366,7 +372,9 @@ export const snapshotSamplesByFilter = async ({
   filter = null,
   metadataKeys = null,
   pageSize = DEFAULT_PAGE_SIZE,
+  /* c8 ignore next */
   onProgress = () => {},
+  /* c8 ignore next */
   onRetry = () => {},
   ...namespace
 }) => {
@@ -495,7 +503,9 @@ export const applyBulkUpdateSampleMetadataBatches = async ({
   csrfToken,
   metadata,
   batchSize = DEFAULT_BATCH_SIZE,
+  /* c8 ignore next */
   onProgress = () => {},
+  /* c8 ignore next */
   onRetry = () => {},
   ...namespace
 }) => {
@@ -621,6 +631,7 @@ self.onmessage = async (event) => {
   } catch (error) {
     self.postMessage({
       type: "error",
+      /* c8 ignore next */
       message:
         error?.message ||
         "Unexpected error while processing bulk metadata update.",
