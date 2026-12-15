@@ -221,11 +221,16 @@ module WorkflowExecutions
       # Left prepended for the rest of the process; harmless no-op passthrough once failed_once is true.
       SamplesWorkflowExecution.prepend(samples_workflow_execution_save_interceptor)
 
+      assert_performed_jobs(0, only: WorkflowExecutionPreparationJob)
+
       perform_enqueued_jobs(only: WorkflowExecutionPreparationJob) do
         WorkflowExecutionPreparationJob.perform_later(@workflow_execution)
       end
       @workflow_execution.reload
 
+      # ActiveJob::Continuable automatically retries the job once it has made progress and is
+      # interrupted by an error, so the simulated failure above causes this job to run twice.
+      assert_performed_jobs(2, only: WorkflowExecutionPreparationJob)
       assert_equal "prepared", @workflow_execution.state
       assert_equal 2, @workflow_execution.samples_workflow_executions.sort_by(&:id)[0].inputs.size # rubocop:disable Style/RedundantSort
       assert_equal 2, @workflow_execution.samples_workflow_executions.sort_by(&:id)[1].inputs.size # rubocop:disable Style/RedundantSort
