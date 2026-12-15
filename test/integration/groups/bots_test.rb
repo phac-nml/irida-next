@@ -240,16 +240,9 @@ module Groups
       bot = namespace_bots(:group1_bot0)
       group = bot.namespace
 
-      # Mock the destroy service to return a bot that wasn't deleted
-      destroy_service_mock = mock("destroy_service")
-      destroy_service_mock.expects(:execute).once
-
-      ::Bots::DestroyService.expects(:new).with(bot, users(:john_doe)).returns(destroy_service_mock)
-
       # Simulate deletion failure by making the bot not deleted
-      def bot.deleted?
-        false
-      end
+      NamespaceBot.any_instance.expects(:remove_namespace_bot).once
+      NamespaceBot.any_instance.stubs(:deleted?).returns(false)
 
       assert_no_difference -> { group.bots.count } do
         delete group_bot_path(group, bot),
