@@ -191,6 +191,47 @@ module WorkflowExecutions
       assert_enqueued_jobs(1, only: WorkflowExecutionSubmissionJob)
     end
 
+    test "retrying after a transient attach failure for a per-sample input does not raise a duplicate blob " \
+         "key error" do
+      @workflow_execution = workflow_executions(:irida_next_example_three_samples)
+      target_sample_workflow_execution = @workflow_execution.samples_workflow_executions.order(:id).first
+      target_id = target_sample_workflow_execution.id
+
+      # Simulate a transient failure (e.g. a dropped DB connection or statement timeout) occurring after a
+      # per-sample attachment's blob has already been composed and persisted by compose_and_attach, but
+      # before ActiveJob::Continuable's cursor is advanced past it. On resume, the unmodified
+      # compose_and_attach method re-processes the same cursor position and calls
+      # compose_blob_with_custom_key again for the same deterministic key. This previously raised
+      # ActiveRecord::RecordNotUnique from inside compose_and_attach itself (matching the production trace
+      # through SamplesheetPreparationHelper#compose_and_attach), rather than from the attachment insert
+      # that triggered the original failure.
+      failed_once = false
+      samples_workflow_execution_save_interceptor = Module.new do
+        # ActiveStorage::Attached::Many#attach calls record.save (not save!) on the persisted
+        # attachable, so the interception must target save directly.
+        define_method(:save) do |*args, **kwargs|
+          if !failed_once && id.to_s == target_id.to_s
+            failed_once = true
+            raise ActiveRecord::StatementInvalid, "Simulated transient attach failure"
+          end
+
+          super(*args, **kwargs)
+        end
+      end
+      # Left prepended for the rest of the process; harmless no-op passthrough once failed_once is true.
+      SamplesWorkflowExecution.prepend(samples_workflow_execution_save_interceptor)
+
+      perform_enqueued_jobs(only: WorkflowExecutionPreparationJob) do
+        WorkflowExecutionPreparationJob.perform_later(@workflow_execution)
+      end
+      @workflow_execution.reload
+
+      assert_equal "prepared", @workflow_execution.state
+      assert_equal 2, @workflow_execution.samples_workflow_executions.sort_by(&:id)[0].inputs.size # rubocop:disable Style/RedundantSort
+      assert_equal 2, @workflow_execution.samples_workflow_executions.sort_by(&:id)[1].inputs.size # rubocop:disable Style/RedundantSort
+      assert_equal 2, @workflow_execution.samples_workflow_executions.sort_by(&:id)[2].inputs.size # rubocop:disable Style/RedundantSort
+    end
+
     test "should return false since chosen pipeline is not executable" do
       @workflow_execution = workflow_executions(:irida_next_example_non_executable)
 

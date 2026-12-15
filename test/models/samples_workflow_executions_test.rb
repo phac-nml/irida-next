@@ -122,7 +122,9 @@ class SamplesWorkflowExecutionsTest < ActiveSupport::TestCase
   end
 
   test "mismatch file id" do
-    assert_not @samples_workflow_executions_mismatch_file_id.valid?
+    # validates_with is scoped to on: :create, so a persisted fixture record must request the
+    # :create context explicitly to still exercise this validator.
+    assert_not @samples_workflow_executions_mismatch_file_id.valid?(:create)
     assert_not_nil @samples_workflow_executions_mismatch_file_id.errors
     expected_error =
       "Samplesheet params #{I18n.t('validators.workflow_execution_samplesheet_params_validator.sample_attachment_error',

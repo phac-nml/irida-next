@@ -10,7 +10,15 @@ module BlobHelper
     format("%<run_dir>s/%<prefix>s%<filename>s", run_dir:, filename:, prefix:)
   end
 
+  # Idempotent: if a blob with this key was already composed and persisted by a previous attempt (e.g. a job
+  # retry after a transient failure further down the pipeline), reuse it instead of recomposing, since the
+  # existing DB row implies the compose into the storage service already completed successfully. GoodJob
+  # retries re-enqueue the same job sequentially rather than running it concurrently with itself, so there is
+  # no concurrent duplicate execution to guard against here.
   def compose_blob_with_custom_key(blob, key, max_retries = 5)
+    existing_blob = ActiveStorage::Blob.find_by(key:)
+    return existing_blob if existing_blob
+
     ActiveStorage::Blob.new(
       key:,
       filename: blob.filename,
