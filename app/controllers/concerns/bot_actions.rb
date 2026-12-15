@@ -35,7 +35,9 @@ module BotActions
   end
 
   def create # rubocop:disable Metrics/MethodLength
-    @bot_account = Bots::CreateService.new(current_user, @namespace, @bot_type, bot_params).execute
+    authorize! @namespace, to: :create_bot_accounts?
+    @bot_account = NamespaceBot.create_namespace_bot(namespace: @namespace, bot_type: @bot_type,
+                                           attributes: bot_params, created_by: current_user)
 
     respond_to do |format|
       format.turbo_stream do
@@ -67,7 +69,8 @@ module BotActions
   end
 
   def destroy
-    Bots::DestroyService.new(@bot_account, current_user).execute
+    authorize! @namespace, to: :destroy_bot_accounts?
+    @bot_account.remove_namespace_bot
     respond_to do |format|
       format.turbo_stream do
         if @bot_account.deleted?
