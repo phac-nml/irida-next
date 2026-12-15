@@ -130,6 +130,27 @@ class UserTest < ActiveSupport::TestCase
     assert_not @user.reload.system
   end
 
+  test "sync_system_account_access! treats a missing user_emails key as an empty list" do
+    Rails.application.credentials.stubs(:system_accounts).returns(SystemAccountsHelper::SystemAccountsConfig.new(nil))
+    @user.update!(system: true)
+
+    User.sync_system_account_access!(@user)
+
+    assert_not @user.reload.system
+  end
+
+  test "sync_system_account_access! raises a clear error when system_accounts is not a hash" do
+    Rails.application.credentials.stubs(:system_accounts).returns("not-a-hash")
+
+    assert_raises(ArgumentError) { User.sync_system_account_access!(@user) }
+  end
+
+  test "sync_system_account_access! raises a clear error when user_emails is not a list" do
+    stub_system_accounts("not-a-list")
+
+    assert_raises(ArgumentError) { User.sync_system_account_access!(@user) }
+  end
+
   test "sync_system_account_access! promotes a single user whose email is configured" do
     stub_system_accounts([ @user.email ])
     @user.update!(system: false)
