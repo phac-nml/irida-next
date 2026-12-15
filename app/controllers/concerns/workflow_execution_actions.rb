@@ -134,6 +134,8 @@ module WorkflowExecutionActions # rubocop:disable Metrics/ModuleLength
 
   # scoped through namespace's load_workflows
   def list
+    authorize! @namespace, to: :view_workflow_executions? unless @namespace.nil?
+
     @page = params[:page].to_i
     @workflow_executions = load_workflows.where(id: params[:workflow_execution_ids])
 

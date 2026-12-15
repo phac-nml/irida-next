@@ -104,10 +104,13 @@ class DataExportsController < ApplicationController # rubocop:disable Metrics/Cl
   def workflow_executions_for_list
     case params[:analysis_type]
     when "project"
-      project = Namespace.find(params.expect(:namespace_id)).project
+      project_namespace = Namespace.find(params.expect(:namespace_id))
+      project = project_namespace.project
+      authorize! project, to: :export_data?
       authorized_scope(WorkflowExecution, type: :relation, as: :automated_and_shared, scope_options: { project: })
     when "group"
       group = Group.find(params.expect(:namespace_id))
+      authorize! group, to: :export_data?
       authorized_scope(WorkflowExecution, type: :relation, as: :group_shared, scope_options: { group: })
     else
       authorized_scope(WorkflowExecution, type: :relation, as: :user, scope_options: { user: current_user })

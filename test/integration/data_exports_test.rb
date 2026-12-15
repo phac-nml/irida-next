@@ -26,6 +26,20 @@ class DataExportsTest < ActionDispatch::IntegrationTest
     sign_in @user
   end
 
+  test "does not list project workflows for users without export access" do
+    sign_in users(:micha_doe)
+
+    post list_data_exports_path(format: :turbo_stream), params: {
+      page: 1,
+      workflow_execution_ids: [ @workflow_execution4.id ],
+      analysis_type: "project",
+      namespace_id: @project1.namespace.id,
+      list_class: "workflow_execution"
+    }
+
+    assert_response :unauthorized
+  end
+
   test "can view data exports" do
     freeze_time
     get data_exports_path
