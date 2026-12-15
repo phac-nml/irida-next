@@ -49,11 +49,12 @@ module FilenameUtils
     # Remove truly dangerous shell characters (backticks, pipes, semicolons, etc.)
     filename = filename.gsub(UNSAFE_SHELL_CHARS, "")
 
+    # Strip leading/trailing whitespace before checking for dangerous leading chars
+    # (prevents bypassing the dangerous chars check with leading spaces)
+    filename = filename.strip
+
     # Remove leading dangerous characters (CSV/formula injection)
     filename = filename.gsub(DANGEROUS_LEADING_CHARS, "")
-
-    # Strip leading/trailing whitespace
-    filename = filename.strip
 
     # Reject if empty after sanitization
     raise InvalidFilenameError, "filename is empty after sanitization" if filename.empty?
