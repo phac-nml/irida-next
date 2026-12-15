@@ -154,7 +154,7 @@ module Projects
       end
 
       test "sample clone project listing should be empty for maintainer if no other projects in hierarchy" do
-        sign_in users(:user28)
+        sign_in users(:steve_doe)
         namespace = projects(:projectHotel).namespace
         get new_samples_clone_path(namespace_id: namespace.id, format: :turbo_stream)
         assert_response :success

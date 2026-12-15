@@ -52,11 +52,6 @@ james_doe_namespace_route:
   path: james.doe_at_localhost
   source: james_doe_namespace (Namespace)
 
-user_28_namespace_route:
-  name: user.28@localhost
-  path: user.28_at_localhost
-  source: user28_namespace (Namespace)
-
 private_joan_namespace_route:
   name: private.joan@localhost
   path: private.joan_at_localhost

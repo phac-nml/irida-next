@@ -107,12 +107,6 @@ private_joan:
   first_name: Private
   last_name: Joan
 
-user28:
-  <<: *DEFAULTS
-  email: <%= "user28@localhost" %>
-  first_name: User
-  last_name: "28"
-
 user_bot_account0:
   <<: *DEFAULTS
   email: <%= "inxt_prj_aaaaaaaaaa_bot_001@localhost" %>

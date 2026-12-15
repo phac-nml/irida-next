@@ -508,9 +508,9 @@ group_hotel_member_john_doe:
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_hotel, :uuid) %>
   access_level: <%= Member::AccessLevel::OWNER %>
 
-group_hotel_project_one_member_user_28:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user28, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:user28, :uuid) %>
+group_hotel_project_one_member_steve_doe:
+  user_id: <%= ActiveRecord::FixtureSet.identify(:steve_doe, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:steve_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_hotel, :uuid) %>
   access_level: <%= Member::AccessLevel::MAINTAINER %>
 
