@@ -82,7 +82,7 @@ gem "reactionview", "~> 0.6.2"
 gem "view_component", [ ">= 4.0", "< 5.0" ]
 
 # ActiveRecord Cursor Paginate
-gem "activerecord_cursor_paginate", "~> 0.4.1"
+gem "activerecord_cursor_paginate", "~> 0.5.0"
 
 # Pagy
 gem "pagy", "~> 43.6.1"
