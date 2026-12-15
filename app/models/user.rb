@@ -54,13 +54,34 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   # When a user is given, only that user's access is reconciled (used at login time);
   # otherwise all users are reconciled (used at boot time).
   def self.sync_system_account_access!(user = nil)
-    system_accounts = Rails.application.credentials.system_accounts
-    return if system_accounts.nil?
-
-    user_emails = system_accounts.user_emails
+    user_emails = system_account_user_emails
 
     user ? sync_single_system_account_access!(user, user_emails) : sync_all_system_account_access!(user_emails)
   end
+
+  def self.system_account_user_emails
+    system_accounts = Rails.application.credentials.system_accounts
+    return [] if system_accounts.nil?
+
+    unless system_accounts.respond_to?(:user_emails)
+      raise ArgumentError,
+            "Invalid `system_accounts` credential: expected a hash with a `user_emails` key, " \
+            "got #{system_accounts.class}. See docs-site/docs/configuration/system_accounts.md " \
+            "for the expected format."
+    end
+
+    user_emails = system_accounts.user_emails
+    return [] if user_emails.nil?
+
+    unless user_emails.is_a?(Array)
+      raise ArgumentError,
+            "Invalid `system_accounts` credential: `user_emails` must be a list of email " \
+            "addresses, got #{user_emails.class}."
+    end
+
+    user_emails
+  end
+  private_class_method :system_account_user_emails
 
   def self.sync_single_system_account_access!(user, user_emails)
     should_have_access = user_emails.include?(user.email)
