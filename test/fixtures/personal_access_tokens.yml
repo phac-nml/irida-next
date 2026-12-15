@@ -1,193 +1,213 @@
-# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
-
 john_doe_expired_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
+  id: ca641fe3-93a5-524d-9aa9-8262de8cf6f5
   scopes:
-    - api
+  - api
   name: Expired PAT
   revoked: false
-  expires_at: <%= Irida::CurrentSettings.current_application_settings.cleanup_inactive_access_tokens_after_days.days.ago.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "byb8myzkJ7HNeFS2La-8") %>
-  last_used_at: nil
-
+  expires_at: "<%= Irida::CurrentSettings.current_application_settings.cleanup_inactive_access_tokens_after_days.days.ago.to_date
+    %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "byb8myzkJ7HNeFS2La-8") %>
+  last_used_at:
+  user_id: 6baa496f-dd99-53f6-87e6-bc66d848154e
 john_doe_revoked_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
+  id: 5cd13c13-49fd-52a1-923e-e0f847bf3981
   scopes:
-    - api
+  - api
   name: Revoked PAT
   revoked: true
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "osvR7Re6ZN_7sem8wF9z") %>
-  last_used_at: nil
-  updated_at: <%= 31.days.ago %>
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "osvR7Re6ZN_7sem8wF9z") %>
+  last_used_at:
+  updated_at: "<%= 31.days.ago %>"
+  user_id: 6baa496f-dd99-53f6-87e6-bc66d848154e
 john_doe_valid_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
+  id: a47f9ab9-76e6-525a-82c7-1aada161fc7f
   scopes:
-    - api
+  - api
   name: Valid PAT
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "JQ2w5maQc4zgvC8GGMEp") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "JQ2w5maQc4zgvC8GGMEp") %>
+  last_used_at:
+  user_id: 6baa496f-dd99-53f6-87e6-bc66d848154e
 john_doe_valid_read_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
+  id: 3d568981-dae5-5c39-8b0d-13fc066abe72
   scopes:
-    - read_api
+  - read_api
   name: Valid PAT
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "X83wwK3sWCjn4xdCyZtH") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "X83wwK3sWCjn4xdCyZtH") %>
+  last_used_at:
+  user_id: 6baa496f-dd99-53f6-87e6-bc66d848154e
 john_doe_non_expirable_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
+  id: f06a8c3f-849e-53f9-be64-a73864fa3bf3
   scopes:
-    - api
+  - api
   name: Non Expirable PAT
   revoked: false
-  expires_at: nil
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "b8rH5_yCXFi-fxirkvfz") %>
-  last_used_at: nil
-
+  expires_at:
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "b8rH5_yCXFi-fxirkvfz") %>
+  last_used_at:
+  user_id: 6baa496f-dd99-53f6-87e6-bc66d848154e
 john_doe_valid_pat_used:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
+  id: 56e3137f-e6f4-580a-a28d-f59a61e6223f
   scopes:
-    - api
+  - api
   name: Valid PAT
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "JQ2w5maQc4zgvC8GGMEr") %>
-  last_used_at: <%= 1.day.ago %>
-  last_used_ips: ['192.168.1.2', '192.168.1.1']
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "JQ2w5maQc4zgvC8GGMEr") %>
+  last_used_at: "<%= 1.day.ago %>"
+  user_id: 6baa496f-dd99-53f6-87e6-bc66d848154e
+  last_used_ips:
+  - 192.168.1.2
+  - 192.168.1.1
 jane_doe_valid_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:jane_doe, :uuid) %>
+  id: 16a82384-5387-5d71-8a5b-bf9fff175fe3
   scopes:
-    - api
+  - api
   name: Valid PAT
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "MMx_KskxBCx9tpc5qusm") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "MMx_KskxBCx9tpc5qusm") %>
+  last_used_at:
+  user_id: 5f309ff5-f33e-5873-8603-a19231835c5a
 jeff_doe_valid_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
+  id: 4da3e983-2a9a-56b3-adbd-1e9efb8ab91b
   scopes:
-    - api
+  - api
   name: Valid PAT
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "JX2w5maQc4zgvC8GGMEp") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "JX2w5maQc4zgvC8GGMEp") %>
+  last_used_at:
+  user_id: 99be4193-cc3b-5f7c-94d7-2ec9bd70b031
 jeff_doe_valid_read_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
+  id: 3b3939e6-1087-5ac5-81f7-1ef812c464ad
   scopes:
-    - read_api
+  - read_api
   name: Valid PAT
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "XX3wwK3sWCjn4xdCyZtH") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "XX3wwK3sWCjn4xdCyZtH") %>
+  last_used_at:
+  user_id: 99be4193-cc3b-5f7c-94d7-2ec9bd70b031
 user_bot_account0_valid_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user_bot_account0, :uuid) %>
+  id: 4379d6b0-1e31-5b4b-9211-969033c6f4a8
   scopes:
-    - read_api
-    - api
+  - read_api
+  - api
   name: Valid PAT0
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "DX3wwK3sWCjn0xdCyZtH") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "DX3wwK3sWCjn0xdCyZtH") %>
+  last_used_at:
+  user_id: 93ced0c8-e21a-562c-a187-81aedac9adda
 user_group_bot_account0_valid_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user_group_bot_account0, :uuid) %>
+  id: 3473260a-380b-5372-9dbc-267ee2c0dcbd
   scopes:
-    - read_api
-    - api
+  - read_api
+  - api
   name: Valid PAT0
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "AX3wwK3sWCjn0xdCyZtH") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "AX3wwK3sWCjn0xdCyZtH") %>
+  last_used_at:
+  user_id: a30c2714-9eb8-535e-80c4-e1f32264ddad
 projectJeff_bot_account_valid_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:projectJeff_bot, :uuid) %>
+  id: f32eab46-ec58-5ba5-a34f-3efa79116cb5
   scopes:
-    - read_api
-    - api
+  - read_api
+  - api
   name: Valid PAT1 %>
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "FX3wwK3sWCjn1xdCyZtA") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "FX3wwK3sWCjn1xdCyZtA") %>
+  last_used_at:
+  user_id: c4aad11e-4241-5744-a0ab-ac3dc297683a
 groupJeff_bot_account_valid_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:groupJeff_bot, :uuid) %>
+  id: 0c44878e-ed57-586b-aa9f-ec3b7128ca7b
   scopes:
-    - read_api
-    - api
+  - read_api
+  - api
   name: Valid PAT1 %>
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "FX3wwK3sWCjn1xdCyZtB") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "FX3wwK3sWCjn1xdCyZtB") %>
+  last_used_at:
+  user_id: 8344c97b-e3e7-5e6d-91c7-079e03e0dfc5
 user_bot_account0_expired_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user_bot_account0, :uuid) %>
+  id: eaf92e3d-7a4f-5145-af18-2a5aff05013a
   scopes:
-    - read_api
-    - api
+  - read_api
+  - api
   name: Expired Valid PAT0
   revoked: false
-  expires_at: <%= 10.days.ago.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "VX3wwK3sWCjn0xdCyZtH") %>
-  last_used_at: nil
-
+  expires_at: "<%= 10.days.ago.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "VX3wwK3sWCjn0xdCyZtH") %>
+  last_used_at:
+  user_id: 93ced0c8-e21a-562c-a187-81aedac9adda
 user_group_bot_account0_expired_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user_group_bot_account0, :uuid) %>
+  id: bea6e6fe-2ca2-5560-b433-028373f98a21
   scopes:
-    - read_api
-    - api
+  - read_api
+  - api
   name: Expired PAT 0
   revoked: false
-  expires_at: <%= 5.days.ago.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "TA3wwK3sWCjn0xdCyZtH") %>
-  last_used_at: nil
-
+  expires_at: "<%= 5.days.ago.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "TA3wwK3sWCjn0xdCyZtH") %>
+  last_used_at:
+  user_id: a30c2714-9eb8-535e-80c4-e1f32264ddad
 user_bot_account0_revoked_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user_bot_account0, :uuid) %>
+  id: 8f1b6221-8c7e-5467-af06-a1187a398e00
   scopes:
-    - read_api
-    - api
+  - read_api
+  - api
   name: Revoked Valid PAT0
   revoked: true
-  expires_at: <%= 10.days.ago.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "VX3wwK3sWTjn0xdCyZtH") %>
-  last_used_at: nil
-  updated_at: <%= 31.days.ago %>
-
+  expires_at: "<%= 10.days.ago.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "VX3wwK3sWTjn0xdCyZtH") %>
+  last_used_at:
+  updated_at: "<%= 31.days.ago %>"
+  user_id: 93ced0c8-e21a-562c-a187-81aedac9adda
 user_group_bot_account0_revoked_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:user_group_bot_account0, :uuid) %>
+  id: d51052e2-25c7-5ed2-8f96-5859c8bab79b
   scopes:
-    - read_api
-    - api
+  - read_api
+  - api
   name: Revoked PAT 0
   revoked: true
-  expires_at: <%= 5.days.ago.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "TA3wwK3sWCjr0xdCyZtH") %>
-  last_used_at: nil
-  updated_at: <%= 29.days.ago %>
-
+  expires_at: "<%= 5.days.ago.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "TA3wwK3sWCjr0xdCyZtH") %>
+  last_used_at:
+  updated_at: "<%= 29.days.ago %>"
+  user_id: a30c2714-9eb8-535e-80c4-e1f32264ddad
 sample_actions_doe_valid_pat:
-  user_id: <%= ActiveRecord::FixtureSet.identify(:sample_actions_doe, :uuid) %>
+  id: 35850e2f-65f1-513a-a22f-8bfb98e170ed
   scopes:
-    - api
+  - api
   name: Valid PAT
   revoked: false
-  expires_at: <%= 10.days.from_now.to_date %>
-  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest, "JQ2w5maQc4zgvC8GGMEq") %>
-  last_used_at: nil
+  expires_at: "<%= 10.days.from_now.to_date %>"
+  token_digest: <%= Devise.token_generator.digest(PersonalAccessToken, :token_digest,
+    "JQ2w5maQc4zgvC8GGMEq") %>
+  last_used_at:
+  user_id: 5df0f252-38ba-5bb5-a3ca-0c1a1e225c10
