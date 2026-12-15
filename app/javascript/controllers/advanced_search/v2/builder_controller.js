@@ -497,12 +497,7 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
     );
   }
 
-  #enumHasValues(fieldConfig) {
-    /* v8 ignore next 3 -- field configuration lookup always returns an object */
-    if (!fieldConfig) {
-      return false;
-    }
-
+  #enumHasValues(fieldConfig = {}) {
     const values = Array.isArray(fieldConfig.values) ? fieldConfig.values : [];
     const labels =
       fieldConfig.labels && typeof fieldConfig.labels === "object"
