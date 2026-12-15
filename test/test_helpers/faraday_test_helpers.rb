@@ -1,7 +1,5 @@
 # frozen_string_literal: true
 
-require "minitest/mock"
-
 module FaradayTestHelpers
   # Mutable stubs, allowing adding/changing stubbed endpoints mid test
   def faraday_test_adapter_stubs

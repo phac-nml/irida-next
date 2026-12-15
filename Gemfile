@@ -223,6 +223,7 @@ group :test do
   gem "capybara-playwright-driver"
   gem "playwright-ruby-client", "1.64.1"
 
+  gem "minitest-mock", require: false
   gem "minitest-retry", require: false
   gem "mocha", require: false
 
@@ -235,6 +236,6 @@ end
 
 gem "activerecord-session_store", "~> 2.3"
 
-gem "minitest", "~> 5.27"
+gem "minitest", "~> 6.1"
 
 gem "rails_icons", "~> 1.10"

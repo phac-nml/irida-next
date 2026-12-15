@@ -48,9 +48,7 @@ module Samples
         freeze_time
         metadata = { "metadatafield1" => "value1" }
         @atomic_sample.reload
-        legacy_log_data = @legacy_sample.log_data
         legacy_updated_at = @legacy_sample.updated_at
-        atomic_log_data = @atomic_sample.log_data
         atomic_updated_at = @atomic_sample.updated_at
 
         legacy_changes = UpdateService.new(
@@ -72,9 +70,9 @@ module Samples
         @atomic_sample.reload
         assert_equal @legacy_sample.metadata, @atomic_sample.metadata
         assert_equal @legacy_sample.metadata_provenance, @atomic_sample.metadata_provenance
-        assert_equal legacy_log_data, @legacy_sample.log_data
+        assert_nil @legacy_sample.log_data
         assert_equal legacy_updated_at, @legacy_sample.updated_at
-        assert_equal atomic_log_data, @atomic_sample.log_data
+        assert_nil @atomic_sample.log_data
         assert_equal atomic_updated_at, @atomic_sample.updated_at
       end
 
