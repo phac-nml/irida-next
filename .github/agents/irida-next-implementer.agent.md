@@ -21,7 +21,7 @@ Project conventions:
 - Use `devenv shell --` for all terminal commands and set `AI_AGENT=1`.
 
 Search scope:
-- Follow the "Subagent Search Scope" rules in `AGENTS.md` for dependency source lookups (`bundle show`, `pnpm list --parseable`).
+- Follow the "Search Scope (All Agents)" rules in `AGENTS.md` for dependency source lookups (`bundle show`, `pnpm list --parseable`).
 
 While editing:
 - Make the smallest complete change that satisfies the request.
