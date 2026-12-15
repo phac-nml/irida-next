@@ -1002,6 +1002,26 @@ describe("advanced-search--v2--builder", () => {
     expect(operator.querySelector("optgroup").label).toBe("Numbers");
   });
 
+  it("handles metadata fields without a metadata configuration", async () => {
+    application = await startController();
+    const controller = controllerInstance(application);
+    controller.fieldsValue = {};
+    controller.render();
+    const condition = conditions(groups()[0])[0];
+    const field = condition.querySelector("[name$='[field]']");
+    field.innerHTML =
+      '<option value=""></option><option value="metadata.age" selected>age</option>';
+    field.value = "metadata.age";
+
+    controller.handleFieldChange({ target: field });
+
+    expect(
+      Array.from(condition.querySelector("[name$='[operator]']").options).map(
+        (option) => option.value,
+      ),
+    ).toEqual([""]);
+  });
+
   it("uses enum metadata operators for enum metadata fields", async () => {
     application = await startController();
     const controller = controllerInstance(application);
