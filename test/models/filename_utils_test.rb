@@ -68,6 +68,22 @@ class FilenameUtilsTest < ActiveSupport::TestCase
     assert_equal "IMPORT('data')", result
   end
 
+  def test_sanitize_removes_dangerous_chars_hidden_by_leading_whitespace
+    # Regression test: dangerous characters preceded by whitespace should still be removed
+    # Previously, stripping was done after removing dangerous chars, allowing this bypass
+    result = FilenameUtils.sanitize(" =1+1.csv")
+    assert_equal "1+1.csv", result
+
+    result = FilenameUtils.sanitize("\t+SUM(A1:A10)")
+    assert_equal "SUM(A1:A10)", result
+
+    result = FilenameUtils.sanitize("  -2+3")
+    assert_equal "2+3", result
+
+    result = FilenameUtils.sanitize("\n@formula.txt")
+    assert_equal "formula.txt", result
+  end
+
   # Shell injection (dangerous characters)
   def test_sanitize_removes_semicolon
     result = FilenameUtils.sanitize("file; rm -rf /")
