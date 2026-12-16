@@ -60,6 +60,12 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     user.email = auth.info.email
     user.password = Devise.friendly_token[0, 20] if user.password.blank?
     user.locale = locale
+    # Identity (including email) is already verified by the external provider, so skip
+    # Devise's confirmation requirement and email reconfirmation postponement for these
+    # domain users; otherwise new users could never sign in and existing users' emails
+    # would never sync from the provider.
+    user.skip_confirmation! unless user.confirmed?
+    user.skip_reconfirmation!
 
     # provider specific attributes are configured here
     case auth.provider
