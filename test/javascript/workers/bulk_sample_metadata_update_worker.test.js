@@ -195,6 +195,91 @@ describe("bulk_sample_metadata_update_worker foundation", () => {
     ).rejects.toThrow("exceeding the maximum of 1");
   });
 
+  it("rejects a non-positive-integer snapshot cap", async () => {
+    await expect(
+      snapshotSamplesByFilter({
+        graphqlUrl: "/graphql",
+        groupId: "gid",
+        maxSamples: 0,
+      }),
+    ).rejects.toThrow("Snapshot sample cap must be a positive integer.");
+  });
+
+  it("rejects an invalid totalCount on the first page", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        data: {
+          samples: {
+            nodes: [],
+            pageInfo: { hasNextPage: false, endCursor: null },
+            totalCount: -1,
+          },
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", groupId: "gid" }),
+    ).rejects.toThrow("GraphQL response included an invalid total count.");
+  });
+
+  it("aborts when accumulated samples exceed the cap without totalCount flagging it first", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [{ puid: "one" }, { puid: "two" }],
+              pageInfo: { hasNextPage: true, endCursor: "cursor_1" },
+              totalCount: 2,
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [{ puid: "three" }],
+              pageInfo: { hasNextPage: false, endCursor: null },
+              totalCount: 2,
+            },
+          },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      snapshotSamplesByFilter({
+        graphqlUrl: "/graphql",
+        groupId: "gid",
+        pageSize: 2,
+        maxSamples: 2,
+      }),
+    ).rejects.toThrow("Snapshot exceeds the maximum of 2 samples.");
+  });
+
+  it("rejects a response with invalid pageInfo", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        data: {
+          samples: {
+            nodes: [],
+            pageInfo: { hasNextPage: "yes" },
+            totalCount: 0,
+          },
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", groupId: "gid" }),
+    ).rejects.toThrow("GraphQL response included invalid pageInfo.");
+  });
+
   it.each([
     [{ hasNextPage: true, endCursor: null }, "invalid or repeated"],
     [{ hasNextPage: true, endCursor: "cursor_1" }, "invalid or repeated"],
