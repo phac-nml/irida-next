@@ -27,14 +27,6 @@ module AdvancedSearch
 
         AdvancedSearch::Fields.for_samples(sample_fields:, metadata_fields:)
       end
-
-      def numeric_fields
-        @fields.fetch(:numeric_fields, [])
-      end
-
-      def date_fields
-        @fields.fetch(:date_fields, [])
-      end
     end
   end
 end
