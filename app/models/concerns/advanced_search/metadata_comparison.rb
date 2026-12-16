@@ -63,14 +63,15 @@ module AdvancedSearch
 
     # set operations
     def condition_in_metadata(scope, node, value)
-      scope.where(Arel::Nodes::NamedFunction.new("LOWER", [ node ]).in(downcase_values(value)))
+      lower_function = Arel::Nodes::NamedFunction.new("LOWER", [ node ])
+      scope.where(bound_in(lower_function, downcase_values(value)))
     end
 
     def condition_not_in_metadata(scope, node, value)
       lower_function = Arel::Nodes::NamedFunction.new("LOWER", [ node ])
       # Include NULL metadata values in negative set operations: NULL is not in the provided set.
       # This maintains consistency with condition_not_equals, where "not X" includes records without the field.
-      scope.where(node.eq(nil).or(lower_function.not_in(downcase_values(value))))
+      scope.where(node.eq(nil).or(bound_in(lower_function, downcase_values(value), negate: true)))
     end
 
     # exist operations

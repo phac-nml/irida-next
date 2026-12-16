@@ -25,6 +25,26 @@ class QueryTest < ActiveSupport::TestCase
     assert query.valid?
   end
 
+  test "advanced query with multiple groups does not wrap conditions in an id subquery" do
+    search_params = { sort: "updated_at desc",
+                      groups_attributes: {
+                        '0': {
+                          conditions_attributes:
+                         { '0': { field: "name", operator: "=", value: "Project 1 Sample 1" } }
+                        },
+                        '1': {
+                          conditions_attributes:
+                         { '0': { field: "name", operator: "=", value: "Project 1 Sample 2" } }
+                        }
+                      },
+                      project_ids: [ "15438e41-f27c-5010-b021-fe991c68bb04" ] }
+    query = Sample::Query.new(search_params)
+    sql = query.send(:advanced_query_scope).to_sql
+
+    assert_equal 1, sql.scan(/SELECT/).size
+    assert_not_includes sql, "IN (SELECT"
+  end
+
   test "invalid advanced query with blanks" do
     search_params = { sort: "updated_at desc",
                       groups_attributes: { '0': {

@@ -15,6 +15,15 @@ module AdvancedSearch
       @node = WorkflowExecution.arel_table[:name]
     end
 
+    # Returns the Arel predicate added by the `.where` call under test (the
+    # last predicate in the relation's where clause), so tests can assert on
+    # the exact AST node generated instead of on `to_sql`'s output, which
+    # always substitutes bind values back in as literals for display and so
+    # can't distinguish a bound query from a literal-inlined one.
+    def last_predicate(result)
+      result.where_clause.send(:predicates).last
+    end
+
     # condition_date_comparison tests
     test "condition_date_comparison includes date regex validation" do
       result = @test_instance.send(:metadata_condition_date_comparison, @scope, @node, "2024-01-01", :lteq)
@@ -81,6 +90,42 @@ module AdvancedSearch
       sql = result.to_sql
       assert_includes sql, "LOWER"
       assert_includes sql, "IN"
+    end
+
+    # SQL generation test: assert on the Arel predicate shape so that future
+    # changes to how IN/NOT IN values are bound (vs. inlined as SQL literals)
+    # are easy to see.
+    test "condition_in_metadata binds values via BindParam" do
+      result = @test_instance.send(:condition_in_metadata, @scope, @node, %w[Test Value])
+      predicate = last_predicate(result)
+
+      assert_instance_of Arel::Nodes::In, predicate
+      assert_instance_of Arel::Nodes::NamedFunction, predicate.left
+      assert_equal "LOWER", predicate.left.name
+      assert predicate.right.all?(Arel::Nodes::BindParam)
+      assert_equal %w[test value], predicate.right.map(&:value)
+    end
+
+    test "condition_not_in_metadata includes a null check and NOT IN" do
+      result = @test_instance.send(:condition_not_in_metadata, @scope, @node, %w[Test Value])
+      sql = result.to_sql
+      assert_includes sql, "IS NULL"
+      assert_includes sql, "LOWER"
+      assert_includes sql, "NOT IN"
+    end
+
+    test "condition_not_in_metadata binds values via BindParam" do
+      result = @test_instance.send(:condition_not_in_metadata, @scope, @node, %w[Test Value])
+      grouping = last_predicate(result)
+      # condition_not_in_metadata ORs a null check with the NOT IN predicate
+      not_in_predicate = grouping.expr.children.find { |child| child.is_a?(Arel::Nodes::NotIn) }
+
+      assert_instance_of Arel::Nodes::Grouping, grouping
+      assert_instance_of Arel::Nodes::Or, grouping.expr
+      assert_instance_of Arel::Nodes::NamedFunction, not_in_predicate.left
+      assert_equal "LOWER", not_in_predicate.left.name
+      assert not_in_predicate.right.all?(Arel::Nodes::BindParam)
+      assert_equal %w[test value], not_in_predicate.right.map(&:value)
     end
 
     test "condition_metadata_exists for date" do

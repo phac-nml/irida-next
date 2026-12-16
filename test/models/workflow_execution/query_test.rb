@@ -56,6 +56,28 @@ class WorkflowExecution::QueryTest < ActiveSupport::TestCase # rubocop:disable S
     assert results.include?(@workflow_execution2)
   end
 
+  test "advanced search with multiple groups does not wrap conditions in an id subquery" do
+    query = WorkflowExecution::Query.new(
+      namespace_ids: [ @workflow_execution1.namespace_id, @workflow_execution2.namespace_id ],
+      groups: [
+        WorkflowExecution::SearchGroup.new(
+          conditions: [ WorkflowExecution::SearchCondition.new(
+            field: "name", operator: "=", value: @workflow_execution1.name
+          ) ]
+        ),
+        WorkflowExecution::SearchGroup.new(
+          conditions: [ WorkflowExecution::SearchCondition.new(
+            field: "name", operator: "=", value: @workflow_execution2.name
+          ) ]
+        )
+      ]
+    )
+    sql = query.send(:advanced_query_scope).to_sql
+
+    assert_equal 1, sql.scan(/SELECT/).size
+    assert_not_includes sql, "IN (SELECT"
+  end
+
   test "state enum conversion from string to integer" do
     # Test single state string
     query = WorkflowExecution::Query.new(
