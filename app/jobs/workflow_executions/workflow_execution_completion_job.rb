@@ -6,6 +6,7 @@ module WorkflowExecutions
     include ActiveJob::Continuable
     include BlobHelper
     include MetadataHelper
+    include RetriesTransientBlobErrors
 
     queue_as :default
     queue_with_priority 10

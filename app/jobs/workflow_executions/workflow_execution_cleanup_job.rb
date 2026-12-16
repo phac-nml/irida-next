@@ -4,6 +4,7 @@ module WorkflowExecutions
   # cleans up workflow execution files no longer needed after completion
   class WorkflowExecutionCleanupJob < WorkflowExecutionJob
     include ActiveJob::Continuable
+    include RetriesTransientBlobErrors
 
     queue_as :default
     queue_with_priority 30
