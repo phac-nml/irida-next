@@ -24,6 +24,15 @@ module AdvancedSearch
         @state_node = WorkflowExecution.arel_table[:state]
       end
 
+      # Returns the Arel predicate added by the `.where` call under test (the
+      # last predicate in the relation's where clause), so tests can assert on
+      # the exact AST node generated instead of on `to_sql`'s output, which
+      # always substitutes bind values back in as literals for display and so
+      # can't distinguish a bound query from a literal-inlined one.
+      def last_predicate(result)
+        result.where_clause.send(:predicates).last
+      end
+
       # downcase_values tests
       test "downcase_values downcases all string values" do
         result = @test_instance.send(:downcase_values, %w[Test VALUE Mixed])
@@ -94,6 +103,39 @@ module AdvancedSearch
         assert_includes sql, '"workflow_executions"."state" IN'
       end
 
+      # SQL generation tests: assert on the Arel predicate shape so that future
+      # changes to how IN/NOT IN values are bound (vs. inlined as SQL literals)
+      # are easy to see.
+      test "condition_in binds values for regular fields via HomogeneousIn" do
+        result = @test_instance.send(:condition_in,
+                                     @scope, @state_node, %w[completed running], "state")
+        predicate = last_predicate(result)
+
+        assert_instance_of Arel::Nodes::HomogeneousIn, predicate
+        assert_equal :in, predicate.type
+        assert_equal "state", predicate.attribute.name
+        assert_equal %w[completed running], predicate.values
+      end
+
+      test "condition_in binds values for name field via BindParam" do
+        result = @test_instance.send(:condition_in,
+                                     @scope, @node, %w[Test Value], "name")
+        predicate = last_predicate(result)
+
+        assert_instance_of Arel::Nodes::In, predicate
+        assert_instance_of Arel::Nodes::NamedFunction, predicate.left
+        assert_equal "LOWER", predicate.left.name
+        assert predicate.right.all?(Arel::Nodes::BindParam)
+        assert_equal %w[test value], predicate.right.map(&:value)
+      end
+
+      test "condition_in falls back to an empty IN for an empty value list" do
+        result = @test_instance.send(:condition_in, @scope, @state_node, [], "state")
+
+        assert_instance_of Arel::Nodes::In, last_predicate(result)
+        assert_includes result.to_sql, "1=0"
+      end
+
       # condition_not_in tests
       test "condition_not_in uses exact match NOT IN for regular fields" do
         result = @test_instance.send(:condition_not_in,
@@ -141,6 +183,39 @@ module AdvancedSearch
                                      @scope, @state_node, "completed", "state")
         sql = result.to_sql
         assert_includes sql, '"workflow_executions"."state" NOT IN'
+      end
+
+      # SQL generation tests: assert on the Arel predicate shape so that future
+      # changes to how IN/NOT IN values are bound (vs. inlined as SQL literals)
+      # are easy to see.
+      test "condition_not_in binds values for regular fields via HomogeneousIn" do
+        result = @test_instance.send(:condition_not_in,
+                                     @scope, @state_node, %w[completed running], "state")
+        predicate = last_predicate(result)
+
+        assert_instance_of Arel::Nodes::HomogeneousIn, predicate
+        assert_equal :notin, predicate.type
+        assert_equal "state", predicate.attribute.name
+        assert_equal %w[completed running], predicate.values
+      end
+
+      test "condition_not_in binds values for name field via BindParam" do
+        result = @test_instance.send(:condition_not_in,
+                                     @scope, @node, %w[Test Value], "name")
+        predicate = last_predicate(result)
+
+        assert_instance_of Arel::Nodes::NotIn, predicate
+        assert_instance_of Arel::Nodes::NamedFunction, predicate.left
+        assert_equal "LOWER", predicate.left.name
+        assert predicate.right.all?(Arel::Nodes::BindParam)
+        assert_equal %w[test value], predicate.right.map(&:value)
+      end
+
+      test "condition_not_in falls back to an empty NOT IN (matches all) for an empty value list" do
+        result = @test_instance.send(:condition_not_in, @scope, @state_node, [], "state")
+
+        assert_instance_of Arel::Nodes::NotIn, last_predicate(result)
+        assert_includes result.to_sql, "1=1"
       end
     end
   end
