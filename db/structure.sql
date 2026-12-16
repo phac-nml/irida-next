@@ -1,6 +1,7 @@
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -13,7 +14,7 @@ SET row_security = off;
 -- Name: numeric; Type: COLLATION; Schema: public; Owner: -
 --
 
-CREATE COLLATION public."numeric" (provider = icu, locale = 'en-u-kn-true');
+CREATE COLLATION public."numeric" (provider = icu, locale = 'en-u-kn');
 
 
 --
@@ -537,9 +538,9 @@ CREATE TABLE public.application_settings (
     password_authentication_enabled boolean DEFAULT true NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    require_personal_access_token_expiry boolean DEFAULT false NOT NULL,
-    max_personal_access_token_lifetime_in_days integer DEFAULT 365 NOT NULL,
-    cleanup_inactive_access_tokens_after_days integer DEFAULT 30 NOT NULL,
+    require_personal_access_token_expiry boolean DEFAULT false CONSTRAINT application_settings_require_personal_access_token_exp_not_null NOT NULL,
+    max_personal_access_token_lifetime_in_days integer DEFAULT 365 CONSTRAINT application_settings_max_personal_access_token_lifetim_not_null NOT NULL,
+    cleanup_inactive_access_tokens_after_days integer DEFAULT 30 CONSTRAINT application_settings_cleanup_inactive_access_tokens_af_not_null NOT NULL,
     user_opt_in_features jsonb DEFAULT '{}'::jsonb NOT NULL,
     max_data_export_size_gigabytes integer DEFAULT 30 NOT NULL,
     additional_wes_params jsonb DEFAULT '{}'::jsonb NOT NULL
@@ -1002,7 +1003,11 @@ CREATE TABLE public.users (
     locale character varying DEFAULT 'en'::character varying,
     id uuid DEFAULT gen_random_uuid() NOT NULL,
     user_type integer DEFAULT 0,
-    system boolean DEFAULT false NOT NULL
+    system boolean DEFAULT false NOT NULL,
+    confirmation_token character varying,
+    confirmed_at timestamp(6) without time zone,
+    confirmation_sent_at timestamp(6) without time zone,
+    unconfirmed_email character varying
 );
 
 
@@ -1896,6 +1901,13 @@ CREATE UNIQUE INDEX index_template_name_with_namespace ON public.metadata_templa
 
 
 --
+-- Name: index_users_on_confirmation_token; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_users_on_confirmation_token ON public.users USING btree (confirmation_token);
+
+
+--
 -- Name: index_users_on_created_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2218,6 +2230,7 @@ ALTER TABLE ONLY public.workflow_executions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261216140831'),
 ('20261109120000'),
 ('20261105120531'),
 ('20261021000000'),
