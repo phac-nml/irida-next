@@ -492,6 +492,14 @@ describe(identifier, () => {
     expect(operator().options[1]).toHaveTextContent("Equals");
   });
 
+  it("falls back to a blank operator list for unknown fields and metadata without a configuration", () => {
+    controller.fieldsValue = {};
+    change(field(), "metadata.unknown");
+    expect([...operator().options].map((o) => o.value)).toEqual([""]);
+    change(field(), "totally_unknown_field");
+    expect([...operator().options].map((o) => o.value)).toEqual([""]);
+  });
+
   it("resets values on a field change, preserves them for duplicate events, and hides operators when blank", () => {
     change(field(), "name");
     change(operator(), "=");

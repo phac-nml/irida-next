@@ -461,7 +461,7 @@ export default class AdvancedSearch__V1Controller extends Controller {
 
   #fieldConfiguration(selectedField) {
     if (Object.hasOwn(this.fieldsValue, selectedField)) {
-      return this.fieldsValue[selectedField] ?? {};
+      return this.fieldsValue[selectedField];
     }
 
     if (selectedField.startsWith("metadata.")) {
