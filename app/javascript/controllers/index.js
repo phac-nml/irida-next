@@ -70,9 +70,6 @@ application.register("confirmation", ConfirmationController);
 import CopyController from "./copy_controller";
 application.register("copy", CopyController);
 
-import Dropdown__V1Controller from "./dropdown/v1_controller";
-application.register("dropdown--v1", Dropdown__V1Controller);
-
 import Dropdown__V2Controller from "./dropdown/v2_controller";
 application.register("dropdown--v2", Dropdown__V2Controller);
 
