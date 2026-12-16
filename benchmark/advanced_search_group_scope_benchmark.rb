@@ -72,12 +72,13 @@ class AdvancedSearchGroupScopeBenchmark
   def seed_extra_samples!(count)
     project_id = Project.first.id
     now = Time.current.iso8601(6)
-    ActiveRecord::Base.connection.execute(<<~SQL.squish)
+    sql = ActiveRecord::Base.sanitize_sql_array([ <<~SQL.squish, project_id, now, now, count ])
       INSERT INTO samples (id, project_id, name, puid, created_at, updated_at, metadata, metadata_provenance)
-      SELECT gen_random_uuid(), '#{project_id}', 'bench-sample-' || gs, 'INXT_SAM_BENCH' || lpad(gs::text, 10, '0'),
-             '#{now}', '#{now}', '{}'::jsonb, '{}'::jsonb
-      FROM generate_series(1, #{count}) AS gs
+      SELECT gen_random_uuid(), ?, 'bench-sample-' || gs, 'INXT_SAM_BENCH' || lpad(gs::text, 10, '0'),
+             ?, ?, '{}'::jsonb, '{}'::jsonb
+      FROM generate_series(1, ?) AS gs
     SQL
+    ActiveRecord::Base.connection.execute(sql)
     ActiveRecord::Base.connection.execute("ANALYZE samples")
   end
 
