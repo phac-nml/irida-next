@@ -52,6 +52,17 @@ class Attachment::Query < AdvancedSearchQueryForm # rubocop:disable Style/ClassA
     end
   end
 
+  # Every group's conditions start from this scope (see
+  # `AdvancedSearch::Querying#group_base_scope`), so :file_blob is always
+  # joined regardless of which fields a given group filters on. That keeps
+  # groups structurally compatible when combined with `.or`, without needing
+  # an id-subquery to reconcile groups that would otherwise have different
+  # joins. Every attachment has exactly one attached file
+  # (`validates :file, attached: true`), so the join never drops rows.
+  def group_base_scope
+    super.joins(:file_blob)
+  end
+
   def add_condition(scope, condition)
     field_name = normalize_condition_field(condition)
 
@@ -59,7 +70,6 @@ class Attachment::Query < AdvancedSearchQueryForm # rubocop:disable Style/ClassA
       operator = AdvancedSearch::OperatorCatalog.find(condition.operator)
       return scope unless operator
 
-      scope = scope.joins(:file_blob)
       node = ActiveStorage::Blob.arel_table[field_name]
       value = normalize_condition_value(condition)
 

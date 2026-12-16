@@ -15,6 +15,9 @@
 #
 # Optionally override:
 # - `search_scope` (defaults to `model_class`)
+# - `group_base_scope` (defaults to `model_class`; override when a form's
+#   conditions can add different joins across fields, so every group starts
+#   pre-joined and stays compatible with `.or`)
 module AdvancedSearch
   # Handles query execution with pagination, filtering, and sorting.
   module Querying
@@ -50,31 +53,24 @@ module AdvancedSearch
     end
 
     def advanced_query_groups
-      adv_query_scope = nil
-
-      groups.each do |group|
-        group_scope = build_group_scope(group)
-
-        adv_query_scope = if adv_query_scope.nil?
-                            group_scope
-        else
-                            adv_query_scope.or(group_scope)
-        end
-      end
-
-      adv_query_scope
+      groups.map { |group| conditions_scope(group) }.reduce(:or)
     end
 
-    # Builds a group's scope, then normalizes it back to a plain `model_class`
-    # relation (via an id subquery) so groups whose conditions add different
-    # joins (e.g. one group joins :file_blob, another only filters metadata)
-    # remain structurally compatible when combined with `.or`.
-    def build_group_scope(group)
-      group_scope = group.conditions.reduce(model_class) do |scope, condition|
+    def conditions_scope(group)
+      group.conditions.reduce(group_base_scope) do |scope, condition|
         add_condition(scope, condition)
       end
+    end
 
-      model_class.where(id: group_scope.select(model_class.arel_table[:id]))
+    # Starting scope for a group's conditions. `ActiveRecord::Relation#or`
+    # requires both sides to be structurally compatible (e.g. same joins), so
+    # if a query form's conditions can add different joins depending on the
+    # field being filtered (see `Attachment::Query#add_condition`), override
+    # this to apply that join unconditionally. That keeps every group
+    # consistent without needing an id-subquery to reconcile them after the
+    # fact.
+    def group_base_scope
+      model_class
     end
 
     def filtered_scope
