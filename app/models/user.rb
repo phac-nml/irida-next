@@ -8,13 +8,14 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   has_logidze
   # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
+  # :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable,
          :registerable,
          :recoverable,
          :rememberable,
          :validatable,
-         :omniauthable
+         :omniauthable,
+         :confirmable
 
   has_one :namespace,
           class_name: "Namespaces::UserNamespace",
