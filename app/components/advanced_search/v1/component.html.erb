@@ -8,13 +8,7 @@
     "advanced-search--v1-has-errors-value": @search.errors.any?,
     "advanced-search--v1-confirm-close-text-value": t("components.advanced_search_component.confirm_close_text"),
     "advanced-search--v1-list-input-outlet": ".list-input",
-    "advanced-search--v1-enum-fields-value": json_escape_data(@fields.fetch(:enum_fields, {})),
-    "advanced-search--v1-enum-operations-value": json_escape_data(AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled: Flipper.enabled?(:advanced_search_metadata_operators))),
-    "advanced-search--v1-numeric-fields-value": json_escape_data(numeric_fields),
-    "advanced-search--v1-numeric-operations-value": json_escape_data(AdvancedSearch::OperatorCatalog.numeric_operator_options),
-    "advanced-search--v1-date-fields-value": json_escape_data(date_fields),
-    "advanced-search--v1-date-operations-value": json_escape_data(AdvancedSearch::OperatorCatalog.date_operator_options),
-    "advanced-search--v1-operations-value": json_escape_data(@operations),
+    "advanced-search--v1-fields-value": json_escape_data(@fields.fetch(:fields, {})),
   },
 ) do %>
   <%= render Viral::DialogComponent.new(id: 'advanced-search-dialog', size: :large, open: @open) do |dialog| %>
