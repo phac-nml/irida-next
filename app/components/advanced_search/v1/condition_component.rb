@@ -59,7 +59,7 @@ module AdvancedSearch
       def operator_select_options
         operators = field_configuration.fetch(:operators, {})
         if field_configuration.fetch(:grouped, false)
-          grouped_options_for_select(operators, @condition.operator)
+          grouped_options_for_select(grouped_operator_options(operators), @condition.operator)
         else
           options_for_select(operators, @condition.operator)
         end
@@ -100,6 +100,12 @@ module AdvancedSearch
         return configurations.fetch("metadata", {}) if selected_field.start_with?("metadata.")
 
         { operators: @operations.fetch("standard", {}) }
+      end
+
+      def grouped_operator_options(operators)
+        operators.transform_values do |options|
+          options.is_a?(Hash) ? options.to_a : options
+        end
       end
     end
   end
