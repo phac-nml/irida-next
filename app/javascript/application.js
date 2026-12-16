@@ -1,6 +1,5 @@
 import "@hotwired/turbo-rails";
 import "./controllers";
-import "flowbite";
 import { createFocusTrap } from "focus-trap";
 import { registerPathogenControllers } from "pathogen_view_components";
 import { application as stimulusApplication } from "./controllers/application";
