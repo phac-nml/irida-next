@@ -24,7 +24,8 @@ module BlobHelper
       filename: blob.filename,
       byte_size: blob.byte_size,
       checksum: blob.checksum,
-      content_type: blob.content_type
+      content_type: blob.content_type,
+      identified: true
     ).tap do |copied_blob|
       if Flipper.enabled?(:compose_with_retry)
         compose_with_retry(copied_blob, blob, max_retries)
