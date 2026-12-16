@@ -6,6 +6,9 @@ module Users
   class UpdateServiceTest < ActiveSupport::TestCase
     def setup
       @user = users(:john_doe)
+      # Skip Devise's reconfirmable email flow so email updates apply
+      # immediately in these tests, instead of being staged in unconfirmed_email.
+      User.stubs(:reconfirmable).returns(false)
     end
 
     test "update user params" do

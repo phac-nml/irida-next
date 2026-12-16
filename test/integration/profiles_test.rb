@@ -8,6 +8,9 @@ class ProfilesIntegrationTest < ActionDispatch::IntegrationTest
   def setup
     @user = users(:john_doe)
     sign_in @user
+    # Skip Devise's reconfirmable email flow so profile email updates apply
+    # immediately in these tests, instead of being staged in unconfirmed_email.
+    User.stubs(:reconfirmable).returns(false)
   end
 
   test "should get show" do
