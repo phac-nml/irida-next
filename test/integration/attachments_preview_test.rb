@@ -174,6 +174,21 @@ class AttachmentsPreviewTest < ActionDispatch::IntegrationTest
     assert_equal I18n.t("attachment.show.file_preview_failed"), flash[:alert]
   end
 
+  test "redirects to the referrer instead of root_path when a csv preview fails and a referrer is present" do
+    sign_in users(:john_doe)
+    attachment = Attachment.create!(
+      attachable: projects(:project1).namespace,
+      file: fixture_file_upload("malformed_quotes.csv", "text/csv"),
+      metadata: { "format" => "csv", "compression" => "none" }
+    )
+    referrer = workflow_executions_path
+
+    get attachment_path(attachment), headers: { "HTTP_REFERER" => referrer }
+
+    assert_redirected_to referrer
+    assert_equal I18n.t("attachment.show.file_preview_failed"), flash[:alert]
+  end
+
   test "cannot preview unsupported file types" do
     sign_in users(:john_doe)
     attachment = Attachment.create!(
