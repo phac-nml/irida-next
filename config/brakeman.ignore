@@ -45,6 +45,29 @@
         89
       ],
       "note": ""
+    },
+    {
+      "warning_type": "SQL Injection",
+      "warning_code": 0,
+      "fingerprint": "060eaff09e26062b77875068298d121401fd4a30a9f93af5e63f2aecdc873c87",
+      "check_name": "SQL",
+      "message": "Possible SQL injection",
+      "file": "benchmark/advanced_search_group_scope_benchmark.rb",
+      "line": 78,
+      "link": "https://brakemanscanner.org/docs/warning_types/sql_injection/",
+      "code": "ActiveRecord::Base.connection.execute(\"INSERT INTO samples (id, project_id, name, puid, created_at, updated_at, metadata, metadata_provenance)\\nSELECT gen_random_uuid(), '#{Project.first.id}', 'bench-sample-' || gs, 'INXT_SAM_BENCH' || lpad(gs::text, 10, '0'),\\n       '#{Time.current.iso8601(6)}', '#{Time.current.iso8601(6)}', '{}'::jsonb, '{}'::jsonb\\nFROM generate_series(1, #{count}) AS gs\\n\".squish)",
+      "render_path": null,
+      "location": {
+        "type": "method",
+        "class": "AdvancedSearchGroupScopeBenchmark",
+        "method": "seed_extra_samples!"
+      },
+      "user_input": "Time.current.iso8601(6)",
+      "confidence": "Medium",
+      "cwe_id": [
+        89
+      ],
+      "note": ""
     }
   ],
   "brakeman_version": "7.1.1"
