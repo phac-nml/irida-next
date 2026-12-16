@@ -120,8 +120,13 @@ module AdvancedSearch
         fields = AdvancedSearch::Fields.build(options: [], groups: {}, enum_fields: {})
 
         html = render_builder(search:, fields:)
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+        invalid_optgroup_attributes = fragment.css("optgroup").flat_map do |group|
+          group.attribute_nodes.map(&:name) - [ "label", "disabled" ]
+        end
 
         assert_includes html, "optgroup"
+        assert_empty invalid_optgroup_attributes
       end
 
       test "restricts byte_size operator options to numeric operators only" do

@@ -60,6 +60,31 @@ module AdvancedSearch
         assert_includes operator_values, "not_in"
         assert_not_includes operator_values, "text_equals"
       end
+
+      test "renders grouped metadata operators without invalid optgroup attributes" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        search = Sample::Query.new(
+          groups: [
+            Sample::SearchGroup.new(
+              conditions: [ Sample::SearchCondition.new(field: "metadata.notes", operator: "text_equals",
+                                                       value: "note") ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.build(options: [], groups: {}, enum_fields: {})
+
+        html = ApplicationController.render(
+          AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields:),
+          layout: false
+        )
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+        invalid_optgroup_attributes = fragment.css("optgroup").flat_map do |group|
+          group.attribute_nodes.map(&:name) - [ "label", "disabled" ]
+        end
+
+        assert_includes html, "optgroup"
+        assert_empty invalid_optgroup_attributes
+      end
     end
   end
 end
