@@ -29,12 +29,16 @@ google:
   bucket: <%= ENV.fetch('GCS_BUCKET_NAME', "your_own_bucket-#{Rails.env}") %>
 
 # Use bin/rails credentials:edit to set the Azure Storage secret (as azure_storage:storage_access_key)
+# connection_pool uses Irida::AzureBlobConnectionPool (lib/irida/azure_blob_connection_pool.rb) instead of
+# azure-blob's own Net::HTTP::Persistent pooling, which only activates if that gem happens to already be
+# loaded elsewhere, and otherwise silently falls back to a bare, unpooled Net::HTTP connection per request.
 microsoft:
   service: AzureBlob
   storage_account_name: <%= ENV.fetch('AZURE_STORAGE_ACCOUNT_NAME', 'your_account_name') %>
   storage_access_key: <%= Rails.application.credentials.dig(:azure_storage, :storage_access_key) %>
   container: <%= ENV.fetch('AZURE_STORAGE_CONTAINER_NAME', "your_container_name-#{Rails.env}") %>
   <%= ENV.include?('AZURE_STORAGE_BLOB_HOST') ? "storage_blob_host: #{ENV.fetch('AZURE_STORAGE_BLOB_HOST')}" : "" %>
+  connection_pool: "Irida::AzureBlobConnectionPool"
 
 # mirror:
 #   service: Mirror

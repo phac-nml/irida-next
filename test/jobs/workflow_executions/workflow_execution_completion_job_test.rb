@@ -59,6 +59,29 @@ module WorkflowExecutions
       @workflow_execution_canceling.reload.state.to_sym == :error
     end
 
+    test "job retries and succeeds when blob storage raises a transient connection error" do
+      workflow_execution = @workflow_execution_completing
+
+      call_count = 0
+      original_download = ActiveStorage::Blob.service.method(:download)
+      download_stub = lambda do |*args, &block|
+        call_count += 1
+        raise Errno::ECONNRESET, "Connection reset by peer - SSL_connect" if call_count == 1
+
+        original_download.call(*args, &block)
+      end
+
+      ActiveStorage::Blob.service.stub :download, download_stub do
+        perform_enqueued_jobs(only: WorkflowExecutionCompletionJob) do
+          WorkflowExecutionCompletionJob.perform_later(workflow_execution)
+        end
+      end
+
+      assert_operator call_count, :>, 1
+      assert_equal :completed, workflow_execution.reload.state.to_sym
+      assert_performed_jobs(2, only: WorkflowExecutionCompletionJob)
+    end
+
     test "job resumes from correct step" do
       workflow_execution = @workflow_execution_completing
 

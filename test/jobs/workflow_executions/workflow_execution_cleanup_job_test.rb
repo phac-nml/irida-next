@@ -228,6 +228,30 @@ module WorkflowExecutions
       assert_enqueued_jobs(0, except: Turbo::Streams::BroadcastStreamJob)
     end
 
+    test "job retries and succeeds when blob storage raises a transient connection error" do
+      workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
+
+      assert_not workflow_execution.cleaned?
+
+      call_count = 0
+      delete_prefixed_stub = lambda do |*_args|
+        call_count += 1
+        raise Errno::ECONNRESET, "Connection reset by peer - SSL_connect" if call_count == 1
+      end
+
+      with_cleanup_service_wes_stubs(workflow_execution, run_log_state: "COMPLETE") do
+        ActiveStorage::Blob.service.stub :delete_prefixed, delete_prefixed_stub do
+          perform_enqueued_jobs(only: WorkflowExecutionCleanupJob) do
+            WorkflowExecutionCleanupJob.perform_later(workflow_execution)
+          end
+        end
+      end
+
+      assert_equal 2, call_count
+      assert workflow_execution.reload.cleaned?
+      assert_performed_jobs(2, only: WorkflowExecutionCleanupJob)
+    end
+
     test "failed job on running workflow execution" do
       workflow_execution = workflow_executions(:irida_next_example_running)
 
