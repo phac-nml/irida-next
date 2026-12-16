@@ -119,6 +119,161 @@ describe("bulk_sample_metadata_update_worker foundation", () => {
     expect(snapshotRequest.variables.groupId).toBe("gid://irida/Group/group_1");
   });
 
+  it("resolves a group PUID once across snapshot pages", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(jsonResponse({ data: { group: { id: "gid" } } }))
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [{ puid: "one" }],
+              pageInfo: { hasNextPage: true, endCursor: "next" },
+              totalCount: 2,
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [{ puid: "two" }],
+              pageInfo: { hasNextPage: false, endCursor: null },
+              totalCount: 2,
+            },
+          },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await snapshotSamplesByFilter({
+      graphqlUrl: "/graphql",
+      groupPuid: "group-puid",
+      pageSize: 1,
+    });
+
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+    expect(
+      fetchMock.mock.calls.filter(
+        ([, options]) =>
+          JSON.parse(options.body).operationName === "GroupByPuid",
+      ),
+    ).toHaveLength(1);
+  });
+
+  it("rejects page sizes above the GraphQL maximum", async () => {
+    await expect(
+      snapshotSamplesByFilter({
+        graphqlUrl: "/graphql",
+        groupId: "gid",
+        pageSize: 101,
+      }),
+    ).rejects.toThrow("must not exceed 100");
+  });
+
+  it("aborts snapshots that exceed the configured cap", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        data: {
+          samples: {
+            nodes: [{ puid: "one" }],
+            pageInfo: { hasNextPage: false, endCursor: null },
+            totalCount: 2,
+          },
+        },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      snapshotSamplesByFilter({
+        graphqlUrl: "/graphql",
+        groupId: "gid",
+        maxSamples: 1,
+      }),
+    ).rejects.toThrow("exceeding the maximum of 1");
+  });
+
+  it.each([
+    [{ hasNextPage: true, endCursor: null }, "invalid or repeated"],
+    [{ hasNextPage: true, endCursor: "cursor_1" }, "invalid or repeated"],
+  ])("rejects malformed pagination cursors", async (pageInfo, message) => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [],
+              pageInfo: { hasNextPage: true, endCursor: "cursor_1" },
+              totalCount: 0,
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [],
+              pageInfo,
+              totalCount: 0,
+            },
+          },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", groupId: "gid" }),
+    ).rejects.toThrow(message);
+  });
+
+  it("rejects a pagination cursor repeated from an older page", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [],
+              pageInfo: { hasNextPage: true, endCursor: "cursor_1" },
+              totalCount: 0,
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [],
+              pageInfo: { hasNextPage: true, endCursor: "cursor_2" },
+              totalCount: 0,
+            },
+          },
+        }),
+      )
+      .mockResolvedValueOnce(
+        jsonResponse({
+          data: {
+            samples: {
+              nodes: [],
+              pageInfo: { hasNextPage: true, endCursor: "cursor_1" },
+              totalCount: 0,
+            },
+          },
+        }),
+      );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await expect(
+      snapshotSamplesByFilter({ graphqlUrl: "/graphql", groupId: "gid" }),
+    ).rejects.toThrow("invalid or repeated");
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+  });
+
   it("applies metadata in batches and aggregates status + errors", async () => {
     const metadata = Object.fromEntries(
       Array.from({ length: 101 }, (_, index) => [
@@ -173,6 +328,7 @@ describe("bulk_sample_metadata_update_worker foundation", () => {
     expect(result.errors).toEqual([
       { path: ["sample"], message: "Sample not found" },
     ]);
+    expect(result).not.toHaveProperty("batchResults");
 
     expect(progress.map(({ current, total }) => ({ current, total }))).toEqual([
       { current: 100, total: 101 },

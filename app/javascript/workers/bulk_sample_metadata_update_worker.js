@@ -1,7 +1,15 @@
-const DEFAULT_PAGE_SIZE = 100;
+import {
+  buildBulkUpdateSampleMetadataMutation,
+  DEFAULT_PAGE_SIZE,
+  ensureNamespaceSelection,
+  MAX_PAGE_SIZE,
+  namespaceSelection,
+  postGraphql,
+  withRetry,
+} from "./graphql_worker_utils.js";
+
 const DEFAULT_BATCH_SIZE = 100;
-const MAX_RETRY_ATTEMPTS = 3;
-const RETRY_DELAY_MS = 250;
+export const MAX_SNAPSHOT_SAMPLES = 10_000;
 
 const GROUP_BY_PUID_QUERY = `
   query GroupByPuid($groupPuid: ID!) {
@@ -98,52 +106,9 @@ const PROJECT_FILTERED_SAMPLES_BY_ID_QUERY = `
   }
 `;
 
-const buildBulkUpdateSampleMetadataMutation = (namespaceField) => `
-  mutation BulkUpdateSampleMetadata($metadata: JSON!, $${namespaceField}: ID!) {
-    bulkUpdateSampleMetadata(
-      input: {
-        metadata: $metadata
-        ${namespaceField}: $${namespaceField}
-      }
-    ) {
-      overallStatus
-      status
-      errors {
-        path
-        message
-      }
-    }
-  }
-`;
-
-const retryableError = (message, cause) => {
-  const error = new Error(message, { cause });
-  error.retryable = true;
-  return error;
-};
-
 const ensureGraphqlUrl = (graphqlUrl) => {
   if (!graphqlUrl) {
     throw new Error("Missing GraphQL endpoint for bulk metadata update.");
-  }
-};
-
-const namespaceSelection = ({ groupId, groupPuid, projectId, projectPuid }) => {
-  if (groupId) return { field: "groupId", value: groupId, scope: "group" };
-  if (groupPuid)
-    return { field: "groupPuid", value: groupPuid, scope: "group" };
-  if (projectId)
-    return { field: "projectId", value: projectId, scope: "project" };
-  if (projectPuid)
-    return { field: "projectPuid", value: projectPuid, scope: "project" };
-  return null;
-};
-
-const ensureNamespaceSelection = (selection) => {
-  if (!selection) {
-    throw new Error(
-      "One of groupId, groupPuid, projectId, or projectPuid is required.",
-    );
   }
 };
 
@@ -153,6 +118,9 @@ const normalizePageSize = (pageSize) => {
   if (pageSize == null) return DEFAULT_PAGE_SIZE;
   if (!validPositiveInteger(pageSize)) {
     throw new Error("Page size must be a positive integer.");
+  }
+  if (pageSize > MAX_PAGE_SIZE) {
+    throw new Error(`Page size must not exceed ${MAX_PAGE_SIZE}.`);
   }
   return pageSize;
 };
@@ -174,87 +142,6 @@ const normalizeMetadataKeys = (metadataKeys) => {
     throw new Error("metadataKeys must be an array of strings.");
   }
   return metadataKeys;
-};
-
-const postGraphql = async ({
-  graphqlUrl,
-  query,
-  variables,
-  operationName,
-  csrfToken,
-}) => {
-  let response;
-
-  try {
-    response = await fetch(graphqlUrl, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/graphql-response+json, application/json",
-        ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
-      },
-      body: JSON.stringify({ query, variables, operationName }),
-    });
-  } catch (error) {
-    throw retryableError(
-      `Network error while processing bulk metadata update: ${error?.message || "request failed"}`,
-      error,
-    );
-  }
-
-  if (!response.ok) {
-    if (response.status === 429 || response.status >= 500) {
-      throw retryableError(`GraphQL request failed (${response.status}).`);
-    }
-
-    throw new Error(`GraphQL request failed (${response.status}).`);
-  }
-
-  let payload;
-
-  try {
-    payload = await response.json();
-  } catch {
-    throw new Error("GraphQL response was not valid JSON.");
-  }
-
-  if (Array.isArray(payload?.errors) && payload.errors.length > 0) {
-    const firstMessage = payload.errors[0]?.message;
-    throw new Error(firstMessage || "GraphQL request failed.");
-  }
-
-  return payload;
-};
-
-const wait = (ms) =>
-  new Promise((resolve) => {
-    setTimeout(resolve, ms);
-  });
-
-const withRetry = async ({
-  current,
-  total,
-  /* c8 ignore next */
-  onRetry = () => {},
-  operation,
-}) => {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await operation();
-    } catch (error) {
-      if (!error.retryable || attempt >= MAX_RETRY_ATTEMPTS) throw error;
-
-      onRetry({
-        current,
-        total,
-        attempt: attempt + 1,
-        maxAttempts: MAX_RETRY_ATTEMPTS,
-      });
-
-      await wait(RETRY_DELAY_MS * 2 ** attempt);
-    }
-  }
 };
 
 const resolveGroupIdFromPuid = async ({ graphqlUrl, csrfToken, groupPuid }) => {
@@ -301,19 +188,16 @@ const fetchSampleSnapshotPage = async ({
   after,
 }) => {
   if (selection.scope === "group") {
-    const groupId =
-      selection.field === "groupPuid"
-        ? await resolveGroupIdFromPuid({
-            graphqlUrl,
-            csrfToken,
-            groupPuid: selection.value,
-          })
-        : selection.value;
-
     const payload = await postGraphql({
       graphqlUrl,
       query: GROUP_FILTERED_SAMPLES_QUERY,
-      variables: { groupId, filter, first, after, metadataKeys },
+      variables: {
+        groupId: selection.value,
+        filter,
+        first,
+        after,
+        metadataKeys,
+      },
       operationName: "GroupFilteredSamplesSnapshot",
       csrfToken,
     });
@@ -372,6 +256,7 @@ export const snapshotSamplesByFilter = async ({
   filter = null,
   metadataKeys = null,
   pageSize = DEFAULT_PAGE_SIZE,
+  maxSamples = MAX_SNAPSHOT_SAMPLES,
   /* c8 ignore next */
   onProgress = () => {},
   /* c8 ignore next */
@@ -384,13 +269,32 @@ export const snapshotSamplesByFilter = async ({
 
   const normalizedPageSize = normalizePageSize(pageSize);
   const normalizedMetadataKeys = normalizeMetadataKeys(metadataKeys);
+  if (!validPositiveInteger(maxSamples)) {
+    throw new Error("Snapshot sample cap must be a positive integer.");
+  }
 
+  let resolvedSelection = selection;
+  if (selection.field === "groupPuid") {
+    const groupId = await withRetry({
+      current: 0,
+      total: null,
+      onRetry,
+      operation: () =>
+        resolveGroupIdFromPuid({
+          graphqlUrl,
+          csrfToken,
+          groupPuid: selection.value,
+        }),
+    });
+    resolvedSelection = { field: "groupId", value: groupId, scope: "group" };
+  }
   const seen = new Set();
   const samples = [];
   let totalCount = 0;
   let hasNextPage = true;
   let after = null;
   let firstPage = true;
+  const seenCursors = new Set();
 
   while (hasNextPage) {
     const connection = await withRetry({
@@ -401,7 +305,7 @@ export const snapshotSamplesByFilter = async ({
         fetchSampleSnapshotPage({
           graphqlUrl,
           csrfToken,
-          selection,
+          selection: resolvedSelection,
           filter,
           metadataKeys: normalizedMetadataKeys,
           first: normalizedPageSize,
@@ -409,19 +313,52 @@ export const snapshotSamplesByFilter = async ({
         }),
     });
 
+    const pageSamples = snapshotNodesFromConnection(connection);
     if (firstPage) {
-      totalCount = connection?.totalCount || 0;
+      if (
+        !Number.isInteger(connection?.totalCount) ||
+        connection.totalCount < 0
+      ) {
+        throw new Error("GraphQL response included an invalid total count.");
+      }
+      totalCount = connection.totalCount;
+      if (totalCount > maxSamples) {
+        throw new Error(
+          `Snapshot contains ${totalCount} samples, exceeding the maximum of ${maxSamples}.`,
+        );
+      }
       firstPage = false;
     }
 
-    snapshotNodesFromConnection(connection).forEach((sample) => {
+    if (samples.length + pageSamples.length > maxSamples) {
+      throw new Error(`Snapshot exceeds the maximum of ${maxSamples} samples.`);
+    }
+    pageSamples.forEach((sample) => {
       if (seen.has(sample.puid)) return;
       seen.add(sample.puid);
       samples.push(sample);
     });
 
-    hasNextPage = !!connection?.pageInfo?.hasNextPage;
-    after = connection?.pageInfo?.endCursor || null;
+    const pageInfo = connection?.pageInfo;
+    if (!pageInfo || typeof pageInfo.hasNextPage !== "boolean") {
+      throw new Error("GraphQL response included invalid pageInfo.");
+    }
+    hasNextPage = pageInfo.hasNextPage;
+    if (hasNextPage) {
+      if (
+        typeof pageInfo.endCursor !== "string" ||
+        pageInfo.endCursor.length === 0 ||
+        seenCursors.has(pageInfo.endCursor)
+      ) {
+        throw new Error(
+          "GraphQL response included an invalid or repeated pagination cursor.",
+        );
+      }
+      seenCursors.add(pageInfo.endCursor);
+      after = pageInfo.endCursor;
+    } else {
+      after = null;
+    }
 
     onProgress({
       phase: "snapshot",
@@ -473,31 +410,6 @@ const bulkUpdateSampleMetadata = async ({
   return payload?.data?.bulkUpdateSampleMetadata || {};
 };
 
-const aggregateOverallStatus = ({ batchResults, errors }) => {
-  const statuses = batchResults
-    .map((result) => result?.overallStatus)
-    .filter(Boolean);
-
-  if (!statuses.length) return "unsuccessful";
-
-  const hasSuccessful = statuses.some((status) => status === "successful");
-  const hasErrors = errors.length > 0;
-  const hasPartial = statuses.some(
-    (status) => status === "successful with errors",
-  );
-  const hasUnsuccessful = statuses.some((status) => status === "unsuccessful");
-
-  if (!hasSuccessful && !hasPartial && hasUnsuccessful) {
-    return "unsuccessful";
-  }
-
-  if (hasErrors || hasPartial || hasUnsuccessful) {
-    return "successful with errors";
-  }
-
-  return "successful";
-};
-
 export const applyBulkUpdateSampleMetadataBatches = async ({
   graphqlUrl,
   csrfToken,
@@ -524,7 +436,9 @@ export const applyBulkUpdateSampleMetadataBatches = async ({
 
   const mergedStatus = {};
   const errors = [];
-  const batchResults = [];
+  let hasSuccessful = false;
+  let hasPartial = false;
+  let hasUnsuccessful = false;
   let processed = 0;
 
   for (const chunk of chunkEntries(entries, normalizedBatchSize)) {
@@ -543,7 +457,9 @@ export const applyBulkUpdateSampleMetadataBatches = async ({
         }),
     });
 
-    batchResults.push(batchResult);
+    hasSuccessful ||= batchResult?.overallStatus === "successful";
+    hasPartial ||= batchResult?.overallStatus === "successful with errors";
+    hasUnsuccessful ||= batchResult?.overallStatus === "unsuccessful";
     Object.assign(mergedStatus, batchResult?.status || {});
     errors.push(...(batchResult?.errors || []));
 
@@ -557,10 +473,16 @@ export const applyBulkUpdateSampleMetadataBatches = async ({
   }
 
   return {
-    overallStatus: aggregateOverallStatus({ batchResults, errors }),
+    overallStatus:
+      !hasSuccessful && !hasPartial && hasUnsuccessful
+        ? "unsuccessful"
+        : errors.length || hasPartial || hasUnsuccessful
+          ? "successful with errors"
+          : hasSuccessful
+            ? "successful"
+            : "unsuccessful",
     status: mergedStatus,
     errors,
-    batchResults,
   };
 };
 
@@ -573,6 +495,7 @@ self.onmessage = async (event) => {
     filter,
     metadata_keys: metadataKeys,
     page_size: pageSize,
+    max_samples: maxSamples,
     metadata,
     batch_size: batchSize,
     group_id: groupId,
@@ -589,6 +512,7 @@ self.onmessage = async (event) => {
         filter,
         metadataKeys,
         pageSize,
+        maxSamples,
         groupId,
         groupPuid,
         projectId,
