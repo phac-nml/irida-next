@@ -132,6 +132,48 @@ class AttachmentsPreviewTest < ActionDispatch::IntegrationTest
     assert_select "tbody tr", count: 15
   end
 
+  test "shows a friendly error instead of a 500 when a csv file has malformed quoting" do
+    sign_in users(:john_doe)
+    attachment = Attachment.create!(
+      attachable: projects(:project1).namespace,
+      file: fixture_file_upload("malformed_quotes.csv", "text/csv"),
+      metadata: { "format" => "csv", "compression" => "none" }
+    )
+
+    get attachment_path(attachment)
+
+    assert_redirected_to root_path
+    assert_equal I18n.t("attachment.show.file_preview_failed"), flash[:alert]
+  end
+
+  test "shows a friendly error instead of a 500 when a tsv file has malformed quoting" do
+    sign_in users(:john_doe)
+    attachment = Attachment.create!(
+      attachable: projects(:project1).namespace,
+      file: fixture_file_upload("malformed_quotes.tsv", "text/tab-separated-values"),
+      metadata: { "format" => "tsv", "compression" => "none" }
+    )
+
+    get attachment_path(attachment)
+
+    assert_redirected_to root_path
+    assert_equal I18n.t("attachment.show.file_preview_failed"), flash[:alert]
+  end
+
+  test "shows a friendly error instead of a 500 when a spreadsheet file cannot be parsed" do
+    sign_in users(:john_doe)
+    attachment = Attachment.create!(
+      attachable: projects(:project1).namespace,
+      file: fixture_file_upload("spreadsheet_helper_test/missing_headers.csv", "text/csv"),
+      metadata: { "format" => "spreadsheet", "compression" => "none" }
+    )
+
+    get attachment_path(attachment)
+
+    assert_redirected_to root_path
+    assert_equal I18n.t("attachment.show.file_preview_failed"), flash[:alert]
+  end
+
   test "cannot preview unsupported file types" do
     sign_in users(:john_doe)
     attachment = Attachment.create!(
