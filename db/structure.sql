@@ -2230,6 +2230,7 @@ ALTER TABLE ONLY public.workflow_executions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261217160050'),
 ('20261216140831'),
 ('20261109120000'),
 ('20261105120531'),

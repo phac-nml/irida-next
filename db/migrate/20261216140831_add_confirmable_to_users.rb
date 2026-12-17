@@ -1,3 +1,7 @@
+# frozen_string_literal: true
+
+# Adds the columns required by Devise's confirmable module (email confirmation and,
+# via unconfirmed_email, reconfirmation on email change) to users.
 class AddConfirmableToUsers < ActiveRecord::Migration[8.1]
   def change
     ## Confirmable
