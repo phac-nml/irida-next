@@ -206,25 +206,52 @@ module Activities
                           text: I18n.t(:'components.activity.dialog.group_sample_transfer.transferred_to').upcase
 
           assert_selector "tr:nth-child(1) > td:first-child", text: "Group Sample Transfer 1"
-          assert_selector "tr:nth-child(1) > td:first-child > span", text: "INXT_SAM_AAAAAAAADQ"
+          assert_selector(
+            'tr:nth-child(1) > td:first-child [data-pathogen--copyable-value-target="text"]',
+            text: "INXT_SAM_AAAAAAAADQ"
+          )
           assert_selector "tr:nth-child(1) > td:nth-child(2)", text: "Project Group Sample Transfer"
-          assert_selector "tr:nth-child(1) > td:nth-child(2) > span", text: "INXT_PRJ_AAAAAAAACC"
+          assert_selector(
+            'tr:nth-child(1) > td:nth-child(2) [data-pathogen--copyable-value-target="text"]',
+            text: "INXT_PRJ_AAAAAAAACC"
+          )
           assert_selector "tr:nth-child(1) > td:nth-child(3)", text: "Project Group Sample Transfer Target"
-          assert_selector "tr:nth-child(1) > td:nth-child(3) > span", text: "INXT_PRJ_AAAAAAAACD"
+          assert_selector(
+            'tr:nth-child(1) > td:nth-child(3) [data-pathogen--copyable-value-target="text"]',
+            text: "INXT_PRJ_AAAAAAAACD"
+          )
 
           assert_selector "tr:nth-child(2) > td:first-child", text: "Group Sample Transfer 2"
-          assert_selector "tr:nth-child(2) > td:first-child > span", text: "INXT_SAM_AAAAAAAADR"
+          assert_selector(
+            'tr:nth-child(2) > td:first-child [data-pathogen--copyable-value-target="text"]',
+            text: "INXT_SAM_AAAAAAAADR"
+          )
           assert_selector "tr:nth-child(2) > td:nth-child(2)", text: "Project Group Sample Transfer"
-          assert_selector "tr:nth-child(2) > td:nth-child(2) > span", text: "INXT_PRJ_AAAAAAAACC"
+          assert_selector(
+            'tr:nth-child(2) > td:nth-child(2) [data-pathogen--copyable-value-target="text"]',
+            text: "INXT_PRJ_AAAAAAAACC"
+          )
           assert_selector "tr:nth-child(2) > td:nth-child(3)", text: "Project Group Sample Transfer Target"
-          assert_selector "tr:nth-child(2) > td:nth-child(3) > span", text: "INXT_PRJ_AAAAAAAACD"
+          assert_selector(
+            'tr:nth-child(2) > td:nth-child(3) [data-pathogen--copyable-value-target="text"]',
+            text: "INXT_PRJ_AAAAAAAACD"
+          )
 
           assert_selector "tr:nth-child(3) > td:first-child", text: "Group Sample Transfer 3"
-          assert_selector "tr:nth-child(3) > td:first-child > span", text: "INXT_SAM_AAAAAAAADS"
+          assert_selector(
+            'tr:nth-child(3) > td:first-child [data-pathogen--copyable-value-target="text"]',
+            text: "INXT_SAM_AAAAAAAADS"
+          )
           assert_selector "tr:nth-child(3) > td:nth-child(2)", text: "Project Group Sample Transfer"
-          assert_selector "tr:nth-child(3) > td:nth-child(2) > span", text: "INXT_PRJ_AAAAAAAACC"
+          assert_selector(
+            'tr:nth-child(3) > td:nth-child(2) [data-pathogen--copyable-value-target="text"]',
+            text: "INXT_PRJ_AAAAAAAACC"
+          )
           assert_selector "tr:nth-child(3) > td:nth-child(3)", text: "Project Group Sample Transfer Target"
-          assert_selector "tr:nth-child(3) > td:nth-child(3) > span", text: "INXT_PRJ_AAAAAAAACD"
+          assert_selector(
+            'tr:nth-child(3) > td:nth-child(3) [data-pathogen--copyable-value-target="text"]',
+            text: "INXT_PRJ_AAAAAAAACD"
+          )
         end
       end
 
