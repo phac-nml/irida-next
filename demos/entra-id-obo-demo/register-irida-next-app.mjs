@@ -1,16 +1,25 @@
 #!/usr/bin/env node
 // Registers "IRIDA Next" as a downstream resource application in entra-local, using its
 // unauthenticated admin REST API, and exposes the `access_as_user` delegated scope that
-// AccessTokenValidator requires (see app/services/entra_id/access_token_validator.rb).
+// AccessTokenValidator requires (see app/services/entra_id/access_token_validator.rb). Also
+// registers this demo's own web app (server.mjs) as an additional redirect URI on entra-local's
+// seeded "Sample OBO SPA" app, since server.mjs reuses that seeded app as "BDIP's frontend".
 //
 // Usage:
 //   node register-irida-next-app.mjs [irida-next-base-url]
 //
 // Env vars:
 //   ENTRA_LOCAL_URL   Base URL of the running entra-local instance (default https://localhost:8443)
+//   PORT              Port server.mjs will listen on (default 5174); only used to register the
+//                      matching redirect URI here.
 
 const entraLocalUrl = process.env.ENTRA_LOCAL_URL ?? "https://localhost:8443";
 const iridaNextBaseUrl = process.argv[2] ?? "http://localhost:3000";
+const demoAppPort = process.env.PORT ?? "5174";
+
+// entra-local's seeded "Sample OBO SPA" app (see its src/store/seed.ts) that server.mjs reuses to
+// stand in for "BDIP's frontend".
+const BDIP_SPA_APP_ID = "cccccccc-0000-0000-0000-000000000008";
 
 async function adminApi(path, body, method = "POST") {
   const response = await fetch(`${entraLocalUrl}/admin/api${path}`, {
@@ -28,10 +37,24 @@ async function adminApi(path, body, method = "POST") {
   return payload;
 }
 
+async function registerDemoAppRedirectUri() {
+  try {
+    await adminApi(`/apps/${BDIP_SPA_APP_ID}/redirectUris`, {
+      uri: `http://localhost:${demoAppPort}/callback`,
+      type: "spa",
+    });
+  } catch (error) {
+    // Already registered from a previous run — fine, nothing else returns a 409 here.
+    if (!error.message.includes("409")) throw error;
+  }
+}
+
 async function main() {
   console.log(
     `Registering "IRIDA Next" with entra-local at ${entraLocalUrl}...`,
   );
+
+  await registerDemoAppRedirectUri();
 
   const app = await adminApi("/apps", {
     displayName: "IRIDA Next",
@@ -85,7 +108,7 @@ entra_id:
   );
   console.log(
     `Downstream resource scope exposed for the OBO exchange: api://${app.id}/access_as_user\n` +
-      `(pass this app's appId as IRIDA_NEXT_APP_ID when running bdip-integration-demo.mjs)`,
+      `(pass this app's appId as IRIDA_NEXT_APP_ID when running server.mjs)`,
   );
 }
 

@@ -8,6 +8,6 @@
   },
   "scripts": {
     "register-app": "node register-irida-next-app.mjs",
-    "demo": "node bdip-integration-demo.mjs"
+    "demo": "node server.mjs"
   }
 }

@@ -65,10 +65,11 @@ node register-irida-next-app.mjs http://localhost:3000   # pass IRIDA Next's bas
 
 This uses entra-local's (intentionally unauthenticated, local-dev-only) admin REST API to register
 an "IRIDA Next" app with the `access_as_user` delegated scope that `AccessTokenValidator` requires,
-and prints:
+plus an extra redirect URI on entra-local's seeded "Sample OBO SPA" app so `server.mjs` (step 4)
+can use it, and prints:
 
 - A `client_id` / `client_secret` pair and ready-to-paste `entra_id:` credentials block.
-- A reminder of the `IRIDA_NEXT_APP_ID` to pass to `bdip-integration-demo.mjs` in step 4.
+- A reminder of the `IRIDA_NEXT_APP_ID` to pass to `server.mjs` in step 4.
 
 Paste the printed credentials block into IRIDA Next's encrypted credentials
 (`devenv shell -- bin/rails credentials:edit`), and add `entra_id` to the `omniauth_providers` list
@@ -94,23 +95,31 @@ There's no way to create that link other than a real interactive sign-in, so do 
 NODE_EXTRA_CA_CERTS=/tmp/entra-local/data/tls/cert.pem \
 IRIDA_NEXT_APP_ID=<client_id from step 2> \
 IRIDA_NEXT_URL=http://localhost:3000 \
-node bdip-integration-demo.mjs
+node server.mjs
 ```
 
-This script:
+Then open **http://localhost:5174** in a browser:
 
-1. **Signs in as Alice** via Entra ID's Device Code flow, simulating a user signing in to "BDIP's"
-   frontend — open the printed URL, enter the code, and approve as Alice.
-2. **Performs the OBO exchange**: "BDIP's" confidential middle-tier API (one of entra-local's
-   seeded sample apps) exchanges Alice's token for one scoped to IRIDA Next.
-3. **Calls IRIDA Next's GraphQL API** (`{ currentUser { id email } }`) using that token as a bearer
-   token, and prints the response — attributed to Alice, not a shared BDIP service account.
+1. Click **Sign in with Entra ID**. This redirects your browser to entra-local for a real
+   authorization-code + PKCE sign-in (simulating a user signing in to "BDIP's" frontend), and
+   always shows entra-local's account picker — even if you've already signed in before in this
+   session — so you can switch accounts (or re-confirm the same one) each time.
+2. Pick `alice@entralocal.dev` from the account picker.
+3. The app's confidential middle-tier backend then, server-side:
+   - **Performs the OBO exchange**: exchanges Alice's token for one scoped to IRIDA Next, using
+     one of entra-local's seeded sample apps as "BDIP's confidential middle-tier API".
+   - **Calls IRIDA Next's GraphQL API** (`{ currentUser { id email } }`) using that token as a
+     bearer token, and renders the response on the page — attributed to Alice, not a shared BDIP
+     service account.
+
+Click **Start over** to return to the sign-in page and try again (e.g. as `bob@entralocal.dev`,
+whose IRIDA Next account isn't linked, to see `currentUser` come back `null`).
 
 ## Files
 
-| File                                                           | Purpose                                                                        |
-| -------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| [`register-irida-next-app.mjs`](./register-irida-next-app.mjs) | One-time setup: registers IRIDA Next as a resource app + scope in entra-local. |
-| [`bdip-integration-demo.mjs`](./bdip-integration-demo.mjs)     | The end-to-end demo: device-code sign-in → OBO exchange → GraphQL call.        |
+| File                                                           | Purpose                                                                                   |
+| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
+| [`register-irida-next-app.mjs`](./register-irida-next-app.mjs) | One-time setup: registers IRIDA Next as a resource app + scope in entra-local.            |
+| [`server.mjs`](./server.mjs)                                   | The demo web app: authorization-code sign-in → OBO exchange → GraphQL call, in a browser. |
 
-Both scripts use only Node's built-in `fetch` — no dependencies to install.
+Both scripts use only Node's built-in `http`/`crypto`/`fetch` — no dependencies to install.
