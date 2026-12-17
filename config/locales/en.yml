@@ -411,6 +411,7 @@ en:
       copy: Copy
       file_not_found: File not found.
       file_not_previewable: This file type cannot be previewed.
+      file_preview_failed: This file could not be previewed because its contents could not be parsed.
       image:
         alt: Rendering of file %{filename}
       not_available:

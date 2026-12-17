@@ -1,0 +1,2 @@
+name,note
+foo,contains "unescaped" quote

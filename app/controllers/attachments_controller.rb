@@ -12,6 +12,7 @@ class AttachmentsController < ApplicationController
   before_action :set_context_crumbs
 
   rescue_from ActiveRecord::RecordNotFound, with: :handle_not_found
+  rescue_from CSV::MalformedCSVError, SpreadsheetParser::SpreadsheetParsingError, with: :handle_preview_failure
 
   # 🖼️ Shows a preview of the attachment if it exists
   # Preview format depends on the file type in metadata
@@ -61,6 +62,15 @@ class AttachmentsController < ApplicationController
   # 🚫 Redirects when attachment can't be found or displayed
   def handle_not_found
     redirect_back_or_to(root_path, alert: I18n.t("attachment.show.file_not_found"))
+    nil
+  end
+
+  # ⚠️ Redirects when the attachment's contents can't be parsed for preview
+  # (e.g. malformed CSV/TSV quoting, invalid encoding, or a corrupt spreadsheet)
+  def handle_preview_failure(exception)
+    Rails.logger.error "Attachment preview failed for attachment #{@attachment.id}: " \
+                        "#{exception.class} - #{exception.message}"
+    redirect_back_or_to(root_path, alert: I18n.t("attachment.show.file_preview_failed"))
     nil
   end
 
