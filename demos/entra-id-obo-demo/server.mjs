@@ -4,10 +4,17 @@
 // On-Behalf-Of (OBO) flow, and calls IRIDA Next's GraphQL API as that user — instead of a shared
 // BDIP service account. Open http://localhost:5174 and click through it like a real user would.
 //
+// Once signed in, the success page also offers a "Create project" form that issues the
+// `createProject` mutation (under the signed-in user's own namespace, auto-generating the path
+// from the name exactly like IRIDA Next's own UI does), to demonstrate that mutations — not just
+// queries — are correctly attributed to the real user and gated by the `api` scope.
+//
 // This mirrors the real flow documented in docs-site/docs/extend/graphql.md: BDIP's confidential
-// middle-tier API performs the OBO exchange; IRIDA Next's AccessTokenValidator (see
-// app/services/entra_id/access_token_validator.rb) validates the resulting bearer token's
-// audience/issuer/tenant/scope and maps it back to the signed-in IRIDA Next user.
+// middle-tier API performs the OBO exchange, requesting both the required `access_as_user` scope
+// and the `api` scope (needed for mutations — see GraphqlPolicy#mutate?); IRIDA Next's
+// AccessTokenValidator (see app/services/entra_id/access_token_validator.rb) validates the
+// resulting bearer token's audience/issuer/tenant/scope and maps it back to the signed-in IRIDA
+// Next user.
 //
 // Prerequisites (see README.md): entra-local running with OBO support, IRIDA Next registered via
 // register-irida-next-app.mjs, and the demo user (alice@entralocal.dev) already signed in to
@@ -55,6 +62,11 @@ const tokenEndpoint = `${entraLocalUrl}/${tenantId}/oauth2/v2.0/token`;
 // session store or signed cookie.
 const pendingLogins = new Map();
 
+// The most recently obtained OBO access token (and the user it's for), kept in-memory so the
+// "Create project" form on the success page can reuse it without a fresh sign-in round trip. As
+// with `pendingLogins` above, this demo only ever has one signed-in user at a time.
+let oboSession = null;
+
 function base64url(buffer) {
   return buffer
     .toString("base64")
@@ -86,8 +98,12 @@ function layout(title, body) {
   body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; max-width: 640px;
          margin: 3rem auto; padding: 0 1.5rem; color: #1f2937; }
   h1 { font-size: 1.4rem; }
-  a.button { display: inline-block; padding: 0.65rem 1.1rem; background: #2563eb; color: #fff;
-             font-weight: 600; text-decoration: none; border-radius: 0.5rem; letter-spacing: .25px; }
+  .button { display: inline-block; padding: 0.65rem 1.1rem; background: #2563eb; color: #fff;
+            font-weight: 600; text-decoration: none; border-radius: 0.5rem; letter-spacing: .25px; }
+  button.button { border: none; cursor: pointer; font: inherit; }
+  input[type="text"] { display: block; margin: 0.75rem 0; padding: 0.5rem 0.75rem; font-size: 1rem;
+                        border: 1px solid #d1d5db; border-radius: 0.5rem; width: 100%;
+                        box-sizing: border-box; }
   pre { background: #f3f4f6; padding: 1rem; border-radius: 0.5rem; overflow-x: auto; font-size: 0.85rem; }
   .step { margin: 1.5rem 0; padding-left: 1rem; border-left: 3px solid #d1d5db; }
   .step.done { border-left-color: #16a34a; }
@@ -166,6 +182,33 @@ async function postForm(url, params) {
   return payload;
 }
 
+// Calls IRIDA Next's GraphQL API as the signed-in user, using the OBO access token as a bearer
+// token — exactly how BDIP's real middle-tier would issue both queries and mutations.
+async function callGraphql(oboAccessToken, query, variables) {
+  const response = await fetch(`${iridaNextUrl}/api/graphql`, {
+    method: "POST",
+    headers: {
+      "content-type": "application/json",
+      authorization: `Bearer ${oboAccessToken}`,
+    },
+    body: JSON.stringify({ query, variables }),
+  });
+  return { status: response.status, body: await response.json() };
+}
+
+// Reads and parses a `application/x-www-form-urlencoded` request body (there's no framework here
+// to do this automatically, since this demo intentionally has no dependencies).
+function readFormBody(req) {
+  return new Promise((resolve, reject) => {
+    let raw = "";
+    req.on("data", (chunk) => {
+      raw += chunk;
+    });
+    req.on("end", () => resolve(new URLSearchParams(raw)));
+    req.on("error", reject);
+  });
+}
+
 function errorPage(res, step, error) {
   sendHtml(
     res,
@@ -227,7 +270,10 @@ async function handleCallback(req, res) {
       assertion: userAccessToken,
       client_id: BDIP_MIDDLE_TIER_APP_ID,
       client_secret: BDIP_MIDDLE_TIER_SECRET,
-      scope: `api://${iridaNextAppId}/access_as_user`,
+      // `access_as_user` is required for IRIDA Next to accept the token at all; `api` is also
+      // requested so GraphqlPolicy#mutate? allows this token to perform mutations (e.g.
+      // createProject below), exactly like a Personal Access Token with the `api` scope.
+      scope: `api://${iridaNextAppId}/access_as_user api://${iridaNextAppId}/api`,
     });
     oboAccessToken = oboResponse.access_token;
     oboScope = oboResponse.scope;
@@ -238,15 +284,73 @@ async function handleCallback(req, res) {
 
   let graphqlResult;
   try {
-    const response = await fetch(`${iridaNextUrl}/api/graphql`, {
-      method: "POST",
-      headers: {
-        "content-type": "application/json",
-        authorization: `Bearer ${oboAccessToken}`,
-      },
-      body: JSON.stringify({ query: "{ currentUser { id email } }" }),
-    });
-    graphqlResult = { status: response.status, body: await response.json() };
+    graphqlResult = await callGraphql(
+      oboAccessToken,
+      "{ currentUser { id email } }",
+    );
+  } catch (error) {
+    errorPage(res, "IRIDA Next GraphQL call", error);
+    return;
+  }
+
+  const currentUser = graphqlResult.body?.data?.currentUser;
+  oboSession = currentUser ? { oboAccessToken } : null;
+
+  sendHtml(
+    res,
+    200,
+    layout(
+      "Success",
+      `<div class="step done">Signed in and exchanged the user's token (scope: <code>${escapeHtml(oboScope)}</code>)</div>
+<div class="step done">Called IRIDA Next's GraphQL API as the signed-in user (HTTP ${graphqlResult.status}):</div>
+<pre>${escapeHtml(JSON.stringify(graphqlResult.body, null, 2))}</pre>
+${
+  currentUser
+    ? `<div class="step">Create a project in <code>${escapeHtml(currentUser.email)}</code>'s own namespace, to show mutations work too (the path is auto-generated from the name, same as IRIDA Next's own UI):
+<form method="POST" action="/create-project">
+  <input type="text" name="name" placeholder="Project name" required>
+  <button type="submit" class="button">Create project</button>
+</form></div>`
+    : ""
+}
+<p><a href="/">Start over</a></p>`,
+    ),
+  );
+}
+
+// Issues the `createProject` GraphQL mutation (see app/graphql/mutations/create_project.rb) as
+// the signed-in user, reusing the OBO access token obtained during sign-in. With no `groupId`/
+// `groupPuid` given, it defaults to the user's own namespace; with no `path` given, IRIDA Next
+// auto-generates one from the name, exactly like creating a project from the IRIDA Next UI does.
+async function handleCreateProject(req, res) {
+  if (!oboSession) {
+    errorPage(
+      res,
+      "Create project",
+      new Error("Not signed in — start over and sign in first."),
+    );
+    return;
+  }
+
+  const form = await readFormBody(req);
+  const name = form.get("name")?.trim();
+  if (!name) {
+    errorPage(res, "Create project", new Error("Project name is required."));
+    return;
+  }
+
+  let graphqlResult;
+  try {
+    graphqlResult = await callGraphql(
+      oboSession.oboAccessToken,
+      `mutation($name: String!) {
+        createProject(input: { name: $name }) {
+          project { id name fullPath }
+          errors { path message }
+        }
+      }`,
+      { name },
+    );
   } catch (error) {
     errorPage(res, "IRIDA Next GraphQL call", error);
     return;
@@ -256,9 +360,8 @@ async function handleCallback(req, res) {
     res,
     200,
     layout(
-      "Success",
-      `<div class="step done">Signed in and exchanged the user's token (scope: <code>${escapeHtml(oboScope)}</code>)</div>
-<div class="step done">Called IRIDA Next's GraphQL API as the signed-in user (HTTP ${graphqlResult.status}):</div>
+      "Project created",
+      `<div class="step done">Called IRIDA Next's <code>createProject</code> mutation as the signed-in user (HTTP ${graphqlResult.status}):</div>
 <pre>${escapeHtml(JSON.stringify(graphqlResult.body, null, 2))}</pre>
 <p><a href="/">Start over</a></p>`,
     ),
@@ -270,6 +373,9 @@ const server = createServer((req, res) => {
   if (path === "/") return handleIndex(req, res);
   if (path === "/login") return handleLogin(req, res);
   if (path === "/callback") return void handleCallback(req, res);
+  if (path === "/create-project" && req.method === "POST") {
+    return void handleCreateProject(req, res);
+  }
   res.writeHead(404);
   res.end("Not found");
 });
