@@ -47,8 +47,12 @@ Ruby's HTTPS client can fetch its JWKS, and so Node can call its token endpoint)
 
 ```sh
 cd /tmp/entra-local
-pnpm start -- trust --apply
+node dist/index.js trust --apply
 ```
+
+(`pnpm start -- trust --apply` does **not** work: the `start` script is just `node dist/index.js`, so
+anything after `--` is passed as the running server's own argv instead of a CLI subcommand, and it
+fails with `EADDRINUSE`. Invoke the built CLI directly as shown above.)
 
 ## 2. Register IRIDA Next as a downstream resource app
 
@@ -80,8 +84,9 @@ Bearer-token authentication requires an IRIDA Next `User` already linked to the 
 There's no way to create that link other than a real interactive sign-in, so do this once:
 
 1. Visit IRIDA Next and sign in via the Entra ID provider.
-2. When redirected to entra-local, sign in as `alice@entralocal.dev` / `Password1!` (one of
-   entra-local's seeded demo users).
+2. When redirected to entra-local's account picker, choose `alice@entralocal.dev` (one of
+   entra-local's seeded demo users — by default entra-local's passwordless account picker is shown,
+   not a password prompt, so there's nothing to type).
 
 ## 4. Run the demo
 
