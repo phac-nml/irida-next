@@ -95,6 +95,15 @@ class ProfilesIntegrationTest < ActionDispatch::IntegrationTest
     end
 
     assert_response :redirect
+    follow_redirect!
+    assert_profile_form
+    assert_select 'input#user_email[value="john.doe@localhost"]', count: 1
+    assert_select "p", text: I18n.t(:'profiles.show.confirmation_message', email: "pending.email@gmail.com")
+    assert_select "div[role='alert'][aria-live='assertive'][data-viral--flash-type-value='success']" do
+      assert_select "div",
+                    "#{I18n.t('common.statuses.success')}: " \
+                    "#{I18n.t(:'profiles.update.email_confirmation_pending', email: 'pending.email@gmail.com')}"
+    end
   end
 
   test "should update user fields" do
