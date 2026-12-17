@@ -1434,6 +1434,46 @@ describe("advanced-search--v2--builder", () => {
     ).toHaveLength(2);
   });
 
+  it("renders date value templates for metadata date operators regardless of dateFieldsValue", async () => {
+    application = await startController();
+    const controller = controllerInstance(application);
+    controller.dateFieldsValue = [];
+    controller.dateValueTemplateTarget.innerHTML = `
+      <div class="value form-field">
+        <input type="date" name="q[groups_attributes][0][conditions_attributes][0][value]">
+      </div>`;
+    controller.dateBetweenValueTemplateTarget.innerHTML = `
+      <div class="value form-field">
+        <input type="date" name="q[groups_attributes][0][conditions_attributes][0][value][]">
+        <input type="date" name="q[groups_attributes][0][conditions_attributes][0][value][]">
+      </div>`;
+    controller.render();
+    const condition = conditions(groups()[0])[0];
+    const field = condition.querySelector("[name$='[field]']");
+    field.innerHTML =
+      '<option value="metadata.collection_date" selected>metadata.collection_date</option>';
+    field.value = "metadata.collection_date";
+    const operator = condition.querySelector("[name$='[operator]']");
+    operator.innerHTML =
+      '<option value="date_equals" selected>date_equals</option>';
+    operator.value = "date_equals";
+
+    controller.handleOperatorChange({ target: operator });
+
+    expect(
+      condition.querySelectorAll(".value input[type='date']"),
+    ).toHaveLength(1);
+
+    operator.innerHTML =
+      '<option value="date_between" selected>date_between</option>';
+    operator.value = "date_between";
+    controller.handleOperatorChange({ target: operator });
+
+    expect(
+      condition.querySelectorAll(".value input[type='date']"),
+    ).toHaveLength(2);
+  });
+
   it("renders enum options from labels when values are omitted", async () => {
     application = await startController();
     const controller = controllerInstance(application);
