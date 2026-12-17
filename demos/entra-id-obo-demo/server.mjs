@@ -63,6 +63,19 @@ function base64url(buffer) {
     .replace(/=+$/, "");
 }
 
+// `errorPage` below renders `error.message`, which can originate from the OAuth callback's
+// attacker-controllable `error`/`error_description` query params (see `handleCallback`). Escape
+// any value derived from request input (or any other untrusted response payload) before
+// interpolating it into the HTML templates in this file, to avoid reflected XSS.
+function escapeHtml(value) {
+  return String(value)
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
+
 function layout(title, body) {
   return `<!DOCTYPE html>
 <html lang="en">
@@ -159,7 +172,7 @@ function errorPage(res, step, error) {
     502,
     layout(
       "Error",
-      `<div class="step error"><strong>${step}</strong> failed:</div><pre>${error.message}</pre>` +
+      `<div class="step error"><strong>${step}</strong> failed:</div><pre>${escapeHtml(error.message)}</pre>` +
         `<p><a href="/">Start over</a></p>`,
     ),
   );
@@ -244,9 +257,9 @@ async function handleCallback(req, res) {
     200,
     layout(
       "Success",
-      `<div class="step done">Signed in and exchanged the user's token (scope: <code>${oboScope}</code>)</div>
+      `<div class="step done">Signed in and exchanged the user's token (scope: <code>${escapeHtml(oboScope)}</code>)</div>
 <div class="step done">Called IRIDA Next's GraphQL API as the signed-in user (HTTP ${graphqlResult.status}):</div>
-<pre>${JSON.stringify(graphqlResult.body, null, 2)}</pre>
+<pre>${escapeHtml(JSON.stringify(graphqlResult.body, null, 2))}</pre>
 <p><a href="/">Start over</a></p>`,
     ),
   );
