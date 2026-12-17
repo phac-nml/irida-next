@@ -104,6 +104,23 @@ module EntraId
       end
     end
 
+    test "validate! accepts a configured base_url override (e.g. a local Entra emulator)" do
+      local_base_url = "http://localhost:4411"
+      Rails.application.credentials.stubs(:entra_id).returns(
+        { tenant_id: TENANT_ID, client_id: CLIENT_ID, client_secret: "secret", base_url: local_base_url }
+      )
+      stub_request(:get, "#{local_base_url}/#{TENANT_ID}/discovery/v2.0/keys").to_return(
+        status: 200,
+        body: JWT::JWK::Set.new([ @jwk ]).export.to_json,
+        headers: { "Content-Type" => "application/json" }
+      )
+      token = build_token("iss" => "#{local_base_url}/#{TENANT_ID}/v2.0")
+
+      claims = AccessTokenValidator.new(token).validate!
+
+      assert_equal "user-oid", claims["oid"]
+    end
+
     test "validate! accepts the v1 token issuer format" do
       token = build_token("iss" => "https://sts.windows.net/#{TENANT_ID}/")
 

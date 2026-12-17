@@ -84,9 +84,17 @@ module EntraId
       [ client_id, "api://#{client_id}" ]
     end
 
+    # The same `base_url` credential honoured by the `omniauth-entra-id` sign-in strategy (see
+    # `OmniAuth::Strategies::EntraId::BASE_URL`), so that pointing sign-in at a local emulator
+    # (e.g. entra-local, for development/testing) also redirects bearer-token validation there
+    # instead of to production Microsoft endpoints.
+    def base_url
+      self.class.credentials[:base_url].presence || "https://login.microsoftonline.com"
+    end
+
     def issuers
       [
-        "https://login.microsoftonline.com/#{tenant_id}/v2.0",
+        "#{base_url}/#{tenant_id}/v2.0",
         "https://sts.windows.net/#{tenant_id}/"
       ]
     end
@@ -152,7 +160,7 @@ module EntraId
     end
 
     def jwks_uri
-      "https://login.microsoftonline.com/#{tenant_id}/discovery/v2.0/keys"
+      "#{base_url}/#{tenant_id}/discovery/v2.0/keys"
     end
 
     def jwks_cache_key

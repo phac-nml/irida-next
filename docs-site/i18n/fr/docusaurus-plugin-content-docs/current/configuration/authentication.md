@@ -79,6 +79,12 @@ entra_id:
   # documentation GraphQL). Par défaut, il s'agit du client_id et de sa forme
   # URI d'ID d'application (api://VOTRE_ID_CLIENT).
   # api_audience: VOTRE_URI_ID_APPLICATION_API
+  # Facultatif. Remplace l'hôte de connexion Entra utilisé à la fois pour la connexion
+  # interactive et pour la vérification de l'émetteur/des clés de signature des jetons
+  # porteurs de l'API. Par défaut, https://login.microsoftonline.com. Utile uniquement
+  # pour pointer vers un émulateur Entra local (p. ex. entra-local) en développement;
+  # voir demos/entra-id-obo-demo pour un exemple complet.
+  # base_url: https://localhost:8443
 ```
 
 Pour permettre aux intégrations d'authentifier les requêtes de l'API GraphQL en tant qu'utilisateur Entra ID connecté (au lieu

@@ -78,6 +78,11 @@ entra_id:
   # (see "Authentication with Entra ID Bearer Tokens" in the GraphQL docs). Defaults
   # to client_id and its Application ID URI form (api://YOUR_CLIENT_ID).
   # api_audience: YOUR_API_APPLICATION_ID_URI
+  # Optional. Overrides the Entra login host used for both interactive sign-in and API bearer
+  # token issuer/signing-key verification. Defaults to https://login.microsoftonline.com. Only
+  # useful for pointing at a local Entra emulator (e.g. entra-local) for development; see
+  # demos/entra-id-obo-demo for a worked example.
+  # base_url: https://localhost:8443
 ```
 
 To allow integrations to authenticate GraphQL API requests as the signed-in Entra ID user (instead of a shared
