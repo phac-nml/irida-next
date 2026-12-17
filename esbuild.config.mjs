@@ -35,6 +35,8 @@ const options = {
       "app/javascript/workers/linelist_export_worker.js",
     "workers/linelist_import_worker":
       "app/javascript/workers/linelist_import_worker.js",
+    "workers/bulk_sample_metadata_update_worker":
+      "app/javascript/workers/bulk_sample_metadata_update_worker.js",
   },
   outdir: "app/assets/builds",
   bundle: true,
