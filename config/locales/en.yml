@@ -1508,6 +1508,7 @@ en:
         error: Language could not be updated
         success: Language updated successfully
     show:
+      confirmation_message: 'Currently waiting confirmation for: %{email}'
       email:
         submit: Update profile settings
       email_address: Email Address
@@ -1524,6 +1525,7 @@ en:
       preferences: Preferences
       profile: Profile
     update:
+      email_confirmation_pending: Profile updated successfully. We need to verify your new email address — check %{email} for a confirmation link before the change takes effect.
       success: Profile updated successfully
   project_dashboard:
     samples_component:
