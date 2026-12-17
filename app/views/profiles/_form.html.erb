@@ -26,6 +26,12 @@
     end %>
   </div>
 
+  <% if user.pending_reconfirmation? %>
+    <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
+      <%= t(:"profiles.show.confirmation_message", email: user.unconfirmed_email) %>
+    </p>
+  <% end %>
+
   <br>
   <% invalid_fn = user.errors.include?(:first_name) %>
 

@@ -1512,6 +1512,7 @@ fr:
         error: Le langage n’a pas pu être mis à jour.
         success: Langue mise à jour avec succès
     show:
+      confirmation_message: 'En attente de confirmation pour : %{email}'
       email:
         submit: Mettre à jour les paramètres du profil
       email_address: Adresse courriel
@@ -1528,6 +1529,7 @@ fr:
       preferences: Préférences
       profile: Profil
     update:
+      email_confirmation_pending: Profil mis à jour avec succès. Nous devons vérifier votre nouvelle adresse courriel. Veuillez consulter %{email} et cliquer sur le lien de confirmation pour confirmer votre nouvelle adresse.
       success: Profil mis à jour avec succès
   project_dashboard:
     samples_component:
