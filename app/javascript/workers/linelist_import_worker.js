@@ -168,13 +168,15 @@ const formatCellValue = (cell) => {
   // If cellDates is true, date cells have already been converted to Date objects
   if (v instanceof Date) {
     // For time-only cells (where only the fraction of a day is set),
-    // convert to HH:MM:SS format
-    const timeMs = v.getTime();
-    const epochMs = new Date("1899-12-30").getTime();
-    const dayMs = 24 * 60 * 60 * 1000;
+    // convert to HH:MM:SS format. Check year/month/date directly for clarity:
+    // Excel time-only cells are represented with the epoch date (1899-12-30).
+    // This approach is correct for real-world data since dates before 1900
+    // are extremely rare in spreadsheets.
+    const year = v.getUTCFullYear();
+    const month = v.getUTCMonth() + 1; // getUTCMonth() returns 0-11
+    const date = v.getUTCDate();
 
-    // If the date is very close to 1899-12-30, it's likely a time-only cell
-    if (Math.abs(timeMs - epochMs) < dayMs) {
+    if (year === 1899 && month === 12 && date === 30) {
       const hours = String(v.getUTCHours()).padStart(2, "0");
       const minutes = String(v.getUTCMinutes()).padStart(2, "0");
       const seconds = String(v.getUTCSeconds()).padStart(2, "0");
