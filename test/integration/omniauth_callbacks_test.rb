@@ -55,6 +55,17 @@ class OmniauthCallbacksDeveloperTest < OmniauthIntegrationTestCase
 
     assert_not existing_user.reload.system
   end
+
+  test "new user created via developer auth is automatically confirmed" do
+    valid_developer_login_setup
+    assert_difference "User.count" do
+      get "/users/auth/developer/callback"
+    end
+
+    user = User.last
+    assert user.confirmed?
+    assert user.active_for_authentication?
+  end
 end
 
 class OmniauthCallbacksAzureTest < OmniauthIntegrationTestCase
@@ -79,6 +90,17 @@ class OmniauthCallbacksAzureTest < OmniauthIntegrationTestCase
     assert_not session.key? "warden.user.user.key"
     assert_redirected_to new_user_session_path
   end
+
+  test "new user created via Entra ID auth is automatically confirmed" do
+    valid_azure_login_setup
+    assert_difference "User.count" do
+      get "/users/auth/entra_id/callback"
+    end
+
+    user = User.last
+    assert user.confirmed?
+    assert user.active_for_authentication?
+  end
 end
 
 class OmniauthCallbacksSamlTest < OmniauthIntegrationTestCase
@@ -102,5 +124,16 @@ class OmniauthCallbacksSamlTest < OmniauthIntegrationTestCase
     assert_equal :invalid_credentials, request.env["omniauth.error.type"]
     assert_not session.key? "warden.user.user.key"
     assert_redirected_to new_user_session_path
+  end
+
+  test "new user created via SAML auth is automatically confirmed" do
+    valid_saml_login_setup
+    assert_difference "User.count" do
+      get "/users/auth/saml/callback"
+    end
+
+    user = User.last
+    assert user.confirmed?
+    assert user.active_for_authentication?
   end
 end
