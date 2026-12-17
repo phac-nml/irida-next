@@ -12,9 +12,9 @@
 const entraLocalUrl = process.env.ENTRA_LOCAL_URL ?? "https://localhost:8443";
 const iridaNextBaseUrl = process.argv[2] ?? "http://localhost:3000";
 
-async function adminApi(path, body) {
+async function adminApi(path, body, method = "POST") {
   const response = await fetch(`${entraLocalUrl}/admin/api${path}`, {
-    method: "POST",
+    method,
     headers: { "content-type": "application/json" },
     body: JSON.stringify(body),
   });
@@ -36,11 +36,26 @@ async function main() {
   const app = await adminApi("/apps", {
     displayName: "IRIDA Next",
     isConfidential: true,
-    appIdUri: "api://irida-next-demo",
     redirectUris: [
       { uri: `${iridaNextBaseUrl}/users/auth/entra_id/callback`, type: "web" },
     ],
+    // User.from_omniauth (app/models/user.rb) requires first_name/last_name, which Devise's
+    // omniauth-entra-id strategy maps from the given_name/family_name ID token claims. entra-local
+    // only emits these when the client app explicitly requests them as optional claims.
+    optionalClaims: {
+      idToken: [
+        { name: "given_name", essential: false },
+        { name: "family_name", essential: false },
+      ],
+    },
   });
+
+  // AccessTokenValidator (app/services/entra_id/access_token_validator.rb) accepts `api://<client_id>`
+  // as the audience by default, and entra-local's OBO exchange resolves the downstream resource by
+  // looking up the exact `appIdUri` a requested scope is prefixed with — so appIdUri must be set to
+  // `api://<this app's own client_id>` (it can't be known until after creation) rather than an
+  // arbitrary custom identifier.
+  await adminApi(`/apps/${app.id}`, { appIdUri: `api://${app.id}` }, "PATCH");
 
   await adminApi(`/apps/${app.id}/scopes`, {
     value: "access_as_user",
@@ -69,7 +84,7 @@ entra_id:
     'And add "entra_id" to the omniauth_providers list in config/authentication/auth_config.yml.\n',
   );
   console.log(
-    `Downstream resource scope exposed for the OBO exchange: api://irida-next-demo/access_as_user\n` +
+    `Downstream resource scope exposed for the OBO exchange: api://${app.id}/access_as_user\n` +
       `(pass this app's appId as IRIDA_NEXT_APP_ID when running bdip-integration-demo.mjs)`,
   );
 }

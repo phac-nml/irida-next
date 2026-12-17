@@ -73,7 +73,7 @@ async function signInAsUser() {
   console.log(authorization.message);
   console.log(`Or open: ${authorization.verification_uri_complete}`);
   console.log(
-    "Sign in as alice@entralocal.dev / Password1! and approve the request.\n",
+    "Pick alice@entralocal.dev from the account picker and approve the request.\n",
   );
 
   const intervalMs = (authorization.interval ?? 5) * 1000;
