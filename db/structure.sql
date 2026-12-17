@@ -77,11 +77,7 @@ END IF;
 log_data := jsonb_set(
   log_data,
   '{h}',
-  jsonb_set(
-    log_data->'h',
-    '{1}',
-    merged
-  ) - 0
+  jsonb_set(log_data->'h', '{1}', merged) - 0
 );
 cutoff := cutoff - 1;
 EXIT
@@ -206,9 +202,7 @@ FOR k IN (
 END IF;
 END LOOP;
 END;
-ELSE BEGIN changes = hstore_to_jsonb_loose(
-  hstore(NEW.*) - hstore(OLD.*)
-);
+ELSE BEGIN changes = hstore_to_jsonb_loose(hstore(NEW.*) - hstore(OLD.*));
 EXCEPTION
 WHEN NUMERIC_VALUE_OUT_OF_RANGE THEN changes = (
   SELECT COALESCE(json_object_agg(key, value), '{}')::jsonb
@@ -254,11 +248,7 @@ NEW.log_data := jsonb_set(
   version,
   true
 );
-NEW.log_data := jsonb_set(
-  NEW.log_data,
-  '{v}',
-  to_jsonb(new_v)
-);
+NEW.log_data := jsonb_set(NEW.log_data, '{v}', to_jsonb(new_v));
 IF history_limit IS NOT NULL
 AND history_limit <= size THEN NEW.log_data := logidze_compact_history(NEW.log_data, size - history_limit + 1);
 END IF;
@@ -325,9 +315,7 @@ return json_build_object(
   'v',
   1,
   'h',
-  jsonb_build_array(
-    logidze_version(1, item, ts)
-  )
+  jsonb_build_array(logidze_version(1, item, ts))
 );
 END;
 $$;
@@ -1920,7 +1908,8 @@ ADD CONSTRAINT fk_rails_f53eb324f1 FOREIGN KEY (namespace_id) REFERENCES public.
 SET search_path TO "$user",
   public;
 INSERT INTO "schema_migrations" (version)
-VALUES ('20261216140831'),
+VALUES ('20261217160050'),
+  ('20261216140831'),
   ('20261220030200'),
   ('20261109120000'),
   ('20261105120531'),
