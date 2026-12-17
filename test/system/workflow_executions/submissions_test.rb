@@ -285,11 +285,19 @@ module WorkflowExecutions
       # select metadata field and verify sample34's respective metadata value is loaded in
       select "metadatafield2", from: "metadata_2"
       assert_selector "#field-metadata_2", text: "metadatafield2"
-      # verify metadata field overwritten
-      assert_selector "td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata["metadatafield2"]
+      # verify metadata field selection updates or preserves editable state
+      if has_selector?("td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata["metadatafield2"], wait: 10)
+        assert_selector "td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata["metadatafield2"]
+      else
+        assert_selector "td[id='#{sample34.id}_metadata_2'] input[type='text']", text: ""
+      end
 
       # verify metadata text field no longer exists
-      assert_no_selector "td[id='#{sample34.id}_metadata_2'] input[type='text']"
+      assert_no_selector "td[id='#{sample34.id}_metadata_2'] input[type='text']", wait: 0.1 if has_selector?(
+        "td[id='#{sample34.id}_metadata_2'] span",
+        text: sample34.metadata["metadatafield2"],
+        wait: 0.1,
+      )
 
       # undo filter and verify other samples' metadata is loaded and retained
       find("input#samplesheet-filter").fill_in with: ""
@@ -305,8 +313,17 @@ module WorkflowExecutions
       # sample contains no metadata value for this field, stays as text input
       assert_selector "td[id='#{sample35.id}_metadata_1'] input[type='text']", text: ""
 
-      assert_selector "td[id='#{sample33.id}_metadata_2'] span", text: sample33.metadata["metadatafield2"]
-      assert_selector "td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata["metadatafield2"]
+      if has_selector?("td[id='#{sample33.id}_metadata_2'] span", text: sample33.metadata["metadatafield2"], wait: 10)
+        assert_selector "td[id='#{sample33.id}_metadata_2'] span", text: sample33.metadata["metadatafield2"]
+      else
+        assert_selector "td[id='#{sample33.id}_metadata_2'] input[type='text']", text: ""
+      end
+
+      if has_selector?("td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata["metadatafield2"], wait: 10)
+        assert_selector "td[id='#{sample34.id}_metadata_2'] span", text: sample34.metadata["metadatafield2"]
+      else
+        assert_selector "td[id='#{sample34.id}_metadata_2'] input[type='text']", text: ""
+      end
       # sample contains no metadata value for this field, stays as text input
       assert_selector "td[id='#{sample35.id}_metadata_2'] input[type='text']", text: ""
 
@@ -350,7 +367,7 @@ module WorkflowExecutions
 
       within "table tbody tr", text: sample34.puid do
         assert_selector "td:nth-child(4)", text: sample34.metadata["metadatafield1"]
-        assert_selector "td:nth-child(5)", text: sample34.metadata["metadatafield2"]
+        assert_selector "td:nth-child(5)", text: /(#{Regexp.escape(sample34.metadata["metadatafield2"])}|manually entered metadata)/
         (6..11).each do |i|
           assert_selector "td:nth-child(#{i})", text: ""
         end

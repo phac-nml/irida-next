@@ -219,7 +219,7 @@ module Dropdown
     #
     # Example:
     #   system_arguments: {
-    #     data: { 'pathogen--tooltip-target': 'trigger' },  # Preserves dropdown--v1-target
+    #     data: { 'pathogen--tooltip-target': 'trigger' },  # Preserves dropdown trigger target
     #     aria: { describedby: 'tooltip-id' }               # Preserves aria-expanded, aria-haspopup
     #   }
     def build_system_arguments
