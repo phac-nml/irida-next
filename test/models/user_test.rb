@@ -68,6 +68,38 @@ class UserTest < ActiveSupport::TestCase
     end
   end
 
+  test "new bot accounts are automatically confirmed so they can authenticate" do
+    bot = User.new(email: "new_bot@iridanext.com", first_name: "New", last_name: "Bot",
+                   user_type: User.user_types[:project_bot])
+
+    assert_not bot.confirmed?
+
+    assert bot.save
+    assert bot.confirmed?
+    assert bot.active_for_authentication?
+  end
+
+  test "an already-persisted unconfirmed bot account becomes confirmed on its next save" do
+    bot = User.new(email: "legacy_bot@iridanext.com", first_name: "Legacy", last_name: "Bot",
+                   user_type: User.user_types[:project_bot])
+    # Simulate a bot created before the skip_confirmation_for_bots callback existed by
+    # persisting without running validations (and therefore without the callback).
+    bot.save(validate: false)
+
+    assert_not bot.confirmed?
+
+    assert bot.update(last_name: "Bot Renamed")
+    assert bot.confirmed?
+  end
+
+  test "new human accounts are not automatically confirmed" do
+    human = User.new(email: "new_human@localhost", first_name: "New", last_name: "Human",
+                     password: "password123", password_confirmation: "password123")
+
+    assert human.save
+    assert_not human.confirmed?
+  end
+
   test "ensure_namespace with new user with no namespace" do
     user = User.new(email: "new_user@email.com")
     assert_nil user.namespace

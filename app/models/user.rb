@@ -38,6 +38,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :groups, through: :members
 
   before_validation :ensure_namespace
+  before_validation :skip_confirmation_for_bots
   before_save :ensure_namespace
 
   delegate :full_path, to: :namespace
@@ -197,6 +198,16 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     else
       build_namespace(name: build_namespace_name, path: build_namespace_path)
     end
+  end
+
+  # Bot accounts (project/group bots, automation bots) use generated, unmonitored
+  # email addresses and authenticate via personal access tokens, not an email
+  # confirmation link, so they must bypass Devise's confirmable requirement entirely.
+  def skip_confirmation_for_bots
+    return unless bot?
+
+    skip_confirmation! unless confirmed?
+    skip_reconfirmation!
   end
 
   def password_required?

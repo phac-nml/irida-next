@@ -30,6 +30,24 @@ module Bots
       end
     end
 
+    test "created bot account is automatically confirmed so it can authenticate" do
+      valid_params = {
+        user_attributes: {
+          members_attributes: {
+            '0': { access_level: Member::AccessLevel::UPLOADER }
+          },
+          personal_access_tokens_attributes: [
+            { name: "Uploader", scopes: %w[read_api api] }
+          ]
+        }
+      }
+
+      result = Bots::CreateService.new(@user, @project.namespace, @project_bot_type, valid_params).execute
+
+      assert result.user.confirmed?
+      assert result.user.active_for_authentication?
+    end
+
     test "project bot account not created due to missing token name" do
       invalid_params = {
         user_attributes: {

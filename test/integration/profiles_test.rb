@@ -83,6 +83,20 @@ class ProfilesIntegrationTest < ActionDispatch::IntegrationTest
     assert_profile_update_success_flash
   end
 
+  test "should trigger reconfirm email" do
+    User.unstub(:reconfirmable)
+
+    assert_no_changes -> { @user.reload.email } do
+      assert_emails 1 do
+        assert_changes -> { @user.reload.unconfirmed_email }, from: nil, to: "pending.email@gmail.com" do
+          patch profile_url, params: { user: { email: "pending.email@gmail.com" } }
+        end
+      end
+    end
+
+    assert_response :redirect
+  end
+
   test "should update user fields" do
     assert_changes -> { @user.reload.email }, from: "john.doe@localhost", to: "johnny.deer@localhost" do
       assert_changes -> { @user.reload.first_name }, from: "John", to: "johnny" do
