@@ -9,11 +9,14 @@ export default class extends Controller {
     "minDate",
     "maxDate",
     "inputArrow",
+    "fromHiddenInput",
+    "toHiddenInput",
   ];
 
   static values = {
     calendarId: String,
     dateFormatRegex: String,
+    range: Boolean,
   };
 
   // today's date attributes for quick access
@@ -26,6 +29,10 @@ export default class extends Controller {
   #selectedDate;
   #selectedYear;
   #selectedMonthIndex;
+
+  // range mode only: the committed start/end dates of the selected range
+  #selectedFromDate;
+  #selectedToDate;
 
   // calendar DOM element once appended
   #calendar;
@@ -150,6 +157,11 @@ export default class extends Controller {
   }
 
   #setSelectedDate() {
+    if (this.rangeValue) {
+      this.#setSelectedRange();
+      return;
+    }
+
     if (this.#validateDateWithinBounds(this.datepickerInputTarget.value)) {
       this.#selectedDate = this.datepickerInputTarget.value;
       const fullSelectedDate = new Date(this.#selectedDate);
@@ -182,6 +194,50 @@ export default class extends Controller {
     }
 
     return withinBounds;
+  }
+
+  // range mode: parses/validates the "YYYY-MM-DD - YYYY-MM-DD" input text and syncs calendar positioning state
+  #setSelectedRange() {
+    const parsed = this.#parseRangeInput(this.datepickerInputTarget.value);
+    if (
+      parsed &&
+      this.#validateDateWithinBounds(parsed.from) &&
+      this.#validateDateWithinBounds(parsed.to) &&
+      parsed.from <= parsed.to
+    ) {
+      this.#selectedFromDate = parsed.from;
+      this.#selectedToDate = parsed.to;
+      this.#selectedDate = parsed.from;
+      const fullSelectedDate = new Date(this.#selectedFromDate);
+      this.#selectedYear = fullSelectedDate.getUTCFullYear();
+      this.#selectedMonthIndex = fullSelectedDate.getUTCMonth();
+    } else {
+      this.#selectedFromDate = "";
+      this.#selectedToDate = "";
+      this.#selectedDate = "";
+      this.#selectedYear = this.#todaysYear;
+      this.#selectedMonthIndex = this.#todaysMonthIndex;
+    }
+    if (this.hasFromHiddenInputTarget)
+      this.fromHiddenInputTarget.value = this.#selectedFromDate;
+    if (this.hasToHiddenInputTarget)
+      this.toHiddenInputTarget.value = this.#selectedToDate;
+    if (this.hasComboboxDatepickerV1CalendarOutlet) {
+      this.#shareParamsWithCalendar();
+    }
+  }
+
+  // returns { from, to } if value matches "YYYY-MM-DD - YYYY-MM-DD" and both halves are real dates, else null
+  #parseRangeInput(value) {
+    const match = value.match(/^(\d{4}-\d{2}-\d{2}) - (\d{4}-\d{2}-\d{2})$/);
+    if (!match) return null;
+
+    const [, from, to] = match;
+    if (!this.#validateDateInput(from) || !this.#validateDateInput(to)) {
+      return null;
+    }
+
+    return { from, to };
   }
 
   // append datepicker to dialog if in dialog, otherwise append to body
@@ -256,7 +312,11 @@ export default class extends Controller {
       event.preventDefault();
       event.stopPropagation();
       this.hideCalendar();
-      this.setInputValue(this.#selectedDate);
+      if (this.rangeValue) {
+        this.#revertRangeInput();
+      } else {
+        this.setInputValue(this.#selectedDate);
+      }
       this.focusDatepickerInput();
       return;
     }
@@ -295,7 +355,10 @@ export default class extends Controller {
   handleInputChange(event) {
     event.preventDefault();
     const dateInput = event.target.value;
-    if (
+    if (this.rangeValue) {
+      // range validity (both halves + bounds + ordering) is checked inside #setSelectedDate/#setSelectedRange
+      this.#setSelectedDate();
+    } else if (
       this.#validateDateInput(dateInput) &&
       this.#validateDateWithinBounds(dateInput)
     ) {
@@ -341,6 +404,34 @@ export default class extends Controller {
     this.#setSelectedDate();
   }
 
+  // range mode: called by the calendar controller once both dates of a range are chosen (already normalized
+  // so fromDate <= toDate). Commits the range to the visible input and the two hidden form inputs. The
+  // visible input is left untouched while only the anchor (first date) has been chosen, so it never shows a
+  // half-finished range.
+  setRangeValue(fromDate, toDate) {
+    this.datepickerInputTarget.value =
+      fromDate && toDate ? `${fromDate} - ${toDate}` : "";
+    if (this.hasFromHiddenInputTarget)
+      this.fromHiddenInputTarget.value = fromDate;
+    if (this.hasToHiddenInputTarget) this.toHiddenInputTarget.value = toDate;
+    this.#setSelectedDate();
+  }
+
+  // range mode: clears both the visible input and the hidden from/to form inputs
+  clearRangeValue() {
+    this.setRangeValue("", "");
+  }
+
+  // range mode: reverts an edited-but-unsubmitted input back to the last committed range, and cancels any
+  // in-progress (anchor-only) selection, when the user escapes the calendar
+  #revertRangeInput() {
+    this.datepickerInputTarget.value =
+      this.#selectedFromDate && this.#selectedToDate
+        ? `${this.#selectedFromDate} - ${this.#selectedToDate}`
+        : "";
+    this.comboboxDatepickerV1CalendarOutlet.cancelRangeAnchor?.();
+  }
+
   // passes all shared variables required by the calendar, avoids processing or passing values twice
   // triggers upon initial connection as well as after submission
   #shareParamsWithCalendar() {
@@ -353,6 +444,8 @@ export default class extends Controller {
       selectedMonthIndex: this.#selectedMonthIndex,
       maxDate: this.#maxDate,
       minDate: this.#minDate,
+      selectedFromDate: this.#selectedFromDate,
+      selectedToDate: this.#selectedToDate,
     };
     this.comboboxDatepickerV1CalendarOutlet.shareParamsWithCalendarByInput(
       sharedVariables,

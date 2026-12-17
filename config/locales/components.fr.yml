@@ -241,6 +241,9 @@ fr:
         dialog: Choisir une date
         next_month_button: Naviguer au prochain mois
         previous_month_button: Naviguer au mois précédent
+        range_complete: Plage de dates sélectionnée.
+        range_dialog: Choisir une plage de dates
+        range_start_selected: Date de début sélectionnée. Choisissez la date de fin.
         select_month: Sélectionner le mois
         select_year: Sélectionner l’année
         show_today: Montrer aujourd’hui
@@ -277,6 +280,7 @@ fr:
         october: octobre
         september: septembre
       placeholder: AAAA-MM-JJ
+      range_placeholder: AAAA-MM-JJ - AAAA-MM-JJ
       show_today: Montrer aujourd’hui
     dialog:
       close: Fermer la boîte de dialogue

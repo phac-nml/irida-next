@@ -27,11 +27,15 @@ export default class extends Controller {
     "outOfMonthDateTemplate",
     "clearButton",
     "headerAriaLive",
+    "rangeStatus",
   ];
 
   static values = {
     months: Array,
     locale: String,
+    range: Boolean,
+    rangeStartAnnouncement: String,
+    rangeCompleteAnnouncement: String,
   };
 
   // today's date attributes for quick access
@@ -44,6 +48,12 @@ export default class extends Controller {
   #selectedDate;
   #selectedYear;
   #selectedMonthIndex;
+
+  // range mode only: the committed start/end dates of the selected range, and the first-clicked
+  // "anchor" date while a second date hasn't yet been chosen
+  #selectedFromDate;
+  #selectedToDate;
+  #rangeAnchor;
 
   #maxDate;
   #minDate;
@@ -102,6 +112,8 @@ export default class extends Controller {
     this.#selectedMonthIndex = params["selectedMonthIndex"];
     this.#minDate = params["minDate"];
     this.#maxDate = params["maxDate"];
+    this.#selectedFromDate = params["selectedFromDate"];
+    this.#selectedToDate = params["selectedToDate"];
     this.#todaysFormattedFullDate = `${this.#getFormattedStringDate(this.#todaysYear, this.#todaysMonthIndex, this.#todaysDate)}`;
     this.idempotentConnect();
   }
@@ -339,9 +351,16 @@ export default class extends Controller {
     return { year: year, month: month };
   }
 
-  #addStylingToDates() {
-    // already selected date (if a date selection already exists)
-    const selectedDate = getDateNode(this.calendarTarget, this.#selectedDate);
+  // range mode: in-progress preview of the range between the anchor and `previewDate` (e.g. the currently
+  // hovered/focused date), rendered without committing any state. Pass nothing to fall back to the
+  // anchor-only (or fully committed) rendering.
+  #addStylingToDates(previewDate = null) {
+    // always start from a clean slate: previous calls may have left SELECTED_DATE/IN_RANGE/TODAYS_DATE
+    // classes on nodes that are no longer part of the current selection (e.g. a stale committed range's
+    // highlighting, or a prior hover preview), and those calls restyle in place rather than rebuilding the
+    // grid, so stale classes must be explicitly cleared before reapplying.
+    this.#resetDateStyling();
+
     // today's date
     const today = getDateNode(
       this.calendarTarget,
@@ -372,6 +391,44 @@ export default class extends Controller {
       }
     }
 
+    const selectedDate = this.rangeValue
+      ? this.#applyRangeStyling(previewDate)
+      : this.#applySingleDateStyling();
+
+    // today's date is present but is not selected, add the 'dot' styling to indicate today's date
+    if (today && selectedDate !== today) {
+      today.classList.add(...CALENDAR_CLASSES["TODAYS_DATE"]);
+      today.setAttribute("aria-current", "true");
+    }
+  }
+
+  // clears the conditional classes/attributes a previous #addStylingToDates() call may have applied
+  // (SELECTED_DATE, IN_RANGE, TODAYS_DATE, aria-selected/aria-current), restoring each date node's base
+  // IN_MONTH/OUT_OF_MONTH styling. Safe to call on a freshly rebuilt grid (a no-op there) or on an
+  // existing grid being restyled in place.
+  #resetDateStyling() {
+    this.calendarTarget.querySelectorAll("[data-date]").forEach((node) => {
+      node.classList.remove(
+        ...CALENDAR_CLASSES["SELECTED_DATE"],
+        ...CALENDAR_CLASSES["IN_RANGE"],
+        ...CALENDAR_CLASSES["TODAYS_DATE"],
+      );
+      node.classList.add(
+        ...CALENDAR_CLASSES[
+          node.getAttribute("data-date-within-month-position") === "outOfMonth"
+            ? "OUT_OF_MONTH"
+            : "IN_MONTH"
+        ],
+      );
+      node.removeAttribute("aria-selected");
+      node.removeAttribute("aria-current");
+    });
+  }
+
+  // single-date mode: styles the one already-selected date (if it exists) and returns its node
+  #applySingleDateStyling() {
+    const selectedDate = getDateNode(this.calendarTarget, this.#selectedDate);
+
     // Keep visual precedence clear: disabled dates should not also look selected/today.
     if (selectedDate && selectedDate.getAttribute("aria-disabled") !== "true") {
       selectedDate.classList.remove(...CALENDAR_CLASSES["IN_MONTH"]);
@@ -379,11 +436,44 @@ export default class extends Controller {
       selectedDate.setAttribute("aria-selected", "true");
     }
 
-    // today's date is present but is not selected, add the 'dot' styling to indicate today's date
-    if (today && selectedDate !== today) {
-      today.classList.add(...CALENDAR_CLASSES["TODAYS_DATE"]);
-      today.setAttribute("aria-current", "true");
+    return selectedDate;
+  }
+
+  // range mode: styles the committed start/end dates (or the in-progress anchor), shades the days in between,
+  // and returns the start-date node (used by the caller to avoid double-styling today's date). While an
+  // anchor is pending and no end date is committed yet, `previewDate` (e.g. the hovered/focused date) is
+  // rendered as a tentative end date, without committing any state.
+  #applyRangeStyling(previewDate = null) {
+    const endpointStyle = (dateString) => {
+      const node = getDateNode(this.calendarTarget, dateString);
+      if (node && node.getAttribute("aria-disabled") !== "true") {
+        node.classList.remove(...CALENDAR_CLASSES["IN_MONTH"]);
+        node.classList.add(...CALENDAR_CLASSES["SELECTED_DATE"]);
+        node.setAttribute("aria-selected", "true");
+      }
+      return node;
+    };
+
+    const rangeStart = this.#rangeAnchor || this.#selectedFromDate;
+    const rangeEnd =
+      this.#selectedToDate ||
+      (this.#rangeAnchor && previewDate ? previewDate : "");
+
+    const startNode = endpointStyle(rangeStart);
+    if (rangeEnd && rangeEnd !== rangeStart) endpointStyle(rangeEnd);
+
+    if (rangeStart && rangeEnd && rangeStart !== rangeEnd) {
+      const [lowerBound, upperBound] =
+        rangeStart < rangeEnd ? [rangeStart, rangeEnd] : [rangeEnd, rangeStart];
+      this.calendarTarget.querySelectorAll("[data-date]").forEach((node) => {
+        const date = node.getAttribute("data-date");
+        if (date > lowerBound && date < upperBound) {
+          node.classList.add(...CALENDAR_CLASSES["IN_RANGE"]);
+        }
+      });
     }
+
+    return startNode;
   }
 
   #disableDates(lowerBound, upperBound, dates) {
@@ -580,10 +670,15 @@ export default class extends Controller {
     const selectedDate = event.target;
     // return if disabled date is selected (failsafe as they already shouldn't be selectable)
     if (selectedDate.getAttribute("aria-disabled")) return;
+    const clickedDate = selectedDate.getAttribute("data-date");
+
+    if (this.rangeValue) {
+      this.#selectRangeDate(clickedDate, event);
+      return;
+    }
+
     // fill date input value to the selected date
-    this.comboboxDatepickerV1InputOutlet.setInputValue(
-      selectedDate.getAttribute("data-date"),
-    );
+    this.comboboxDatepickerV1InputOutlet.setInputValue(clickedDate);
 
     if (event.key === " ") {
       this.focusCurrentDate();
@@ -592,9 +687,82 @@ export default class extends Controller {
     }
   }
 
+  // range mode: while an anchor is pending (first date chosen, second not yet), preview the range between the
+  // anchor and the hovered/focused date without committing any state. No-ops outside range mode or before an
+  // anchor is chosen.
+  previewRangeDate(event) {
+    if (!this.rangeValue || !this.#rangeAnchor) return;
+    const hoveredDate = event.target;
+    if (hoveredDate.getAttribute("aria-disabled")) return;
+    this.#addStylingToDates(hoveredDate.getAttribute("data-date"));
+  }
+
+  // range mode: called when the mouse/focus leaves a date cell, reverting the preview back to the anchor-only
+  // (or fully committed) rendering.
+  clearRangePreview() {
+    if (!this.rangeValue || !this.#rangeAnchor) return;
+    this.#addStylingToDates();
+  }
+
+  // range mode: first click/Enter/Space sets the anchor (start) date; the second normalizes order and commits
+  // the full range. A third click after a completed range starts a brand-new range at that date. The visible
+  // input is left untouched until both dates are chosen (see #selectRangeDate's second branch), so it never
+  // shows a half-finished range.
+  #selectRangeDate(clickedDate, event) {
+    if (!this.#rangeAnchor) {
+      this.#rangeAnchor = clickedDate;
+      this.#selectedToDate = "";
+      this.#updateRangeStatus("start");
+      // restyle in place (no grid rebuild) so keyboard focus on the anchor date is preserved
+      this.#addStylingToDates();
+      if (event.key === " ") this.focusCurrentDate();
+      return;
+    }
+
+    const from =
+      this.#rangeAnchor < clickedDate ? this.#rangeAnchor : clickedDate;
+    const to =
+      this.#rangeAnchor < clickedDate ? clickedDate : this.#rangeAnchor;
+    this.#rangeAnchor = null;
+    // triggers a round-trip back through the input controller which re-shares params and rebuilds the grid
+    this.comboboxDatepickerV1InputOutlet.setRangeValue(from, to);
+    this.#updateRangeStatus("complete");
+
+    if (event.key === " ") {
+      this.focusCurrentDate();
+    } else {
+      this.#hideCalendar();
+    }
+  }
+
+  #updateRangeStatus(state) {
+    if (!this.hasRangeStatusTarget) return;
+    this.rangeStatusTarget.innerText =
+      state === "start"
+        ? this.rangeStartAnnouncementValue
+        : this.rangeCompleteAnnouncementValue;
+  }
+
   // clear selection by clicking clear button
   clearSelection() {
-    this.comboboxDatepickerV1InputOutlet.setInputValue("");
+    if (this.rangeValue) {
+      this.#rangeAnchor = null;
+      this.comboboxDatepickerV1InputOutlet.clearRangeValue();
+    } else {
+      this.comboboxDatepickerV1InputOutlet.setInputValue("");
+    }
+    this.#hideCalendar();
+  }
+
+  // range mode: called by the input controller when the user escapes out of an in-progress (anchor-only)
+  // selection, so the next time the calendar opens it isn't still waiting on a second date
+  cancelRangeAnchor() {
+    this.#rangeAnchor = null;
+    this.#addStylingToDates();
+  }
+
+  #escapeCalendar(event) {
+    event.stopPropagation(); // avoids dialog escape logic
     this.#hideCalendar();
   }
 

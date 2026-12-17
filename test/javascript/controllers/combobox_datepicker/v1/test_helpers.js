@@ -138,6 +138,10 @@ export function renderBaseFixture(locale = "en") {
             data-action="
               keydown-&gt;combobox-datepicker--v1--calendar#navigateCalendar
               click-&gt;combobox-datepicker--v1--calendar#selectDate
+              mouseover-&gt;combobox-datepicker--v1--calendar#previewRangeDate
+              focusin-&gt;combobox-datepicker--v1--calendar#previewRangeDate
+              mouseleave-&gt;combobox-datepicker--v1--calendar#clearRangePreview
+              focusout-&gt;combobox-datepicker--v1--calendar#clearRangePreview
             "
             class="
       relative w-8 rounded-lg border-0 text-center text-sm leading-9 font-semibold not-aria-disabled:cursor-pointer
@@ -155,6 +159,10 @@ export function renderBaseFixture(locale = "en") {
             data-action="
               keydown-&gt;combobox-datepicker--v1--calendar#navigateCalendar
               click-&gt;combobox-datepicker--v1--calendar#selectDate
+              mouseover-&gt;combobox-datepicker--v1--calendar#previewRangeDate
+              focusin-&gt;combobox-datepicker--v1--calendar#previewRangeDate
+              mouseleave-&gt;combobox-datepicker--v1--calendar#clearRangePreview
+              focusout-&gt;combobox-datepicker--v1--calendar#clearRangePreview
             "
             class="
               relative w-8 rounded-lg border-0 text-center text-sm leading-9 font-semibold not-aria-disabled:cursor-pointer
@@ -192,6 +200,68 @@ export function renderBaseFixture(locale = "en") {
 `;
 }
 /* eslint-enable no-useless-escape */
+
+export function renderRangeFixture(locale = "en") {
+  renderBaseFixture(locale);
+
+  const datepickerContainer = document.getElementById("test_id-datepicker");
+  datepickerContainer.setAttribute(
+    "data-combobox-datepicker--v1--input-range-value",
+    "true",
+  );
+
+  const calendarTemplate = datepickerContainer.querySelector(
+    'template[data-combobox-datepicker--v1--input-target="calendarTemplate"]',
+  );
+  const calendarRoot =
+    calendarTemplate.content.getElementById("test_id-calendar");
+  calendarRoot.setAttribute(
+    "data-combobox-datepicker--v1--calendar-range-value",
+    "true",
+  );
+  calendarRoot.setAttribute(
+    "data-combobox-datepicker--v1--calendar-range-start-announcement-value",
+    "Start date selected. Choose the end date.",
+  );
+  calendarRoot.setAttribute(
+    "data-combobox-datepicker--v1--calendar-range-complete-announcement-value",
+    "Date range selected.",
+  );
+  calendarRoot.insertAdjacentHTML(
+    "beforeend",
+    `<div data-combobox-datepicker--v1--calendar-target="rangeStatus" aria-live="polite"></div>`,
+  );
+
+  const input = document.getElementById("test_id-input");
+  input.removeAttribute("name");
+  input.insertAdjacentHTML(
+    "beforebegin",
+    `
+      <input type="hidden" name="test_input_name" value="" data-combobox-datepicker--v1--input-target="fromHiddenInput">
+      <input type="hidden" name="test_input_name" value="" data-combobox-datepicker--v1--input-target="toHiddenInput">
+    `,
+  );
+}
+
+export function getFromHiddenInput() {
+  return document.querySelector(
+    '[data-combobox-datepicker--v1--input-target="fromHiddenInput"]',
+  );
+}
+
+export function getToHiddenInput() {
+  return document.querySelector(
+    '[data-combobox-datepicker--v1--input-target="toHiddenInput"]',
+  );
+}
+
+export function getRangeStatus() {
+  return document
+    .getElementById("test_id-calendar")
+    .querySelector(
+      '[data-combobox-datepicker--v1--calendar-target="rangeStatus"]',
+    );
+}
 
 export function renderMinDate(date) {
   const datepickerContainer = document.getElementById("test_id-datepicker");

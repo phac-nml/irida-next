@@ -9,14 +9,29 @@
 <% end %>
 
 <div class="relative max-w-sm" aria-live="polite">
+  <% if range? %>
+    <input
+      type="hidden"
+      name="<%= @input_name %>"
+      value="<%= range_from_value %>"
+      data-combobox-datepicker--v1--input-target="fromHiddenInput"
+    >
+    <input
+      type="hidden"
+      name="<%= @input_name %>"
+      value="<%= range_to_value %>"
+      data-combobox-datepicker--v1--input-target="toHiddenInput"
+    >
+  <% end %>
+
   <div class="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center ps-3.5">
     <%= icon(:calendar_dots, color: nil, size: nil, class: "size-6 text-slate-500 dark:text-slate-400") %>
   </div>
 
   <input
-    placeholder="<%= t("components.datepicker.placeholder") %>"
+    placeholder="<%= range? ? t("components.datepicker.range_placeholder") : t("components.datepicker.placeholder") %>"
     autocomplete="off"
-    value="<%= @selected_date %>"
+    value="<%= display_value %>"
     data-combobox-datepicker--v1--input-target="datepickerInput"
     data-action="
       change->combobox-datepicker--v1--input#handleInputChange
@@ -24,12 +39,14 @@
       click->combobox-datepicker--v1--input#toggleCalendar
     "
     type="text"
-    name="<%= @input_name %>"
+    <% unless range? %>
+      name="<%= @input_name %>"
+    <% end %>
     id="<%= @input_id %>"
     class="
-      min-w-full rounded-[var(--pvc-radius-control)] border-[var(--pvc-color-border-strong)] px-10 py-2.5 text-sm
-      text-slate-900 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400
-    "
+        min-w-full rounded-[var(--pvc-radius-control)] border-[var(--pvc-color-border-strong)] px-10 py-2.5 text-sm
+        text-slate-900 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400
+      "
     role="combobox"
     aria-haspopup="dialog"
     aria-autocomplete="none"

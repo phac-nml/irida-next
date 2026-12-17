@@ -241,6 +241,9 @@ en:
         dialog: Choose date
         next_month_button: Navigate to next month
         previous_month_button: Navigate to previous month
+        range_complete: Date range selected.
+        range_dialog: Choose date range
+        range_start_selected: Start date selected. Choose the end date.
         select_month: Select month
         select_year: Select year
         show_today: Show today
@@ -277,6 +280,7 @@ en:
         october: October
         september: September
       placeholder: YYYY-MM-DD
+      range_placeholder: YYYY-MM-DD - YYYY-MM-DD
       show_today: Show Today
     dialog:
       close: Close dialog
