@@ -109,6 +109,26 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :unauthorized
   end
 
+  test "should not show group without access" do
+    sign_in users(:user_no_access)
+    group = groups(:david_doe_group_four)
+
+    get group_url(group)
+
+    assert_response :unauthorized
+    assert_select "p", text: I18n.t("action_policy.policy.group.read?", name: group.name)
+  end
+
+  test "should not show group with uploader access level" do
+    sign_in users(:groupJeff_bot)
+    group = groups(:group_jeff)
+
+    get group_url(group)
+
+    assert_response :unauthorized
+    assert_select "p", text: I18n.t("action_policy.policy.group.read?", name: group.name)
+  end
+
   test "should not show a group that doesn't exist" do
     sign_in users(:john_doe)
 
