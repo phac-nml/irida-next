@@ -64,9 +64,10 @@ node register-irida-next-app.mjs http://localhost:3000   # pass IRIDA Next's bas
 ```
 
 This uses entra-local's (intentionally unauthenticated, local-dev-only) admin REST API to register
-an "IRIDA Next" app with the `access_as_user` delegated scope that `AccessTokenValidator` requires,
-plus an extra redirect URI on entra-local's seeded "Sample OBO SPA" app so `server.mjs` (step 4)
-can use it, and prints:
+an "IRIDA Next" app with the `access_as_user` and `api` delegated scopes that
+`AccessTokenValidator`/`GraphqlPolicy` require (the former to accept the token at all, the latter
+to allow mutations), plus an extra redirect URI on entra-local's seeded "Sample OBO SPA" app so
+`server.mjs` (step 4) can use it, and prints:
 
 - A `client_id` / `client_secret` pair and ready-to-paste `entra_id:` credentials block.
 - A reminder of the `IRIDA_NEXT_APP_ID` to pass to `server.mjs` in step 4.
@@ -106,20 +107,28 @@ Then open **http://localhost:5174** in a browser:
    session — so you can switch accounts (or re-confirm the same one) each time.
 2. Pick `alice@entralocal.dev` from the account picker.
 3. The app's confidential middle-tier backend then, server-side:
-   - **Performs the OBO exchange**: exchanges Alice's token for one scoped to IRIDA Next, using
-     one of entra-local's seeded sample apps as "BDIP's confidential middle-tier API".
+   - **Performs the OBO exchange**: exchanges Alice's token for one scoped to IRIDA Next (with both
+     the `access_as_user` and `api` scopes), using one of entra-local's seeded sample apps as
+     "BDIP's confidential middle-tier API".
    - **Calls IRIDA Next's GraphQL API** (`{ currentUser { id email } }`) using that token as a
      bearer token, and renders the response on the page — attributed to Alice, not a shared BDIP
      service account.
+4. If `currentUser` resolved (i.e. Alice is linked), a **Create project** form appears. Enter a
+   project name and submit it to issue the `createProject` mutation as Alice — with no `groupId`
+   given it's created in her own namespace, and with no `path` given IRIDA Next auto-generates one
+   from the name, exactly like creating a project from IRIDA Next's own UI. This shows that
+   mutations, not just queries, are correctly attributed to the real user (and gated by the `api`
+   scope, matching Personal Access Token behavior).
 
 Click **Start over** to return to the sign-in page and try again (e.g. as `bob@entralocal.dev`,
-whose IRIDA Next account isn't linked, to see `currentUser` come back `null`).
+whose IRIDA Next account isn't linked, to see `currentUser` come back `null` and the "Create
+project" form not appear).
 
 ## Files
 
-| File                                                           | Purpose                                                                                   |
-| -------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
-| [`register-irida-next-app.mjs`](./register-irida-next-app.mjs) | One-time setup: registers IRIDA Next as a resource app + scope in entra-local.            |
-| [`server.mjs`](./server.mjs)                                   | The demo web app: authorization-code sign-in → OBO exchange → GraphQL call, in a browser. |
+| File                                                           | Purpose                                                                                             |
+| -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [`register-irida-next-app.mjs`](./register-irida-next-app.mjs) | One-time setup: registers IRIDA Next as a resource app + scopes in entra-local.                     |
+| [`server.mjs`](./server.mjs)                                   | The demo web app: authorization-code sign-in → OBO exchange → GraphQL query/mutation, in a browser. |
 
 Both scripts use only Node's built-in `http`/`crypto`/`fetch` — no dependencies to install.

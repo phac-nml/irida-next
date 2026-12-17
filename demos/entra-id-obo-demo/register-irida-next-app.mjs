@@ -1,9 +1,11 @@
 #!/usr/bin/env node
 // Registers "IRIDA Next" as a downstream resource application in entra-local, using its
-// unauthenticated admin REST API, and exposes the `access_as_user` delegated scope that
-// AccessTokenValidator requires (see app/services/entra_id/access_token_validator.rb). Also
-// registers this demo's own web app (server.mjs) as an additional redirect URI on entra-local's
-// seeded "Sample OBO SPA" app, since server.mjs reuses that seeded app as "BDIP's frontend".
+// unauthenticated admin REST API, and exposes the `access_as_user` and `api` delegated scopes
+// that AccessTokenValidator/GraphqlPolicy require (see
+// app/services/entra_id/access_token_validator.rb and app/policies/graphql_policy.rb) — the
+// former to be accepted at all, the latter to be allowed to perform mutations. Also registers
+// this demo's own web app (server.mjs) as an additional redirect URI on entra-local's seeded
+// "Sample OBO SPA" app, since server.mjs reuses that seeded app as "BDIP's frontend".
 //
 // Usage:
 //   node register-irida-next-app.mjs [irida-next-base-url]
@@ -86,6 +88,15 @@ async function main() {
     isEnabled: true,
   });
 
+  // Needed for GraphqlPolicy#mutate? to allow this token to perform mutations (not just queries),
+  // exactly like a Personal Access Token with the `api` scope — see
+  // docs-site/docs/extend/graphql.md's "Token Scopes" section.
+  await adminApi(`/apps/${app.id}/scopes`, {
+    value: "api",
+    adminConsentDisplayName: "Read and write access to the IRIDA Next API",
+    isEnabled: true,
+  });
+
   const secret = await adminApi(`/apps/${app.id}/secrets`, {
     displayName: "entra-id-obo-demo",
   });
@@ -107,7 +118,7 @@ entra_id:
     'And add "entra_id" to the omniauth_providers list in config/authentication/auth_config.yml.\n',
   );
   console.log(
-    `Downstream resource scope exposed for the OBO exchange: api://${app.id}/access_as_user\n` +
+    `Downstream resource scopes exposed for the OBO exchange: api://${app.id}/access_as_user and api://${app.id}/api\n` +
       `(pass this app's appId as IRIDA_NEXT_APP_ID when running server.mjs)`,
   );
 }
