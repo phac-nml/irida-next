@@ -1,6 +1,10 @@
 # frozen_string_literal: true
 
 class Users::ConfirmationsController < Devise::ConfirmationsController
+  layout "devise"
+
+  before_action :page_title
+
   # GET /resource/confirmation/new
   # def new
   #   super
@@ -27,4 +31,10 @@ class Users::ConfirmationsController < Devise::ConfirmationsController
   # def after_confirmation_path_for(resource_name, resource)
   #   super(resource_name, resource)
   # end
+
+  protected
+
+  def page_title
+    @title = t(:'devise.confirmations.new.title')
+  end
 end
