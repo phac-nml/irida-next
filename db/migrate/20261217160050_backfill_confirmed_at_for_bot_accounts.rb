@@ -1,9 +1,14 @@
 # frozen_string_literal: true
 
-# Backfills confirmed_at for bot accounts (project/group bots, automation bots) created while
-# Devise's confirmable module was active but before User#skip_confirmation_for_bots existed.
-# Those bots were persisted with confirmed_at nil, which made Devise's activatable Warden hook
-# reject sign_in for them, breaking GraphQL/API access for any PAT belonging to such a bot.
+# Confirms bot accounts that existed before skip_confirmation_for_bots was added.
+#
+# Context: When Devise's :confirmable module was first enabled, bot accounts
+# were created with confirmed_at: nil. This caused Devise's activatable Warden
+# hook to reject sign_in attempts, breaking GraphQL/API access for any PAT
+# linked to those bots.
+#
+# Fix: Backfill confirmed_at for all bot types (project_bot, group_bot,
+# project_automation_bot). New bots will auto-confirm via the callback.
 class BackfillConfirmedAtForBotAccounts < ActiveRecord::Migration[8.1]
   def up
     User.where(user_type: HasUserType::BOT_USER_TYPES, confirmed_at: nil).update_all(confirmed_at: Time.current)
