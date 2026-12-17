@@ -7,6 +7,8 @@ class UserConfirmationsTest < ActionDispatch::IntegrationTest
     get new_user_confirmation_path
 
     assert_response :success
+    assert_select "title", text: /#{Regexp.escape(I18n.t(:'devise.confirmations.new.title'))}/
+    assert_select "h1", text: I18n.t(:'devise.layout.title'), count: 1
     assert_select "h2", text: I18n.t(:'devise.confirmations.new.title')
     assert_select "form[action='#{user_confirmation_path}']"
   end
