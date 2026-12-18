@@ -51,4 +51,22 @@ class RegistrationsTest < ApplicationSystemTestCase
     assert_selector "#user_current_password", focused: true
     assert_accessible
   end
+
+  test "successful registration displays confirmation email message" do
+    visit new_user_registration_path
+
+    fill_in "user_email", with: "newuser@example.com"
+    fill_in "user_first_name", with: "New"
+    fill_in "user_last_name", with: "User"
+    fill_in "user_password", with: "SecurePassword123!"
+    fill_in "user_password_confirmation", with: "SecurePassword123!"
+
+    assert_emails 1 do
+      click_button I18n.t(:'devise.registrations.new.submit_button')
+    end
+
+    # User is redirected to sign in page with confirmation message
+    assert_current_path new_user_session_path
+    assert_text I18n.t(:'devise.registrations.signed_up_but_unconfirmed')
+  end
 end
