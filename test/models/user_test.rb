@@ -3,6 +3,8 @@
 require "test_helper"
 
 class UserTest < ActiveSupport::TestCase
+  include SystemAccountsHelper
+
   def setup
     @user = users(:john_doe)
   end
@@ -117,5 +119,124 @@ class UserTest < ActiveSupport::TestCase
 
   test "full_name should combine the users first and last names" do
     assert_equal "#{@user.first_name} #{@user.last_name}", @user.full_name
+  end
+
+  test "sync_system_account_access! does nothing when system_accounts credentials are not configured" do
+    Rails.application.credentials.stubs(:system_accounts).returns(nil)
+    @user.update!(system: false)
+
+    User.sync_system_account_access!(@user)
+
+    assert_not @user.reload.system
+  end
+
+  test "sync_system_account_access! treats a missing user_emails key as an empty list" do
+    Rails.application.credentials.stubs(:system_accounts).returns(SystemAccountsHelper::SystemAccountsConfig.new(nil))
+    @user.update!(system: true)
+
+    User.sync_system_account_access!(@user)
+
+    assert_not @user.reload.system
+  end
+
+  test "sync_system_account_access! raises a clear error when system_accounts is not a hash" do
+    Rails.application.credentials.stubs(:system_accounts).returns("not-a-hash")
+
+    assert_raises(ArgumentError) { User.sync_system_account_access!(@user) }
+  end
+
+  test "sync_system_account_access! raises a clear error when user_emails is not a list" do
+    stub_system_accounts("not-a-list")
+
+    assert_raises(ArgumentError) { User.sync_system_account_access!(@user) }
+  end
+
+  test "sync_system_account_access! promotes a single user whose email matches case-insensitively" do
+    stub_system_accounts([ @user.email.upcase ])
+    @user.update!(system: false)
+
+    User.sync_system_account_access!(@user)
+
+    assert @user.reload.system
+  end
+
+  test "sync_system_account_access! does not demote a single user whose email matches case-insensitively" do
+    stub_system_accounts([ @user.email.upcase ])
+    @user.update!(system: true)
+
+    User.sync_system_account_access!(@user)
+
+    assert @user.reload.system
+  end
+
+  test "sync_system_account_access! promotes/demotes all users whose emails match case-insensitively" do
+    other_user = users(:jane_doe)
+    @user.update!(system: false)
+    other_user.update!(system: true)
+    stub_system_accounts([ @user.email.upcase ])
+
+    User.sync_system_account_access!
+
+    assert @user.reload.system
+    assert_not other_user.reload.system
+  end
+
+  test "sync_system_account_access! promotes a single user whose email is configured" do
+    stub_system_accounts([ @user.email ])
+    @user.update!(system: false)
+
+    User.sync_system_account_access!(@user)
+
+    assert @user.reload.system
+  end
+
+  test "sync_system_account_access! demotes a single user whose email is no longer configured" do
+    stub_system_accounts([])
+    @user.update!(system: true)
+
+    User.sync_system_account_access!(@user)
+
+    assert_not @user.reload.system
+  end
+
+  test "sync_system_account_access! leaves a single user unchanged when already in sync" do
+    stub_system_accounts([ @user.email ])
+    @user.update!(system: true)
+
+    assert_no_changes -> { @user.reload.updated_at } do
+      User.sync_system_account_access!(@user)
+    end
+  end
+
+  test "sync_system_account_access! reconciles all users when no user is given" do
+    other_user = users(:jane_doe)
+    @user.update!(system: false)
+    other_user.update!(system: true)
+    stub_system_accounts([ @user.email ])
+
+    User.sync_system_account_access!
+
+    assert @user.reload.system
+    assert_not other_user.reload.system
+  end
+
+  test "sync_system_account_access! promotes and demotes multiple users simultaneously" do
+    promoted_user1 = @user
+    promoted_user2 = users(:jane_doe)
+    demoted_user1 = users(:jean_doe)
+    demoted_user2 = users(:james_doe)
+
+    promoted_user1.update!(system: false)
+    promoted_user2.update!(system: false)
+    demoted_user1.update!(system: true)
+    demoted_user2.update!(system: true)
+    stub_system_accounts([ promoted_user1.email, promoted_user2.email ])
+
+    User.sync_system_account_access!
+
+    assert promoted_user1.reload.system
+    assert promoted_user2.reload.system
+    assert_not demoted_user1.reload.system
+    assert_not demoted_user2.reload.system
   end
 end
