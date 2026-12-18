@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # preToolUse hook: deny `bash` tool calls that invoke a devenv-managed
 # toolchain binary (git, gh, bundle, rails, rake, rspec, pnpm, node, herb,
-# i18n-tasks, bin/*) without being wrapped in `devenv shell --`, per
-# AGENTS.md's "Environment & devenv.sh Rules (CRITICAL)". git and gh are
+# i18n-tasks, ffmpeg, ffprobe, bin/*) without being wrapped in
+# `devenv shell --`, per AGENTS.md's "Environment & devenv.sh Rules
+# (CRITICAL)". git and gh are
 # included because devenv.nix pins both (see the `gh` package and the
 # `git --version` check in `enterTest`), and running the system git/gh
 # instead can skip devenv-managed config (e.g. git hooks wiring) or use a
@@ -67,7 +68,7 @@ if "devenv shell" in command:
 # bin/bundle, bin/rdbg, bin/wait-for-web, bin/thrust, ...) without needing
 # manual upkeep as new scripts are added.
 NEEDS_DEVENV = re.compile(
-    r"^(git|gh|bundle|rails|rake|rspec|ruby|pnpm|node|herb|i18n-tasks|"
+    r"^(git|gh|bundle|rails|rake|rspec|ruby|pnpm|node|herb|i18n-tasks|ffmpeg|ffprobe|"
     r"bin/[^/\s]+|"
     r"devenv\s+tasks\s+run)\b"
 )

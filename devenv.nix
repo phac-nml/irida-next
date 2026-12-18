@@ -26,6 +26,7 @@ lib.mkMerge [
       yq
       playwright-test
       gh
+      ffmpeg-headless # ffmpeg/ffprobe, e.g. for verifying recorded .webm walkthroughs
     ];
 
     # https://devenv.sh/languages/
