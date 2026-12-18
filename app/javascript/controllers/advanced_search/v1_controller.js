@@ -4,6 +4,13 @@ import {
   focusConditionField,
 } from "utilities/advanced_search_focus";
 
+const METADATA_DATE_OPERATOR_PREFIX = "date_";
+
+// Metadata date operators (date_equals, date_between, etc.) are the only operators
+// sharing this prefix; see AdvancedSearch::OperatorCatalog#build_metadata_date_operators.
+const isMetadataDateOperator = (operator) =>
+  operator.startsWith(METADATA_DATE_OPERATOR_PREFIX);
+
 export default class AdvancedSearch__V1Controller extends Controller {
   static targets = [
     "emptySearchTemplate",
@@ -223,7 +230,10 @@ export default class AdvancedSearch__V1Controller extends Controller {
       let templateTarget;
       if (["in", "not_in", "text_in", "text_not_in"].includes(operator)) {
         templateTarget = this.listValueTemplateTarget;
-      } else if (this.dateFieldsValue.includes(selectedField)) {
+      } else if (
+        this.dateFieldsValue.includes(selectedField) ||
+        isMetadataDateOperator(operator)
+      ) {
         templateTarget = operator.includes("between")
           ? this.dateBetweenValueTemplateTarget
           : this.dateValueTemplateTarget;

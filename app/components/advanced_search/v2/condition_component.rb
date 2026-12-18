@@ -71,6 +71,14 @@ module AdvancedSearch
         field_configuration.fetch(:date, false)
       end
 
+      def metadata_date_operator?
+        AdvancedSearch::OperatorCatalog.metadata_date_operators.include?(@condition.operator)
+      end
+
+      def datepicker_field?
+        date_field? || metadata_date_operator?
+      end
+
       def enum_field_config
         field_configuration if enum_field?
       end

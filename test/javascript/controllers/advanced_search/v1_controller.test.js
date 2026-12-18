@@ -554,6 +554,23 @@ describe(identifier, () => {
     expect(value().querySelector("input").type).toBe("date");
   });
 
+  it("renders date value controls for metadata date operators regardless of dateFieldsValue", () => {
+    controller.dateFieldsValue = [];
+    controller.operationsValue = {
+      ...controller.operationsValue,
+      metadata: {
+        Date: { date_equals: "date_equals", date_between: "date_between" },
+      },
+    };
+    change(field(), "metadata.collection_date");
+    change(operator(), "date_equals");
+    expect(conditions()[0].querySelectorAll(".value")).toHaveLength(1);
+    expect(value().querySelector("input").type).toBe("date");
+    change(operator(), "date_between");
+    expect(conditions()[0].querySelectorAll(".value")).toHaveLength(2);
+    expect(value().querySelector("input").type).toBe("date");
+  });
+
   it("ignores reindexing a group outside the search container", () => {
     const group = groups()[0];
     root.append(group);

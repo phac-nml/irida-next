@@ -6,8 +6,13 @@ import {
 
 const LIST_OPERATORS = new Set(["in", "not_in", "text_in", "text_not_in"]);
 const BETWEEN_OPERATORS = /between/;
+const METADATA_DATE_OPERATOR_PREFIX = "date_";
 
 const isListOperator = (operator) => LIST_OPERATORS.has(operator);
+// Metadata date operators (date_equals, date_between, etc.) are the only operators
+// sharing this prefix; see AdvancedSearch::OperatorCatalog#build_metadata_date_operators.
+const isMetadataDateOperator = (operator) =>
+  operator.startsWith(METADATA_DATE_OPERATOR_PREFIX);
 
 const createEnumLabel = (value, labels = {}) => {
   const text = labels[value];
@@ -528,7 +533,10 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
       return this.listValueTemplateTarget;
     }
 
-    if (this.dateFieldsValue.includes(selectedField)) {
+    if (
+      this.dateFieldsValue.includes(selectedField) ||
+      isMetadataDateOperator(operator)
+    ) {
       return BETWEEN_OPERATORS.test(operator)
         ? this.dateBetweenValueTemplateTarget
         : this.dateValueTemplateTarget;
