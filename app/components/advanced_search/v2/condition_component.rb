@@ -57,7 +57,10 @@ module AdvancedSearch
       def operator_select_options
         operators = field_configuration.fetch(:operators, {})
         if field_configuration.fetch(:grouped, false)
-          grouped_options_for_select(grouped_operator_options(operators), @condition.operator)
+          grouped_options_for_select(
+            operators.map { |label, options| [ label, options.to_a ] },
+            @condition.operator
+          )
         else
           options_for_select(operators, @condition.operator)
         end
