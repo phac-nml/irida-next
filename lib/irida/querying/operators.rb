@@ -4,31 +4,26 @@ module Irida
   module Querying
     # Registry of value operators and the Arel predicate each one builds.
     #
-    # Operator keys and semantics are ported from `AdvancedSearch::OperatorCatalog`
-    # (the operator set behind `Sample::Query`/`Attachment::Query`/
-    # `WorkflowExecution::Query`), so this engine stays wire-compatible with the
-    # existing GraphQL operator enum (`Types::SampleAdvancedSearchConditionOperatorInputType`)
-    # and reuses the same `field` / `operator` / `value` leaf shape already used
-    # there.
+    # Operator names use a short, Ransack-like convention (`eq`/`not_eq`/
+    # `lteq`/`gteq`, etc).
     #
     # Standard (non-JSON) fields keep one flat operator per semantic (e.g.
-    # one "=" rather than separate "=" / "date_equals"), because each `Field`
+    # one "eq" rather than separate "eq" / "date_eq"), because each `Field`
     # already declares its own `type` (:string/:numeric/:date), so dispatch on
     # type happens internally here. JSON fields can't do that: a JSONB value
     # has no fixed column type, so the field declaration alone can't say
     # whether a given value should be compared as text, a number, or a date --
-    # only the *operator* the caller picks can say that. That's why the
-    # catalog (and this port) keeps distinct `text_*`/`numeric_*`/`date_*`
-    # operators for JSON fields specifically, each with its own regex-guarded
-    # CAST, while every other field type uses the flat form.
+    # only the *operator* the caller picks can say that. That's why there are
+    # distinct `text_*`/`numeric_*`/`date_*` operators for JSON fields
+    # specifically, each with its own regex-guarded CAST, while every other
+    # field type uses the flat form.
     module Operators # rubocop:disable Metrics/ModuleLength
       UnknownOperatorError = Class.new(ArgumentError)
       InvalidValueError = Class.new(ArgumentError)
 
       # Regexes JSON values are checked against before casting, so a JSON
       # field holding mixed/unexpected values never raises a SQL cast error
-      # -- it's simply treated as "not a match" (mirrors
-      # `AdvancedSearch::MetadataComparison::METADATA_REGEX`).
+      # -- it's simply treated as "not a match".
       JSON_REGEX = {
         date: '^\d{4}(-\d{2}){0,2}$',
         date_between: '^\d{4}-\d{2}-\d{2}$',
@@ -36,19 +31,18 @@ module Irida
       }.freeze
 
       EXISTENCE_OPERATORS = %w[exists not_exists].freeze
-      STRING_OPERATORS = (%w[= != contains not_contains in not_in starts_with ends_with between] +
+      STRING_OPERATORS = (%w[eq not_eq contains not_contains in not_in starts_with ends_with between] +
                           EXISTENCE_OPERATORS).freeze
-      # Date/numeric standard fields exclude pattern/set operators, mirroring
-      # `AdvancedSearch::Operator#standard_date_disallowed`.
-      DATE_OPERATORS = (%w[= != <= >= between] + EXISTENCE_OPERATORS).freeze
+      # Date/numeric standard fields exclude pattern/set operators.
+      DATE_OPERATORS = (%w[eq not_eq lteq gteq between] + EXISTENCE_OPERATORS).freeze
       NUMERIC_OPERATORS = (DATE_OPERATORS + %w[in not_in]).freeze
 
-      JSON_TEXT_OPERATORS = %w[text_equals text_not_equals text_contains text_not_contains text_in text_not_in
+      JSON_TEXT_OPERATORS = %w[text_eq text_not_eq text_contains text_not_contains text_in text_not_in
                                text_starts_with text_ends_with text_between].freeze
-      JSON_NUMERIC_OPERATORS = %w[numeric_equals numeric_not_equals numeric_less_than_equals
-                                  numeric_greater_than_equals numeric_exists numeric_not_exists
+      JSON_NUMERIC_OPERATORS = %w[numeric_eq numeric_not_eq numeric_lteq
+                                  numeric_gteq numeric_exists numeric_not_exists
                                   numeric_between].freeze
-      JSON_DATE_OPERATORS = %w[date_equals date_not_equals date_less_than_equals date_greater_than_equals
+      JSON_DATE_OPERATORS = %w[date_eq date_not_eq date_lteq date_gteq
                                date_exists date_not_exists date_between].freeze
       JSON_OPERATORS = (EXISTENCE_OPERATORS + JSON_TEXT_OPERATORS + JSON_NUMERIC_OPERATORS +
                         JSON_DATE_OPERATORS).freeze
@@ -118,8 +112,7 @@ module Irida
       # `field.enum` (set via `searchable_attribute enum: true`) drives
       # whether "equals" is a case-insensitive exact match (a fixed-value
       # field, e.g. Attachment's `metadata.format`) or a pattern match (an
-      # arbitrary free-text field) -- mirrors `enum_metadata_field?` in
-      # `AdvancedSearch::Operators::EqualityOperators`.
+      # arbitrary free-text field).
 
       def self.json_text_equals(field, node, value)
         return node.matches(value) unless field.enum
@@ -153,9 +146,7 @@ module Irida
       # separately (`validate_numeric_value!`/`validate_date_value!`, below)
       # and raises `InvalidValueError` for a malformed value, since that's a
       # caller/params problem, not a "doesn't match" data problem. `not_eq`
-      # additionally matches NULL/invalid-format stored values, same as
-      # standard fields' `!=` on pattern-matched JSON values (mirrors
-      # `AdvancedSearch::MetadataComparison`).
+      # additionally matches NULL/invalid-format stored values.
 
       def self.json_numeric_comparison(node, value, method)
         validate_numeric_value!(value)
@@ -250,10 +241,10 @@ module Irida
       end
 
       HANDLERS = {
-        "=" => ->(field, node, value) { equals(field, node, value) },
-        "!=" => ->(field, node, value) { not_equals(field, node, value) },
-        "<=" => ->(field, node, value) { less_than_or_equal(field, node, value) },
-        ">=" => ->(field, node, value) { greater_than_or_equal(field, node, value) },
+        "eq" => ->(field, node, value) { equals(field, node, value) },
+        "not_eq" => ->(field, node, value) { not_equals(field, node, value) },
+        "lteq" => ->(field, node, value) { less_than_or_equal(field, node, value) },
+        "gteq" => ->(field, node, value) { greater_than_or_equal(field, node, value) },
         "contains" => ->(_field, node, value) { node.matches("%#{escape(value)}%") },
         "not_contains" => ->(_field, node, value) { node.eq(nil).or(node.does_not_match("%#{escape(value)}%")) },
         "starts_with" => ->(_field, node, value) { node.matches("#{escape(value)}%") },
@@ -264,8 +255,8 @@ module Irida
         "not_in" => ->(_field, node, value) { node.not_in(Array(value)) },
         "between" => ->(field, node, value) { between(field, node, value) },
 
-        "text_equals" => ->(field, node, value) { json_text_equals(field, node, value) },
-        "text_not_equals" => ->(field, node, value) { json_text_not_equals(field, node, value) },
+        "text_eq" => ->(field, node, value) { json_text_equals(field, node, value) },
+        "text_not_eq" => ->(field, node, value) { json_text_not_equals(field, node, value) },
         "text_contains" => ->(_field, node, value) { node.matches("%#{escape(value)}%") },
         "text_not_contains" => ->(_field, node, value) { node.eq(nil).or(node.does_not_match("%#{escape(value)}%")) },
         "text_in" => ->(_field, node, value) { json_in(node, value) },
@@ -274,18 +265,18 @@ module Irida
         "text_ends_with" => ->(_field, node, value) { node.matches("%#{escape(value)}") },
         "text_between" => ->(_field, node, value) { text_between(node, two_element_bounds(value)) },
 
-        "numeric_equals" => ->(_field, node, value) { json_numeric_comparison(node, value, :eq) },
-        "numeric_not_equals" => ->(_field, node, value) { json_numeric_comparison(node, value, :not_eq) },
-        "numeric_less_than_equals" => ->(_field, node, value) { json_numeric_comparison(node, value, :lteq) },
-        "numeric_greater_than_equals" => ->(_field, node, value) { json_numeric_comparison(node, value, :gteq) },
+        "numeric_eq" => ->(_field, node, value) { json_numeric_comparison(node, value, :eq) },
+        "numeric_not_eq" => ->(_field, node, value) { json_numeric_comparison(node, value, :not_eq) },
+        "numeric_lteq" => ->(_field, node, value) { json_numeric_comparison(node, value, :lteq) },
+        "numeric_gteq" => ->(_field, node, value) { json_numeric_comparison(node, value, :gteq) },
         "numeric_exists" => ->(_field, node, _value) { json_exists(node, JSON_REGEX[:numeric]) },
         "numeric_not_exists" => ->(_field, node, _value) { json_not_exists(node, JSON_REGEX[:numeric]) },
         "numeric_between" => ->(_field, node, value) { json_numeric_between(node, value) },
 
-        "date_equals" => ->(_field, node, value) { json_date_comparison(node, value, :eq) },
-        "date_not_equals" => ->(_field, node, value) { json_date_comparison(node, value, :not_eq) },
-        "date_less_than_equals" => ->(_field, node, value) { json_date_comparison(node, value, :lteq) },
-        "date_greater_than_equals" => ->(_field, node, value) { json_date_comparison(node, value, :gteq) },
+        "date_eq" => ->(_field, node, value) { json_date_comparison(node, value, :eq) },
+        "date_not_eq" => ->(_field, node, value) { json_date_comparison(node, value, :not_eq) },
+        "date_lteq" => ->(_field, node, value) { json_date_comparison(node, value, :lteq) },
+        "date_gteq" => ->(_field, node, value) { json_date_comparison(node, value, :gteq) },
         "date_exists" => ->(_field, node, _value) { json_exists(node, JSON_REGEX[:date]) },
         "date_not_exists" => ->(_field, node, _value) { json_not_exists(node, JSON_REGEX[:date]) },
         "date_between" => ->(_field, node, value) { json_date_between(node, value) }
