@@ -11,11 +11,9 @@ module Irida
     # - type: :string, :numeric, :date, or :json (JSONB `->>` lookup).
     # - association: association name the column actually lives on, or nil
     #   when it's a column on the model itself.
-    # - column: underlying column name. Defaults to `name` for standard
-    #   fields; for `type: :json` fields, defaults to "metadata" (the JSONB
-    #   column most models' metadata lives in), since `name` is the public
-    #   query-param key, not the physical column -- pass `column:` explicitly
-    #   for any other JSON/JSONB column.
+    # - column: underlying column name (required here -- `name` is only the
+    #   public query-param key, not necessarily the physical column; callers
+    #   building a `Field` decide what, if anything, `column` defaults to).
     # - normalize: optional `->(value)` run on the incoming value before the
     #   predicate is applied (e.g. upcasing a puid).
     # - json_key: JSONB key to extract, only set when `type == :json`.
