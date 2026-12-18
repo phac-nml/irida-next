@@ -21,7 +21,7 @@ module Irida
     #       {
     #         combinator: :and,
     #         conditions: [
-    #           { field: "puid", operator: "=", value: "ATT1" },
+    #           { field: "puid", operator: "eq", value: "ATT1" },
     #           { combinator: :not, conditions: [ { field: "created_at", operator: "exists", value: nil } ] }
     #         ]
     #       }
