@@ -148,8 +148,24 @@ module WorkflowExecutions
       assert_enqueued_jobs(1, only: WorkflowExecutionPreparationJob)
       assert_enqueued_jobs(0, only: WorkflowExecutionSubmissionJob)
 
-      assert_difference -> { ActiveStorage::Attachment.count } => 1 do
-        interrupt_job_after_step(WorkflowExecutionPreparationJob, :build_samplesheet) do
+      assert_difference -> { ActiveStorage::Blob.unattached.count } => 1 do
+        interrupt_job_after_step(WorkflowExecutionPreparationJob, :create_samplesheet_blob) do
+          perform_enqueued_jobs(only: WorkflowExecutionPreparationJob)
+        end
+      end
+      @workflow_execution.reload
+
+      assert @workflow_execution.initial?
+      assert_equal 0, @workflow_execution.inputs.size
+      assert_equal 2, @workflow_execution.samples_workflow_executions[0].inputs.size
+      assert_equal 2, @workflow_execution.samples_workflow_executions[1].inputs.size
+      assert_equal 2, @workflow_execution.samples_workflow_executions[2].inputs.size
+      assert_performed_jobs(4, only: WorkflowExecutionPreparationJob)
+      assert_enqueued_jobs(1, only: WorkflowExecutionPreparationJob)
+      assert_enqueued_jobs(0, only: WorkflowExecutionSubmissionJob)
+
+      assert_difference -> { ActiveStorage::Attachment.count } => 1, -> { ActiveStorage::Blob.unattached.count } => -1 do
+        interrupt_job_after_step(WorkflowExecutionPreparationJob, :attach_samplesheet_blob) do
           perform_enqueued_jobs(only: WorkflowExecutionPreparationJob)
         end
       end
@@ -160,7 +176,7 @@ module WorkflowExecutions
       assert_equal 2, @workflow_execution.samples_workflow_executions[0].inputs.size
       assert_equal 2, @workflow_execution.samples_workflow_executions[1].inputs.size
       assert_equal 2, @workflow_execution.samples_workflow_executions[2].inputs.size
-      assert_performed_jobs(4, only: WorkflowExecutionPreparationJob)
+      assert_performed_jobs(5, only: WorkflowExecutionPreparationJob)
       assert_enqueued_jobs(1, only: WorkflowExecutionPreparationJob)
       assert_enqueued_jobs(0, only: WorkflowExecutionSubmissionJob)
 
@@ -174,7 +190,7 @@ module WorkflowExecutions
       assert_equal 2, @workflow_execution.samples_workflow_executions[0].inputs.size
       assert_equal 2, @workflow_execution.samples_workflow_executions[1].inputs.size
       assert_equal 2, @workflow_execution.samples_workflow_executions[2].inputs.size
-      assert_performed_jobs(5, only: WorkflowExecutionPreparationJob)
+      assert_performed_jobs(6, only: WorkflowExecutionPreparationJob)
       assert_enqueued_jobs(1, only: WorkflowExecutionPreparationJob)
       assert_enqueued_jobs(0, only: WorkflowExecutionSubmissionJob)
 
@@ -186,9 +202,47 @@ module WorkflowExecutions
       assert_equal 2, @workflow_execution.samples_workflow_executions[0].inputs.size
       assert_equal 2, @workflow_execution.samples_workflow_executions[1].inputs.size
       assert_equal 2, @workflow_execution.samples_workflow_executions[2].inputs.size
-      assert_performed_jobs(6, only: WorkflowExecutionPreparationJob)
+      assert_performed_jobs(7, only: WorkflowExecutionPreparationJob)
       assert_enqueued_jobs(0, only: WorkflowExecutionPreparationJob)
       assert_enqueued_jobs(1, only: WorkflowExecutionSubmissionJob)
+    end
+
+    test "retrying after a transient upload failure for the samplesheet blob leaves no orphaned blob row" do
+      @workflow_execution = workflow_executions(:irida_next_example)
+
+      assert @workflow_execution.initial?
+
+      # Simulate a transient failure during the storage-service upload (e.g. a dropped connection mid-transfer).
+      # Because the file is uploaded before the blob row is saved, the failed attempt leaves no row behind, so the
+      # retry can create the blob at the same key without raising ActiveRecord::RecordNotUnique.
+      #
+      # ActiveJob::Continuable catches step errors and re-enqueues the job rather than propagating them, so the
+      # failure and retry both happen within a single perform_enqueued_jobs block.
+      failed_once = false
+      upload_failure_interceptor = Module.new do
+        define_method(:upload_without_unfurling) do |io|
+          unless failed_once
+            failed_once = true
+            raise Errno::ECONNRESET, "Simulated transient upload failure"
+          end
+
+          super(io)
+        end
+      end
+      ActiveStorage::Blob.prepend(upload_failure_interceptor)
+
+      assert_difference -> { ActiveStorage::Blob.count } => 2, -> { ActiveStorage::Attachment.count } => 2 do
+        perform_enqueued_jobs(only: WorkflowExecutionPreparationJob) do
+          WorkflowExecutionPreparationJob.perform_later(@workflow_execution)
+        end
+      end
+      @workflow_execution.reload
+
+      assert_performed_jobs(2, only: WorkflowExecutionPreparationJob)
+      assert_equal "prepared", @workflow_execution.state
+      assert_equal 1, @workflow_execution.inputs.size
+      # Confirms the retry left exactly one blob at the samplesheet key.
+      assert_equal 1, ActiveStorage::Blob.where(key: "#{@workflow_execution.blob_run_directory}/samplesheet.csv").count
     end
 
     test "retrying after a transient attach failure for a per-sample input does not raise a duplicate blob " \

@@ -32,40 +32,51 @@ module WorkflowExecutions
       copy_workflow_execution_attachments(workflow_execution)
     end
 
-    def execute_processing_step(workflow_execution) # rubocop:disable Metrics/MethodLength
+    # Creates the samplesheet blob without attaching it; attaching is done by execute_attach_samplesheet_blob_step.
+    #
+    # The file is uploaded before the blob row is saved (the reverse of ActiveStorage::Blob.create_and_upload!),
+    # so a failed upload leaves no row behind to raise ActiveRecord::RecordNotUnique on
+    # index_active_storage_blobs_on_key when this step is retried.
+    def execute_create_samplesheet_blob_step(workflow_execution)
       samplesheet_rows = process_samples_workflow_executions(workflow_execution)
 
-      # persist samplesheet in run dir
-      samplesheet_key = generate_input_key(
-        run_dir: workflow_execution.blob_run_directory,
-        filename: "samplesheet.csv",
-        prefix: ""
-      )
+      samplesheet_key = samplesheet_blob_key(workflow_execution)
+      samplesheet_io = samplesheet_file(workflow_execution.workflow.samplesheet_headers, samplesheet_rows)
 
-      workflow_execution.inputs.attach(
-        io: samplesheet_file(
-          workflow_execution.workflow.samplesheet_headers,
-          samplesheet_rows
-        ),
-        key: samplesheet_key,
-        filename: "samplesheet.csv"
-      )
+      blob = ActiveStorage::Blob.build_after_unfurling(key: samplesheet_key, io: samplesheet_io,
+                                                       filename: "samplesheet.csv")
+      blob.upload_without_unfurling(samplesheet_io)
+      blob.save!
+    end
 
-      workflow_execution.workflow_params = workflow_execution.workflow_params.merge(
-        {
-          input: blob_key_to_service_path(samplesheet_key),
-          outdir: blob_key_to_service_path(generate_input_key(
-                                             run_dir: workflow_execution.blob_run_directory,
-                                             filename: "output",
-                                             prefix: ""
-                                           ), directory: true)
-        }
-      )
+    # Attaches the blob and sets the input/outdir workflow_params in one transaction, so a failure rolls back both.
+    def execute_attach_samplesheet_blob_step(workflow_execution)
+      samplesheet_key = samplesheet_blob_key(workflow_execution)
+      blob = ActiveStorage::Blob.find_by!(key: samplesheet_key)
 
-      workflow_execution.save
+      workflow_execution.transaction do
+        workflow_execution.inputs.attach(blob)
+
+        workflow_execution.workflow_params = workflow_execution.workflow_params.merge(
+          {
+            input: blob_key_to_service_path(samplesheet_key),
+            outdir: blob_key_to_service_path(generate_input_key(
+                                               run_dir: workflow_execution.blob_run_directory,
+                                               filename: "output",
+                                               prefix: ""
+                                             ), directory: true)
+          }
+        )
+
+        workflow_execution.save!
+      end
     end
 
     private
+
+    def samplesheet_blob_key(workflow_execution)
+      generate_input_key(run_dir: workflow_execution.blob_run_directory, filename: "samplesheet.csv", prefix: "")
+    end
 
     def copy_workflow_execution_attachments(workflow_execution)
       workflow_execution.workflow_params.each do |key, value|
