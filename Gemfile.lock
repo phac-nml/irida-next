@@ -484,7 +484,7 @@ GEM
     omniauth-saml (2.2.5)
       omniauth (~> 2.1)
       ruby-saml (~> 1.18)
-    openssl (4.0.2)
+    openssl (4.1.0)
     opentelemetry-api (1.12.0)
       logger
     opentelemetry-common (0.25.2)
@@ -872,7 +872,7 @@ DEPENDENCIES
   omniauth-entra-id
   omniauth-rails_csrf_protection
   omniauth-saml
-  openssl (~> 4.0)
+  openssl (~> 4.1)
   opentelemetry-api
   opentelemetry-common
   opentelemetry-exporter-otlp

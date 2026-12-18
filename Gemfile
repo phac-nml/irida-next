@@ -62,7 +62,7 @@ gem "faraday", "~> 2.16"
 gem "faraday-follow_redirects"
 gem "faraday-multipart"
 gem "faraday-net_http_persistent", "~> 2.1"
-gem "openssl", "~> 4.0"
+gem "openssl", "~> 4.1"
 
 gem "heroicon-rails", ">= 0.2.9"
 
