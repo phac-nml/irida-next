@@ -20,8 +20,8 @@ module Irida
         assert_not Operators.allowed?(:date, "contains")
         assert Operators.allowed?(:numeric, "in")
         assert_not Operators.allowed?(:date, "in")
-        assert Operators.allowed?(:json, "text_equals")
-        assert_not Operators.allowed?(:json, "=")
+        assert Operators.allowed?(:json, "text_eq")
+        assert_not Operators.allowed?(:json, "eq")
       end
 
       test "allowed? falls back to string operators for an unregistered type" do
@@ -34,16 +34,16 @@ module Irida
         end
       end
 
-      test "= is an exact match for standard string fields" do
-        sql = Operators.build("=", field: field, node: @node, value: "widget").to_sql
+      test "eq is an exact match for standard string fields" do
+        sql = Operators.build("eq", field: field, node: @node, value: "widget").to_sql
 
         assert_includes sql, '"widgets"."name" = '
         assert_not_includes sql, "ILIKE"
       end
 
-      test "= matches the whole day for standard date fields" do
+      test "eq matches the whole day for standard date fields" do
         node = @table[:created_at]
-        sql = Operators.build("=", field: field(type: :date), node: node, value: "2024-03-05").to_sql
+        sql = Operators.build("eq", field: field(type: :date), node: node, value: "2024-03-05").to_sql
 
         assert_includes sql, '"widgets"."created_at" >= '
         assert_includes sql, '"widgets"."created_at" < '
@@ -51,31 +51,31 @@ module Irida
         assert_includes sql, "2024-03-06 00:00:00"
       end
 
-      test "= raises InvalidValueError for a non-ISO8601 date value" do
+      test "eq raises InvalidValueError for a non-ISO8601 date value" do
         assert_raises Operators::InvalidValueError do
-          Operators.build("=", field: field(type: :date), node: @table[:created_at], value: "not-a-date")
+          Operators.build("eq", field: field(type: :date), node: @table[:created_at], value: "not-a-date")
         end
       end
 
-      test "!= excludes the whole day for standard date fields" do
+      test "not_eq excludes the whole day for standard date fields" do
         node = @table[:created_at]
-        sql = Operators.build("!=", field: field(type: :date), node: node, value: "2024-03-05").to_sql
+        sql = Operators.build("not_eq", field: field(type: :date), node: node, value: "2024-03-05").to_sql
 
         assert_includes sql, '"widgets"."created_at" < '
         assert_includes sql, '"widgets"."created_at" >= '
       end
 
-      test "<= is inclusive of the whole end day for date fields" do
+      test "lteq is inclusive of the whole end day for date fields" do
         node = @table[:created_at]
-        sql = Operators.build("<=", field: field(type: :date), node: node, value: "2024-03-05").to_sql
+        sql = Operators.build("lteq", field: field(type: :date), node: node, value: "2024-03-05").to_sql
 
         assert_includes sql, '"widgets"."created_at" < '
         assert_includes sql, "2024-03-06 00:00:00"
       end
 
-      test ">= uses the start of day for date fields" do
+      test "gteq uses the start of day for date fields" do
         node = @table[:created_at]
-        sql = Operators.build(">=", field: field(type: :date), node: node, value: "2024-03-05").to_sql
+        sql = Operators.build("gteq", field: field(type: :date), node: node, value: "2024-03-05").to_sql
 
         assert_includes sql, '"widgets"."created_at" >= '
         assert_includes sql, "2024-03-05 00:00:00"
@@ -155,22 +155,22 @@ module Irida
         end
       end
 
-      test "text_equals pattern-matches by default and exact-matches enum fields" do
-        pattern_sql = Operators.build("text_equals", field: field(type: :json), node: @node, value: "x").to_sql
+      test "text_eq pattern-matches by default and exact-matches enum fields" do
+        pattern_sql = Operators.build("text_eq", field: field(type: :json), node: @node, value: "x").to_sql
         assert_includes pattern_sql, "ILIKE"
 
-        enum_sql = Operators.build("text_equals", field: field(type: :json, enum: true), node: @node,
+        enum_sql = Operators.build("text_eq", field: field(type: :json, enum: true), node: @node,
                                                    value: "X").to_sql
         assert_includes enum_sql, "LOWER"
         assert_not_includes enum_sql, "ILIKE"
       end
 
-      test "text_not_equals includes NULL values for both pattern and enum fields" do
-        pattern_sql = Operators.build("text_not_equals", field: field(type: :json), node: @node, value: "x").to_sql
+      test "text_not_eq includes NULL values for both pattern and enum fields" do
+        pattern_sql = Operators.build("text_not_eq", field: field(type: :json), node: @node, value: "x").to_sql
         assert_includes pattern_sql, "IS NULL"
         assert_includes pattern_sql, "NOT ILIKE"
 
-        enum_sql = Operators.build("text_not_equals", field: field(type: :json, enum: true), node: @node,
+        enum_sql = Operators.build("text_not_eq", field: field(type: :json, enum: true), node: @node,
                                                        value: "X").to_sql
         assert_includes enum_sql, "IS NULL"
         assert_includes enum_sql, "LOWER"
@@ -213,34 +213,34 @@ module Irida
         assert_includes sql, "BETWEEN 'a' AND 'z'"
       end
 
-      test "numeric_equals guards the raw value with a regex before casting" do
-        sql = Operators.build("numeric_equals", field: field(type: :json), node: @node, value: 5).to_sql
+      test "numeric_eq guards the raw value with a regex before casting" do
+        sql = Operators.build("numeric_eq", field: field(type: :json), node: @node, value: 5).to_sql
 
         assert_includes sql, "~"
         assert_includes sql, "CAST"
         assert_includes sql, "DOUBLE PRECISION"
       end
 
-      test "numeric_equals raises InvalidValueError for a non-numeric comparison value" do
+      test "numeric_eq raises InvalidValueError for a non-numeric comparison value" do
         assert_raises Operators::InvalidValueError do
-          Operators.build("numeric_equals", field: field(type: :json), node: @node, value: "abc")
+          Operators.build("numeric_eq", field: field(type: :json), node: @node, value: "abc")
         end
       end
 
-      test "numeric_not_equals also matches values that fail the numeric regex" do
-        sql = Operators.build("numeric_not_equals", field: field(type: :json), node: @node, value: 5).to_sql
+      test "numeric_not_eq also matches values that fail the numeric regex" do
+        sql = Operators.build("numeric_not_eq", field: field(type: :json), node: @node, value: 5).to_sql
 
         assert_includes sql, "IS NULL"
         assert_includes sql, "!~"
       end
 
-      test "numeric_less_than_equals/numeric_greater_than_equals guard the value with the numeric regex" do
-        lteq_sql = Operators.build("numeric_less_than_equals", field: field(type: :json), node: @node,
+      test "numeric_lteq/numeric_gteq guard the value with the numeric regex" do
+        lteq_sql = Operators.build("numeric_lteq", field: field(type: :json), node: @node,
                                                                  value: 5).to_sql
         assert_includes lteq_sql, "~"
         assert_includes lteq_sql, "<="
 
-        gteq_sql = Operators.build("numeric_greater_than_equals", field: field(type: :json), node: @node,
+        gteq_sql = Operators.build("numeric_gteq", field: field(type: :json), node: @node,
                                                                     value: 5).to_sql
         assert_includes gteq_sql, "~"
         assert_includes gteq_sql, ">="
@@ -259,34 +259,34 @@ module Irida
         end
       end
 
-      test "date_equals guards the raw value with a regex before casting to a date" do
-        sql = Operators.build("date_equals", field: field(type: :json), node: @node, value: "2024-01-01").to_sql
+      test "date_eq guards the raw value with a regex before casting to a date" do
+        sql = Operators.build("date_eq", field: field(type: :json), node: @node, value: "2024-01-01").to_sql
 
         assert_includes sql, "~"
         assert_includes sql, "TO_DATE"
       end
 
-      test "date_equals raises InvalidValueError for a non-ISO8601 comparison value" do
+      test "date_eq raises InvalidValueError for a non-ISO8601 comparison value" do
         assert_raises Operators::InvalidValueError do
-          Operators.build("date_equals", field: field(type: :json), node: @node, value: "not-a-date")
+          Operators.build("date_eq", field: field(type: :json), node: @node, value: "not-a-date")
         end
       end
 
-      test "date_not_equals also matches values that fail the date regex" do
-        sql = Operators.build("date_not_equals", field: field(type: :json), node: @node, value: "2024-01-01").to_sql
+      test "date_not_eq also matches values that fail the date regex" do
+        sql = Operators.build("date_not_eq", field: field(type: :json), node: @node, value: "2024-01-01").to_sql
 
         assert_includes sql, "IS NULL"
         assert_includes sql, "!~"
       end
 
-      test "date_less_than_equals/date_greater_than_equals guard the value with the date regex" do
-        lteq_sql = Operators.build("date_less_than_equals", field: field(type: :json), node: @node,
+      test "date_lteq/date_gteq guard the value with the date regex" do
+        lteq_sql = Operators.build("date_lteq", field: field(type: :json), node: @node,
                                                               value: "2024-01-01").to_sql
         assert_includes lteq_sql, "~"
         assert_includes lteq_sql, "TO_DATE"
         assert_includes lteq_sql, "<="
 
-        gteq_sql = Operators.build("date_greater_than_equals", field: field(type: :json), node: @node,
+        gteq_sql = Operators.build("date_gteq", field: field(type: :json), node: @node,
                                                                  value: "2024-01-01").to_sql
         assert_includes gteq_sql, "~"
         assert_includes gteq_sql, "TO_DATE"

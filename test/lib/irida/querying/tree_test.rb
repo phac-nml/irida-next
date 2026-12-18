@@ -6,9 +6,9 @@ module Irida
   module Querying
     class TreeTest < ActiveSupport::TestCase
       test "parses a single condition (no combinator) into a bare Condition" do
-        tree = Tree.parse({ field: "puid", operator: "=", value: "ATT1" })
+        tree = Tree.parse({ field: "puid", operator: "eq", value: "ATT1" })
 
-        assert_equal Tree::Condition.new(field: "puid", operator: "=", value: "ATT1"), tree
+        assert_equal Tree::Condition.new(field: "puid", operator: "eq", value: "ATT1"), tree
       end
 
       test "parses a condition with an array value (e.g. for in/between operators)" do
@@ -21,8 +21,8 @@ module Irida
         tree = Tree.parse({
           combinator: :or,
           conditions: [
-            { field: "a", operator: "=", value: 1 },
-            { field: "b", operator: "=", value: 2 }
+            { field: "a", operator: "eq", value: 1 },
+            { field: "b", operator: "eq", value: 2 }
           ]
         })
 
@@ -34,8 +34,8 @@ module Irida
       test "conditions defaults its combinator to and when omitted" do
         tree = Tree.parse({
           conditions: [
-            { field: "a", operator: "=", value: 1 },
-            { field: "b", operator: "=", value: 2 }
+            { field: "a", operator: "eq", value: 1 },
+            { field: "b", operator: "eq", value: 2 }
           ]
         })
 
@@ -43,7 +43,7 @@ module Irida
       end
 
       test "parses not as a single-entry group" do
-        tree = Tree.parse({ combinator: :not, conditions: [ { field: "a", operator: "=", value: 1 } ] })
+        tree = Tree.parse({ combinator: :not, conditions: [ { field: "a", operator: "eq", value: 1 } ] })
 
         assert_equal :not, tree.combinator
         assert_equal 1, tree.children.size
@@ -58,8 +58,8 @@ module Irida
           Tree.parse({
             combinator: :not,
             conditions: [
-              { field: "a", operator: "=", value: 1 },
-              { field: "b", operator: "=", value: 2 }
+              { field: "a", operator: "eq", value: 1 },
+              { field: "b", operator: "eq", value: 2 }
             ]
           })
         end
@@ -69,12 +69,12 @@ module Irida
         tree = Tree.parse({
           combinator: :or,
           conditions: [
-            { field: "a", operator: "=", value: 1 },
+            { field: "a", operator: "eq", value: 1 },
             {
               combinator: :and,
               conditions: [
-                { field: "b", operator: "=", value: 2 },
-                { combinator: :not, conditions: [ { field: "c", operator: "=", value: 3 } ] }
+                { field: "b", operator: "eq", value: 2 },
+                { combinator: :not, conditions: [ { field: "c", operator: "eq", value: 3 } ] }
               ]
             }
           ]
@@ -85,7 +85,7 @@ module Irida
         assert_equal :not, nested_and.children.last.combinator
       end
 
-      def nest(depth, condition: { field: "a", operator: "=", value: 1 })
+      def nest(depth, condition: { field: "a", operator: "eq", value: 1 })
         return condition if depth.zero?
 
         { combinator: :and, conditions: [ nest(depth - 1, condition:) ] }
@@ -105,7 +105,7 @@ module Irida
 
       test "raises when a node mixes a group and a condition" do
         assert_raises Tree::InvalidNodeError do
-          Tree.parse({ field: "a", operator: "=", value: 1, conditions: [] })
+          Tree.parse({ field: "a", operator: "eq", value: 1, conditions: [] })
         end
       end
 
@@ -117,13 +117,13 @@ module Irida
 
       test "raises for a non-empty hash matching neither the leaf nor group shape" do
         assert_raises Tree::InvalidNodeError do
-          Tree.parse({ feild: "a", operator: "=", value: 1 })
+          Tree.parse({ feild: "a", operator: "eq", value: 1 })
         end
       end
 
       test "raises for a malformed entry nested inside a group's conditions" do
         assert_raises Tree::InvalidNodeError do
-          Tree.parse({ combinator: :or, conditions: [ { field: "a", operator: "=", value: 1 }, {} ] })
+          Tree.parse({ combinator: :or, conditions: [ { field: "a", operator: "eq", value: 1 }, {} ] })
         end
       end
 
