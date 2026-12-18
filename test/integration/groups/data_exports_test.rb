@@ -16,6 +16,20 @@ module Groups
       sign_in @user
     end
 
+    test "does not list group workflows for users without export access" do
+      sign_in users(:micha_doe)
+
+      post list_data_exports_path(format: :turbo_stream), params: {
+        page: 1,
+        workflow_execution_ids: [ @group_shared_workflow_execution1.id ],
+        analysis_type: "group",
+        namespace_id: @group1.id,
+        list_class: "workflow_execution"
+      }
+
+      assert_response :unauthorized
+    end
+
     test "member with access level >= analyst can see create export button on samples pages" do
       get group_samples_url(@group1)
 

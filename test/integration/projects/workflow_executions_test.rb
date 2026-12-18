@@ -108,6 +108,17 @@ module Projects
       assert_response :unauthorized
     end
 
+    test "should not list project workflow executions for users without access" do
+      sign_in users(:micha_doe)
+
+      post list_namespace_project_workflow_executions_path(@namespace, @project, format: :turbo_stream), params: {
+        page: 1,
+        workflow_execution_ids: [ @workflow_execution.id ]
+      }
+
+      assert_response :unauthorized
+    end
+
     test "should apply advanced search groups" do
       get namespace_project_workflow_executions_path(@namespace, @project),
           params: workflow_advanced_search_params(state: "completed").merge(limit: 100)
