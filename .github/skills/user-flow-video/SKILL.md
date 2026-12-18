@@ -130,30 +130,16 @@ blocking condition and stop rather than producing a misleading video.
 - **Viewport collapses the sidebar.** The default browser viewport (e.g.
   580x635) renders the main sidebar in an icon-only/collapsed state with no
   accessible nav text in the snapshot. Explicitly set
-  `await page.setViewportSize({ width: 1152, height: 648 })` (matching the
-  Phase 4 recording size) before relying on sidebar link text or recording —
+  `await page.setViewportSize({ width: 1920, height: 1080 })` before relying on sidebar link text or recording —
   this shows the full nav (Members, Samples, Files, Settings submenu, etc.)
   with no cramped/collapsed elements, and means the viewport does not need to
   be resized again before recording.
-- **The screencast capture surface has a real maximum size well below what
-  `page.setViewportSize`/`innerWidth`/`page.viewportSize()` report.** Setting
-  the viewport to e.g. 1920x1080 makes every Playwright/JS-level API honestly
-  report 1920x1080, but the actual recorded frame still only renders real
-  content in the top-left ~1135x622 region and silently pads the rest of the
-  canvas with flat gray (not scaled/stretched content, not cropped — just
-  padding). This was confirmed by direct probing: a `page.screencast.start()`
-  with no `size` option defaults to 800x600 and only fills content up to
-  about 800x450 (padding the bottom ~150px); requesting 1280x720 still pads
-  the right/bottom edges; requesting exactly **1152x648** fills the entire
-  canvas edge-to-edge with no padding at all. **1152x648 is the verified
-  real maximum** — do not request a larger screencast `size` than this,
-  regardless of what the page's viewport is set to. `ffmpeg -vf cropdetect`
-  is *not* reliable for detecting this padding when the page background is
-  dark (e.g. this app's navy theme): cropdetect only recognizes near-black
-  borders, and a mid-gray pad against a dark navy background can register as
-  "no crop needed". Verify framing by extracting an actual frame
-  (`ffmpeg -vf "select=eq(n\,N)" -vframes 1 -update 1 out.png`) and viewing
-  it, not by trusting cropdetect or JS-reported viewport dimensions.
+- **Set the browser viewport before recording.** Use
+  `page.setViewportSize({ width: 1920, height: 1080 })` and request the same
+  `size` in `page.screencast.start()`. The previous 1152x648 guidance was based
+  on one capture setup and is not a universal limit. Verify the actual output
+  frame dimensions and inspect a frame for padding; do not infer capture size
+  only from `innerWidth` or `page.viewportSize()`.
 - **Devise sign-out is DELETE-only.** `GET /users/sign_out` 404s. Signing out
   must go through the real "Sign out" link/button in the account-menu
   dropdown (a `data-turbo-method="delete"` link), not a direct URL navigation.
@@ -194,15 +180,9 @@ Write the whole Playwright script before starting the screencast. The script
 must:
 
 - Use the page supplied by the browser integration.
-- Set the viewport to `1152x648` before recording (don't record at the small
-  default browser viewport, which collapses the sidebar), and record the
-  screencast at that same `1152x648` size. This is the verified real maximum
-  the screencast capture surface can fill edge-to-edge — see "The screencast
-  capture surface has a real maximum size" above. Do not request a larger
-  screencast `size` (e.g. 1920x1080 or even 1280x720); both leave the actual
-  rendered content confined to the top-left of the canvas with the remainder
-  silently padded in flat gray, even though `page.setViewportSize` and
-  `innerWidth` will falsely report the larger size as honored.
+- Set the viewport and capture size to `1920x1080` before recording (the small
+  default browser viewport collapses the sidebar). Verify the recorded frame
+  dimensions and inspect a frame for padding before handoff.
 - Call `page.screencast.showActions()` and
   `page.screencast.showChapter()` for concise visual context.
 - Wait for observable UI state, not arbitrary long sleeps, except for a short
@@ -217,11 +197,11 @@ must:
 Use this structure, replacing the scenario-specific steps:
 
 ```js
-await page.setViewportSize({ width: 1152, height: 648 });
+await page.setViewportSize({ width: 1920, height: 1080 });
 
 await page.screencast.start({
   path: "<session folder>/<scenario-name>.webm",
-  size: { width: 1152, height: 648 },
+  size: { width: 1920, height: 1080 },
 });
 
 try {
@@ -246,24 +226,11 @@ workflow, while keeping the overall recording concise.
 
 ### Screencast mechanics pitfalls
 
-- **Missing ffmpeg binary.** `page.screencast.start()` can fail with
-  `Executable doesn't exist at .../ffmpeg-<revision>` if the browser
-  automation tool's own Playwright cache (e.g.
-  `~/Library/Caches/ms-playwright`) lacks the ffmpeg build it needs. This
-  cache is independent of this repository's Nix/devenv-managed Playwright
-  install — fixing it is *not* covered by the "don't run
-  `pnpm exec playwright install`" rule in `AGENTS.md`, which is about this
-  project's own Playwright test dependencies, not the harness's browser tool.
-  Find the required revision from the error message, then install exactly
-  that revision, e.g.:
-  ```sh
-  npx -y playwright@1.55.0 install ffmpeg
-  ```
-  (`playwright-core`'s `browsers.json` pins ffmpeg revisions per release; a
-  mismatched `npx playwright install ffmpeg` with the wrong/default npx
-  version can download the wrong revision and not fix the error — check
-  `https://raw.githubusercontent.com/microsoft/playwright/v<version>/packages/playwright-core/browsers.json`
-  for the revision the error names if unsure which Playwright version to pin.)
+- **Missing FFmpeg executable.** If the browser integration reports that its
+  recorder cannot start because an internal FFmpeg binary is missing, report
+  that prerequisite. Do not install Playwright's separate FFmpeg build with
+  `npx`; this skill uses the browser integration's recorder, not FFmpeg for
+  post-processing.
 - **`stop()` can report success without actually releasing the recorder —
   this is the most important pitfall in this section.** A `page.screencast
   .stop()` call inside the script's `finally` block can resolve normally (and
