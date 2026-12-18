@@ -64,15 +64,6 @@ async function main() {
     redirectUris: [
       { uri: `${iridaNextBaseUrl}/users/auth/entra_id/callback`, type: "web" },
     ],
-    // User.from_omniauth (app/models/user.rb) requires first_name/last_name, which Devise's
-    // omniauth-entra-id strategy maps from the given_name/family_name ID token claims. entra-local
-    // only emits these when the client app explicitly requests them as optional claims.
-    optionalClaims: {
-      idToken: [
-        { name: "given_name", essential: false },
-        { name: "family_name", essential: false },
-      ],
-    },
   });
 
   // AccessTokenValidator (app/services/entra_id/access_token_validator.rb) accepts `api://<client_id>`
@@ -80,7 +71,24 @@ async function main() {
   // looking up the exact `appIdUri` a requested scope is prefixed with — so appIdUri must be set to
   // `api://<this app's own client_id>` (it can't be known until after creation) rather than an
   // arbitrary custom identifier.
-  await adminApi(`/apps/${app.id}`, { appIdUri: `api://${app.id}` }, "PATCH");
+  //
+  // User.from_omniauth (app/models/user.rb) requires first_name/last_name, which Devise's
+  // omniauth-entra-id strategy maps from the given_name/family_name ID token claims. entra-local
+  // only emits these when the client app explicitly requests them as optional claims, and silently
+  // ignores optionalClaims on app creation, so they're set here instead.
+  await adminApi(
+    `/apps/${app.id}`,
+    {
+      appIdUri: `api://${app.id}`,
+      optionalClaims: {
+        idToken: [
+          { name: "given_name", essential: false },
+          { name: "family_name", essential: false },
+        ],
+      },
+    },
+    "PATCH",
+  );
 
   await adminApi(`/apps/${app.id}/scopes`, {
     value: "access_as_user",
