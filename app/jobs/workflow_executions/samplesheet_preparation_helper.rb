@@ -1,8 +1,5 @@
 # frozen_string_literal: true
 
-require "csv"
-require "tempfile"
-
 module WorkflowExecutions
   # functions to simplify steps in WorkflowExecutionPreparationJob for building the samplesheet and copying attachments
   module SamplesheetPreparationHelper # rubocop:disable Metrics/ModuleLength
@@ -32,57 +29,7 @@ module WorkflowExecutions
       copy_workflow_execution_attachments(workflow_execution)
     end
 
-    def execute_processing_step(workflow_execution) # rubocop:disable Metrics/MethodLength
-      samplesheet_rows = process_samples_workflow_executions(workflow_execution)
-
-      # persist samplesheet in run dir
-      samplesheet_key = generate_input_key(
-        run_dir: workflow_execution.blob_run_directory,
-        filename: "samplesheet.csv",
-        prefix: ""
-      )
-
-      attach_samplesheet(workflow_execution, samplesheet_key, samplesheet_rows)
-
-      workflow_execution.workflow_params = workflow_execution.workflow_params.merge(
-        {
-          input: blob_key_to_service_path(samplesheet_key),
-          outdir: blob_key_to_service_path(generate_input_key(
-                                             run_dir: workflow_execution.blob_run_directory,
-                                             filename: "output",
-                                             prefix: ""
-                                           ), directory: true)
-        }
-      )
-
-      workflow_execution.save
-    end
-
     private
-
-    # Idempotent: if a blob with this key was already created by a previous attempt (e.g. a job retry after
-    # the attachment record failed to save, or after a transient failure during upload) reuse it instead of
-    # attaching a new `io:` upload, which would otherwise raise ActiveRecord::RecordNotUnique on
-    # index_active_storage_blobs_on_key. Attaching the existing blob still creates the missing
-    # ActiveStorage::Attachment join record if one isn't already present. GoodJob retries re-enqueue the
-    # same job sequentially rather than running it concurrently with itself, so there is no concurrent
-    # duplicate execution to guard against here.
-    def attach_samplesheet(workflow_execution, samplesheet_key, samplesheet_rows)
-      existing_blob = ActiveStorage::Blob.find_by(key: samplesheet_key)
-
-      if existing_blob
-        workflow_execution.inputs.attach(existing_blob)
-      else
-        workflow_execution.inputs.attach(
-          io: samplesheet_file(
-            workflow_execution.workflow.samplesheet_headers,
-            samplesheet_rows
-          ),
-          key: samplesheet_key,
-          filename: "samplesheet.csv"
-        )
-      end
-    end
 
     def copy_workflow_execution_attachments(workflow_execution)
       workflow_execution.workflow_params.each do |key, value|
@@ -122,28 +69,6 @@ module WorkflowExecutions
       attachments
     end
 
-    def process_samples_workflow_executions(workflow_execution)
-      # This function could theoretically generate a lot of garbage blobs if it fails midway through.
-      # We could use a 2D cursor array, but after each step a database write is needed to update the samplesheet_rows.
-      # Even if the job fails so a restart occurs and extra blobs are generated, they will be cleaned up by the cleanup
-      # job and as such are temporary bloat that is unlikely to create more blobs than an single extra workflow
-      # execution being run simultaneously.
-      samplesheet_headers = workflow_execution.workflow.samplesheet_headers
-      samplesheet_rows = []
-      workflow_execution.samples_workflow_executions.each do |sample_workflow_execution|
-        attachments = parse_attachments_from_samplesheet(sample_workflow_execution.samplesheet_params)
-        samplesheet_params = sample_workflow_execution.samplesheet_params.clone
-
-        attachments.each do |key, attachment|
-          samplesheet_params[key] = generate_blob_key(attachment, workflow_execution.blob_run_directory)
-        end
-
-        samplesheet_rows << samplesheet_headers.map { |header| samplesheet_params[header] }
-      end
-
-      samplesheet_rows
-    end
-
     def generate_blob_key(attachment, blob_run_directory)
       blob_key_to_service_path(generate_attachment_key(attachment, blob_run_directory))
     end
@@ -156,18 +81,6 @@ module WorkflowExecutions
                        attachable_type: attachment.attachable_type,
                        attachable_id: attachment.attachable_id)
       )
-    end
-
-    def samplesheet_file(samplesheet_headers, samplesheet_rows)
-      Tempfile.create([ "samplesheet", ".csv" ]).tap do |file|
-        CSV.open(file, "wb") do |csv|
-          csv << samplesheet_headers
-
-          samplesheet_rows.each do |samplesheet_row|
-            csv << samplesheet_row
-          end
-        end
-      end
     end
   end
 end
