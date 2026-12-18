@@ -42,14 +42,7 @@ module WorkflowExecutions
         prefix: ""
       )
 
-      workflow_execution.inputs.attach(
-        io: samplesheet_file(
-          workflow_execution.workflow.samplesheet_headers,
-          samplesheet_rows
-        ),
-        key: samplesheet_key,
-        filename: "samplesheet.csv"
-      )
+      attach_samplesheet(workflow_execution, samplesheet_key, samplesheet_rows)
 
       workflow_execution.workflow_params = workflow_execution.workflow_params.merge(
         {
@@ -66,6 +59,30 @@ module WorkflowExecutions
     end
 
     private
+
+    # Idempotent: if a blob with this key was already created by a previous attempt (e.g. a job retry after
+    # the attachment record failed to save, or after a transient failure during upload) reuse it instead of
+    # attaching a new `io:` upload, which would otherwise raise ActiveRecord::RecordNotUnique on
+    # index_active_storage_blobs_on_key. Attaching the existing blob still creates the missing
+    # ActiveStorage::Attachment join record if one isn't already present. GoodJob retries re-enqueue the
+    # same job sequentially rather than running it concurrently with itself, so there is no concurrent
+    # duplicate execution to guard against here.
+    def attach_samplesheet(workflow_execution, samplesheet_key, samplesheet_rows)
+      existing_blob = ActiveStorage::Blob.find_by(key: samplesheet_key)
+
+      if existing_blob
+        workflow_execution.inputs.attach(existing_blob)
+      else
+        workflow_execution.inputs.attach(
+          io: samplesheet_file(
+            workflow_execution.workflow.samplesheet_headers,
+            samplesheet_rows
+          ),
+          key: samplesheet_key,
+          filename: "samplesheet.csv"
+        )
+      end
+    end
 
     def copy_workflow_execution_attachments(workflow_execution)
       workflow_execution.workflow_params.each do |key, value|
