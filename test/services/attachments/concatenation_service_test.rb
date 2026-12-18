@@ -260,8 +260,8 @@ module Attachments
     test "concatenate fq files" do
       sample = samples(:sampleC)
       params = { attachable_id: sample.id, attachable_type: sample.class.name,
-                 attachment_ids: { "0" => [ attachments(:attachmentPEFWD6).id, attachments(:attachmentPEREV6).id ],
-                                   "1" => [ attachments(:attachmentPEFWD7).id, attachments(:attachmentPEREV7).id ] },
+                 attachment_ids: { "0" => [ attachments(:attachmentPEFWD4).id, attachments(:attachmentPEREV4).id ],
+                                   "1" => [ attachments(:attachmentPEFWD5).id, attachments(:attachmentPEREV5).id ] },
                  basename: "new-concatenated-file" }
 
       concatenation_form = ConcatenationForm.new(params)
@@ -275,18 +275,18 @@ module Attachments
         end
       end
 
-      attachmentfwd6_file_size = attachments(:attachmentPEFWD6).file.byte_size
-      attachmentfwd7_file_size = attachments(:attachmentPEFWD7).file.byte_size
+      attachmentfwd4_file_size = attachments(:attachmentPEFWD4).file.byte_size
+      attachmentfwd5_file_size = attachments(:attachmentPEFWD5).file.byte_size
 
-      attachmentrev6_file_size = attachments(:attachmentPEREV6).file.byte_size
-      attachmentrev7_file_size = attachments(:attachmentPEREV7).file.byte_size
+      attachmentrev4_file_size = attachments(:attachmentPEREV4).file.byte_size
+      attachmentrev5_file_size = attachments(:attachmentPEREV5).file.byte_size
 
       concatenatedfwd_file_size = sample.attachments.last(2).first.file.byte_size
       concatenatedrev_file_size = sample.attachments.last(2).last.file.byte_size
 
-      assert_equal concatenatedfwd_file_size, (attachmentfwd6_file_size + attachmentfwd7_file_size)
+      assert_equal concatenatedfwd_file_size, (attachmentfwd4_file_size + attachmentfwd5_file_size)
 
-      assert_equal concatenatedrev_file_size, (attachmentrev6_file_size + attachmentrev7_file_size)
+      assert_equal concatenatedrev_file_size, (attachmentrev4_file_size + attachmentrev5_file_size)
 
       assert_equal "new-concatenated-file_S1_L001_R1_001.fastq", sample.attachments.last(2).first.file.filename.to_s
       assert_equal "new-concatenated-file_S1_L001_R2_001.fastq", sample.attachments.last(2).last.file.filename.to_s

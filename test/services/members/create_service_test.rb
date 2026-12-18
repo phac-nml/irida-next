@@ -129,7 +129,7 @@ module Members
     has OWNER role' do
       project = projects(:project1)
       project_namespace = project.namespace
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
 
       valid_params = { user: users(:steve_doe),
                        access_level: Member::AccessLevel::OWNER }

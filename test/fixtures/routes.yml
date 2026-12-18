@@ -52,26 +52,6 @@ james_doe_namespace_route:
   path: james.doe_at_localhost
   source: james_doe_namespace (Namespace)
 
-user_25_namespace_route:
-  name: user.25@localhost
-  path: user.25_at_localhost
-  source: user_25_namespace (Namespace)
-
-user_26_namespace_route:
-  name: user.26@localhost
-  path: user.26_at_localhost
-  source: user_26_namespace (Namespace)
-
-user_27_namespace_route:
-  name: user.27@localhost
-  path: user.27_at_localhost
-  source: user27_namespace (Namespace)
-
-user_28_namespace_route:
-  name: user.28@localhost
-  path: user.28_at_localhost
-  source: user28_namespace (Namespace)
-
 private_joan_namespace_route:
   name: private.joan@localhost
   path: private.joan_at_localhost
@@ -412,10 +392,10 @@ group_golf_route:
   path: group-golf
   source: group_golf (Namespace)
 
-user27_project_1_namespace_route:
-  name: user.27@localhost / Project 1
-  path: user.27_at_localhost/project-1
-  source: user27_project1_namespace (Namespace)
+user30_project1_namespace_route:
+  name: user.30@localhost / Personal Project 1
+  path: user.30_at_localhost/personal-project-1
+  source: user30_project1_namespace (Namespace)
 
 group_hotel_route:
   name: Group Hotel
@@ -712,14 +692,9 @@ project_shared_group_sample_actions_guest_route:
   path: shared-group-sample-actions-guest/project-shared-group-sample-actions-guest
   source: project_shared_group_sample_actions_guest_namespace (Namespace)
 
-user31_namespace_route:
-  name: user.31@localhost
-  path: user.31_at_localhost
-  source: user31_namespace (Namespace)
-
 user31_project1_namespace_route:
-  name: user.31@localhost / Project 1
-  path: user.31_at_localhost/project-1
+  name: jeff.doe@localhost / Project 1
+  path: jeff.doe_at_localhost/project-1
   source: projectUser31_namespace (Namespace)
 
 chunked_samples_doe_namespace_route:

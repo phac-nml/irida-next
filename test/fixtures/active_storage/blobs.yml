@@ -1,7 +1,3 @@
-attachment1_file_test_file_A_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_A.fastq", service_name: "test" %>
-
-attachment2_file_test_file_B_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_B.fastq", service_name: "test" %>
-
 attachment3_file_test_file_5_fasta_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_5.fasta", service_name: "test" %>
 
 test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file.fastq", service_name: "test" %>
@@ -13,8 +9,6 @@ testsample_illumina_pe_reverse_blob: <%= ActiveStorage::FixtureSet.blob filename
 
 testsample_illumina_without_lane_pe_forward_blob: <%= ActiveStorage::FixtureSet.blob filename: "TestSample_S1_R1_001.fastq", service_name: "test" %>
 testsample_illumina_without_lane_pe_reverse_blob: <%= ActiveStorage::FixtureSet.blob filename: "TestSample_S1_R2_001.fastq", service_name: "test" %>
-
-attachmentA_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_A.fastq", service_name: "test" %>
 
 attachmentB_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_B.fastq", service_name: "test" %>
 
@@ -35,21 +29,11 @@ attachmentPEREV4_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob f
 attachmentPEFWD5_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "08-5923-small_S1_L001_R1_001.fastq", service_name: "test" %>
 attachmentPEREV5_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "08-5923-small_S1_L001_R2_001.fastq", service_name: "test" %>
 
-attachmentPEFWD6_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test-fq-file_S1_L001_R1_001.fq", service_name: "test" %>
-attachmentPEREV6_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test-fq-file_S1_L001_R2_001.fq", service_name: "test" %>
-
-attachmentPEFWD7_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test-fq-file2_S1_L001_R1_001.fq", service_name: "test" %>
-attachmentPEREV7_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test-fq-file2_S1_L001_R2_001.fq", service_name: "test" %>
-
 attachmentD_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_D.fastq", service_name: "test" %>
 
 attachmentE_gz_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_2.fastq.gz", service_name: "test" %>
 
 attachmentF_gz_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_14.fastq.gz", service_name: "test" %>
-
-attachmentG_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_A.fastq", service_name: "test" %>
-
-attachmentH_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_B.fastq", service_name: "test" %>
 
 attachmentI_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test-fq-file_S1_L001_R1_001.fq.gz", service_name: "test" %>
 
@@ -89,8 +73,6 @@ samples_workflow_execution_completed_output_blob: <%= ActiveStorage::FixtureSet.
 
 samples_shared_workflow_execution_completed_output_blob: <%= ActiveStorage::FixtureSet.blob filename: "INXT_SAM_AAAAAAAABW.assembly.fa.gz", service_name: "test" %>
 
-samples_group_shared_workflow_execution_completed_output_blob: <%= ActiveStorage::FixtureSet.blob filename: "INXT_SAM_AAAAAAAABW.assembly.fa.gz", service_name: "test" %>
-
 data_export_7_test_export_blob: <%= ActiveStorage::FixtureSet.blob filename: "data_export_7.zip", service_name: "test" %>
 
 data_export_8_test_export_blob: <%= ActiveStorage::FixtureSet.blob filename: "data_export_8.csv", service_name: "test" %>
@@ -106,19 +88,9 @@ data_export_13_test_export_blob: <%= ActiveStorage::FixtureSet.blob filename: "d
 attachmentEndToEndFWD_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_end_to_end_F.fastq", service_name: "test" %>
 attachmentEndToEndREV_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_end_to_end_R.fastq", service_name: "test" %>
 
-attachment43Sample_file_test_fileA_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "08-5578-small_S1_L001_R1_001.fastq", service_name: "test" %>
-attachment43Sample_file_test_fileB_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "08-5578-small_S1_L001_R2_001.fastq", service_name: "test" %>
-
-sample22_test_file_fastq_fwd_blob: <%= ActiveStorage::FixtureSet.blob filename: "08-5578-small_S1_L001_R1_001.fastq", service_name: "test" %>
-sample22_test_file_fastq_rev_blob: <%= ActiveStorage::FixtureSet.blob filename: "08-5578-small_S1_L001_R2_001.fastq", service_name: "test" %>
-sample22_test_file_fasta_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_5.fasta", service_name: "test" %>
 sample22_test_file_text_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_14.txt", service_name: "test" %>
 
 project1_attachment1_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file.fastq", service_name: "test" %>
-project1_attachment2_file_data_export_8_csv_blob: <%= ActiveStorage::FixtureSet.blob filename: "data_export_8.csv", service_name: "test" %>
-
-group1_attachment1_file_test_file_fastq_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file.fastq", service_name: "test" %>
-group1_attachment2_file_data_export_8_csv_blob: <%= ActiveStorage::FixtureSet.blob filename: "data_export_8.csv", service_name: "test" %>
 
 gasclustering_test_file_json_blob: <%= ActiveStorage::FixtureSet.blob filename: "s.mlst.json", service_name: "test" %>
 
@@ -126,9 +98,6 @@ metadata_valid_csv_blob: <%= ActiveStorage::FixtureSet.blob filename: "valid.csv
 
 project_sample_import_valid_csv_blob: <%= ActiveStorage::FixtureSet.blob filename: "valid_project_sample_import.csv", service_name: "test" %>
 group_sample_import_valid_csv_blob: <%= ActiveStorage::FixtureSet.blob filename: "valid_group_sample_import.csv", service_name: "test" %>
-
-workflow_execution_group_shared_output_attachment_blob: <%= ActiveStorage::FixtureSet.blob filename: "s.mlst.json", service_name: "test" %>
-workflow_execution_shared_with_project_output_attachment_blob: <%= ActiveStorage::FixtureSet.blob filename: "s.mlst.json", service_name: "test" %>
 
 # ⬇️ attachment_test.rb files ⬇️
 # --------------------------------
@@ -139,20 +108,10 @@ attachment_json_blob: <%= ActiveStorage::FixtureSet.blob filename: "attachment_p
 attachment_spreadsheet: <%= ActiveStorage::FixtureSet.blob filename: "attachment_preview.xlsx", service_name: "test" %>
 attachment_image: <%= ActiveStorage::FixtureSet.blob filename: "attachment_preview.webp", service_name: "test" %>
 
-# preparation test files
-sample_preparation_test_attachment_1_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_fwd_1.fastq", service_name: "test" %>
-sample_preparation_test_attachment_1B_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_rev_1.fastq", service_name: "test" %>
-sample_preparation_test_attachment_2_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_fwd_2.fastq", service_name: "test" %>
-sample_preparation_test_attachment_2B_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_rev_2.fastq", service_name: "test" %>
-sample_preparation_test_attachment_3_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_fwd_3.fastq", service_name: "test" %>
-sample_preparation_test_attachment_3B_blob: <%= ActiveStorage::FixtureSet.blob filename: "test_file_rev_3.fastq", service_name: "test" %>
-
 # SNVPhyl test files
 snvphyl_sample1_attachment_fwd_blob: <%= ActiveStorage::FixtureSet.blob filename: "a_1.fastq.gz", service_name: "test" %>
 snvphyl_sample1_attachment_rev_blob: <%= ActiveStorage::FixtureSet.blob filename: "a_2.fastq.gz", service_name: "test" %>
 snvphyl_sample1_attachment_ref_blob: <%= ActiveStorage::FixtureSet.blob filename: "reference.fasta.gz", service_name: "test" %>
 snvphyl_sample2_attachment_fwd_blob: <%= ActiveStorage::FixtureSet.blob filename: "b_1.fastq.gz", service_name: "test" %>
 snvphyl_sample2_attachment_rev_blob: <%= ActiveStorage::FixtureSet.blob filename: "b_2.fastq.gz", service_name: "test" %>
-snvphyl_project_attachment_ref_blob: <%= ActiveStorage::FixtureSet.blob filename: "reference.fasta.gz", service_name: "test" %>
-snvphyl_group_attachment_ref_blob: <%= ActiveStorage::FixtureSet.blob filename: "reference.fasta.gz", service_name: "test" %>
 

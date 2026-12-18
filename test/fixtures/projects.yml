@@ -89,12 +89,12 @@ projectA:
   samples_count: 3
 
 namespace_group_link_group_one_project1:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:user24, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:jean_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:namespace_group_link_group_one_project1_namespace, :uuid) %>
   samples_count: 0
 
 namespace_group_link_group_three_project1:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:user24, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:jean_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:namespace_group_link_group_three_project1_namespace, :uuid) %>
   samples_count: 0
 
@@ -198,9 +198,9 @@ project37:
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project37_namespace, :uuid) %>
   samples_count: 3
 
-project27:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:user27, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:user27_project1_namespace, :uuid) %>
+user30_project1:
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:user30, :uuid) %>
+  namespace_id: <%= ActiveRecord::FixtureSet.identify(:user30_project1_namespace, :uuid) %>
   samples_count: 0
 
 project38:
@@ -217,11 +217,6 @@ project_janitor_end_to_end:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:janitor_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_janitor_namespace, :uuid) %>
   samples_count: 1
-
-project_janitor_DELETE:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:janitor_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_janitor_namespace, :uuid) %>
-  samples_count: 4
 
 empty_project:
   creator_id: <%= ActiveRecord::FixtureSet.identify(:john_doe, :uuid) %>
@@ -314,7 +309,7 @@ projectSharedGroupSampleActionsGuest:
   samples_count: 1
 
 projectUser31:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:user31, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:projectUser31_namespace, :uuid) %>
   samples_count: 1
 
@@ -325,7 +320,7 @@ projectChunkedSamples:
   samples_count: 0
 
 projectUser32:
-  creator_id: <%= ActiveRecord::FixtureSet.identify(:user32, :uuid) %>
+  creator_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:user32_project1_namespace, :uuid) %>
   samples_count: 3
 

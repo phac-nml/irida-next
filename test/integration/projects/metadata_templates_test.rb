@@ -412,13 +412,13 @@ module Projects
                                                     params: { q: { s: "created_by_email asc" } })
       assert_response :success
       assert_sort_state(3, "ascending")
-      assert_first_rows_include(@project_metadata_template2.name, @project_metadata_template1.name)
+      assert_first_rows_include(@project_metadata_template1.name, @project_metadata_template2.name)
 
       get namespace_project_metadata_templates_path(@sorted_project.namespace.parent, @sorted_project,
                                                     params: { q: { s: "created_by_email desc" } })
       assert_response :success
       assert_sort_state(3, "descending")
-      assert_first_rows_include(@project_metadata_template1.name, @project_metadata_template2.name)
+      assert_first_rows_include(@project_metadata_template2.name, @project_metadata_template1.name)
     end
 
     test "accessing metadata templates index on invalid page causes pagy overflow redirect at project level" do

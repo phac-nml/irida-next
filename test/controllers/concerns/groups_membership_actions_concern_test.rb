@@ -109,7 +109,7 @@ class GroupsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
   end
 
   test "group members destroy invalid" do
-    sign_in users(:joan_doe)
+    sign_in users(:marie_dupont)
 
     group = groups(:group_one)
     group_member = members(:group_one_member_james_doe)

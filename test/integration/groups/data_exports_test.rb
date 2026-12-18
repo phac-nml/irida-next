@@ -338,7 +338,7 @@ module Groups
       get group_workflow_executions_path(@group1)
       assert_response :success
 
-      we1 = workflow_executions(:workflow_execution_group_shared_new)
+      we1 = workflow_executions(:workflow_execution_group_shared2)
       we2 = workflow_executions(:workflow_execution_group_shared_prepared)
 
       assert_select "input[type='checkbox'][value='#{we1.id}']", count: 1

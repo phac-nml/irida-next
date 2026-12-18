@@ -49,7 +49,7 @@ module Projects
     end
 
     test "delete project with incorrect permissions" do
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
 
       assert_raises(ActionPolicy::Unauthorized) { Projects::DestroyService.new(@project, user).execute }
 

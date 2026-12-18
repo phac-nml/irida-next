@@ -177,7 +177,7 @@ module WorkflowExecutions
     test "maintainer can cancel a single project workflow execution" do
       valid_params = { namespace: @namespace,
                        workflow_execution: @project_workflow_running }
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
 
       assert_authorized_to(:cancel?, @project_workflow_running, with: WorkflowExecutionPolicy, context: { user: }) do
         WorkflowExecutions::CancelService.new(user, valid_params).execute
@@ -208,7 +208,7 @@ module WorkflowExecutions
     test "authorized maintainer can cancel multiple project workflow executions" do
       valid_params = { namespace: @namespace,
                        workflow_execution_ids: [ @project_workflow_running.id, @project_workflow_submitted.id ] }
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
 
       assert_authorized_to(:cancel_workflow_executions?, @namespace, with: Namespaces::ProjectNamespacePolicy,
                                                                      context: { user: }) do
