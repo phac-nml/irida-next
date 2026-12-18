@@ -191,6 +191,40 @@ module WorkflowExecutions
       assert_enqueued_jobs(1, only: WorkflowExecutionSubmissionJob)
     end
 
+    test "retrying after a transient attach failure for the samplesheet does not raise a duplicate blob " \
+         "key error" do
+      @workflow_execution = workflow_executions(:irida_next_example)
+
+      assert @workflow_execution.initial?
+
+      # Run up to (but not including) build_samplesheet so blob_run_directory is assigned, then simulate a
+      # transient failure that occurs after the samplesheet blob has been created and committed by
+      # execute_processing_step's inputs.attach call, but before the ActiveStorage::Attachment join record
+      # is created (e.g. the attachment insert failing, or a transient error during the after_commit
+      # upload). ActiveJob::Continuable has no finer-grained cursor within build_samplesheet, so on resume
+      # the whole step re-runs from scratch and recomputes the same deterministic samplesheet key.
+      WorkflowExecutionPreparationJob.perform_later(@workflow_execution)
+      interrupt_job_after_step(WorkflowExecutionPreparationJob, :copy_attachments_to_run_dir) do
+        perform_enqueued_jobs(only: WorkflowExecutionPreparationJob)
+      end
+      @workflow_execution.reload
+
+      orphaned_blob = ActiveStorage::Blob.create_and_upload!(
+        io: StringIO.new("sample,fastq_1,fastq_2\n"),
+        filename: "samplesheet.csv",
+        key: "#{@workflow_execution.blob_run_directory}/samplesheet.csv"
+      )
+
+      assert_difference -> { ActiveStorage::Blob.count } => 0, -> { ActiveStorage::Attachment.count } => 1 do
+        perform_enqueued_jobs(only: WorkflowExecutionPreparationJob)
+      end
+      @workflow_execution.reload
+
+      assert_equal "prepared", @workflow_execution.state
+      assert_equal 1, @workflow_execution.inputs.size
+      assert_equal orphaned_blob.id, @workflow_execution.inputs.first.blob.id
+    end
+
     test "retrying after a transient attach failure for a per-sample input does not raise a duplicate blob " \
          "key error" do
       @workflow_execution = workflow_executions(:irida_next_example_three_samples)
