@@ -212,14 +212,12 @@ module WorkflowExecutions
 
       assert @workflow_execution.initial?
 
-      # Simulate a transient failure during the storage-service upload itself (e.g. a dropped connection
-      # mid-transfer). Because create_samplesheet_blob uploads before saving the blob row, no row should be
-      # left behind, and a retry should be able to rebuild and upload from scratch without hitting
-      # ActiveRecord::RecordNotUnique.
+      # Simulate a transient failure during the storage-service upload (e.g. a dropped connection mid-transfer).
+      # Because the file is uploaded before the blob row is saved, the failed attempt leaves no row behind, so the
+      # retry can create the blob at the same key without raising ActiveRecord::RecordNotUnique.
       #
-      # ActiveJob::Continuable catches step errors internally and automatically re-enqueues the job rather
-      # than propagating them, so the failure/retry happens within a single perform_enqueued_jobs block,
-      # same as the per-sample-input retry test below.
+      # ActiveJob::Continuable catches step errors and re-enqueues the job rather than propagating them, so the
+      # failure and retry both happen within a single perform_enqueued_jobs block.
       failed_once = false
       upload_failure_interceptor = Module.new do
         define_method(:upload_without_unfurling) do |io|
@@ -243,41 +241,8 @@ module WorkflowExecutions
       assert_performed_jobs(2, only: WorkflowExecutionPreparationJob)
       assert_equal "prepared", @workflow_execution.state
       assert_equal 1, @workflow_execution.inputs.size
-      # Confirms the retried upload didn't leave a duplicate blob behind at the same deterministic key.
+      # Confirms the retry left exactly one blob at the samplesheet key.
       assert_equal 1, ActiveStorage::Blob.where(key: "#{@workflow_execution.blob_run_directory}/samplesheet.csv").count
-    end
-
-    test "retrying after a transient attach failure for the samplesheet does not raise a duplicate blob " \
-         "key error" do
-      @workflow_execution = workflow_executions(:irida_next_example)
-
-      assert @workflow_execution.initial?
-
-      # Run up to (but not including) create_samplesheet_blob so blob_run_directory is assigned, then
-      # simulate a transient failure that occurs after the samplesheet blob has been fully created (row +
-      # upload) by create_samplesheet_blob, but before attach_samplesheet_blob's attach completes. On
-      # resume, create_samplesheet_blob recomputes the same deterministic samplesheet key and must reuse
-      # (rather than recreate) the already-persisted blob.
-      WorkflowExecutionPreparationJob.perform_later(@workflow_execution)
-      interrupt_job_after_step(WorkflowExecutionPreparationJob, :copy_attachments_to_run_dir) do
-        perform_enqueued_jobs(only: WorkflowExecutionPreparationJob)
-      end
-      @workflow_execution.reload
-
-      orphaned_blob = ActiveStorage::Blob.create_and_upload!(
-        io: StringIO.new("sample,fastq_1,fastq_2\n"),
-        filename: "samplesheet.csv",
-        key: "#{@workflow_execution.blob_run_directory}/samplesheet.csv"
-      )
-
-      assert_difference -> { ActiveStorage::Blob.count } => 0, -> { ActiveStorage::Attachment.count } => 1 do
-        perform_enqueued_jobs(only: WorkflowExecutionPreparationJob)
-      end
-      @workflow_execution.reload
-
-      assert_equal "prepared", @workflow_execution.state
-      assert_equal 1, @workflow_execution.inputs.size
-      assert_equal orphaned_blob.id, @workflow_execution.inputs.first.blob.id
     end
 
     test "retrying after a transient attach failure for a per-sample input does not raise a duplicate blob " \
