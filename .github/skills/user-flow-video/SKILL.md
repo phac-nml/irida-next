@@ -1,36 +1,84 @@
 ---
 name: user-flow-video
-description: Plan, verify, and record a deterministic IRIDA Next user-flow walkthrough from a brief request using seeded development data and Playwright.
-tools: bash, rg, glob, view, openBrowserPage, readPage, clickElement, typeInPage, runPlaywrightCode, screenshotPage, ask_user
+description: Record a short, reproducible 1920x1080 .webm walkthrough of an IRIDA Next user flow in the VS Code integrated browser, using seeded development data and Playwright's page.screencast API. Use when asked for a demo video, screen recording, or walkthrough of a feature or user flow.
+argument-hint: "[the user flow to show, e.g. 'login through launching a workflow, ending on workflow executions']"
+tools: bash, rg, glob, view, openBrowserPage, navigatePage, readPage, clickElement, hoverElement, typeInPage, handleDialog, runPlaywrightCode, screenshotPage, ask_user
 ---
 
 # IRIDA Next user-flow video
 
 Create a short `.webm` walkthrough of a real IRIDA Next user flow from a brief
 natural-language request. The walkthrough must be reproducible, grounded in the
-repository's current UI, and safe to run against a local development
-environment.
+repository's current UI, recorded at 1920x1080, and safe to run against a local
+development environment.
 
 ## Non-negotiable rules
 
-- Use development seed data from `db/seeds.rb`, never Rails fixtures or invented
-  records.
+- Use development seed data from `db/seeds.rb`, never Rails fixtures or
+  invented records.
 - Do not record secrets, private data, production data, or a real external
   service.
-- Do not bypass authentication, CAPTCHA, authorization, or confirmation steps.
+- Do not bypass authentication, authorization, or confirmation steps.
 - Treat workflow submission, deletion, cancellation, uploads, and other
   mutations as side effects. Ask for explicit approval when the request does
   not clearly authorize them.
-- Use accessible, stable locators (`getByRole`, `getByLabel`, and exact visible
+- Use accessible, stable locators (`getByRole`, `getByLabel`, exact visible
   names) instead of brittle CSS or generated IDs whenever possible.
-- Keep the recording under one minute and organize it into a few clear
-  chapters.
-- Never hide a failed assertion. Preserve a partial video and report the failure.
-- Save the video and generated Playwright script in the current session's
-  storage directory, not in the repository.
+- Keep the recording under one minute, organized into a few clear chapters.
+- Never hide a failed assertion. Keep the partial video and report the failure.
+- Save the video and the Playwright script outside the tracked source tree (see
+  [Output location](#output-location)).
 - Work on macOS and Linux. Use repository-provided `devenv` commands and
   Playwright APIs; do not assume Homebrew, GNU-only flags, Windows paths, or
   platform-specific shell behavior.
+- **Never install, download, or upgrade anything.** Every tool this skill needs
+  comes from `devenv` (see [Prerequisites](#prerequisites)). If something is
+  missing, report it and stop.
+
+## Prerequisites
+
+Everything below is provided by the repository; do not install substitutes.
+
+| Need | Provided by |
+| --- | --- |
+| Ruby, Node, pnpm, Postgres, Sapporo (WES) | `devenv.nix` (`devenv up` / `devenv shell`) |
+| `ffmpeg` and `ffprobe` for verifying the output | `ffmpeg-headless` in `devenv.nix` packages |
+| Browser and recorder | VS Code's integrated browser tools (`openBrowserPage`, `runPlaywrightCode`, ...) |
+
+- Run every shell command through devenv, as `AGENTS.md` requires:
+  `AI_AGENT=1 devenv shell -- <command>`. This includes `ffprobe` and `ffmpeg`;
+  a bare `ffprobe` may resolve to a different system build or not exist.
+- Confirm the tools are present before starting, without installing anything:
+
+  ```sh
+  AI_AGENT=1 devenv shell -- ffprobe -version
+  ```
+
+- If `ffprobe`/`ffmpeg` are missing inside `devenv shell`, the devenv
+  environment is stale or broken: tell the user to reload it (for example
+  `direnv reload`, or re-enter `devenv shell`) and stop.
+- If the browser tools are unavailable, tell the user they must be enabled in
+  VS Code (`workbench.browser.enableChatTools`, or **Configure Tools** >
+  **Built-in** > **Browser**) and stop.
+- If `page.screencast.start()` fails because the recorder cannot find its own
+  FFmpeg build, report that the integrated browser's recorder is missing a
+  component and stop. Do not run `npx playwright install ffmpeg` or any other
+  installer.
+
+## Output location
+
+Use the current chat session's storage directory when the harness provides
+one. Otherwise use the git-ignored `tmp/` folder, one folder per run:
+
+```text
+tmp/user-flow-videos/<YYYYMMDD-HHMMSS>-<scenario-name>/
+  <scenario-name>.webm
+  <scenario-name>.js        # the exact script passed to runPlaywrightCode
+  last-frame.png            # extracted during verification
+```
+
+Use absolute paths in `page.screencast.start({ path })`; the recorder does not
+resolve paths relative to the repository.
 
 ## Input contract
 
@@ -39,173 +87,173 @@ The user provides a brief description, for example:
 > Show the user flow from login through launching a new workflow using samples
 > in any project. It should end on the workflow executions page.
 
-Translate the description into an explicit walkthrough contract:
+Translate it into an explicit walkthrough contract and show it to the user:
 
 1. Start state and entry URL.
-2. Authenticated user and authorization context.
-3. Exact records to use: namespace/group, project, sample count, pipeline, and
-   any required attachments or metadata.
+2. Signed-in user and their access level in the chosen namespace.
+3. Exact records: group, project, samples, pipeline, and any attachments or
+   metadata.
 4. Ordered user actions.
-5. Assertions after each meaningful action.
+5. An assertion after each meaningful action.
 6. Side effects and whether they are approved.
 7. Final URL and visible end-state assertion.
-8. Appropriate chapter titles and an estimated duration.
+8. Chapter titles and an estimated duration.
 
 Do not record until this contract is unambiguous.
 
 ## Phase 1: clarify the request
 
-First identify ambiguity that could change the path or result. Ask focused
-questions with `ask_user` before doing more than read-only exploration when any
-of these are unclear:
+Identify ambiguity that could change the path or result. Ask focused questions
+with `ask_user` before doing more than read-only exploration when any of these
+are unclear:
 
-- Which local environment and base URL should be used?
-- Which seeded user should be used, and is its password safe to type into the
-  local browser?
-- Which project and samples should be selected when the request says “any”?
-- Which workflow/pipeline should be launched?
-- Does “launch” mean open the submission form, submit the workflow, or submit
-  and wait for a status change?
-- Is the final page the listing, the newly-created execution, or another
-  workflow-executions view?
+- Which base URL? Default: `http://localhost:${WEB_PORT:-3000}` (see
+  `Procfile.dev`).
+- Which seeded user? The user's access level changes what the UI shows.
+- Which project and samples, when the request says "any"?
+- Which pipeline, and which version?
+- Does "launch" mean open the submission form, submit, or submit and wait for a
+  status change?
+- Is the final page the listing, the new execution, or another view?
 - Are submission, cancellation, deletion, or other mutations approved?
-- Should the video show localized UI, or is the default locale acceptable?
+- Should the video show a non-default locale?
 
-If the user cannot answer a choice that is not material to the outcome, choose
-the smallest deterministic seeded path and state the choice before continuing.
+If the user cannot answer a choice that does not change the outcome, choose the
+smallest deterministic seeded path and state the choice before continuing.
 
 ## Phase 2: inspect the repository and seed data
 
-Read enough current source to map the requested flow. At minimum inspect:
+Read enough current source to map the flow. At minimum inspect:
 
 - `AGENTS.md` and relevant `.github/instructions/*` files.
-- `config/routes.rb` and route files related to the requested feature.
+- `config/routes.rb` and route files for the feature.
 - Controllers, views/components, and Stimulus controllers for each step.
-- Existing system tests for the nearest complete flow.
-- `db/seeds.rb` and any seed data files referenced by it.
-- `config/authentication/auth_config.yml` and the actual local login route.
+- The existing system test closest to the flow (`test/system/`), as evidence of
+  working locators and expected behavior. Do not use its fixtures as data.
+- `db/seeds.rb`.
+- `config/authentication/auth_config.yml` and the local sign-in route.
+- `config/pipelines/pipelines.json` when the flow involves a pipeline.
 
-Prefer existing system tests as behavioral evidence, but do not use their
-fixtures as video data. Seed data must be selected from what `db/seeds.rb`
-actually creates. For this repository, verify the current seed implementation
-before relying on examples such as:
+Seed facts to verify against the current `db/seeds.rb` before relying on them:
 
-- Development users `user0@email.com` through `user9@email.com`.
-- The development password configured in `db/seeds.rb`.
-- Groups and projects generated from the current year.
-- Seeded sample counts, attachments, and pipeline identifiers.
+- Seeds only run in the development environment.
+- Users `user0@email.com` through `user9@email.com`, all with the development
+  password set in `db/seeds.rb`. It is a local-only seed password, so it may be
+  typed on screen; say so in the contract.
+- Group owners are `user0`-`user5`; `user6` is Maintainer, `user7` Analyst,
+  `user8` Guest. Prefer an owner (for example `user0@email.com`) unless the flow
+  is about a lower access level.
+- Each subgroup holds projects named `Outbreak <year - 2>` and
+  `Outbreak <year - 1>`, derived from the current year. Derive these names at
+  runtime; never hardcode a year.
+- Sample counts default to `DEFAULT_SAMPLE_COUNT` (100).
+- Group-to-group links are chosen with `.sample`, so they differ between
+  databases. Do not build a flow on access granted only through a group link.
 
-When a seed value depends on the current year or an environment variable,
-derive it at runtime instead of hardcoding a stale value.
-
-Use repository commands only, with the required cross-platform form:
+Database commands, only against the local development database:
 
 ```sh
 AI_AGENT=1 devenv shell -- bin/rails db:prepare
 AI_AGENT=1 devenv shell -- bin/rails db:seed
 ```
 
-Do not reset, mutate, or reseed a shared database without telling the user.
-If the database is not a local development database, stop and ask for a safe
-target.
+Seeds use upserts, so `db:seed` does not undo records created by an earlier
+recording (for example a submitted workflow execution). Do not reset, replant,
+or reseed a database without telling the user first. If the database is not a
+local development database, stop and ask for a safe target.
 
-## Phase 3: prepare and dry-run
+## Phase 3: start the app, then dry-run
 
-1. Open a fresh visible browser page with `openBrowserPage` when no reusable
-   page is available.
-2. Confirm the page is visible and the base URL is local or explicitly
-   approved.
-3. Sign in through the real UI using the approved seeded account.
-4. Explore the requested path without recording.
-5. Confirm every locator, Turbo/navigation transition, dialog, form validation,
-   authorization boundary, and final assertion.
-6. Reset to a known seed-backed start state before recording. Do not use
-   fixtures or direct database shortcuts to fake UI state.
+1. Check whether the app already answers at the base URL (for example
+   `curl -sf -o /dev/null http://localhost:3000/` through `devenv shell --`).
+2. If it does not, check services with
+   `AI_AGENT=1 devenv shell -- devenv processes status`. If Postgres or Sapporo
+   are not running, ask the user to start them with `devenv up` (never run
+   `devenv up` in the foreground yourself). Then start the app with
+   `AI_AGENT=1 devenv shell -- devenv tasks run rails:up` as a background
+   process. See the `devenv up` pitfall below if that task fails on readiness.
+3. Flows that submit workflows also need Sapporo (WES) and the GoodJob worker,
+   both started by the steps above.
+4. Open a fresh page with `openBrowserPage`. Confirm the base URL is local or
+   explicitly approved.
+5. Set the viewport to 1920x1080 (see pitfalls), then sign in through the real
+   UI with the chosen seeded user.
+6. Walk the whole path without recording. Confirm every locator, Turbo
+   transition, dialog, validation, authorization boundary, and the final
+   assertion.
+7. Return to the contract's start state before recording. Do not use direct
+   database shortcuts to fake UI state.
 
 If the app, browser, seed data, or authentication is unavailable, report the
 blocking condition and stop rather than producing a misleading video.
 
 ### Known environment pitfalls
 
-- **Viewport collapses the sidebar.** The default browser viewport (e.g.
-  580x635) renders the main sidebar in an icon-only/collapsed state with no
-  accessible nav text in the snapshot. Explicitly set
-  `await page.setViewportSize({ width: 1920, height: 1080 })` before relying on sidebar link text or recording —
-  this shows the full nav (Members, Samples, Files, Settings submenu, etc.)
-  with no cramped/collapsed elements, and means the viewport does not need to
-  be resized again before recording.
-- **Set the browser viewport before recording.** Use
-  `page.setViewportSize({ width: 1920, height: 1080 })` and request the same
-  `size` in `page.screencast.start()`. The previous 1152x648 guidance was based
-  on one capture setup and is not a universal limit. Verify the actual output
-  frame dimensions and inspect a frame for padding; do not infer capture size
-  only from `innerWidth` or `page.viewportSize()`.
-- **Devise sign-out is DELETE-only.** `GET /users/sign_out` 404s. Signing out
-  must go through the real "Sign out" link/button in the account-menu
-  dropdown (a `data-turbo-method="delete"` link), not a direct URL navigation.
-  After clicking it, re-verify the session actually ended (e.g. navigate to
-  the login route and confirm the empty sign-in form appears, not a "You are
-  already signed in" flash) before trusting the page is logged out — a single
-  click can appear to navigate without actually ending the session. The
-  account-menu trigger is `page.getByRole("button", { name: "Account menu" })`
-  (the sidebar must be expanded for it to be reachable, see below).
-- **Sidebar collapse state is a persisted per-user preference, not a
-  viewport-size effect.** Even at a roomy viewport, the project/main sidebar
-  can render collapsed to icon-only (hiding link text like "Settings",
-  "Members", and the "Account menu" button) if a previous session in the same
-  browser/profile left it collapsed — clicking "Toggle sidebar menu" persists
-  across page loads and signs-in. Defensively check for a link/button that
-  only exists in the expanded state (e.g. `getByRole("button", { name:
-  "Settings" })`) after navigating, and click "Toggle sidebar menu" to expand
-  it if not visible, rather than assuming a fixed viewport guarantees an
-  expanded sidebar.
-- **An already-running `devenv up` can block the task runner.** If Postgres/
-  Sapporo are already running under a different `devenv up` invocation (check
-  `devenv processes status`), `devenv tasks run rails:up` /
-  `repo:preflight` can fail with a dependency-readiness error even though the
-  processes themselves are healthy, because readiness tracking is scoped to
-  the invoking process tree. Work around this by starting the app directly
-  with `AI_AGENT=1 devenv shell -- bin/dev` (background, not detached — it
-  only needs to live for the current session) instead of going through
-  `devenv tasks run`.
-- **Stable selectors for this app's common flows:** prefer
-  `page.getByRole(...)` locators, but note generated-ID form fields (e.g.
-  `#project_namespace_attributes_name`) are acceptable and more reliable than
-  accessibility refs when a page re-renders in place after a turbo-stream
-  response, since refs shift but stable DOM ids do not.
+- **Viewport.** The integrated browser's default viewport is small and can
+  render the main sidebar icon-only. Call
+  `await page.setViewportSize({ width: 1920, height: 1080 })` in
+  `runPlaywrightCode` before exploring and again at the top of the recording
+  script, because VS Code's own emulation settings can resize the page between
+  calls.
+- **Sidebar collapse is also a saved per-user preference.** Even at
+  1920x1080 the sidebar can render collapsed if an earlier session clicked
+  "Toggle sidebar menu"; the setting persists across page loads and sign-ins.
+  After navigating, check for something only the expanded sidebar shows (for
+  example `getByRole("button", { name: "Settings" })`) and click
+  "Toggle sidebar menu" if it is missing.
+- **Devise sign-out is DELETE-only.** `GET /users/sign_out` returns 404. Sign
+  out through the "Sign out" item in the account menu
+  (`getByRole("button", { name: "Account menu" })`, reachable only with the
+  sidebar expanded). Then load the sign-in route and confirm the empty sign-in
+  form appears, not an "already signed in" message.
+- **Confirmations are in-page dialogs.** `turbo_confirm` prompts are rendered by
+  the app (`Turbo.config.forms.confirm` in `app/javascript/application.js`), so
+  find and click their buttons by role. `handleDialog` is only for native
+  browser dialogs.
+- **An already-running `devenv up` can block the task runner.** If Postgres or
+  Sapporo already run under another `devenv up` (check
+  `AI_AGENT=1 devenv shell -- devenv processes status`), `devenv tasks run
+  rails:up` or `repo:preflight` can fail on readiness even though the services
+  are healthy, because readiness is tracked per process tree. Start the app
+  directly with `AI_AGENT=1 devenv shell -- bin/dev` as a background process
+  that lives only for this session.
+- **Turbo re-renders shift accessibility refs.** After a turbo-stream response,
+  refs from `readPage` can go stale. Inside `runPlaywrightCode`, prefer role and
+  label locators; a stable DOM id such as `#project_namespace_attributes_name`
+  is acceptable when no accessible name exists.
 
-## Phase 4: write the complete recording script
+## Phase 4: write and run the recording script
 
-Write the whole Playwright script before starting the screencast. The script
-must:
+Write the whole script before starting the screencast, and save a copy next to
+the video. The script must:
 
-- Use the page supplied by the browser integration.
-- Set the viewport and capture size to `1920x1080` before recording (the small
-  default browser viewport collapses the sidebar). Verify the recorded frame
-  dimensions and inspect a frame for padding before handoff.
-- Call `page.screencast.showActions()` and
-  `page.screencast.showChapter()` for concise visual context.
-- Wait for observable UI state, not arbitrary long sleeps, except for a short
-  final pause so the end state is readable.
+- Use the `page` supplied by `runPlaywrightCode`.
+- Set the viewport to 1920x1080 and pass the same `size` to
+  `page.screencast.start()`.
+- Call `page.screencast.showActions()` and `page.screencast.showChapter()` for
+  visual context.
+- Wait for observable UI state (`expect`-style waits, `waitForURL`, locator
+  `waitFor`), not arbitrary sleeps, except a short final pause so the end
+  state is readable.
 - Assert the expected page, dialog, selected records, and final outcome.
-- Wrap recording in `try/finally` so `page.screencast.stop()` always runs.
-- Keep the partial `.webm` if an assertion fails.
-- Treat the script reporting success as necessary but not sufficient: always
-  verify the output file afterward per "`stop()` can report success without
-  actually releasing the recorder" below before handing it off.
+- Stop the screencast in `finally`, so a failed assertion still leaves a
+  partial `.webm`.
 
 Use this structure, replacing the scenario-specific steps:
 
 ```js
+const out = "<absolute output folder>/<scenario-name>.webm";
+
 await page.setViewportSize({ width: 1920, height: 1080 });
 
 await page.screencast.start({
-  path: "<session folder>/<scenario-name>.webm",
+  path: out,
   size: { width: 1920, height: 1080 },
 });
 
 try {
   await page.screencast.showActions();
+
   await page.screencast.showChapter("Sign in");
   // Real UI actions and assertions.
 
@@ -220,89 +268,88 @@ try {
 }
 ```
 
-Run the complete script in one `runPlaywrightCode` call so pauses between
-tool calls do not appear in the video. Use a timeout appropriate to the
-workflow, while keeping the overall recording concise.
+Run the complete script in one `runPlaywrightCode` call so pauses between tool
+calls do not appear in the video. Note the wall-clock time the call took.
 
-### Screencast mechanics pitfalls
+### Screencast pitfalls
 
-- **Missing FFmpeg executable.** If the browser integration reports that its
-  recorder cannot start because an internal FFmpeg binary is missing, report
-  that prerequisite. Do not install Playwright's separate FFmpeg build with
-  `npx`; this skill uses the browser integration's recorder, not FFmpeg for
-  post-processing.
-- **`stop()` can report success without actually releasing the recorder —
-  this is the most important pitfall in this section.** A `page.screencast
-  .stop()` call inside the script's `finally` block can resolve normally (and
-  the script can finish and report success) while the underlying recorder
-  keeps running in the background. If that happens, every subsequent
-  `runPlaywrightCode` action on that page — unrelated exploration, resetting
-  seed data, viewport changes, a later unrelated screencast attempt — gets
-  silently appended to the *same* output file, because it was never actually
-  closed. The video then looks like: the real flow recorded correctly, played
-  correctly in real time, followed by several more minutes of unrelated
-  "random" activity, because closing never truly happened until some later
-  `stop()` call (often one made for an unrelated reason) finally flushed and
-  released it. The symptom that reveals this: a subsequent `screencast
-  .start()` on the same page fails with `Screencast is already started` even
-  though you already called (and got a success result from) `stop()`.
-  **Mitigation — always verify after recording, every time:**
-  1. Immediately after the script reports success, check the resulting
-     file's duration with
-     `ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1 <file>`
-     (prefix with `AI_AGENT=1 devenv shell --`) and confirm it is close to
-     the script's actual wall-clock run time (a handful of seconds, not
-     minutes). A duration far longer than expected means content leaked in
-     after the real flow — delete the file and re-record from a clean page.
-  2. As a stronger check, immediately attempt a throwaway
-     `page.screencast.start()`/`stop()` on a dummy path right after the real
-     recording: if `start()` fails with "already started", the real
-     recording's `stop()` did not actually release and the file is suspect —
-     treat it as contaminated.
-  3. If a recording is known to have leaked (or you are not sure), the
-     safest fix is to open a **fresh page** (`openBrowserPage`) for the retry
-     rather than reusing the same page object, since a fresh page starts with
-     no screencast state to race against.
-  4. Separately from the leak above, calling `start()` immediately after a
-     *genuinely* completed `stop()` can still intermittently fail with
-     `Screencast is already started` for a shorter, more ordinary race reason
-     (the recorder needs roughly 1-2 seconds to fully release). Add
-     `await page.waitForTimeout(1500)` before a retried `start()` to absorb
-     this.
-- Delete any short test/throwaway `.webm` produced while diagnosing the above
-  before running the real recording, so a stale partial file is not mistaken
-  for the final video.
+- **`stop()` can resolve without releasing the recorder.** The script can
+  finish and report success while the recorder keeps running. Every later
+  `runPlaywrightCode` action on that page is then appended to the same file,
+  until some later `stop()` finally closes it. The tell: a later
+  `page.screencast.start()` on that page fails with
+  `Screencast is already started`. Always run the verification in Phase 5.
+- **Probe the recorder right after recording.** Immediately after the real
+  recording, run a throwaway `page.screencast.start()`/`stop()` to a dummy path
+  in the output folder. If `start()` fails with "already started", treat the
+  real file as contaminated.
+- **Retry on a fresh page.** After a leaked or suspect recording, open a new
+  page with `openBrowserPage` rather than reusing the old one.
+- **Short release race.** Even after a clean `stop()`, an immediate `start()`
+  can fail with `Screencast is already started` for 1-2 seconds. Add
+  `await page.waitForTimeout(1500)` before a retried `start()`.
+- Delete throwaway `.webm` files made while diagnosing before the real
+  recording, so a stale file is not mistaken for the final video.
 
-## Phase 5: hand off evidence
+## Phase 5: verify the file
+
+A passing script is not proof of a clean video. Check the file itself, using
+the `ffprobe` and `ffmpeg` from devenv:
+
+1. Duration should be close to the script's wall-clock run time (seconds, not
+   minutes):
+
+   ```sh
+   AI_AGENT=1 devenv shell -- ffprobe -v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 "<file>.webm"
+   ```
+
+2. Frame size must be exactly 1920x1080:
+
+   ```sh
+   AI_AGENT=1 devenv shell -- ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=s=x:p=0 "<file>.webm"
+   ```
+
+3. Extract the last frame and look at it with `view`: it should show the
+   contract's end state, with the full expanded sidebar and no padding,
+   letterboxing, or cropped content. `-sseof` seeks from the end of the file:
+
+   ```sh
+   AI_AGENT=1 devenv shell -- ffmpeg -v error -y -sseof -1 -i "<file>.webm" -frames:v 1 "<folder>/last-frame.png"
+   ```
+
+If the duration is far too long, the size is wrong, or the last frame shows
+something other than the end state, delete the file and re-record on a fresh
+page. Do not trim or re-encode the video to hide the problem.
+
+## Phase 6: hand off evidence
 
 Return:
 
 1. A link to the `.webm`.
 2. A link to the exact Playwright script.
-3. The seed user/project/sample/pipeline choices.
+3. The seeded user, group, project, samples, and pipeline used.
 4. Expected versus actual outcome.
-5. Any side effects created and their status.
-6. Any failed assertion, partial recording, or unresolved limitation.
+5. The verified duration and frame size.
+6. Any side effects created and their status (for example a submitted workflow
+   execution that now exists in the development database).
+7. Any failed assertion, partial recording, or unresolved limitation.
 
 Do not claim success unless the recorded assertions and final page match the
-walkthrough contract, **and** the output file's duration has been verified to
-match the expected run time (see "`stop()` can report success without
-actually releasing the recorder" in Phase 4) — a passing script is not by
-itself proof the `.webm` is clean.
+walkthrough contract **and** the Phase 5 checks pass.
 
 ## Example decision path
 
-For a request to show login through launching a workflow and ending on the
+For a request to show login through launching a workflow, ending on the
 workflow-executions page:
 
-1. Inspect the login route and local authentication behavior.
-2. Choose a seeded development user with access to a seeded project.
-3. Choose a project with seeded samples and the pipeline verified by the
-   current routes, views, and system tests.
-4. Ask whether “launch” authorizes final submission or only opening the
-   samplesheet/submission UI.
-5. Select samples through the UI, choose the pipeline, complete only the
-   required fields, and submit only when approved.
-6. Assert the workflow-executions page and the expected newly-created or
-   queued execution if submission was approved.
-
+1. Inspect the sign-in route and local authentication behavior.
+2. Choose a seeded group owner, for example `user0@email.com`, and one of its
+   `Outbreak <year - 1>` projects.
+3. Choose a pipeline from `config/pipelines/pipelines.json` that the current
+   views and system tests show can be launched from selected samples.
+4. Ask whether "launch" authorizes final submission or only opening the
+   samplesheet/submission dialog.
+5. Select samples through the UI, choose the pipeline, fill only the required
+   fields, and submit only when approved.
+6. Assert the workflow-executions page and, if submission was approved, the
+   newly created execution.
