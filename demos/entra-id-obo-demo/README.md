@@ -30,37 +30,63 @@ support the OBO flow. This demo instead builds entra-local from
 
 ## 1. Build and run entra-local
 
+Run every command in this README from the **IRIDA Next repository root**, through
+`devenv shell --`, so the Node, pnpm and Ruby used are devenv's (entra-local needs Node ≥ 22.13 and
+pnpm 11, which devenv provides). entra-local pins a slightly different pnpm version in its
+`packageManager` field, so its `pnpm` commands set `pnpm_config_pm_on_fail=ignore` to use devenv's
+pnpm instead of failing with "This project is configured to use 11.5.2 of pnpm".
+
 ```sh
-git clone https://github.com/cmaneu/entra-local.git /tmp/entra-local
-cd /tmp/entra-local
-git checkout ed7c9bf00f23fa59b58a7158f0dae383e7271382
-pnpm install
-pnpm run build
+devenv shell -- git clone https://github.com/cmaneu/entra-local.git /tmp/entra-local
+devenv shell -- git -C /tmp/entra-local checkout ed7c9bf00f23fa59b58a7158f0dae383e7271382
+pnpm_config_pm_on_fail=ignore devenv shell -- pnpm -C /tmp/entra-local install
+pnpm_config_pm_on_fail=ignore devenv shell -- pnpm -C /tmp/entra-local run build
 
 # ORIGIN_MODE=compat collapses login/portal/graph onto a single https://localhost:8443 origin,
 # so no /etc/hosts changes are needed. TENANT_ID is fixed so it matches this README's examples.
-ORIGIN_MODE=compat TENANT_ID=11111111-1111-1111-1111-111111111111 pnpm start
+pnpm_config_pm_on_fail=ignore ORIGIN_MODE=compat TENANT_ID=11111111-1111-1111-1111-111111111111 \
+  devenv shell -- pnpm -C /tmp/entra-local start
 ```
 
-Leave this running. In another terminal, trust its self-signed certificate once (required so
-Ruby's HTTPS client can fetch its JWKS, and so Node can call its token endpoint):
+Leave this running. entra-local serves a self-signed certificate (written to
+`/tmp/entra-local/data/tls/cert.pem` on first start), which three clients need to trust:
+
+- **Node** (`register-irida-next-app.mjs` and `server.mjs`), to call entra-local's admin API and
+  token endpoint. Node ignores the system trust store and uses its own bundled CAs, so pass
+  `NODE_EXTRA_CA_CERTS=/tmp/entra-local/data/tls/cert.pem` (shown in steps 2 and 4).
+- **IRIDA Next (Ruby)**, so `AccessTokenValidator` can fetch entra-local's JWKS to verify bearer
+  tokens. Without this, every bearer-token request falls back to anonymous and logs
+  `Faraday::SSLError ... certificate verify failed (self-signed certificate)`.
+- **Your browser**, for the sign-in pages. Accept the certificate warning once by visiting
+  https://localhost:8443 and choosing to proceed.
+
+None of these require `sudo`. For IRIDA Next, build a CA bundle that contains devenv's normal CA
+bundle plus entra-local's certificate (the normal CAs are kept so IRIDA Next's other outbound
+HTTPS calls still work):
 
 ```sh
-cd /tmp/entra-local
-node dist/index.js trust --apply
+devenv shell -- bash -c 'cat "$NIX_SSL_CERT_FILE" /tmp/entra-local/data/tls/cert.pem > /tmp/entra-local/ca-bundle.pem'
 ```
 
-(`pnpm start -- trust --apply` does **not** work: the `start` script is just `node dist/index.js`, so
-anything after `--` is passed as the running server's own argv instead of a CLI subcommand, and it
-fails with `EADDRINUSE`. Invoke the built CLI directly as shown above.)
+IRIDA Next is pointed at this bundle via `NIX_SSL_CERT_FILE` when you start it in step 2.
+
+> [!IMPORTANT]
+> Use `NIX_SSL_CERT_FILE`, not `SSL_CERT_FILE`. devenv's Ruby is linked against Nix's OpenSSL,
+> which reads `NIX_SSL_CERT_FILE` and ignores `SSL_CERT_FILE`, so `SSL_CERT_FILE` has no effect
+> here. The bundle must also contain the normal CAs, not just entra-local's certificate, because it
+> replaces the default trust store instead of adding to it.
+
+entra-local also has a `node dist/index.js trust --apply` command, but on Linux it installs the
+certificate system-wide with `sudo update-ca-certificates`, and isn't needed with the approach
+above.
 
 ## 2. Register IRIDA Next as a downstream resource app
 
-From this demo directory, against the running entra-local instance:
+Against the running entra-local instance:
 
 ```sh
-cd demos/entra-id-obo-demo
-node register-irida-next-app.mjs http://localhost:3000   # pass IRIDA Next's base URL
+NODE_EXTRA_CA_CERTS=/tmp/entra-local/data/tls/cert.pem \
+  devenv shell -- node demos/entra-id-obo-demo/register-irida-next-app.mjs http://localhost:3000   # IRIDA Next's base URL
 ```
 
 This uses entra-local's (intentionally unauthenticated, local-dev-only) admin REST API to register
@@ -76,7 +102,15 @@ Paste the printed credentials block into IRIDA Next's encrypted credentials
 (`devenv shell -- bin/rails credentials:edit`), and add `entra_id` to the `omniauth_providers` list
 in `config/authentication/auth_config.yml`. The `base_url` credential key (added alongside this
 demo) is what points both interactive sign-in and bearer-token validation at entra-local instead of
-production Microsoft endpoints. Restart IRIDA Next afterwards.
+production Microsoft endpoints.
+
+Then start IRIDA Next with **`NIX_SSL_CERT_FILE`** set to the bundle from step 1. If it's already
+running, stop it first: the credentials and `auth_config.yml` are only read at boot, and a server
+started without `NIX_SSL_CERT_FILE` can't verify entra-local's certificate.
+
+```sh
+NIX_SSL_CERT_FILE=/tmp/entra-local/ca-bundle.pem devenv shell -- bin/dev
+```
 
 ## 3. Link the demo user's account (one-time, manual)
 
@@ -96,7 +130,7 @@ There's no way to create that link other than a real interactive sign-in, so do 
 NODE_EXTRA_CA_CERTS=/tmp/entra-local/data/tls/cert.pem \
 IRIDA_NEXT_APP_ID=<client_id from step 2> \
 IRIDA_NEXT_URL=http://localhost:3000 \
-node server.mjs
+  devenv shell -- node demos/entra-id-obo-demo/server.mjs
 ```
 
 Then open **http://localhost:5174** in a browser:
