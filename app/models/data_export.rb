@@ -19,8 +19,8 @@ class DataExport < ApplicationRecord # rubocop:disable Metrics/ClassLength
   validates :status, presence: true, acceptance: { accept: %w[processing ready] }
   validates :export_type, presence: true, acceptance: { accept: %w[sample analysis linelist] }
   validates :export_parameters, presence: true
-  validates :basename, format: { with: BASENAME_FORMAT_REGEX }, length: { maximum: 100 }, allow_blank: true,
-                       if: :custom_basename_enabled?
+  validates :basename, format: { with: BASENAME_FORMAT_REGEX }, length: { maximum: 100 },
+                       if: :custom_basename_enabled?, unless: :basename_empty?
 
   validate :validate_export_parameters
   validate :validate_source_size, on: :create, if: :validate_source_size?
@@ -57,6 +57,12 @@ class DataExport < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def custom_basename_enabled?
     Flipper.enabled?(:data_export_custom_basename, user)
+  end
+
+  # Only nil or a truly empty string skip basename validation; a string
+  # containing only spaces is not empty and must still fail format validation.
+  def basename_empty?
+    basename.nil? || basename == ""
   end
 
   def validate_export_parameters

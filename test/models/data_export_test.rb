@@ -72,6 +72,13 @@ class DataExportTest < ActiveSupport::TestCase
     assert @export1.valid?
   end
 
+  test "data export basename rejects names that are only spaces" do
+    @export1.basename = "   "
+    assert_not @export1.valid?
+    assert_equal I18n.t("activerecord.errors.models.data_export.attributes.basename.invalid"),
+                 @export1.errors[:basename].first
+  end
+
   test "data export basename allows letters, digits, dashes, and underscores" do
     @export1.basename = "My_Export_1-final"
     assert @export1.valid?
