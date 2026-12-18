@@ -28,13 +28,26 @@ support the OBO flow. This demo instead builds entra-local from
 > switch to `main` once it includes OBO support; otherwise re-verify against the latest commit on
 > that branch before relying on it again.
 
-## 1. Build and run entra-local
+## Prerequisites
 
 Run every command in this README from the **IRIDA Next repository root**, through
-`devenv shell --`, so the Node, pnpm and Ruby used are devenv's (entra-local needs Node ≥ 22.13 and
-pnpm 11, which devenv provides). entra-local pins a slightly different pnpm version in its
-`packageManager` field, so its `pnpm` commands set `pnpm_config_pm_on_fail=ignore` to use devenv's
-pnpm instead of failing with "This project is configured to use 11.5.2 of pnpm".
+`devenv shell --`, so the Node, pnpm and Ruby used are devenv's.
+
+1. IRIDA Next's development environment is set up, including its database:
+   `devenv shell -- bin/setup --skip-server`.
+2. IRIDA Next's background services (Postgres and Sapporo) are running, e.g. via `devenv up` in
+   a separate terminal. Don't start IRIDA Next itself yet — step 2 starts it with the extra
+   certificate configuration this demo needs.
+3. You know the URL IRIDA Next will be served on. This README uses `http://localhost:3000` (the
+   default); a git worktree created with `bin/worktree` uses a different port (its `WEB_PORT` in
+   `devenv.local.nix`), so substitute your own URL wherever `http://localhost:3000` appears below.
+
+## 1. Build and run entra-local
+
+entra-local needs Node ≥ 22.13 and pnpm 11, which devenv provides. It pins a slightly different
+pnpm version in its `packageManager` field, so its `pnpm` commands set
+`pnpm_config_pm_on_fail=ignore` to use devenv's pnpm instead of failing with "This project is
+configured to use 11.5.2 of pnpm".
 
 ```sh
 devenv shell -- git clone https://github.com/cmaneu/entra-local.git /tmp/entra-local
@@ -120,9 +133,10 @@ Bearer-token authentication requires an IRIDA Next `User` already linked to the 
 There's no way to create that link other than a real interactive sign-in, so do this once:
 
 1. Visit IRIDA Next and sign in via the Entra ID provider.
-2. When redirected to entra-local's account picker, choose `alice@entralocal.dev` (one of
-   entra-local's seeded demo users — by default entra-local's passwordless account picker is shown,
-   not a password prompt, so there's nothing to type).
+2. Choose `alice@entralocal.dev` if entra-local shows its account picker (one of entra-local's
+   seeded demo users — the picker is passwordless, so there's nothing to type). entra-local may
+   instead sign you straight back in to IRIDA Next without showing the picker; step 4's
+   `currentUser` query confirms which account was linked.
 
 ## 4. Run the demo
 
