@@ -47,6 +47,8 @@ The following choices intentionally depart from typical 37signals conventions. T
 
 Agent `bash` commands run inside the project's devenv environment automatically: a `preToolUse` hook ([.github/hooks/enforce-devenv-shell.json](.github/hooks/enforce-devenv-shell.json)) prepends a line sourcing [.github/hooks/scripts/devenv-agent-env.sh](.github/hooks/scripts/devenv-agent-env.sh), which loads a cached copy of the devenv environment (cache: `.devenv/agent-env.sh`, rebuilt when devenv inputs change). Run commands as-is (e.g. `bin/rails test`, `git status`). You will see that `. …/devenv-agent-env.sh` line at the top of your executed commands — the hook added it; it is expected, don't remove or retype it.
 
+Under Claude Code (which doesn't read `.github/hooks`), a `SessionStart` hook in [.claude/settings.json](.claude/settings.json) runs [.github/hooks/scripts/claude-session-env.sh](.github/hooks/scripts/claude-session-env.sh) instead, which makes Claude source the same cache before every command via `$CLAUDE_ENV_FILE`; no line is injected. Devenv input changes are picked up at the next session start.
+
 1. **Never run `devenv up` in the foreground:** Manage background services (`postgres`, `sapporo-service`) using structured process commands:
    - Check status: `devenv processes status`
    - View logs: `devenv processes logs <process-name>`
