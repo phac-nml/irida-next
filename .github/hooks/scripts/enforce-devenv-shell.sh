@@ -19,7 +19,17 @@ set -u
 input="$(cat)"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-if ! command -v python3 >/dev/null 2>&1 || ! command -v devenv >/dev/null 2>&1; then
+# Agent harnesses (notably Codex) often run hooks with a minimal PATH, so also
+# look in the standard Nix profiles devenv-agent-env.sh searches.
+has_devenv=
+for candidate in "$(command -v devenv 2>/dev/null)" "$HOME/.nix-profile/bin/devenv" /nix/var/nix/profiles/default/bin/devenv "/etc/profiles/per-user/${USER:-}/bin/devenv" /run/current-system/sw/bin/devenv; do
+  if [ -n "$candidate" ] && [ -x "$candidate" ]; then
+    has_devenv=1
+    break
+  fi
+done
+
+if ! command -v python3 >/dev/null 2>&1 || [ -z "$has_devenv" ]; then
   printf '{}'
   exit 0
 fi

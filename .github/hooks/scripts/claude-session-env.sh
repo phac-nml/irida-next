@@ -10,12 +10,13 @@
 set -u
 
 [ -n "${CLAUDE_ENV_FILE:-}" ] || exit 0
-command -v devenv >/dev/null 2>&1 || exit 0
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 root="$(cd "$script_dir/../../.." && pwd)"
 cache="$root/.devenv/agent-env.sh"
 
+# The loader finds devenv itself (even off PATH) and leaves no cache when
+# devenv isn't installed, in which case this is a no-op.
 env -u DEVENV_ROOT bash -c '. "$1"' _ "$script_dir/devenv-agent-env.sh" >/dev/null 2>&1
 [ -f "$cache" ] || exit 0
 
