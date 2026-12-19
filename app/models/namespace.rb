@@ -5,6 +5,7 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
   include FileSelector
   include HasPuid
   include Namespace::MetadataTemplateable
+  include Namespace::RowDetails
   include Routable
   include TrackActivity
   include Namespaces::Traversal::RouteBased

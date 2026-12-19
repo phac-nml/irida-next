@@ -8,10 +8,11 @@ module Dashboard
 
     def index
       all_projects = authorized_projects(params)
-      @has_projects = all_projects.any?
       @q = build_ransack_query(all_projects)
       set_default_sort
       @pagy, @projects = pagy(@q.result, raise_range_error: true)
+      @has_projects = @pagy.count.positive? || (@q.conditions.any? && all_projects.exists?)
+      Namespace.preload_row_details(@projects.map(&:namespace), Current.user)
       set_tab_variables
 
       respond_to do |format|

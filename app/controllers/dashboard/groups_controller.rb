@@ -9,10 +9,11 @@ module Dashboard
 
     def index
       all_groups = authorized_groups
-      @has_groups = all_groups.any?
       @q = build_ransack_query(all_groups)
       set_default_sort
-      @pagy, @groups = pagy(@q.result.include_route, raise_range_error: true)
+      @pagy, @groups = pagy(@q.result.include_route.preload(parent: :route), raise_range_error: true)
+      @has_groups = @pagy.count.positive? || (@q.conditions.any? && all_groups.exists?)
+      Namespace.preload_row_details(@groups, Current.user)
       set_tab_variables
 
       respond_to do |format|
@@ -71,7 +72,8 @@ module Dashboard
       @posinset = params[:posinset].to_i
       @setsize = params[:setsize].to_i
       @tabindex = params[:tabindex].to_i
-      @children = @group.children
+      @children = @group.children.include_route.to_a
+      Namespace.preload_row_details([ @group, *@children ], Current.user)
       render :group
     end
 

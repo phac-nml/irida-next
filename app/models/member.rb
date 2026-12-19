@@ -101,6 +101,33 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
                  )) || AccessLevel::NO_ACCESS
     end
 
+    # Batched equivalent of `effective_access_level` for a page of namespaces, returning
+    # `{ namespace_id => access_level }`. Ancestors are resolved from each namespace's route path
+    # (preload `route`, and `parent` for project namespaces) so the whole page costs a few queries
+    # instead of several per namespace.
+    def effective_access_levels(namespaces, user)
+      return {} if namespaces.empty?
+
+      path_prefixes = namespaces.to_h { |namespace| [ namespace.id, route_path_prefixes(namespace.full_path) ] }
+      membership_levels = Member.not_expired.where(user:).joins(namespace: :route)
+                                .where(routes: { path: path_prefixes.values.flatten.uniq })
+                                .group("routes.path").maximum(:access_level)
+
+      levels = namespaces.to_h do |namespace|
+        [ namespace.id, personal_namespace_owner_level(namespace, user) ||
+          path_prefixes[namespace.id].filter_map { |path| membership_levels[path] }.max ]
+      end
+
+      without_membership = namespaces.select { |namespace| levels[namespace.id].nil? }
+      levels.merge!(access_levels_in_namespace_group_links(user, without_membership, path_prefixes))
+
+      global_groups = Flipper.enabled?(:global_groups)
+      namespaces.each do |namespace|
+        levels[namespace.id] = AccessLevel::GUEST if levels[namespace.id].zero? && global_groups && namespace.public?
+      end
+      levels
+    end
+
     def user_emails(namespace, locale)
       user_memberships = Member.for_namespace_and_ancestors(namespace).not_expired
       users = User.human_users.where(id: user_memberships.select(:user_id), locale:).distinct
@@ -141,6 +168,42 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       raise ArgumentError, "access_level must be provided" if access_level.nil?
 
       where(access_level: access_level)
+    end
+
+    private
+
+    # "a/b/c" => ["a", "a/b", "a/b/c"]: the route paths of a namespace and its ancestors.
+    def route_path_prefixes(path)
+      segments = path.split("/")
+      Array.new(segments.size) { |index| segments[0..index].join("/") }
+    end
+
+    # Only project namespaces can live in a user namespace, so groups never load their parent here.
+    def personal_namespace_owner_level(namespace, user)
+      return unless user && namespace.project_namespace?
+
+      parent = namespace.parent
+      AccessLevel::OWNER if parent&.user_namespace? && parent.owner_id == user.id
+    end
+
+    def access_levels_in_namespace_group_links(user, namespaces, path_prefixes)
+      return {} if namespaces.empty?
+      return namespaces.to_h { |namespace| [ namespace.id, AccessLevel::NO_ACCESS ] } if user.nil?
+
+      links = NamespaceGroupLink.not_expired.where(group: user.groups.self_and_descendants)
+                                .joins(namespace: :route)
+                                .where(routes: { path: namespaces.flat_map { |namespace| path_prefixes[namespace.id] }.uniq })
+                                .pluck("routes.path", :group_access_level, :group_id)
+      group_levels = Hash.new do |cache, group_id|
+        group = Group.find_by(id: group_id)
+        cache[group_id] = group ? effective_access_level(group, user) : AccessLevel::NO_ACCESS
+      end
+
+      namespaces.to_h do |namespace|
+        _path, link_level, group_id = links.select { |path, _, _| path_prefixes[namespace.id].include?(path) }
+                                           .max_by { |_, level, _| level }
+        [ namespace.id, group_id ? [ link_level, group_levels[group_id] ].min : AccessLevel::NO_ACCESS ]
+      end
     end
   end
 
