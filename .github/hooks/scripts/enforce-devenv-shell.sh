@@ -8,10 +8,7 @@
 # them (via `modifiedArgs`) to first source devenv-agent-env.sh, which loads a
 # cached copy of the devenv environment (built once, ~5s; ~10ms afterwards).
 #
-# Under Copilot no `permissionDecision` is returned, so normal tool approval
-# still applies. Codex (.codex/hooks.json) can only rewrite a command by also
-# auto-approving it, so there the hook denies commands that don't start with
-# the loader line and tells the agent to add it.
+# No `permissionDecision` is returned, so normal tool approval still applies.
 # Fails open (leaves the tool call unchanged) on any parsing problem, missing
 # interpreter, or when devenv isn't installed (e.g. the cloud agent sandbox).
 set -u
@@ -19,7 +16,7 @@ set -u
 input="$(cat)"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
-# Agent harnesses (notably Codex) often run hooks with a minimal PATH, so also
+# Agent harnesses can run hooks with a minimal PATH, so also
 # look in the standard Nix profiles devenv-agent-env.sh searches.
 has_devenv=
 for candidate in "$(command -v devenv 2>/dev/null)" "$HOME/.nix-profile/bin/devenv" /nix/var/nix/profiles/default/bin/devenv "/etc/profiles/per-user/${USER:-}/bin/devenv" /run/current-system/sw/bin/devenv; do
@@ -47,18 +44,11 @@ except Exception:
 
 loader = sys.argv[2]
 
-tool_name = event.get("toolName") or event.get("tool_name") or ""
-if tool_name.lower() != "bash":
+if event.get("toolName") != "bash":
     print("{}")
     sys.exit(0)
 
-# Copilot sends camelCase keys and accepts `modifiedArgs`; Codex sends
-# `hook_event_name`/`tool_input` (see the Codex branch at the end).
-codex = "hook_event_name" in event
-
 tool_args = event.get("toolArgs")
-if tool_args is None:
-    tool_args = event.get("tool_input")
 
 # toolArgs sometimes arrives as a JSON-encoded string rather than an object,
 # depending on the harness.
@@ -90,18 +80,5 @@ if first_line.startswith(". ") and first_line.rstrip().rstrip("'\"").endswith("d
 # including heredocs, `set -e`, and its exit status.
 modified = dict(tool_args)
 modified["command"] = ". " + shlex.quote(loader) + "\n" + command
-if codex:
-    # Rewriting would require auto-approving the command, so ask the agent to
-    # add the loader line itself instead; normal approval still applies.
-    print(json.dumps({"hookSpecificOutput": {
-        "hookEventName": "PreToolUse",
-        "permissionDecision": "deny",
-        "permissionDecisionReason": (
-            "Run this again with this exact line first, so the command uses "
-            "the repo's devenv toolchain (it loads a cached environment and "
-            "takes about 10ms):\n. " + shlex.quote(loader)
-        ),
-    }}))
-else:
-    print(json.dumps({"modifiedArgs": modified}))
+print(json.dumps({"modifiedArgs": modified}))
 PYEOF

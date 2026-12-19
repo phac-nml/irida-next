@@ -1,13 +1,13 @@
 # Sourced (not executed) at the start of every agent shell command: injected
-# by the Copilot preToolUse hook (enforce-devenv-shell.sh), via
-# $CLAUDE_ENV_FILE under Claude Code, and typed by the agent under Codex.
+# by the Copilot preToolUse hook (enforce-devenv-shell.sh) and via
+# $CLAUDE_ENV_FILE under Claude Code.
 # Agent shells are fresh, non-interactive processes that never run direnv, so
 # this activates the repo's devenv environment instead. `devenv shell` is
 # evaluated once and the variables it sets are cached in .devenv/agent-env.sh;
 # later calls just source that cache. The cache is rebuilt when any devenv
 # input file (or this script) changes.
 #
-# Sourced by bash 3.2 (macOS /bin/bash) and zsh (Codex), often with a minimal
+# Sourced by bash 3.2 (macOS /bin/bash) or zsh, often with a minimal
 # PATH that lacks devenv, so it locates the repo without BASH_SOURCE under zsh,
 # looks for devenv in standard Nix profiles, and builds the cache in a bash
 # subprocess (the `__DE_BUILD` branch below).
@@ -54,8 +54,8 @@ else
 fi
 __de_root="$(cd "$(dirname "$__de_self")/../../.." && pwd)"
 
-# Always load the cache rather than trusting an existing DEVENV_ROOT: Codex
-# shells inherit one without devenv's PATH. Re-loading is cheap and harmless
+# Always load the cache rather than trusting an existing DEVENV_ROOT: agent
+# shells can inherit one from the editor without devenv's PATH. Re-loading is cheap and harmless
 # (devenv's PATH entries are only added once).
 {
   __de_cache="$__de_root/.devenv/agent-env.sh"

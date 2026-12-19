@@ -49,8 +49,6 @@ Agent `bash` commands run inside the project's devenv environment automatically:
 
 Under Claude Code (which doesn't read `.github/hooks`), a `SessionStart` hook in [.claude/settings.json](.claude/settings.json) runs [.github/hooks/scripts/claude-session-env.sh](.github/hooks/scripts/claude-session-env.sh) instead, which makes Claude source the same loader before every command via `$CLAUDE_ENV_FILE`; no line is injected.
 
-Under Codex, which also doesn't read `.github/hooks`, [.codex/hooks.json](.codex/hooks.json) runs the same `PreToolUse` script. Codex can only rewrite a command by also auto-approving it, so there the hook doesn't add the line for you. Instead it rejects any shell command whose first line isn't `. <repo root>/.github/hooks/scripts/devenv-agent-env.sh`. When running under Codex, start every shell command with that line, using the absolute path to this checkout.
-
 1. **Never run `devenv up` in the foreground:** Manage background services (`postgres`, `sapporo-service`) using structured process commands:
    - Check status: `devenv processes status`
    - View logs: `devenv processes logs <process-name>`
