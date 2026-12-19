@@ -8,7 +8,10 @@
 # them (via `modifiedArgs`) to first source devenv-agent-env.sh, which loads a
 # cached copy of the devenv environment (built once, ~5s; ~10ms afterwards).
 #
-# No `permissionDecision` is returned, so normal tool approval still applies.
+# Under Copilot no `permissionDecision` is returned, so normal tool approval
+# still applies. Codex (.codex/hooks.json) can only rewrite a command by also
+# auto-approving it, so there the hook denies commands that don't start with
+# the loader line and tells the agent to add it.
 # Fails open (leaves the tool call unchanged) on any parsing problem, missing
 # interpreter, or when devenv isn't installed (e.g. the cloud agent sandbox).
 set -u
@@ -35,9 +38,13 @@ except Exception:
 loader = sys.argv[2]
 
 tool_name = event.get("toolName") or event.get("tool_name") or ""
-if tool_name != "bash":
+if tool_name.lower() != "bash":
     print("{}")
     sys.exit(0)
+
+# Copilot sends camelCase keys and accepts `modifiedArgs`; Codex sends
+# `hook_event_name`/`tool_input` (see the Codex branch at the end).
+codex = "hook_event_name" in event
 
 tool_args = event.get("toolArgs")
 if tool_args is None:
@@ -73,5 +80,18 @@ if first_line.startswith(". ") and first_line.rstrip().rstrip("'\"").endswith("d
 # including heredocs, `set -e`, and its exit status.
 modified = dict(tool_args)
 modified["command"] = ". " + shlex.quote(loader) + "\n" + command
-print(json.dumps({"modifiedArgs": modified}))
+if codex:
+    # Rewriting would require auto-approving the command, so ask the agent to
+    # add the loader line itself instead; normal approval still applies.
+    print(json.dumps({"hookSpecificOutput": {
+        "hookEventName": "PreToolUse",
+        "permissionDecision": "deny",
+        "permissionDecisionReason": (
+            "Run this again with this exact line first, so the command uses "
+            "the repo's devenv toolchain (it loads a cached environment and "
+            "takes about 10ms):\n. " + shlex.quote(loader)
+        ),
+    }}))
+else:
+    print(json.dumps({"modifiedArgs": modified}))
 PYEOF
