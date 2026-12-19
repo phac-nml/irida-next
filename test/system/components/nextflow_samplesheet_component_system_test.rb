@@ -56,9 +56,8 @@ class NextflowSamplesheetComponentSystemTest < ApplicationSystemTestCase
     fill_in "Count", with: "0"
     select "fast", from: "Mode"
     click_button I18n.t("workflow_executions.submissions.create.submit")
-    assert_selector '#workflow_execution_workflow_params_reference_link[aria-invalid="true"]'
-    assert_equal "workflow_execution_workflow_params_reference_link",
-                 page.evaluate_script("document.activeElement.id")
+    # Focus is applied asynchronously (requestAnimationFrame), so use a waiting assertion.
+    assert_selector '#workflow_execution_workflow_params_reference_link[aria-invalid="true"]:focus'
 
     # Keyboard activation opens the file selector; Turbo replaces the link and hidden input.
     find("#workflow_execution_workflow_params_reference_link").send_keys(:enter)

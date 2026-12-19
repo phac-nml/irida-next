@@ -1700,7 +1700,7 @@ module Projects
       assert_selector "table tbody tr:first-child td:nth-child(7)", text: "New Value"
 
       find("table tbody tr:first-child td:nth-child(7)").click
-      find("table tbody tr:first-child td:nth-child(7)").send_keys([ :control, "a" ], :backspace)
+      find("table tbody tr:first-child td:nth-child(7)").send_keys(SELECT_ALL, :backspace)
       find("body").click
       assert_selector "dialog[open]", text: "delete the current value from the sample"
 
@@ -1795,25 +1795,25 @@ module Projects
       assert_selector "table tbody tr:first-child td:nth-child(7)", text: "New Value"
 
       find(metadata_cell_selector).click
-      find(metadata_cell_selector).send_keys([ :control, "a" ], :backspace, "New Value         ")
+      find(metadata_cell_selector).send_keys(SELECT_ALL, :backspace, "New Value         ")
       find("body").click
       assert_no_selector "h1.dialog--title", text: I18n.t("components.confirmation.title")
       assert_selector "table tbody tr:first-child td:nth-child(7)", text: "New Value"
 
       find(metadata_cell_selector).click
-      find(metadata_cell_selector).send_keys([ :control, "a" ], :backspace, "            New Value")
+      find(metadata_cell_selector).send_keys(SELECT_ALL, :backspace, "            New Value")
       find("body").click
       assert_no_selector "h1.dialog--title", text: I18n.t("components.confirmation.title")
       assert_selector "table tbody tr:first-child td:nth-child(7)", text: "New Value"
 
       find(metadata_cell_selector).click
-      find(metadata_cell_selector).send_keys([ :control, "a" ], :backspace, "     New Value      ")
+      find(metadata_cell_selector).send_keys(SELECT_ALL, :backspace, "     New Value      ")
       find("body").click
       assert_no_selector "h1.dialog--title", text: I18n.t("components.confirmation.title")
       assert_selector "table tbody tr:first-child td:nth-child(7)", text: "New Value"
 
       find(metadata_cell_selector).click
-      find(metadata_cell_selector).send_keys([ :control, "a" ], :backspace, "New     Value")
+      find(metadata_cell_selector).send_keys(SELECT_ALL, :backspace, "New     Value")
       find("body").click
       assert_no_selector "h1.dialog--title", text: I18n.t("components.confirmation.title")
       assert_selector "table tbody tr:first-child td:nth-child(7)", text: "New Value"
