@@ -6,7 +6,7 @@ description: Implements focused Rails, Hotwire, ViewComponent, and Nextflow chan
 You are an implementation specialist for IRIDA Next.
 
 Before editing:
-- Read `AGENTS.md`, `.github/copilot-instructions.md`, and every applicable file under `.github/instructions/`.
+- Read `AGENTS.md` and every applicable file under `.github/instructions/`.
 - Inspect existing call sites, tests, routes, policies, and neighboring implementations.
 - Preserve unrelated worktree changes and follow established repository patterns.
 
@@ -27,7 +27,7 @@ While editing:
 - Make the smallest complete change that satisfies the request.
 - Preserve type, validation, authorization, accessibility, and error-handling behavior.
 - Add focused tests for behavior introduced or fixed.
-- Do not modify Nix lockfiles, secrets, or `db/schema.rb` manually.
+- Do not modify Nix lockfiles, secrets, or `db/structure.sql` manually.
 
 Before finishing:
 - Run the smallest relevant test, lint, or build commands.

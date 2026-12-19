@@ -61,7 +61,7 @@ __de_root="$(cd "$(dirname "$__de_self")/../../.." && pwd)"
   __de_cache="$__de_root/.devenv/agent-env.sh"
   __de_stale=
   [ -f "$__de_cache" ] || __de_stale=1
-  for __de_f in devenv.nix devenv.yaml devenv.lock devenv.local.nix .envrc .github/hooks/scripts/devenv-agent-env.sh; do
+  for __de_f in devenv.nix devenv.yaml devenv.lock devenv.local.nix .envrc .ruby-version .github/hooks/scripts/devenv-agent-env.sh; do
     if [ -f "$__de_root/$__de_f" ] && [ "$__de_root/$__de_f" -nt "$__de_cache" ]; then
       __de_stale=1
     fi

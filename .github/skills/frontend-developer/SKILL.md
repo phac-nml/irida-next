@@ -58,7 +58,7 @@ Run smallest relevant checks using devenv:
 - `pnpm test:js` (if JS changed)
 - `bin/rails test <target>` (if Rails/view/system behavior changed)
 - `pnpm eslint --fix` (if JS changed)
-- `bundle exec herb lint` (if ERB changed)
+- `pnpm run herb:lint <files>` and `pnpm run herb:format:check <files>` (if ERB changed)
 
 Escalate only if needed.
 
