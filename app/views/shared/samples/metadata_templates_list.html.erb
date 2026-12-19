@@ -1,5 +1,5 @@
 <%= turbo_frame_tag "metadata-template-dd-menu" do %>
-  <%= form_with url: @url, method: :post,
+  <%= form_with url: @url, method: :post, namespace: "metadata_templates",
 data: {
   turbo_stream: true,
 } do |f| %>
