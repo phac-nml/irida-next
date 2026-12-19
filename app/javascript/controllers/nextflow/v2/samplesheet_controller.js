@@ -1014,11 +1014,10 @@ export default class extends Controller {
       return;
     }
 
-    // Workflow param controls are styled from aria-invalid; hidden file inputs flag their selector link too.
+    // Workflow param controls are styled from aria-invalid. Hidden file inputs are not exposed to
+    // assistive technology (and may not carry aria-* attributes), so their selector link is flagged.
     const elements =
-      field.type === "hidden"
-        ? [field, this.#fileSelectorLink(field)]
-        : [field];
+      field.type === "hidden" ? [this.#fileSelectorLink(field)] : [field];
     elements.forEach((element) => {
       if (!element) {
         return;

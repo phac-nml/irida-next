@@ -1079,8 +1079,12 @@ describe("nextflow v2 samplesheet controller", () => {
     );
     expect(fieldError).not.toHaveClass("hidden");
     expect(fieldError).toHaveTextContent("Reference file can't be blank");
-    [fileLink, fileInput, orphanInput, unlabeledInput].forEach((element) => {
+    [fileLink, unlabeledInput].forEach((element) => {
       expect(element).toHaveAttribute("aria-invalid", "true");
+    });
+    // Hidden inputs must not carry aria-* attributes (HTML spec); their link is flagged instead
+    [fileInput, orphanInput].forEach((element) => {
+      expect(element).not.toHaveAttribute("aria-invalid");
     });
     expect(requestSubmit).not.toHaveBeenCalled();
 
@@ -1092,7 +1096,7 @@ describe("nextflow v2 samplesheet controller", () => {
     expect(formFieldError.textContent).toContain(
       "workflow_execution[workflow_params][orphan] can't be blank",
     );
-    expect(orphanInput).toHaveAttribute("aria-invalid", "true");
+    expect(fileLink).not.toHaveAttribute("aria-invalid");
     expect(requestSubmit).not.toHaveBeenCalled();
 
     orphanInput.value = "attachment-id";
