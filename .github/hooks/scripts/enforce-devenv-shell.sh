@@ -8,8 +8,7 @@
 # them (via `modifiedArgs`) to first source devenv-agent-env.sh, which loads a
 # cached copy of the devenv environment (built once, ~5s; ~10ms afterwards).
 #
-# Commands already wrapped in `devenv shell` are left alone. No
-# `permissionDecision` is returned, so normal tool approval still applies.
+# No `permissionDecision` is returned, so normal tool approval still applies.
 # Fails open (leaves the tool call unchanged) on any parsing problem, missing
 # interpreter, or when devenv isn't installed (e.g. the cloud agent sandbox).
 set -u
@@ -57,16 +56,22 @@ if not isinstance(tool_args, dict):
     sys.exit(0)
 
 command = tool_args.get("command")
-if not isinstance(command, str) or not command.strip() or "devenv shell" in command:
+if not isinstance(command, str) or not command.strip():
+    print("{}")
+    sys.exit(0)
+
+# Skip if the agent copied the injected line from an earlier call. Commands
+# that also run `devenv shell` are still rewritten: the loader is a no-op once
+# DEVENV_ROOT is set, and matching on that substring misfired on commands that
+# merely mention it (e.g. in a heredoc or commit message).
+first_line = command.lstrip().split("\n", 1)[0]
+if first_line.startswith(". ") and first_line.rstrip().rstrip("'\"").endswith("devenv-agent-env.sh"):
     print("{}")
     sys.exit(0)
 
 # A newline (not `&&`) keeps the original command's semantics intact,
 # including heredocs, `set -e`, and its exit status.
 modified = dict(tool_args)
-modified["command"] = (
-    ". " + shlex.quote(loader) + "\n"
-    + command
-)
+modified["command"] = ". " + shlex.quote(loader) + "\n" + command
 print(json.dumps({"modifiedArgs": modified}))
 PYEOF
