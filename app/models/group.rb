@@ -73,6 +73,20 @@ class Group < Namespace
     :squares_four
   end
 
+  # Batched equivalent of `aggregated_samples_count` for a page of groups: `{ group_id => count }`.
+  # Reuses each group's `shared_projects` relation, combined into a single query.
+  def self.aggregated_samples_counts(groups)
+    return {} if groups.empty?
+
+    shared_projects = groups.map do |group|
+      group.shared_projects.select(Arel::Nodes.build_quoted(group.id).as("group_id"), :samples_count).arel.ast
+    end.reduce { |union, query| Arel::Nodes::UnionAll.new(union, query) }
+    shared_counts = Project.unscoped.from(Arel::Nodes::Grouping.new(shared_projects).as(Project.table_name))
+                           .group(:group_id).sum(:samples_count)
+
+    groups.to_h { |group| [ group.id, group.samples_count + shared_counts.fetch(group.id, 0) ] }
+  end
+
   def metadata_fields
     metadata_fields = metadata_summary.keys
 
@@ -93,6 +107,13 @@ class Group < Namespace
   end
 
   def aggregated_samples_count
+    return @preloaded_aggregated_samples_count if @preloaded_aggregated_samples_count
+
+    samples_count + shared_projects.sum(:samples_count)
+  end
+
+  # Projects shared into this group's subtree (via active group links) that don't already live in it.
+  def shared_projects
     active_shared_namespaces = Namespace
                                .where(
                                  id: NamespaceGroupLink
@@ -101,9 +122,9 @@ class Group < Namespace
                                      .where(group_id: self_and_descendant_ids)
                                      .select(:namespace_id)
                                ).self_and_descendants.where(type: [ Namespaces::ProjectNamespace.sti_name ])
-                               .where.not(id: self_and_descendants_of_type([ Namespaces::ProjectNamespace.sti_name ]).ids)
+                               .where.not(id: self_and_descendants_of_type([ Namespaces::ProjectNamespace.sti_name ]).select(:id))
 
-    samples_count + Project.where(namespace_id: active_shared_namespaces.select(:id)).sum(:samples_count)
+    Project.where(namespace_id: active_shared_namespaces.select(:id))
   end
 
   def retrieve_group_activity
