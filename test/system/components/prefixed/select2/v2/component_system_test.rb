@@ -17,7 +17,7 @@ module Prefixed
           find('li[data-label="User 1"]').click
           assert_selector 'input[type="hidden"][name="user"][value="1"]', visible: :hidden, count: 1
 
-          find('input.select2-input[type="text"]').send_keys([ :ctrl, "a" ], "22")
+          find('input.select2-input[type="text"]').send_keys(SELECT_ALL, "22")
           assert_selector 'div[data-select2--v2-target="dropdown"]', visible: :visible
           find('ul[data-select2--v2-target="scroller"] > li').click
 
