@@ -54,14 +54,18 @@ module AxeHelpers
 
     WCAG_AA_RUN_TAGS = %w[wcag2a wcag2aa wcag21a wcag22a wcag21aa wcag22aa best-practice].freeze
 
-    AXE_COMMAND = <<~COMMAND.freeze
-      axe.run({ runOnly: { type: 'tag', values: #{WCAG_AA_RUN_TAGS.to_json} } })
-    COMMAND
+    # Evaluated through Playwright (CDP) rather than injected as a <script> tag, so axe is never
+    # added to the DOM: a 1.5 MB inline script would otherwise be serialized into `page.html`
+    # and re-uploaded to the W3C validator on every subsequent check.
+    AXE_SOURCE = Rails.root.join("node_modules/axe-core/axe.min.js").read.freeze
 
-    AXE_JS = <<~JS.freeze
-      #{Rails.root.join('node_modules/axe-core/axe.js').read}
+    AXE_LOADED_JS = "() => typeof window.axe === 'object'"
 
-      #{AXE_COMMAND}.then(results => console.log(JSON.stringify({ testRunner: results.testRunner, violations: results.violations })));
+    AXE_RUN_JS = <<~JS.freeze
+      async (tags) => {
+        const results = await axe.run({ runOnly: { type: 'tag', values: tags } });
+        return JSON.stringify({ violations: results.violations });
+      }
     JS
 
     class << self
@@ -174,25 +178,24 @@ module AxeHelpers
       Nokogiri::HTML.parse(html).css(selector).any?
     end
 
-    # inject the axe JS into the page, wait for the results to be logged, parse the results, and return them
-    def axe_results
-      @axe_results ||=
-        begin
-          axe_results_console_message =
-            page.driver.with_playwright_page do |playwright_page|
-              playwright_page.expect_console_message(
-                predicate: method(:console_message_contains_axe_results?)
-              ) { playwright_page.add_script_tag(content: AXE_JS) }
-            end
-          JSON.parse(axe_results_console_message.text)
-        end
-    end
+    # Colour contrast is computed from rendered styles, so scanning mid-transition (e.g. a button
+    # fading in from its disabled style) reports blended colours. Wait for finite animations only;
+    # infinite ones (spinners) never finish.
+    SETTLE_ANIMATIONS_JS = <<~JS.freeze
+      () => Promise.all(
+        document.getAnimations()
+          .filter((animation) => animation.effect?.getComputedTiming().endTime !== Infinity)
+          .map((animation) => animation.finished.catch(() => {}))
+      ).then(() => true)
+    JS
 
-    # predicate method which identifies the console log that contains the axe results payload
-    def console_message_contains_axe_results?(msg)
-      JSON.parse(msg.text).dig("testRunner", "name") == "axe"
-    rescue StandardError
-      false
+    # load axe once per document (Turbo navigations keep it), run it, and return the parsed results
+    def axe_results
+      @axe_results ||= page.driver.with_playwright_page do |playwright_page|
+        playwright_page.evaluate(SETTLE_ANIMATIONS_JS)
+        playwright_page.evaluate(AXE_SOURCE) unless playwright_page.evaluate(AXE_LOADED_JS)
+        JSON.parse(playwright_page.evaluate(AXE_RUN_JS, arg: WCAG_AA_RUN_TAGS))
+      end
     end
   end
 
@@ -213,18 +216,39 @@ module AxeHelpers
   def fill_in(locator = nil, **kwargs)
     super
 
-    assert_accessible
-    w3c_validate content: html
+    assert_page_quality
   end
 
   def visit(path, **attributes)
     super
 
-    assert_accessible
-    w3c_validate content: html
+    assert_page_quality
+  end
+
+  # Turbo marks <html aria-busy> during Drive visits and <turbo-frame busy> while frames load, and
+  # temporarily places elements after <body> (idiomorph's morph "pantry", unconsumed <turbo-stream>
+  # elements). Snapshotting mid-render yields transient, invalid documents and flaky checks.
+  TURBO_IDLE_JS = <<~JS
+    () => !document.documentElement.hasAttribute('aria-busy') &&
+      !document.querySelector('turbo-frame[busy]') &&
+      document.body !== null && document.body.nextElementSibling === null
+  JS
+
+  def wait_for_turbo_idle
+    page.driver.with_playwright_page do |playwright_page|
+      playwright_page.wait_for_function(TURBO_IDLE_JS, timeout: Capybara.default_max_wait_time * 1000)
+    end
+  rescue Playwright::TimeoutError
+    flunk "Turbo did not become idle within #{Capybara.default_max_wait_time}s (still navigating, loading a frame, or morphing)"
   end
 
   private
+
+  def assert_page_quality
+    wait_for_turbo_idle
+    assert_accessible
+    w3c_validate content: html
+  end
 
   def axe_exclusions(explicit_exclusions)
     return explicit_exclusions unless explicit_exclusions.nil?

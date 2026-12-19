@@ -1,4 +1,4 @@
-require 'w3c_validators'
+require "w3c_validators"
 
 # Module to deal with W3C Validator
 #
@@ -45,8 +45,57 @@ module W3cValidationHelpers
     validator_uri: "http://#{ENV.fetch('VALIDATOR_HOST', '127.0.0.1')}:8888/"
   }.with_indifferent_access
 
-  # module ClassMethods
-  # end
+  # The Nu validator silently returns *no* messages for documents above its default
+  # +nu.validator.servlet.max-file-size+ (2 MiB), so oversized documents must fail loudly.
+  W3C_MAX_DOCUMENT_BYTES = 2 * 1024 * 1024
+
+  # Validation is content-addressed: a document whose normalized HTML has already passed is not
+  # re-sent to the validator. The namespace includes this file's digest so changing the ignore
+  # filters invalidates every cached pass. Set W3C_VALIDATE_CACHE=0 to disable.
+  W3C_CACHE_DIR = Rails.root.join("tmp/cache/w3c-validation", Digest::SHA256.file(__FILE__).hexdigest[0, 16])
+
+  # Failing documents are saved next to Capybara's failure screenshots (uploaded as a CI artifact).
+  W3C_FAILURE_DIR = Rails.root.join(ENV.fetch("CAPYBARA_ARTIFACTS", "tmp/capybara"), "w3c")
+
+  # Per-render random values (Capybara server port, CSRF tokens, timestamps, UUID/hex DOM ids)
+  # would make otherwise identical pages hash differently. Random tokens are replaced
+  # consistently (same token -> same placeholder) so duplicate-id detection is preserved, and the
+  # normalized document is what gets validated, so the cache key always matches what passed.
+  W3C_RANDOM_TOKEN = /\h{8}-\h{4}-\h{4}-\h{4}-\h{12}|(?<![[:alnum:]])\h{16,}(?![[:alnum:]])/
+  W3C_SERVER_PORT = %r{(//(?:127\.0\.0\.1|localhost|0\.0\.0\.0|rails-app)):\d+}
+  W3C_CSRF_META = /(<meta name="csrf-token" content=")[^"]*/
+  W3C_CSRF_INPUT = /(name="authenticity_token"[^>]*?value=")[^"]*|(value=")[^"]*("[^>]*?name="authenticity_token")/
+  W3C_ISO_TIMESTAMP = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(\.\d+)?(Z|[+-]\d\d:\d\d)/
+
+  def self.normalize_for_validation(content)
+    tokens = {}
+    content
+      .gsub(W3C_SERVER_PORT, '\1')
+      .gsub(W3C_CSRF_META, '\1csrf')
+      .gsub(W3C_CSRF_INPUT) { ::Regexp.last_match(1) ? "#{::Regexp.last_match(1)}csrf" : "#{::Regexp.last_match(2)}csrf#{::Regexp.last_match(3)}" }
+      .gsub(W3C_ISO_TIMESTAMP) do |timestamp|
+        Time.iso8601(timestamp)
+        "2000-01-01T00:00:00#{'.000' if ::Regexp.last_match(1)}#{::Regexp.last_match(2)}"
+      rescue ArgumentError
+        timestamp
+      end
+      .gsub(W3C_RANDOM_TOKEN) { |token| tokens[token] ||= "r#{tokens.size}" }
+  end
+
+  def self.cache_enabled?
+    !%w[0 false FALSE f F].include?(ENV.fetch("W3C_VALIDATE_CACHE", "1"))
+  end
+
+  def self.cached_pass?(content)
+    cache_enabled? && W3C_CACHE_DIR.join(Digest::SHA256.hexdigest(content)).exist?
+  end
+
+  def self.record_pass(content)
+    return unless cache_enabled?
+
+    FileUtils.mkdir_p(W3C_CACHE_DIR)
+    FileUtils.touch(W3C_CACHE_DIR.join(Digest::SHA256.hexdigest(content)))
+  end
 
   # Validates HTML with W3C (vnu) validator
   #
@@ -71,14 +120,21 @@ module W3cValidationHelpers
   # @option name [String] Identifier for the error message.
   # @param use_local: #see setup_w3c_validator!
   # @param validator_uri: #see setup_w3c_validator!
-  def w3c_validate(name = 'caller', use_local: nil, validator_uri: DEF_W3C_VALIDATOR_PARAMS[:validator_uri],
+  def w3c_validate(name = "caller", use_local: nil, validator_uri: DEF_W3C_VALIDATOR_PARAMS[:validator_uri],
                    content: response.body)
-    return if ENV['RUBY_LSP_TEST_RUNNER']
-    return if is_env_set_positive?('SKIP_W3C_VALIDATE')
+    return if ENV["RUBY_LSP_TEST_RUNNER"]
+    return if is_env_set_positive?("SKIP_W3C_VALIDATE")
 
     bind = caller_locations(1, 1)[0] # Ruby 2.0+
-    caller_info = format '%s:%d', bind.absolute_path.sub(%r{.*(/test/)}, '\1'), bind.lineno
+    caller_info = format "%s:%d", bind.absolute_path.sub(%r{.*(/test/)}, '\1'), bind.lineno
     # NOTE: bind.label returns "block in <class:TranslationIntegrationTest>"
+
+    assert content.bytesize <= W3C_MAX_DOCUMENT_BYTES,
+           "Failed for #{name} (#{caller_info}): document is #{content.bytesize} bytes; the W3C validator " \
+           "silently skips documents larger than #{W3C_MAX_DOCUMENT_BYTES} bytes"
+
+    content = W3cValidationHelpers.normalize_for_validation(content)
+    return if W3cValidationHelpers.cached_pass?(content)
 
     ## W3C HTML validation (Costly operation)
     unless instance_variable_defined?(:@validator)
@@ -97,8 +153,15 @@ module W3cValidationHelpers
                                                    "Ignores W3C validation errors for #{name} (#{caller_info}): ")
     arerr = _ignore_anchor_positioning_errors(arerr, "Ignores W3C validation errors for #{name} (#{caller_info}): ")
     arerr = _ignore_role_on_table_child_elements(arerr, "Ignores W3C validation errors for #{name} (#{caller_info}): ")
+    unless arerr.empty?
+      failure_path = W3C_FAILURE_DIR.join("#{name == 'caller' ? self.name : name}-#{SecureRandom.hex(4)}.html".gsub(%r{[^\w.-]}, "_"))
+      FileUtils.mkdir_p(W3C_FAILURE_DIR)
+      File.write(failure_path, content)
+    end
     assert_empty arerr,
-                 "Failed for #{name} (#{caller_info}): W3C-HTML-validation-Errors(Size=#{arerr.size}): (" + arerr.map(&:to_s).join(') (') + ')'
+                 "Failed for #{name} (#{caller_info}): W3C-HTML-validation-Errors(Size=#{arerr.size}): (" + arerr.map(&:to_s).join(") (") + ")" \
+                 "\nValidated document: #{failure_path}"
+    W3cValidationHelpers.record_pass(content)
   end
 
   # Sets up the instance variable +@validator+ for preparation for running {#w3c_validate}
@@ -117,7 +180,7 @@ module W3cValidationHelpers
   # @param use_local: [Boolean, NilClass] If true (Def), use the local server. Otherwise, use the W3C server (use it sensibly!)
   # @param validator_uri: [String, NilClass] read only when use_local is true (Def).
   def setup_w3c_validator!(use_local: nil, validator_uri: DEF_W3C_VALIDATOR_PARAMS[:validator_uri])
-    use_local = !is_env_set_positive?('USE_W3C_SERVER_VALIDATOR') if use_local.nil?
+    use_local = !is_env_set_positive?("USE_W3C_SERVER_VALIDATOR") if use_local.nil?
 
     hsin = {}
     hsin[:validator_uri] = validator_uri if use_local
@@ -168,7 +231,7 @@ module W3cValidationHelpers
   # @param prefix [String] Prefix of the warning message recorded with Logger.
   #    If empty, no message is recorded in Logger.
   # @return [Array<String, W3CValidators::Message>]
-  def _may_ignore_autocomplete_errors_for_hidden(errs, prefix = '')
+  def _may_ignore_autocomplete_errors_for_hidden(errs, prefix = "")
     removeds = []
     return errs unless Rails.configuration.ignore_w3c_validate_hidden_autocomplete
 
@@ -208,7 +271,7 @@ module W3cValidationHelpers
   # @param prefix [String] Prefix of the warning message recorded with Logger.
   #    If empty, no message is recorded in Logger.
   # @return [Array<String, W3CValidators::Message>]
-  def _ignore_stray_start_tag_errors_for_turbo_stream(errs, prefix = '')
+  def _ignore_stray_start_tag_errors_for_turbo_stream(errs, prefix = "")
     removeds = []
     errs.map do |es|
       # Example of an Error:
@@ -242,7 +305,7 @@ module W3cValidationHelpers
   # @param prefix [String] Prefix of the warning message recorded with Logger.
   #    If empty, no message is recorded in Logger.
   # @return [Array<String, W3CValidators::Message>]
-  def _ignore_aria_errors_for_div_with_role_row(errs, prefix = '')
+  def _ignore_aria_errors_for_div_with_role_row(errs, prefix = "")
     removeds = []
     errs.map do |es|
       # Example of an Error:
@@ -288,7 +351,7 @@ module W3cValidationHelpers
   # @param prefix [String] Prefix of the warning message recorded with Logger.
   #    If empty, no message is recorded in Logger.
   # @return [Array<String, W3CValidators::Message>]
-  def _ignore_importmap_integrity_error(errs, prefix = '')
+  def _ignore_importmap_integrity_error(errs, prefix = "")
     removeds = []
     errs.map do |es|
       # Example of an Error:
@@ -306,7 +369,7 @@ module W3cValidationHelpers
     Rails.logger.warn(prefix + removeds.map(&:to_s).uniq.inspect) if !removeds.empty? && prefix.present?
   end
 
-  def _ignore_anchor_positioning_errors(errs, prefix = '')
+  def _ignore_anchor_positioning_errors(errs, prefix = "")
     removeds = []
     errs.map do |es|
       # Example of an Error:
@@ -347,7 +410,7 @@ module W3cValidationHelpers
   # @param prefix [String] Prefix of the warning message recorded with Logger.
   #    If empty, no message is recorded in Logger.
   # @return [Array<String, W3CValidators::Message>]
-  def _ignore_aria_label_on_div_without_role(errs, prefix = ''); removeds = nil
+  def _ignore_aria_label_on_div_without_role(errs, prefix = ""); removeds = nil
     removeds = []
     errs.map do |es|
       # Example of an Error:
@@ -381,7 +444,7 @@ module W3cValidationHelpers
   # @param prefix [String] Prefix of the warning message recorded with Logger.
   #    If empty, no message is recorded in Logger.
   # @return [Array<String, W3CValidators::Message>]
-  def _ignore_role_on_table_child_elements(errs, prefix = '')
+  def _ignore_role_on_table_child_elements(errs, prefix = "")
     removeds = []
     begin
       errs.map do |es|
@@ -405,7 +468,7 @@ module W3cValidationHelpers
   unless method_defined?(:is_env_set_positive?)
     # true if the environmental variable is set and non-false
     def is_env_set_positive?(key)
-      ENV.keys.include?(key.to_s) && !(%w[0 false FALSE f F] << '').include?(ENV.fetch(key, nil))
+      ENV.keys.include?(key.to_s) && !(%w[0 false FALSE f F] << "").include?(ENV.fetch(key, nil))
     end
   end
 end
