@@ -7,7 +7,7 @@ GEM
       action_policy (~> 0.7)
       graphql (>= 1.9.3)
       ruby-next-core (~> 1.0)
-    action_text-trix (2.1.19)
+    action_text-trix (2.1.21)
       railties
     actioncable (8.1.4.1)
       actionpack (= 8.1.4.1)
