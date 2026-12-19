@@ -11,7 +11,7 @@ applyTo: "**/*.js,**/esbuild.config.mjs"
 ## Configuration Best Practices
 - Define bundle entry points in `esbuild.config.mjs`'s `entryPoints` map (e.g. `application`, `active_admin`, worker scripts)
 - Output is written to `app/assets/builds` and served via Propshaft
-- Declare new npm dependencies in `package.json` and install with `devenv shell -- pnpm install`
+- Declare new npm dependencies in `package.json` and install with `pnpm install`
 - Host-aliased packages (e.g. `@hotwired/stimulus`) are deduped against the `pathogen_view_components` gem's bundled JS via the `alias` map — do not remove existing aliases without understanding the single-instance requirement they enforce
 
 ## Directory Structure
@@ -28,14 +28,14 @@ applyTo: "**/*.js,**/esbuild.config.mjs"
 - Lazy load modules for performance when appropriate (e.g. dynamic `import()` for worker scripts)
 
 ## Build & Watch Commands
-- Build once (JS): `devenv shell -- pnpm run build:js` (or `devenv shell -- pnpm build`)
-- Build CSS separately: `devenv shell -- pnpm run build:css`
-- Watch mode during development: `devenv shell -- pnpm run dev:js`
+- Build once (JS): `pnpm run build:js` (or `pnpm build`)
+- Build CSS separately: `pnpm run build:css`
+- Watch mode during development: `pnpm run dev:js`
 - Production builds minify and omit sourcemaps automatically (`NODE_ENV=production` or `RAILS_ENV=production`)
 
 ## Testing
 - Write unit tests for Stimulus controllers and JS utilities with Vitest (`vitest.config.js`)
-- Run `devenv shell -- pnpm test:js` for fast feedback, `devenv shell -- pnpm test:js:coverage` before opening a PR
+- Run `pnpm test:js` for fast feedback, `pnpm test:js:coverage` before opening a PR
 - Follow the conventions in `docs/testing/javascript.md` for controller lifecycle, mocking, and coverage expectations
 
 ## Security Best Practices

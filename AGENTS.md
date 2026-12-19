@@ -43,25 +43,22 @@ The following choices intentionally depart from typical 37signals conventions. T
 
 ---
 
-## Environment & `devenv.sh` Rules (CRITICAL)
+## Environment (`devenv.sh`)
 
-> This is automatic for GitHub Copilot agents: [.github/hooks/enforce-devenv-shell.json](.github/hooks/enforce-devenv-shell.json) registers a `preToolUse` hook ([.github/hooks/scripts/enforce-devenv-shell.sh](.github/hooks/scripts/enforce-devenv-shell.sh)) that rewrites every agent `bash` tool call to first source [.github/hooks/scripts/devenv-agent-env.sh](.github/hooks/scripts/devenv-agent-env.sh). That script evaluates `devenv shell` once, caches the resulting environment in `.devenv/agent-env.sh` (rebuilt whenever `devenv.nix`, `devenv.yaml`, `devenv.lock`, `devenv.local.nix`, or `.envrc` changes), and sources the cache on later calls, so commands run against the project's pinned toolchain without per-command overhead. This applies to Copilot sessions in VS Code (Session Target: Copilot) and Copilot CLI; hooks are loaded when a session starts, so changes to them only affect new sessions. The hook leaves commands unchanged when `devenv` isn't installed (e.g. the cloud coding agent sandbox) or when a command already uses `devenv shell`.
+Agent `bash` commands run inside the project's devenv environment automatically: a `preToolUse` hook ([.github/hooks/enforce-devenv-shell.json](.github/hooks/enforce-devenv-shell.json)) prepends a line sourcing [.github/hooks/scripts/devenv-agent-env.sh](.github/hooks/scripts/devenv-agent-env.sh), which loads a cached copy of the devenv environment (cache: `.devenv/agent-env.sh`, rebuilt when devenv inputs change). Run commands as-is (e.g. `bin/rails test`, `git status`). You will see that `. …/devenv-agent-env.sh` line at the top of your executed commands — the hook added it; it is expected, don't remove or retype it.
 
-1. **Always execute commands inside `devenv`:** Non-interactive agent subshells bypass `direnv`. In Copilot sessions the hook above handles this, so commands can be run unprefixed (e.g. `bin/rails test`). Anywhere the hook doesn't apply (other agent harnesses, scripts), prefix commands with `devenv shell --` (e.g., `devenv shell -- bin/rails test`).
-2. **Dash-dash is mandatory:** Use `devenv shell -- <command>`, never `devenv shell -c <command>` — `-c` runs a clean environment and produces unexpected results (missing gems/tools).
-3. **Suppress interactive TUIs:** Set `AI_AGENT=1` when running `devenv` commands or processes so `devenv` runs in non-interactive, agent-friendly quiet mode.
-4. **Never run `devenv up` in the foreground:** Manage background services (`postgres`, `sapporo-service`) using structured process commands:
+1. **Never run `devenv up` in the foreground:** Manage background services (`postgres`, `sapporo-service`) using structured process commands:
    - Check status: `devenv processes status`
    - View logs: `devenv processes logs <process-name>`
    - Restart service: `devenv processes restart <process-name>`
-5. **Playwright & Browsers:** Nix provides Chromium/Playwright via `PLAYWRIGHT_BROWSERS_PATH` and `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=true`. Never run `pnpm exec playwright install` to download external browser binaries.
+2. **Playwright & Browsers:** Nix provides Chromium/Playwright via `PLAYWRIGHT_BROWSERS_PATH` and `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=true`. Never run `pnpm exec playwright install` to download external browser binaries.
 
 ### Git Worktrees
 
 - **Prefer `bin/worktree <path> [<branch>]` to create a worktree**, not a bare `git worktree add`. `devenv.local.nix`, `config/master.key`, and `config/credentials.yml.enc` are all gitignored (this app manages credentials outside of git), so plain `git worktree add` leaves a new checkout without per-developer devenv overrides or the encrypted credentials; `bin/worktree` copies all three over.
 - For every worktree after the first, it also injects `lib.mkForce` port overrides (Postgres, the Sapporo/WES process, and the Rails dev server, stepped by 10 per worktree) into the copied `devenv.local.nix`, so `devenv up`/`bin/dev` can run concurrently in multiple worktrees without port collisions. The primary checkout (worktree #0) keeps the default ports (Postgres `5432`, Sapporo/WES `1122`, Rails `3000`).
 - `devenv.nix` derives `GA4GH_WES_URL` from `processes.sapporo.ports.http.value` (via `lib.mkDefault`) rather than hardcoding it, and `Procfile.dev`'s `web` process honors `$WEB_PORT`, so overriding just the Sapporo/Postgres/`WEB_PORT` ports in `devenv.local.nix` is sufficient — no other files need per-worktree edits.
-- After creating a worktree, `cd` into it and run `direnv allow .` (or `devenv shell`) followed by `devenv shell -- bin/setup --skip-server`.
+- After creating a worktree, run `bin/setup --skip-server` in it (humans using direnv: run `direnv allow .` first).
 - A `post-checkout` git hook (`.lefthook/post-checkout/worktree_setup.rb`, installed repo-wide by `bin/setup`'s `lefthook install` into the shared `core.hooksPath`) runs the same provisioning automatically for worktrees created by other means — e.g. a bare `git worktree add`, or an editor's built-in worktree creation (which doesn't invoke `bin/worktree`). It detects a brand-new linked worktree by checking that Git's previous-HEAD hook argument is the null SHA and that `.git` in the new working directory is a pointer file rather than a directory, then runs the same logic as `bin/worktree` (shared via `bin/worktree_setup.rb`). Both paths are idempotent, so running `bin/worktree` after the hook already fired is a no-op.
 
 ---
@@ -70,35 +67,35 @@ The following choices intentionally depart from typical 37signals conventions. T
 
 ### Setup & Dependencies
 
-- **Full environment bootstrap (idempotent):** `devenv shell -- bin/setup --skip-server` (installs gems/JS deps, git hooks, syncs icons, builds JS, prepares DB; omit `--skip-server` only when a human wants the dev server to start afterward — agents should always pass `--skip-server` to avoid launching a foregrounded, blocking server process)
-- **Install Ruby gems only:** `devenv shell -- bundle install`
-- **Install JS dependencies only:** `devenv shell -- pnpm install`
-- **Prepare database (dev & test):** `devenv shell -- bin/rails db:prepare`
-- **Build JS assets:** `devenv shell -- pnpm build` (esbuild; see `esbuild.config.mjs`)
-- **Fix bundle/pnpm errors:** If a command fails with gem/`bundle` errors (missing gems, version mismatches) or `pnpm` errors (missing packages), run `devenv shell -- bin/setup --skip-server` to reinstall Ruby gems and JS dependencies without starting the dev server afterward.
+- **Full environment bootstrap (idempotent):** `bin/setup --skip-server` (installs gems/JS deps, git hooks, syncs icons, builds JS, prepares DB; omit `--skip-server` only when a human wants the dev server to start afterward — agents should always pass `--skip-server` to avoid launching a foregrounded, blocking server process)
+- **Install Ruby gems only:** `bundle install`
+- **Install JS dependencies only:** `pnpm install`
+- **Prepare database (dev & test):** `bin/rails db:prepare`
+- **Build JS assets:** `pnpm build` (esbuild; see `esbuild.config.mjs`)
+- **Fix bundle/pnpm errors:** If a command fails with gem/`bundle` errors (missing gems, version mismatches) or `pnpm` errors (missing packages), run `bin/setup --skip-server` to reinstall Ruby gems and JS dependencies without starting the dev server afterward.
 
 ### Testing
 
-- **Rails unit/integration tests:** `devenv shell -- bin/rails test`
-- **Single Rails test file:** `devenv shell -- bin/rails test test/models/sample_test.rb`
-- **Rails system tests (Capybara + Playwright):** `devenv shell -- bin/rails test:system` (add `HEADLESS=false` to watch the browser)
-- **JavaScript unit tests (Vitest + Testing Library):** `devenv shell -- pnpm test:js` (fast feedback) or `devenv shell -- pnpm test:js:coverage` (required before opening a PR; CI enforces per-file coverage thresholds). See [docs/testing/javascript.md](docs/testing/javascript.md) for Stimulus controller test conventions (lifecycle, mocking, coverage rules).
+- **Rails unit/integration tests:** `bin/rails test`
+- **Single Rails test file:** `bin/rails test test/models/sample_test.rb`
+- **Rails system tests (Capybara + Playwright):** `bin/rails test:system` (add `HEADLESS=false` to watch the browser)
+- **JavaScript unit tests (Vitest + Testing Library):** `pnpm test:js` (fast feedback) or `pnpm test:js:coverage` (required before opening a PR; CI enforces per-file coverage thresholds). See [docs/testing/javascript.md](docs/testing/javascript.md) for Stimulus controller test conventions (lifecycle, mocking, coverage rules).
 - **CI parity:** `bin/ci` (see `config/ci.rb`) is the authoritative list of checks run in CI: setup, RuboCop, Bundler Audit, Brakeman, `bin/rails test`, `bin/rails test:system`, and a seed replant check. Run the smallest subset relevant to your change rather than the whole script.
 
 ### Linting & Formatting (Matches `lefthook.yml`)
 
 Run these checks on modified files before finishing a task:
 
-- **Ruby (RuboCop):** `devenv shell -- bundle exec rubocop -A`
-- **ERB templates (Herb):** `devenv shell -- bundle exec herb format` and `devenv shell -- bundle exec herb lint`
-- **JavaScript (ESLint):** `devenv shell -- pnpm eslint --fix`
-- **Formatting (Prettier):** `devenv shell -- pnpm prettier --write <files>`
-- **Locale normalization (i18n-tasks):** `devenv shell -- bundle exec i18n-tasks normalize` (required whenever `config/locales/*.yml` files are modified)
-- **Security scanning:** `devenv shell -- bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error` and `devenv shell -- bin/bundler-audit check` (part of CI; run when touching authorization, input handling, or dependencies). `bin/bundler-audit` auto-refreshes the local advisory DB itself (at most once per hour, tracked in a gitignored `tmp/bundler-audit-last-checked-at` marker) — don't pass `--update` manually.
+- **Ruby (RuboCop):** `bundle exec rubocop -A`
+- **ERB templates (Herb):** `bundle exec herb format` and `bundle exec herb lint`
+- **JavaScript (ESLint):** `pnpm eslint --fix`
+- **Formatting (Prettier):** `pnpm prettier --write <files>`
+- **Locale normalization (i18n-tasks):** `bundle exec i18n-tasks normalize` (required whenever `config/locales/*.yml` files are modified)
+- **Security scanning:** `bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error` and `bin/bundler-audit check` (part of CI; run when touching authorization, input handling, or dependencies). `bin/bundler-audit` auto-refreshes the local advisory DB itself (at most once per hour, tracked in a gitignored `tmp/bundler-audit-last-checked-at` marker) — don't pass `--update` manually.
 
 ### Devenv Tasks (Agent-Friendly Shortcuts)
 
-`devenv.nix` defines `tasks` that wrap common workflows with dependent-service readiness checks (Postgres, Sapporo/WES) and, where safe, skip redundant work via `execIfModified`. Run any of them with `devenv shell -- devenv tasks run <name>`; see the full dependency graph with `devenv shell -- devenv tasks list`.
+`devenv.nix` defines `tasks` that wrap common workflows with dependent-service readiness checks (Postgres, Sapporo/WES) and, where safe, skip redundant work via `execIfModified`. Run any of them with `devenv tasks run <name>`; see the full dependency graph with `devenv tasks list`.
 
 - **`rails:up`** — waits for Postgres and Sapporo to be ready, runs `rails:db:prepare`, then execs `bin/dev`. Prefer this over a bare `bin/dev` when dependent services may not be up yet.
 - **`rails:db:prepare`** — `bin/rails db:prepare`, skipped if nothing under `db/migrate/`, `db/structure.sql`, or `db/seeds.rb` changed since the last successful run.
@@ -114,7 +111,7 @@ Run these checks on modified files before finishing a task:
 
 ### UI & ViewComponents
 
-- **Prefer `Pathogen::*` components:** When building or updating reusable UI, use components from the `pathogen_view_components` gem (source: `devenv shell -- bundle show pathogen_view_components`). App-specific components live in `app/components/`.
+- **Prefer `Pathogen::*` components:** When building or updating reusable UI, use components from the `pathogen_view_components` gem (source: `bundle show pathogen_view_components`). App-specific components live in `app/components/`.
 - **Do not add new `Viral::*` components:** `Viral::*` components are legacy debt. Replace existing `Viral::*` call sites with `Pathogen::*` equivalents when touching those views rather than extending `Viral`.
 - **Preview/document components with Lookbook** (development only) rather than ad hoc test pages.
 
@@ -125,7 +122,7 @@ Run these checks on modified files before finishing a task:
 ### Internationalization (i18n)
 
 - Never hardcode user-facing strings in controllers, models, components, or `.erb` views.
-- Add translation keys to `config/locales/en.yml` (and corresponding locale files if applicable) and run `devenv shell -- bundle exec i18n-tasks normalize`.
+- Add translation keys to `config/locales/en.yml` (and corresponding locale files if applicable) and run `bundle exec i18n-tasks normalize`.
 
 ### JavaScript & Assets
 
@@ -160,8 +157,8 @@ Every agent and subagent working in this repository — including custom subagen
 
 - Confine file, symbol, and content searches to this repository's working directory. Never search, glob, or grep from the filesystem root or outside the repository — this includes probing system-wide gem/package install directories (e.g. `/nix/store`, `/usr/lib/ruby`, global `node_modules`) looking for dependency source.
 - If you need to inspect a dependency's source (e.g. a gem or npm package), resolve its exact path inside the project environment first (this requires dependencies to already be installed via `bin/setup`, see "Essential Commands" above), then read only within that resolved path:
-  - Ruby gems: `AI_AGENT=1 devenv shell -- bundle show <gem_name>`
-  - Node packages: `AI_AGENT=1 devenv shell -- pnpm list <package_name> --parseable` (prints the resolved path on disk; plain `pnpm list <package_name>` only prints the version tree, e.g. `└── @hotwired/stimulus@3.2.2`) or inspect `node_modules/<package_name>` directly
+  - Ruby gems: `bundle show <gem_name>`
+  - Node packages: `pnpm list <package_name> --parseable` (prints the resolved path on disk; plain `pnpm list <package_name>` only prints the version tree, e.g. `└── @hotwired/stimulus@3.2.2`) or inspect `node_modules/<package_name>` directly
 - Never run bare `gem`/`npm`/`find` commands against the whole filesystem to locate dependency source, and never fall back to a filesystem-wide search because a repository-scoped search didn't find what you needed — resolve the path via devenv as above instead.
 
 ---
@@ -170,4 +167,4 @@ Every agent and subagent working in this repository — including custom subagen
 
 - **Do not modify Nix lockfiles** (`devenv.lock`, `flake.lock`) unless explicitly asked to upgrade environment dependencies.
 - **Do not commit secrets** or local `.env` overrides.
-- **Do not alter `db/schema.rb` manually;** always generate migrations via `devenv shell -- bin/rails generate migration ...` and run `devenv shell -- bin/rails db:migrate`.
+- **Do not alter `db/schema.rb` manually;** always generate migrations via `bin/rails generate migration ...` and run `bin/rails db:migrate`.

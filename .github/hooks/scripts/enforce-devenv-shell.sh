@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # preToolUse hook: run every agent `bash` tool call inside this repo's devenv
-# environment, per AGENTS.md's "Environment & devenv.sh Rules (CRITICAL)".
+# environment, per AGENTS.md's "Environment (devenv.sh)" section.
 #
 # Agent shells are fresh, non-interactive processes that never run direnv, so
 # without this they'd use the system git/gh/Ruby/Node instead of the versions

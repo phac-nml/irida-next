@@ -4,7 +4,7 @@ This is a Rails 8.1 application built with modern practices including Turbo, Sti
 
 ## Environment (CRITICAL)
 
-Every command must run inside the project's devenv environment — this applies to `git` and `gh` too, not just Ruby/Node tooling. Non-interactive agent shells bypass `direnv`, so a `preToolUse` hook ([.github/hooks/enforce-devenv-shell.json](/.github/hooks/enforce-devenv-shell.json)) automatically loads a cached copy of the devenv environment before every `bash` tool call. In Copilot sessions you can therefore run commands unprefixed (e.g. `bin/rails test`, `git status`); a `devenv shell --` prefix still works but adds several seconds per call. Use `devenv shell --` anywhere the hook doesn't apply. See `AGENTS.md`'s "Environment & devenv.sh Rules (CRITICAL)" section for the full rules and essential commands.
+Agent commands run inside the project's devenv environment automatically via a `preToolUse` hook ([.github/hooks/enforce-devenv-shell.json](/.github/hooks/enforce-devenv-shell.json)); run them as-is. The hook prepends a `. …/devenv-agent-env.sh` line to each command — that's expected, don't remove or retype it. See `AGENTS.md`'s "Environment (devenv.sh)" section and "Essential Commands".
 
 ## General Coding Guidelines
 
