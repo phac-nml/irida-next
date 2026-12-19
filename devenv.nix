@@ -155,8 +155,8 @@ lib.mkMerge [
         exec = ''
           set -e
           bundle exec rubocop -A
-          bundle exec herb format
-          bundle exec herb lint
+          pnpm run herb:format
+          pnpm run herb:lint
           pnpm eslint --fix
           files=$(git diff --name-only --diff-filter=ACMR -- '*.js' '*.jsx' '*.ts' '*.tsx' '*.css' '*.json' '*.md')
           if [ -n "$files" ]; then
@@ -198,9 +198,9 @@ lib.mkMerge [
       };
 
       # Reduced, fast local CI subset (style + unit/integration tests only)
-      # for iterative feedback during agent-driven work; see bin/ci for the
-      # full parity suite (adds system tests, Brakeman, bundler-audit, and
-      # the seed replant check).
+      # for iterative feedback during agent-driven work; see bin/ci for a
+      # broader local subset (adds system tests, Brakeman, bundler-audit, and
+      # the seed replant check) and .github/workflows/ci.yml for full CI.
       "ci:fast" = {
         exec = ''
           set -e

@@ -1,60 +1,18 @@
-# IRIDA Next — Rails 8 Application
+# IRIDA Next — Copilot Instructions
 
-This is a Rails 8.1 application built with modern practices including Turbo, Stimulus, GoodJob, and ViewComponent. Follow these guidelines for all code generation.
+[`AGENTS.md`](../AGENTS.md) is the single source of truth for this repository's agent guidance (environment, commands, conventions, boundaries), with area-specific rules in [`.github/instructions/`](instructions/). Read it before making or reviewing changes.
 
-## Environment (CRITICAL)
+This file exists only for Copilot surfaces that read `.github/copilot-instructions.md` but not `AGENTS.md` (e.g. Copilot Chat on github.com, and code review started from an IDE). Keep it a short summary; put new guidance in `AGENTS.md`.
 
-Agent commands run inside the project's devenv environment automatically via a `preToolUse` hook ([.github/hooks/enforce-devenv-shell.json](/.github/hooks/enforce-devenv-shell.json)); run them as-is. The hook prepends a `. …/devenv-agent-env.sh` line to each command — that's expected, don't remove or retype it. See `AGENTS.md`'s "Environment (devenv.sh)" section and "Essential Commands".
+## Essentials
 
-## General Coding Guidelines
-
-- Use semantic and clean HTML in ERB templates
-- Follow Ruby style conventions (2-space indentation, snake_case methods)
-- Use Turbo for page transitions and dynamic updates
-- Implement Stimulus controllers for interactive elements
-- Utilize Tailwind CSS v4 for styling with component-based design
-- Keep controllers thin; put domain logic in model concerns first, reserving service objects (`app/services`) for multi-model orchestration or external-system coordination
-- Use esbuild for JavaScript bundling (this project does not use Rails Import Maps)
-- Use GoodJob for background job processing
-- Use `action_policy` (not Pundit/CanCanCan) for authorization
-- Never hardcode user-facing strings; add i18n keys to `config/locales/`
-- The default branch is `main`; branch, diff, and open pull requests against `main` unless instructed otherwise
-- Never run filesystem-wide searches (e.g. from `/` or across system gem/package install directories) to locate dependency source; resolve it inside the project environment instead (see `AGENTS.md`'s "Search Scope (All Agents)" section)
-
-## Technology Stack
-
-- Rails 8.1, Ruby 3.4+
-- Turbo & Stimulus (Hotwire)
-- GoodJob for background jobs
-- PostgreSQL 18 (`hstore`, `pg_trgm`)
-- Tailwind CSS v4
-- esbuild for JavaScript bundling
-- ViewComponent with `Pathogen::*` components (prefer over legacy `Viral::*`)
-- GraphQL via `graphql` + `action_policy-graphql`
-- Devise + OmniAuth (Entra ID, SAML) for authentication
-- `paranoia` for soft deletion, `logidze` for audit history
-- Flipper feature flags (`config/features.yml`)
-
-## Project Architecture
-
-This application follows a standard Rails structure with some specific organization:
-
-- Controllers are minimal and focused on presentation
-- Service objects handle complex business logic
-- Background jobs process asynchronous tasks
-- Policies in `app/policies/` (ActionPolicy) handle authorization
-- Use Turbo and Stimulus for interactive components
-- Use esbuild for bundling JavaScript, organized under `app/javascript`
-- Follow Rails conventions for file structure and naming
-
-## Specialized Instruction Files
-
-This application uses specialized instruction files to define best practices for specific areas:
-
-- Rails 8: See `.github/instructions/rails8.instructions.md` for Rails 8 conventions
-- Turbo/Stimulus: See `.github/instructions/turbo-stimulus.instructions.md` for Hotwire patterns
-- TailwindCSS: See `.github/instructions/tailwind.instructions.md` for styling guidelines
-- esbuild/JavaScript assets: See `.github/instructions/esbuild.instructions.md` for JS bundling conventions
-- View helpers: See `.github/instructions/view-helpers.instructions.md` for Action View helper conventions
-
-See also `AGENTS.md` at the repository root for environment setup (`devenv.sh`), essential commands, and repository boundaries.
+- Rails 8.1 majestic monolith (Ruby 3.4, PostgreSQL 18). Fat models, skinny controllers: domain logic goes in models/concerns; `app/services` is only for multi-model orchestration or external systems (e.g. Nextflow/GA4GH WES).
+- Hotwire-first (Turbo + Stimulus), Tailwind CSS v4, JavaScript bundled with esbuild (no Import Maps), `pnpm` only.
+- UI uses ViewComponent; prefer `Pathogen::*` components and don't add new legacy `Viral::*` ones.
+- Authorization uses `action_policy` (`app/policies/`, and `action_policy-graphql` for GraphQL), not Pundit/CanCanCan.
+- Never hardcode user-facing strings; add i18n keys under `config/locales/`.
+- Respect `paranoia` soft deletion and `logidze` audit history; don't bypass them.
+- Schema changes go through migrations; never edit `db/structure.sql` by hand (`schema_format = :sql`).
+- Tests use Minitest with `test/fixtures`, not factories; keep `mocha` to narrow interaction tests.
+- Feature flags are Flipper, defined in `config/features.yml`.
+- The default branch is `main`.

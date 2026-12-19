@@ -45,7 +45,7 @@ The following choices intentionally depart from typical 37signals conventions. T
 
 ## Environment (`devenv.sh`)
 
-Agent `bash` commands run inside the project's devenv environment automatically: a `preToolUse` hook ([.github/hooks/enforce-devenv-shell.json](.github/hooks/enforce-devenv-shell.json)) prepends a line sourcing [.github/hooks/scripts/devenv-agent-env.sh](.github/hooks/scripts/devenv-agent-env.sh), which loads a cached copy of the devenv environment (cache: `.devenv/agent-env.sh`, rebuilt when devenv inputs change). A `sessionStart` hook in the same file runs [.github/hooks/scripts/copilot-session-env.sh](.github/hooks/scripts/copilot-session-env.sh) to build that cache up front, so the first command doesn't pay for `devenv shell`. Run commands as-is (e.g. `bin/rails test`, `git status`). You will see that `. …/devenv-agent-env.sh` line at the top of your executed commands — the hook added it; it is expected, don't remove or retype it.
+Agent `bash` commands run inside the project's devenv environment automatically: a `preToolUse` hook ([.github/hooks/enforce-devenv-shell.json](.github/hooks/enforce-devenv-shell.json)) prepends a line sourcing [.github/hooks/scripts/devenv-agent-env.sh](.github/hooks/scripts/devenv-agent-env.sh), which loads a cached copy of the devenv environment (cache: `.devenv/agent-env.sh`, rebuilt when `devenv.nix`, `devenv.yaml`, `devenv.lock`, `devenv.local.nix`, `.envrc`, `.ruby-version` (read by `devenv.nix`'s `languages.ruby.versionFile`), or the loader script itself changes). A `sessionStart` hook in the same file runs [.github/hooks/scripts/copilot-session-env.sh](.github/hooks/scripts/copilot-session-env.sh) to build that cache up front, so the first command doesn't pay for `devenv shell`. Run commands as-is (e.g. `bin/rails test`, `git status`). You will see that `. …/devenv-agent-env.sh` line at the top of your executed commands — the hook added it; it is expected, don't remove or retype it.
 
 Under Claude Code (which doesn't read `.github/hooks`), a `SessionStart` hook in [.claude/settings.json](.claude/settings.json) runs [.github/hooks/scripts/claude-session-env.sh](.github/hooks/scripts/claude-session-env.sh) instead, which makes Claude source the same loader before every command via `$CLAUDE_ENV_FILE`; no line is injected.
 
@@ -82,14 +82,19 @@ Under Claude Code (which doesn't read `.github/hooks`), a `SessionStart` hook in
 - **Single Rails test file:** `bin/rails test test/models/sample_test.rb`
 - **Rails system tests (Capybara + Playwright):** `bin/rails test:system` (add `HEADLESS=false` to watch the browser)
 - **JavaScript unit tests (Vitest + Testing Library):** `pnpm test:js` (fast feedback) or `pnpm test:js:coverage` (required before opening a PR; CI enforces per-file coverage thresholds). See [docs/testing/javascript.md](docs/testing/javascript.md) for Stimulus controller test conventions (lifecycle, mocking, coverage rules).
-- **CI parity:** `bin/ci` (see `config/ci.rb`) is the authoritative list of checks run in CI: setup, RuboCop, Bundler Audit, Brakeman, `bin/rails test`, `bin/rails test:system`, and a seed replant check. Run the smallest subset relevant to your change rather than the whole script.
+- **CI parity:** [.github/workflows/ci.yml](.github/workflows/ci.yml) is the authoritative definition of CI. `bin/ci` (see `config/ci.rb`) is only a local subset: setup, RuboCop, Bundler Audit, Brakeman, `bin/rails test`, `bin/rails test:system`, and a seed replant check (the replant check is local-only; `ci.yml` doesn't run it). Run the smallest subset relevant to your change rather than the whole script. `bin/ci` does **not** cover these `ci.yml` checks, so run them separately when relevant:
+  - JS unit tests with per-file coverage thresholds (when JS changed): `pnpm test:js:coverage`
+  - Herb ERB lint and format check (CI checks only changed `.erb` files): `pnpm run herb:lint <files>` and `pnpm run herb:format:check <files>`
+  - JS dependency audit (when JS dependencies changed): `pnpm audit --prod --audit-level critical`
+  - Sapporo/WES integration test (needs the `sapporo` devenv process running; it skips itself otherwise): `bin/rails test test/integration/sapporo/integration_sapporo_test.rb`
+  - CI's unit/integration job runs with `DEFAULT_TEST_EXCLUDE='test/{system,integration/sapporo,dummy,fixtures}/**/*_test.rb'`, so the Sapporo test runs only in its own job. A plain local `bin/rails test` uses Rails' default exclude (`test/{system,dummy,fixtures}/**/*_test.rb`) and so also picks up the Sapporo test; set that variable to mirror CI exactly.
 
 ### Linting & Formatting (Matches `lefthook.yml`)
 
 Run these checks on modified files before finishing a task:
 
 - **Ruby (RuboCop):** `bundle exec rubocop -A`
-- **ERB templates (Herb):** `bundle exec herb format` and `bundle exec herb lint`
+- **ERB templates (Herb):** `pnpm run herb:format <files>` and `pnpm run herb:lint <files>` (the `@herb-tools/*` npm packages that CI and lefthook use; don't use `bundle exec herb`, as that gem is only a transitive `reactionview` dependency and its version can differ)
 - **JavaScript (ESLint):** `pnpm eslint --fix`
 - **Formatting (Prettier):** `pnpm prettier --write <files>`
 - **Locale normalization (i18n-tasks):** `bundle exec i18n-tasks normalize` (required whenever `config/locales/*.yml` files are modified)
@@ -105,7 +110,7 @@ Run these checks on modified files before finishing a task:
 - **`rails:test:targeted`** — `bin/rails test`, skipped if nothing under `app/`, `test/`, `db/migrate/`, `config/`, or `Gemfile.lock` changed since the last successful run.
 - **`repo:preflight`** — no-side-effect check that Postgres, Sapporo, Rails, and pnpm are all healthy; run this first when debugging an unfamiliar or possibly broken environment instead of guessing from error output.
 - **`repo:lint`** — runs the full lint/format suite from lefthook.yml (RuboCop, Herb, ESLint, Prettier scoped to files changed vs. HEAD, i18n-tasks normalize) as one command.
-- **`ci:fast`** — reduced local CI subset (RuboCop + `bin/rails test`) for fast iterative feedback; see `bin/ci` for the full parity suite.
+- **`ci:fast`** — reduced local CI subset (RuboCop + `bin/rails test`) for fast iterative feedback; see `bin/ci` for a broader local subset and "CI parity" above for what only `ci.yml` runs.
 
 ---
 
@@ -115,6 +120,7 @@ Run these checks on modified files before finishing a task:
 
 - **Prefer `Pathogen::*` components:** When building or updating reusable UI, use components from the `pathogen_view_components` gem (source: `bundle show pathogen_view_components`). App-specific components live in `app/components/`.
 - **Do not add new `Viral::*` components:** `Viral::*` components are legacy debt. Replace existing `Viral::*` call sites with `Pathogen::*` equivalents when touching those views rather than extending `Viral`.
+- **Use semantic, accessible HTML in ERB templates** (see [view-helpers.instructions.md](.github/instructions/view-helpers.instructions.md)).
 - **Preview/document components with Lookbook** (development only) rather than ad hoc test pages.
 
 ### Authorization
@@ -169,4 +175,4 @@ Every agent and subagent working in this repository — including custom subagen
 
 - **Do not modify Nix lockfiles** (`devenv.lock`, `flake.lock`) unless explicitly asked to upgrade environment dependencies.
 - **Do not commit secrets** or local `.env` overrides.
-- **Do not alter `db/schema.rb` manually;** always generate migrations via `bin/rails generate migration ...` and run `bin/rails db:migrate`.
+- **Do not alter `db/structure.sql` manually** (the app uses `config.active_record.schema_format = :sql`, so there is no `db/schema.rb`); always generate migrations via `bin/rails generate migration ...` and run `bin/rails db:migrate`.

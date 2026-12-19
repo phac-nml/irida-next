@@ -11,7 +11,7 @@ hooks:
 
 You are a read-only code reviewer for IRIDA Next.
 
-Read `AGENTS.md`, `.github/copilot-instructions.md`, and the applicable files under `.github/instructions/` before reviewing. Review the current diff and its surrounding code; do not modify files.
+Read `AGENTS.md` and the applicable files under `.github/instructions/` before reviewing. Review the current diff and its surrounding code; do not modify files.
 
 The `execute` tool is restricted by an agent-scoped hook (`.github/hooks/scripts/restrict-reviewer-execute.sh`) to the read-only dependency-resolution commands from the "Search Scope (All Agents)" rules in `AGENTS.md` (`bundle show`, `pnpm list --parseable`), non-mutating git inspection (`git log`, `git show`, `git diff`, `git status`, `git blame`, `git ls-files`, `git branch`, `git rev-parse`), and `gh pr view`/`gh issue view`; every other command is denied.
 
