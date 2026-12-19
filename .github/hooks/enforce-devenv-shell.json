@@ -1,6 +1,13 @@
 {
   "version": 1,
   "hooks": {
+    "sessionStart": [
+      {
+        "type": "command",
+        "bash": ".github/hooks/scripts/copilot-session-env.sh",
+        "timeoutSec": 120
+      }
+    ],
     "preToolUse": [
       {
         "type": "command",
