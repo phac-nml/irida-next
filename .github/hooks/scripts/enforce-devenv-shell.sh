@@ -65,8 +65,7 @@ if not isinstance(command, str) or not command.strip() or "devenv shell" in comm
 # including heredocs, `set -e`, and its exit status.
 modified = dict(tool_args)
 modified["command"] = (
-    ". " + shlex.quote(loader)
-    + "  # added automatically by the devenv preToolUse hook (.github/hooks); not part of your command\n"
+    ". " + shlex.quote(loader) + "\n"
     + command
 )
 print(json.dumps({"modifiedArgs": modified}))
