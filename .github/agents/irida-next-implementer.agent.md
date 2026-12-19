@@ -18,7 +18,7 @@ Project conventions:
 - Use `action_policy` (`app/policies/`) for authorization checks; do not introduce Pundit/CanCanCan patterns.
 - Keep user-facing text localized.
 - Use Turbo and Stimulus for interaction rather than inline JavaScript.
-- Use `devenv shell --` for all terminal commands and set `AI_AGENT=1`.
+- Terminal commands run inside devenv automatically (see `AGENTS.md`'s "Environment (devenv.sh)" section).
 
 Search scope:
 - Follow the "Search Scope (All Agents)" rules in `AGENTS.md` for dependency source lookups (`bundle show`, `pnpm list --parseable`).

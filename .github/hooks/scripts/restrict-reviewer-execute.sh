@@ -30,6 +30,10 @@ command = (args or {}).get("command") if isinstance(args, dict) else None
 if not command:
     print("{}"); sys.exit(0)
 
+# enforce-devenv-shell.sh may already have prepended a line sourcing
+# devenv-agent-env.sh; check only the agent's original command.
+command = re.sub(r"\A\. [^\n]*/\.github/hooks/scripts/devenv-agent-env\.sh'?(\s+#[^\n]*)?\n", "", command)
+
 import os
 
 ALLOWED = re.compile(

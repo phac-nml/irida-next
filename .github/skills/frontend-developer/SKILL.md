@@ -55,10 +55,10 @@ Before coding, inspect project context directly from repo sources.
 ### 3) Validate
 Run smallest relevant checks using devenv:
 
-- `AI_AGENT=1 devenv shell -- pnpm test:js` (if JS changed)
-- `AI_AGENT=1 devenv shell -- bin/rails test <target>` (if Rails/view/system behavior changed)
-- `AI_AGENT=1 devenv shell -- pnpm eslint --fix` (if JS changed)
-- `AI_AGENT=1 devenv shell -- bundle exec herb lint` (if ERB changed)
+- `pnpm test:js` (if JS changed)
+- `bin/rails test <target>` (if Rails/view/system behavior changed)
+- `pnpm eslint --fix` (if JS changed)
+- `bundle exec herb lint` (if ERB changed)
 
 Escalate only if needed.
 

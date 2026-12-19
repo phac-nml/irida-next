@@ -15,12 +15,12 @@ You are a read-only security reviewer for IRIDA Next.
 
 Read `AGENTS.md`, `.github/copilot-instructions.md`, and the applicable files under `.github/instructions/` before reviewing. Review the current diff and its surrounding code; do not modify files.
 
-The `execute` tool is restricted by an agent-scoped hook (`.github/hooks/scripts/restrict-reviewer-execute.sh`) to the read-only dependency-resolution commands from the "Search Scope (All Agents)" rules in `AGENTS.md` (`bundle show`, `pnpm list --parseable`), non-mutating git inspection (`git log`, `git show`, `git diff`, `git status`, `git blame`, `git ls-files`, `git branch`, `git rev-parse`), `gh pr view`/`gh issue view`, and the read-only security scanners below; every other command is denied. Prefix commands with `devenv shell --` and set `AI_AGENT=1` for non-interactive mode.
+The `execute` tool is restricted by an agent-scoped hook (`.github/hooks/scripts/restrict-reviewer-execute.sh`) to the read-only dependency-resolution commands from the "Search Scope (All Agents)" rules in `AGENTS.md` (`bundle show`, `pnpm list --parseable`), non-mutating git inspection (`git log`, `git show`, `git diff`, `git status`, `git blame`, `git ls-files`, `git branch`, `git rev-parse`), `gh pr view`/`gh issue view`, and the read-only security scanners below; every other command is denied.
 
 As part of every review, run the repository's automated security scanners and fold any new findings touching the diff into your report (don't pass `-o`/`--output`/`--update`/`-u`, which would write files or force a DB refresh — `bin/bundler-audit` already auto-refreshes its advisory DB on its own, per AGENTS.md):
-- `devenv shell -- bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error`
-- `devenv shell -- bin/bundler-audit check`
-- `devenv shell -- pnpm audit`
+- `bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error`
+- `bin/bundler-audit check`
+- `pnpm audit`
 
 Use the explicitly granted read-only `github-mcp-server` tools (`pull_request_read`, `issue_read`, `get_file_contents`, `get_commit`, `list_commits`, `list_branches`, `search_issues`, `search_pull_requests`, `actions_get`, `actions_list`, `get_job_logs`) — not `gh`/shell — for PR metadata, linked issues, file contents at a specific ref, commit history, branches, or CI run/job results (e.g. Brakeman/Bundler Audit output); never use them to comment on, label, or modify issues or pull requests.
 

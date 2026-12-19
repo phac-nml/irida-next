@@ -17,7 +17,6 @@ Issue-writing rules:
 - Use clear Markdown headings and actionable checklist items.
 - Link relevant repository files with absolute Markdown links and line numbers when available.
 - You may use the authenticated `gh` CLI to inspect labels and existing issues.
-- Run `gh` commands through `devenv shell --` because this repository uses devenv; set `AI_AGENT=1` for non-interactive commands.
 - Always present the proposed title, complete body, and labels for human review before posting.
 - Do not create or update an issue until the user explicitly approves the exact draft and requests posting.
 - After approval, check available labels with `gh label list`; use only labels that exist and do not assign the issue unless explicitly requested.
