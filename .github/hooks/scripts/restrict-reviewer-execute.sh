@@ -43,15 +43,16 @@ def deny(detail):
     )
     if security_audit:
         allowed_list += (
-            ", or `bin/brakeman`/`bin/bundler-audit check`/`pnpm audit` "
-            "(without output/update/fix flags)"
+            ", or `bin/brakeman --quiet --no-pager --exit-on-warn "
+            "--exit-on-error`, `bin/bundler-audit check`, or `pnpm audit "
+            "[--prod|--dev] [--audit-level <level>] [--json]`"
         )
     print(json.dumps({
         "permissionDecision": "deny",
         "permissionDecisionReason": (
             "Read-only reviewer agents may only run `execute` for "
             + allowed_list + ", with no chaining, substitution, redirection, "
-            "or `$` expansion. Use the read/search/github-mcp-server tools "
+            "`$` expansion, or `#` comments. Use the read/search/github-mcp-server tools "
             "instead. Denied: " + detail
         ),
     }))
@@ -66,13 +67,19 @@ if command.startswith(loader_line):
 
 # One simple command only: anything that could chain another command,
 # substitute one, redirect to a file, or expand into extra arguments
-# (`$`-expansion, brace expansion) is rejected before tokenizing.
-if re.search(r"[\n\r;&|`$<>]", command) or re.search(r"\{[^{}]*(,|\.\.)[^{}]*\}", command):
+# (`$`-expansion, brace expansion) is rejected before tokenizing. NUL is
+# rejected because bash would stop reading the command there.
+if re.search(r"[\n\r\0;&|`$<>]", command) or re.search(r"\{[^{}]*(,|\.\.)[^{}]*\}", command):
     deny(command)
 
 try:
     tokens = shlex.split(command)
 except ValueError:
+    deny(command)
+
+# shlex reads `#` as an ordinary argument, but bash starts a comment at a
+# word beginning with `#`, so the hook would check words bash never runs.
+if any(t.startswith("#") for t in tokens):
     deny(command)
 
 if tokens[:1] == ["AI_AGENT=1"]:
@@ -137,21 +144,41 @@ def allowed(tokens):
         return True
     if not security_audit:
         return False
+    # Scanner CLIs have many file-writing, network, and code-loading options
+    # (e.g. `brakeman --create-config`, `pnpm audit --registry`), so only the
+    # exact flags the security reviewer needs are allowed.
     if tokens[:1] == ["bin/brakeman"]:
-        rest = tokens[1:]
-        return not any(
-            abbreviates(t, {"output", "interactive-ignore"}) or short_flags(t) & {"o", "I"}
-            for t in rest
-        )
+        return set(tokens[1:]) <= BRAKEMAN_FLAGS
     if tokens[:1] == ["bin/bundler-audit"]:
         rest = tokens[2:] if tokens[1:2] == ["check"] else tokens[1:]
-        return not any(
-            not t.startswith("-") or abbreviates(t, {"output", "update"}) or short_flags(t) & {"o", "u"}
-            for t in rest
-        )
+        return set(rest) <= BUNDLER_AUDIT_FLAGS
     if tokens[:2] == ["pnpm", "audit"]:
-        return not any(abbreviates(t, {"fix", "ignore", "ignore-unfixable"}) for t in tokens[2:])
+        return read_only_pnpm_audit(tokens[2:])
     return False
+
+
+BRAKEMAN_FLAGS = {
+    "-q", "--quiet", "--no-pager", "--exit-on-warn", "--exit-on-error",
+    "--no-exit-on-warn", "--no-exit-on-error",
+}
+BUNDLER_AUDIT_FLAGS = {"-q", "--quiet", "-v", "--verbose"}
+PNPM_AUDIT_FLAGS = {"-P", "--prod", "-D", "--dev", "--json"}
+AUDIT_LEVELS = {"low", "moderate", "high", "critical"}
+
+
+def read_only_pnpm_audit(rest):
+    rest = list(rest)
+    while rest:
+        token = rest.pop(0)
+        if token == "--audit-level":
+            if not rest or rest.pop(0) not in AUDIT_LEVELS:
+                return False
+        elif token.startswith("--audit-level="):
+            if token.split("=", 1)[1] not in AUDIT_LEVELS:
+                return False
+        elif token not in PNPM_AUDIT_FLAGS:
+            return False
+    return True
 
 
 if not allowed(tokens):

@@ -20,6 +20,8 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
       "git status | sh",
       "git status; rm -rf app",
       "git branch {-D,main}",
+      "git branch origin/main HEAD # -v",
+      "git status \u0000; rm -rf app",
       "PAGER=x git log"
     ].each { |command| assert_decision "deny", command }
   end
@@ -61,23 +63,31 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
     ].each { |command| assert_decision "allow", command }
   end
 
-  test "allows security scanners only for the security reviewer, without writing flags" do
+  test "allows security scanners only for the security reviewer, in their documented forms" do
     scanners = [
       "bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error",
       "bin/bundler-audit check",
       "pnpm audit"
     ]
     scanners.each { |command| assert_decision "deny", command }
-    scanners.each { |command| assert_decision "allow", command, security_audit: true }
+    (scanners + [ "bin/bundler-audit", "pnpm audit --prod --audit-level critical" ]).each do |command|
+      assert_decision "allow", command, security_audit: true
+    end
 
     [
       "bin/brakeman -o report.html",
       "bin/brakeman --out=report.html",
       "bin/brakeman -I",
+      "bin/brakeman --create-config=.git/HEAD",
+      "bin/brakeman -C.git/config",
+      "bin/brakeman --add-checks-path=tmp --allow-check-paths-in-config",
       "bin/bundler-audit update",
       "bin/bundler-audit check --update",
       "bin/bundler-audit check -u",
-      "pnpm audit --fix"
+      "bin/bundler-audit check --database=/tmp/advisory-db",
+      "pnpm audit --fix",
+      "pnpm audit --registry=https://attacker.example/x/",
+      "pnpm audit --audit-level https://attacker.example"
     ].each { |command| assert_decision "deny", command, security_audit: true }
   end
 
