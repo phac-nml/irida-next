@@ -81,14 +81,15 @@ module Namespaces
       #   or begins with `full_path/`, using case-sensitive SQL `LIKE` with a
       #   trailing '/%' wildcard. Descendant route paths are built from the
       #   ancestor's stored path, so they share its exact case; `LIKE` (unlike
-      #   `ILIKE`) lets the planner use an index range scan. LIKE metacharacters
-      #   in `full_path` (notably `_`) are escaped so they match literally.
+      #   `ILIKE`) lets the planner use an index range scan. `_` in `full_path`
+      #   (the only LIKE wildcard a path may contain) is escaped so it matches
+      #   literally.
       #
       # @param types [Array<String>, String] STI type(s) to filter the namespaces
       # @return [ActiveRecord::Relation<Namespace>] matching descendant namespaces of the given types
       def self_and_descendants_of_type(types)
         route_path = Route.arel_table[:path]
-        descendant_pattern = "#{Namespace.sanitize_sql_like(full_path)}/%"
+        descendant_pattern = "#{full_path.gsub('_', '\_')}/%"
 
         Namespace.joins(:route)
                  .where(route_path.eq(full_path).or(route_path.matches(descendant_pattern, nil, true)))
