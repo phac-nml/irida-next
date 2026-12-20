@@ -31,6 +31,24 @@ module Irida
         assert_equal "a", tree.children.first.field
       end
 
+      test "accepts string keys and string combinators" do
+        tree = Tree.parse({
+          "combinator" => "or",
+          "conditions" => [ { "field" => "a", "operator" => "eq", "value" => 1 } ]
+        })
+
+        assert_equal Tree::Group.new(combinator: :or, children: [ Tree::Condition.new(field: "a", operator: "eq", value: 1) ]),
+                     tree
+      end
+
+      test "accepts permitted ActionController::Parameters" do
+        params = ActionController::Parameters.new(
+          combinator: "and", conditions: [ { field: "a", operator: "eq", value: 1 } ]
+        ).permit!
+
+        assert_equal :and, Tree.parse(params).combinator
+      end
+
       test "conditions defaults its combinator to and when omitted" do
         tree = Tree.parse({
           conditions: [
@@ -103,6 +121,72 @@ module Irida
         end
       end
 
+      test "raises once a tree has more than Tree::MAX_CONDITIONS conditions" do
+        conditions = Array.new(Tree::MAX_CONDITIONS) { { field: "a", operator: "eq", value: 1 } }
+        assert_equal Tree::MAX_CONDITIONS, Tree.parse({ conditions: }).children.size
+
+        assert_raises Tree::InvalidNodeError do
+          Tree.parse({ conditions: conditions + [ { combinator: :not, conditions: [ conditions.first ] } ] })
+        end
+      end
+
+      test "raises for a group with no conditions, top-level or nested" do
+        [
+          { conditions: [] },
+          { combinator: :or },
+          { combinator: :or, conditions: nil },
+          { conditions: [ { field: "a", operator: "eq", value: 1 }, { combinator: :and, conditions: [] } ] }
+        ].each do |params|
+          assert_raises Tree::InvalidNodeError, params.inspect do
+            Tree.parse(params)
+          end
+        end
+      end
+
+      test "raises for conditions that aren't an array of hashes" do
+        [
+          { conditions: { "0" => { field: "a", operator: "eq", value: 1 } } },
+          { conditions: "x" },
+          { conditions: [ "x" ] },
+          { conditions: [ 1 ] },
+          { conditions: [ nil ] },
+          { conditions: [ [ { field: "a", operator: "eq", value: 1 } ] ] }
+        ].each do |params|
+          assert_raises Tree::InvalidNodeError, params.inspect do
+            Tree.parse(params)
+          end
+        end
+      end
+
+      test "raises for a combinator that isn't a string or symbol" do
+        [ 1, { "and" => true }, [ :and ] ].each do |combinator|
+          assert_raises Tree::InvalidNodeError, combinator.inspect do
+            Tree.parse({ combinator:, conditions: [ { field: "a", operator: "eq", value: 1 } ] })
+          end
+        end
+      end
+
+      test "raises for a condition without a field or operator name" do
+        [
+          { field: "a", value: 1 },
+          { field: "", operator: "eq", value: 1 },
+          { field: { "a" => 1 }, operator: "eq", value: 1 },
+          { field: "a", operator: [ "eq" ], value: 1 }
+        ].each do |params|
+          assert_raises Tree::InvalidNodeError, params.inspect do
+            Tree.parse(params)
+          end
+        end
+      end
+
+      test "raises for top-level params that aren't a hash" do
+        [ "x", 1, [ { field: "a", operator: "eq", value: 1 } ] ].each do |params|
+          assert_raises Tree::InvalidNodeError, params.inspect do
+            Tree.parse(params)
+          end
+        end
+      end
+
       test "raises when a node mixes a group and a condition" do
         assert_raises Tree::InvalidNodeError do
           Tree.parse({ field: "a", operator: "eq", value: 1, conditions: [] })
@@ -111,7 +195,7 @@ module Irida
 
       test "raises for an unknown combinator" do
         assert_raises Tree::InvalidNodeError do
-          Tree.parse({ combinator: :nope, conditions: [] })
+          Tree.parse({ combinator: :nope, conditions: [ { field: "a", operator: "eq", value: 1 } ] })
         end
       end
 

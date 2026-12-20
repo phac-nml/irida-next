@@ -15,20 +15,26 @@ module Irida
     # whether a given value should be compared as text, a number, or a date --
     # only the *operator* the caller picks can say that. That's why there are
     # distinct `text_*`/`numeric_*`/`date_*` operators for JSON fields
-    # specifically, each with its own regex-guarded CAST, while every other
-    # field type uses the flat form.
-    module Operators # rubocop:disable Metrics/ModuleLength
+    # specifically, while every other field type uses the flat form.
+    module Operators
       UnknownOperatorError = Class.new(ArgumentError)
       InvalidValueError = Class.new(ArgumentError)
 
-      # Regexes JSON values are checked against before casting, so a JSON
-      # field holding mixed/unexpected values never raises a SQL cast error
-      # -- it's simply treated as "not a match".
+      # Patterns a stored JSON value must match to be compared as a number or
+      # date. Comparisons are wrapped in `CASE WHEN value ~ pattern THEN ...
+      # END`, so a stored value that doesn't match is simply "not a match" --
+      # the conversion never runs on it and can't raise a SQL error. Numeric
+      # digit counts are capped so the NUMERIC cast can't overflow.
       JSON_REGEX = {
-        date: '^\d{4}(-\d{2}){0,2}$',
-        date_between: '^\d{4}-\d{2}-\d{2}$',
-        numeric: '^-?\d+(\.\d+)?$'
+        date: '^\d{4}(-(0[1-9]|1[0-2])(-(0[1-9]|[12]\d|3[01]))?)?$',
+        date_between: '^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$',
+        numeric: '^-?\d{1,100}(\.\d{1,100})?$'
       }.freeze
+
+      NUMERIC_VALUE_REGEX = /\A-?\d{1,100}(\.\d{1,100})?\z/
+      DATE_VALUE_REGEX = /\A(\d{4})-(\d{2})-(\d{2})\z/
+      SCALAR_TYPES = [ String, Symbol, Numeric, TrueClass, FalseClass, NilClass ].freeze
+      MAX_LIST_SIZE = 1000
 
       EXISTENCE_OPERATORS = %w[exists not_exists].freeze
       STRING_OPERATORS = (%w[eq not_eq contains not_contains in not_in starts_with ends_with between] +
@@ -54,13 +60,18 @@ module Irida
         json: JSON_OPERATORS
       }.freeze
 
+      LIST_OPERATORS = %w[in not_in text_in text_not_in].freeze
+      RANGE_OPERATORS = %w[between text_between numeric_between date_between].freeze
+      VALUELESS_OPERATORS = (EXISTENCE_OPERATORS +
+                             %w[numeric_exists numeric_not_exists date_exists date_not_exists]).freeze
+
       def self.allowed?(type, operator)
         ALLOWED_FOR_TYPE.fetch(type, STRING_OPERATORS).include?(operator)
       end
 
       def self.build(name, field:, node:, value:)
         handler = HANDLERS.fetch(name) { raise UnknownOperatorError, "Unknown query operator: #{name.inspect}" }
-        handler.call(field, node, value)
+        handler.call(field, node, validate_shape!(name, value))
       end
 
       # --- standard (non-JSON) operators -----------------------------------
@@ -93,16 +104,14 @@ module Irida
         node.gteq(date_start(value))
       end
 
-      def self.between(field, node, value)
-        bounds = two_element_bounds(value)
-
+      def self.between(field, node, bounds)
         case field.type
         when :numeric
           bounds.each { |bound| validate_numeric_value!(bound) }
           cast(node, "DOUBLE PRECISION").between(bounds[0].to_f..bounds[1].to_f)
         when :date
-          bounds.each { |bound| validate_date_value!(bound) }
-          Arel::Nodes::NamedFunction.new("DATE", [ node ]).between(bounds[0]..bounds[1])
+          dates = bounds.map { |bound| validate_date_value!(bound) }
+          Arel::Nodes::NamedFunction.new("DATE", [ node ]).between(dates[0]..dates[1])
         else text_between(node, bounds)
         end
       end
@@ -112,26 +121,26 @@ module Irida
       # `field.enum` (set via `searchable_attribute enum: true`) drives
       # whether "equals" is a case-insensitive exact match (a fixed-value
       # field, e.g. Attachment's `metadata.format`) or a pattern match (an
-      # arbitrary free-text field).
+      # arbitrary free-text field, where `%`/`_` act as wildcards).
 
       def self.json_text_equals(field, node, value)
-        return node.matches(value) unless field.enum
+        return node.matches(validate_pattern!(value)) unless field.enum
 
         lower(node).eq(value.to_s.downcase)
       end
 
       def self.json_text_not_equals(field, node, value)
-        return node.eq(nil).or(node.does_not_match(value)) unless field.enum
+        return node.eq(nil).or(node.does_not_match(validate_pattern!(value))) unless field.enum
 
         node.eq(nil).or(lower(node).not_eq(value.to_s.downcase))
       end
 
-      def self.json_in(node, value)
-        lower(node).in(Array(value).map { |v| v.to_s.downcase })
+      def self.json_in(node, values)
+        lower(node).in(values.map { |v| v.to_s.downcase })
       end
 
-      def self.json_not_in(node, value)
-        node.eq(nil).or(lower(node).not_in(Array(value).map { |v| v.to_s.downcase }))
+      def self.json_not_in(node, values)
+        node.eq(nil).or(lower(node).not_in(values.map { |v| v.to_s.downcase }))
       end
 
       def self.text_between(node, bounds)
@@ -139,41 +148,49 @@ module Irida
       end
 
       # --- JSON numeric/date operators ---------------------------------------
-      # Each guards the raw JSONB text *stored on the row* against a format
-      # regex before casting, so a stored value that doesn't look like the
-      # expected type is treated as "doesn't match" rather than raising a SQL
-      # cast error. The caller-supplied comparison `value` is validated
-      # separately (`validate_numeric_value!`/`validate_date_value!`, below)
-      # and raises `InvalidValueError` for a malformed value, since that's a
-      # caller/params problem, not a "doesn't match" data problem. `not_eq`
-      # additionally matches NULL/invalid-format stored values.
+      # Stored values are only converted inside a regex-guarded CASE (see
+      # `JSON_REGEX`), so a stored value that doesn't look like the expected
+      # type is "doesn't match" rather than a SQL error. Dates are compared as
+      # zero-padded `YYYY-MM-DD` text (partial `YYYY`/`YYYY-MM` values pad to
+      # the first of the year/month), which orders the same as a date without
+      # risking a cast error on an impossible date like `2024-02-30`. The
+      # caller-supplied `value` is validated separately and raises
+      # `InvalidValueError` when malformed. `not_eq` additionally matches
+      # NULL/non-matching stored values.
 
       def self.json_numeric_comparison(node, value, method)
-        validate_numeric_value!(value)
-        condition = node.matches_regexp(JSON_REGEX[:numeric]).and(
-          cast(node, "DOUBLE PRECISION").public_send(method, value.to_f)
-        )
+        number = validate_numeric_value!(value)
+        condition = json_numeric(node).public_send(method, number)
         method == :not_eq ? json_not_exists(node, JSON_REGEX[:numeric]).or(condition) : condition
       end
 
       def self.json_date_comparison(node, value, method)
-        validate_date_value!(value)
-        condition = node.matches_regexp(JSON_REGEX[:date]).and(to_date(node).public_send(method, value))
+        date = validate_date_value!(value)
+        condition = json_date(node, JSON_REGEX[:date]).public_send(method, date.iso8601)
         method == :not_eq ? json_not_exists(node, JSON_REGEX[:date]).or(condition) : condition
       end
 
-      def self.json_numeric_between(node, value)
-        bounds = two_element_bounds(value)
-        bounds.each { |bound| validate_numeric_value!(bound) }
-        node.matches_regexp(JSON_REGEX[:numeric]).and(
-          cast(node, "DOUBLE PRECISION").between(bounds[0].to_f..bounds[1].to_f)
-        )
+      def self.json_numeric_between(node, bounds)
+        numbers = bounds.map { |bound| validate_numeric_value!(bound) }
+        json_numeric(node).between(numbers[0]..numbers[1])
       end
 
-      def self.json_date_between(node, value)
-        bounds = two_element_bounds(value)
-        bounds.each { |bound| validate_date_value!(bound) }
-        node.matches_regexp(JSON_REGEX[:date_between]).and(to_date(node).between(bounds[0]..bounds[1]))
+      def self.json_date_between(node, bounds)
+        dates = bounds.map { |bound| validate_date_value!(bound).iso8601 }
+        json_date(node, JSON_REGEX[:date_between]).between(dates[0]..dates[1])
+      end
+
+      def self.json_numeric(node)
+        guarded(node, JSON_REGEX[:numeric], cast(node, "NUMERIC"))
+      end
+
+      def self.json_date(node, regex)
+        padded = Arel::Nodes::Concat.new(node, Arel::Nodes.build_quoted("-01-01"))
+        guarded(node, regex, Arel::Nodes::NamedFunction.new("LEFT", [ padded, Arel::Nodes.build_quoted(10) ]))
+      end
+
+      def self.guarded(node, regex, expression)
+        Arel::Nodes::Case.new.when(node.matches_regexp(regex)).then(expression)
       end
 
       def self.json_exists(node, regex)
@@ -186,21 +203,48 @@ module Irida
 
       # --- shared helpers ---------------------------------------------------
 
-      NUMERIC_VALUE_REGEX = /\A-?\d+(\.\d+)?\z/
+      # Normalizes `value` to the shape the operator expects -- an array of
+      # scalars for list operators, a two-element array of scalars for range
+      # operators, or a single scalar otherwise -- so a hash or nested array
+      # from params raises `InvalidValueError` instead of a SQL quoting error.
+      def self.validate_shape!(name, value)
+        return value if VALUELESS_OPERATORS.include?(name)
 
-      def self.two_element_bounds(value)
-        bounds = Array(value)
-        raise InvalidValueError, "between expects a two-element value, got #{value.inspect}" unless bounds.size == 2
+        if LIST_OPERATORS.include?(name)
+          values = value.is_a?(Array) ? value : [ value ]
+          if values.size > MAX_LIST_SIZE
+            raise InvalidValueError, "#{name} accepts at most #{MAX_LIST_SIZE} values, got #{values.size}"
+          end
 
-        bounds
+          values.each { |v| validate_scalar!(v) }
+        elsif RANGE_OPERATORS.include?(name)
+          unless value.is_a?(Array) && value.size == 2
+            raise InvalidValueError, "#{name} expects a two-element value, got #{value.inspect}"
+          end
+
+          value.each { |v| validate_scalar!(v) }
+        else
+          validate_scalar!(value)
+        end
+      end
+
+      def self.validate_scalar!(value)
+        return value if SCALAR_TYPES.any? { |type| value.is_a?(type) }
+
+        raise InvalidValueError, "expected a scalar value, got #{value.inspect}"
+      end
+
+      # `\` is the LIKE escape character, so a pattern ending in an unpaired
+      # one is rejected by Postgres; raise here instead.
+      def self.validate_pattern!(value)
+        pattern = value.to_s
+        return pattern unless pattern[/\\*\z/].length.odd?
+
+        raise InvalidValueError, "pattern must not end with an unescaped backslash, got #{value.inspect}"
       end
 
       def self.cast(node, sql_type)
         Arel::Nodes::NamedFunction.new("CAST", [ node.as(Arel::Nodes::SqlLiteral.new(sql_type)) ])
-      end
-
-      def self.to_date(node)
-        Arel::Nodes::NamedFunction.new("TO_DATE", [ node, Arel::Nodes::SqlLiteral.new("'YYYY-MM-DD'") ])
       end
 
       def self.lower(node)
@@ -208,32 +252,24 @@ module Irida
       end
 
       def self.date_start(value)
-        Date.iso8601(value.to_s).in_time_zone.beginning_of_day
-      rescue ArgumentError, TypeError
-        raise InvalidValueError, "expected an ISO8601 date, got #{value.inspect}"
+        validate_date_value!(value).in_time_zone.beginning_of_day
       end
 
-      # Guards a caller-supplied numeric comparison value before it's
-      # interpolated into SQL (e.g. via `.to_f`, which silently coerces a
-      # non-numeric string like "abc" to 0.0 instead of raising) -- used for
-      # both standard `:numeric` fields' `between` and JSON
-      # `numeric_*`/`*_between` comparisons.
+      # Returns the value as a BigDecimal, so it's never interpolated into SQL
+      # as an arbitrary string.
       def self.validate_numeric_value!(value)
-        return if value.to_s.match?(NUMERIC_VALUE_REGEX)
+        return BigDecimal(value.to_s) if value.to_s.match?(NUMERIC_VALUE_REGEX)
 
         raise InvalidValueError, "expected a numeric value, got #{value.inspect}"
       end
 
-      # Guards a caller-supplied date comparison value before it's
-      # interpolated into SQL as a literal (e.g. standard `:date` fields'
-      # `between`, or JSON `date_*`/`date_between` comparisons compared
-      # against `TO_DATE(...)`) -- a malformed value here would otherwise
-      # reach Postgres as an invalid date literal and raise an unhandled SQL
-      # error instead of this module's own `InvalidValueError`.
+      # Only real `YYYY-MM-DD` dates are accepted, and the parsed `Date` is
+      # returned so the caller's raw string never reaches SQL.
       def self.validate_date_value!(value)
-        Date.iso8601(value.to_s)
-      rescue ArgumentError, TypeError
-        raise InvalidValueError, "expected an ISO8601 date, got #{value.inspect}"
+        parts = DATE_VALUE_REGEX.match(value.to_s)&.captures&.map(&:to_i)
+        return Date.new(*parts) if parts && Date.valid_date?(*parts)
+
+        raise InvalidValueError, "expected a YYYY-MM-DD date, got #{value.inspect}"
       end
 
       def self.escape(value)
@@ -251,19 +287,19 @@ module Irida
         "ends_with" => ->(_field, node, value) { node.matches("%#{escape(value)}") },
         "exists" => ->(_field, node, _value) { node.not_eq(nil) },
         "not_exists" => ->(_field, node, _value) { node.eq(nil) },
-        "in" => ->(_field, node, value) { node.in(Array(value)) },
-        "not_in" => ->(_field, node, value) { node.not_in(Array(value)) },
-        "between" => ->(field, node, value) { between(field, node, value) },
+        "in" => ->(_field, node, values) { node.in(values) },
+        "not_in" => ->(_field, node, values) { node.not_in(values) },
+        "between" => ->(field, node, bounds) { between(field, node, bounds) },
 
         "text_eq" => ->(field, node, value) { json_text_equals(field, node, value) },
         "text_not_eq" => ->(field, node, value) { json_text_not_equals(field, node, value) },
         "text_contains" => ->(_field, node, value) { node.matches("%#{escape(value)}%") },
         "text_not_contains" => ->(_field, node, value) { node.eq(nil).or(node.does_not_match("%#{escape(value)}%")) },
-        "text_in" => ->(_field, node, value) { json_in(node, value) },
-        "text_not_in" => ->(_field, node, value) { json_not_in(node, value) },
+        "text_in" => ->(_field, node, values) { json_in(node, values) },
+        "text_not_in" => ->(_field, node, values) { json_not_in(node, values) },
         "text_starts_with" => ->(_field, node, value) { node.matches("#{escape(value)}%") },
         "text_ends_with" => ->(_field, node, value) { node.matches("%#{escape(value)}") },
-        "text_between" => ->(_field, node, value) { text_between(node, two_element_bounds(value)) },
+        "text_between" => ->(_field, node, bounds) { text_between(node, bounds) },
 
         "numeric_eq" => ->(_field, node, value) { json_numeric_comparison(node, value, :eq) },
         "numeric_not_eq" => ->(_field, node, value) { json_numeric_comparison(node, value, :not_eq) },
@@ -271,7 +307,7 @@ module Irida
         "numeric_gteq" => ->(_field, node, value) { json_numeric_comparison(node, value, :gteq) },
         "numeric_exists" => ->(_field, node, _value) { json_exists(node, JSON_REGEX[:numeric]) },
         "numeric_not_exists" => ->(_field, node, _value) { json_not_exists(node, JSON_REGEX[:numeric]) },
-        "numeric_between" => ->(_field, node, value) { json_numeric_between(node, value) },
+        "numeric_between" => ->(_field, node, bounds) { json_numeric_between(node, bounds) },
 
         "date_eq" => ->(_field, node, value) { json_date_comparison(node, value, :eq) },
         "date_not_eq" => ->(_field, node, value) { json_date_comparison(node, value, :not_eq) },
@@ -279,7 +315,7 @@ module Irida
         "date_gteq" => ->(_field, node, value) { json_date_comparison(node, value, :gteq) },
         "date_exists" => ->(_field, node, _value) { json_exists(node, JSON_REGEX[:date]) },
         "date_not_exists" => ->(_field, node, _value) { json_not_exists(node, JSON_REGEX[:date]) },
-        "date_between" => ->(_field, node, value) { json_date_between(node, value) }
+        "date_between" => ->(_field, node, bounds) { json_date_between(node, bounds) }
       }.freeze
     end
   end

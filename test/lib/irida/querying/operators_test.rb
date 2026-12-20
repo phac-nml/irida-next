@@ -15,6 +15,14 @@ module Irida
                   normalize: nil, json_key: type == :json ? "name" : nil, enum:)
       end
 
+      # Runs `predicate` against an inline `widgets(name)` table holding
+      # `values` and returns the ones that match.
+      def matching(predicate, values)
+        connection = ActiveRecord::Base.connection
+        rows = values.map { |value| "(#{connection.quote(value)})" }.join(", ")
+        connection.select_values("SELECT name FROM (VALUES #{rows}) AS widgets(name) WHERE #{predicate.to_sql}")
+      end
+
       test "allowed? restricts operators by field type" do
         assert Operators.allowed?(:string, "contains")
         assert_not Operators.allowed?(:date, "contains")
@@ -41,6 +49,21 @@ module Irida
         assert_not_includes sql, "ILIKE"
       end
 
+      test "not_eq is an exact mismatch for standard string fields" do
+        sql = Operators.build("not_eq", field: field, node: @node, value: "widget").to_sql
+
+        assert_includes sql, '"widgets"."name" != '
+      end
+
+      test "lteq/gteq compare standard numeric fields directly" do
+        node = @table[:count]
+
+        assert_includes Operators.build("lteq", field: field(type: :numeric), node:, value: 5).to_sql,
+                        '"widgets"."count" <= 5'
+        assert_includes Operators.build("gteq", field: field(type: :numeric), node:, value: 5).to_sql,
+                        '"widgets"."count" >= 5'
+      end
+
       test "eq matches the whole day for standard date fields" do
         node = @table[:created_at]
         sql = Operators.build("eq", field: field(type: :date), node: node, value: "2024-03-05").to_sql
@@ -51,9 +74,11 @@ module Irida
         assert_includes sql, "2024-03-06 00:00:00"
       end
 
-      test "eq raises InvalidValueError for a non-ISO8601 date value" do
-        assert_raises Operators::InvalidValueError do
-          Operators.build("eq", field: field(type: :date), node: @table[:created_at], value: "not-a-date")
+      test "date values must be real YYYY-MM-DD dates" do
+        [ "not-a-date", "2024-W10-2", "2024-065", "2024-02-30" ].each do |value|
+          assert_raises Operators::InvalidValueError, value do
+            Operators.build("eq", field: field(type: :date), node: @table[:created_at], value:)
+          end
         end
       end
 
@@ -61,8 +86,8 @@ module Irida
         node = @table[:created_at]
         sql = Operators.build("not_eq", field: field(type: :date), node: node, value: "2024-03-05").to_sql
 
-        assert_includes sql, '"widgets"."created_at" < '
-        assert_includes sql, '"widgets"."created_at" >= '
+        assert_includes sql, '"widgets"."created_at" < \'2024-03-05 00:00:00'
+        assert_includes sql, '"widgets"."created_at" >= \'2024-03-06 00:00:00'
       end
 
       test "lteq is inclusive of the whole end day for date fields" do
@@ -98,6 +123,15 @@ module Irida
         assert_includes sql, "50\\%\\_off\\\\"
       end
 
+      test "pattern operators escape LIKE metacharacters in the value" do
+        %w[starts_with ends_with text_contains text_not_contains text_starts_with text_ends_with].each do |name|
+          type = name.start_with?("text_") ? :json : :string
+          sql = Operators.build(name, field: field(type:), node: @node, value: "5%_off").to_sql
+
+          assert_includes sql, "5\\%\\_off", name
+        end
+      end
+
       test "exists/not_exists check for a present value" do
         assert_includes Operators.build("exists", field: field, node: @node, value: nil).to_sql, "IS NOT NULL"
         assert_includes Operators.build("not_exists", field: field, node: @node, value: nil).to_sql, "IS NULL"
@@ -107,6 +141,26 @@ module Irida
         assert_includes Operators.build("in", field: field, node: @node, value: %w[a b]).to_sql, "IN ('a', 'b')"
         assert_includes Operators.build("not_in", field: field, node: @node, value: %w[a b]).to_sql,
                         "NOT IN ('a', 'b')"
+      end
+
+      test "list operators raise InvalidValueError for a non-scalar entry or too many values" do
+        %w[in not_in text_in text_not_in].each do |name|
+          assert_raises Operators::InvalidValueError, name do
+            Operators.build(name, field: field(type: :json), node: @node, value: { "0" => "a" })
+          end
+
+          assert_raises Operators::InvalidValueError, name do
+            Operators.build(name, field: field(type: :json), node: @node,
+                                  value: Array.new(Operators::MAX_LIST_SIZE + 1, "a"))
+          end
+        end
+      end
+
+      test "scalar operators raise InvalidValueError for an array or hash value" do
+        assert_raises(Operators::InvalidValueError) { Operators.build("eq", field:, node: @node, value: %w[a b]) }
+        assert_raises Operators::InvalidValueError do
+          Operators.build("text_eq", field: field(type: :json), node: @node, value: { "a" => 1 })
+        end
       end
 
       test "in with an empty list matches nothing; not_in with an empty list matches everything" do
@@ -137,9 +191,11 @@ module Irida
         assert_includes sql, "BETWEEN 'a' AND 'z'"
       end
 
-      test "between raises InvalidValueError for a value that isn't a two-element array" do
-        assert_raises Operators::InvalidValueError do
-          Operators.build("between", field: field(type: :numeric), node: @node, value: [ 1 ])
+      test "between raises InvalidValueError for a value that isn't a two-element array of scalars" do
+        [ [ 1 ], "1..5", { "0" => 1, "1" => 5 }, [ [ 1 ], 5 ] ].each do |value|
+          assert_raises Operators::InvalidValueError, value.inspect do
+            Operators.build("between", field: field(type: :numeric), node: @node, value:)
+          end
         end
       end
 
@@ -163,6 +219,17 @@ module Irida
                                                    value: "X").to_sql
         assert_includes enum_sql, "LOWER"
         assert_not_includes enum_sql, "ILIKE"
+      end
+
+      test "text_eq/text_not_eq raise InvalidValueError for a pattern ending in an unescaped backslash" do
+        %w[text_eq text_not_eq].each do |name|
+          assert_raises Operators::InvalidValueError, name do
+            Operators.build(name, field: field(type: :json), node: @node, value: "foo\\")
+          end
+        end
+
+        predicate = Operators.build("text_eq", field: field(type: :json), node: @node, value: "foo\\\\")
+        assert_equal [ "foo\\" ], matching(predicate, [ "foo\\", "foo" ])
       end
 
       test "text_not_eq includes NULL values for both pattern and enum fields" do
@@ -213,12 +280,22 @@ module Irida
         assert_includes sql, "BETWEEN 'a' AND 'z'"
       end
 
-      test "numeric_eq guards the raw value with a regex before casting" do
+      test "numeric_eq only casts the stored value inside a regex-guarded CASE" do
         sql = Operators.build("numeric_eq", field: field(type: :json), node: @node, value: 5).to_sql
 
-        assert_includes sql, "~"
-        assert_includes sql, "CAST"
-        assert_includes sql, "DOUBLE PRECISION"
+        assert_match(/CASE WHEN .* ~ .* THEN CAST\(.* AS NUMERIC\) END = 5\.0/, sql)
+      end
+
+      test "JSON numeric operators treat malformed or oversized stored values as no match" do
+        values = [ "5", "-2.5", "abc", "9" * 400, nil ]
+
+        assert_equal [ "5" ], matching(Operators.build("numeric_gteq", field: field(type: :json), node: @node,
+                                                                       value: "0"), values)
+        assert_equal [ "-2.5" ], matching(Operators.build("numeric_lteq", field: field(type: :json), node: @node,
+                                                                          value: "-1.5"), values)
+        assert_equal [ "-2.5", "abc", "9" * 400, nil ],
+                     matching(Operators.build("numeric_not_eq", field: field(type: :json), node: @node, value: 5),
+                              values)
       end
 
       test "numeric_eq raises InvalidValueError for a non-numeric comparison value" do
@@ -259,17 +336,33 @@ module Irida
         end
       end
 
-      test "date_eq guards the raw value with a regex before casting to a date" do
+      test "date_eq only compares the stored value inside a regex-guarded CASE" do
         sql = Operators.build("date_eq", field: field(type: :json), node: @node, value: "2024-01-01").to_sql
 
-        assert_includes sql, "~"
-        assert_includes sql, "TO_DATE"
+        assert_match(/CASE WHEN .* ~ .* THEN LEFT\(.*\) END = '2024-01-01'/, sql)
       end
 
-      test "date_eq raises InvalidValueError for a non-ISO8601 comparison value" do
-        assert_raises Operators::InvalidValueError do
-          Operators.build("date_eq", field: field(type: :json), node: @node, value: "not-a-date")
+      test "date_eq raises InvalidValueError for a comparison value that isn't a YYYY-MM-DD date" do
+        [ "not-a-date", "2024-W10-2", "2024-13-01" ].each do |value|
+          assert_raises Operators::InvalidValueError, value do
+            Operators.build("date_eq", field: field(type: :json), node: @node, value:)
+          end
         end
+      end
+
+      test "JSON date operators treat impossible or malformed stored dates as no match" do
+        values = [ "2024-03-05", "2024-03", "2024-13-45", "abc", nil ]
+
+        assert_equal [ "2024-03-05", "2024-03" ],
+                     matching(Operators.build("date_gteq", field: field(type: :json), node: @node,
+                                                            value: "2024-03-01"), values)
+        assert_equal [ "2024-03" ],
+                     matching(Operators.build("date_eq", field: field(type: :json), node: @node,
+                                                          value: "2024-03-01"), values)
+
+        between = Operators.build("date_between", field: field(type: :json), node: @node,
+                                                   value: [ "2024-01-01", "2024-12-31" ])
+        assert_equal [ "2024-03-05" ], matching(between, values)
       end
 
       test "date_not_eq also matches values that fail the date regex" do
@@ -283,13 +376,11 @@ module Irida
         lteq_sql = Operators.build("date_lteq", field: field(type: :json), node: @node,
                                                               value: "2024-01-01").to_sql
         assert_includes lteq_sql, "~"
-        assert_includes lteq_sql, "TO_DATE"
         assert_includes lteq_sql, "<="
 
         gteq_sql = Operators.build("date_gteq", field: field(type: :json), node: @node,
                                                                  value: "2024-01-01").to_sql
         assert_includes gteq_sql, "~"
-        assert_includes gteq_sql, "TO_DATE"
         assert_includes gteq_sql, ">="
       end
 
