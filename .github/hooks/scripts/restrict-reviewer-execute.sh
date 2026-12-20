@@ -1,16 +1,18 @@
 #!/usr/bin/env bash
 # Agent-scoped preToolUse hook for irida-next-reviewer and
 # irida-next-security-reviewer (see their `hooks` frontmatter). These agents
-# are read-only, but `execute` otherwise grants unrestricted shell access.
-# This allowlists only non-mutating inspection commands and denies the rest.
-# Runs alongside, not instead of, enforce-devenv-shell.sh.
+# are read-only, but `execute` otherwise grants unrestricted shell access, and
+# no supported harness can restrict it per command declaratively. This
+# allowlists a single, simple, non-mutating inspection command and denies
+# everything else. Runs alongside, not instead of, enforce-devenv-shell.sh.
 set -u
 
 input="$(cat)"
+script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 command -v python3 >/dev/null 2>&1 || { printf '{}'; exit 0; }
 
-python3 - "$input" <<'PYEOF'
-import json, re, sys
+python3 - "$input" "$script_dir/devenv-agent-env.sh" <<'PYEOF'
+import json, os, re, shlex, sys
 
 try:
     event = json.loads(sys.argv[1])
@@ -30,52 +32,204 @@ command = (args or {}).get("command") if isinstance(args, dict) else None
 if not command:
     print("{}"); sys.exit(0)
 
-# enforce-devenv-shell.sh may already have prepended a line sourcing
-# devenv-agent-env.sh; check only the agent's original command.
-command = re.sub(r"\A\. [^\n]*/\.github/hooks/scripts/devenv-agent-env\.sh'?(\s+#[^\n]*)?\n", "", command)
+security_audit = os.environ.get("ALLOW_SECURITY_AUDIT") == "1"
 
-import os
 
-ALLOWED = re.compile(
-    r"^git\s+(log|show|diff|status|blame|ls-files|branch|rev-parse)\b"
-    r"|^bundle\s+show\b"
-    r"|^pnpm\s+list\b.*--parseable"
-    r"|^gh\s+pr\s+view\b"
-    r"|^gh\s+issue\s+view\b"
-)
-# Opt-in, non-mutating security scanners (bin/brakeman, bin/bundler-audit,
-# pnpm audit), enabled only for the security-reviewer agent's hook entry via
-# the ALLOW_SECURITY_AUDIT env var. Flags that write files or force a DB
-# refresh are rejected even when the base command matches, per AGENTS.md's
-# guidance not to pass `--update` to bin/bundler-audit manually.
-SECURITY_ALLOWED = re.compile(r"^bin/brakeman\b|^bin/bundler-audit\b|^pnpm\s+audit\b")
-REJECTED_FLAGS = re.compile(r"(^|\s)(-o\b|--output\b|--update\b|-u\b)")
-STRIP = re.compile(r"^([A-Za-z_]\w*=\S*\s+)*(devenv\s+shell\s+--\s*)?([A-Za-z_]\w*=\S*\s+)*")
-
-for segment in re.split(r"&&|\|\||;|\|", command):
-    segment = STRIP.sub("", segment.strip())
-    allowed = ALLOWED.match(segment)
-    if not allowed and os.environ.get("ALLOW_SECURITY_AUDIT") == "1":
-        allowed = SECURITY_ALLOWED.match(segment) and not REJECTED_FLAGS.search(segment)
-    if not allowed:
-        allowed_list = (
-            "git log/show/diff/status/blame/ls-files/branch/rev-parse, `bundle "
-            "show`, `pnpm list --parseable`, `gh pr view`, or `gh issue view`"
+def deny(detail):
+    allowed_list = (
+        "a single git log/show/diff/status/blame/ls-files/rev-parse, `git "
+        "branch` listing, `bundle show`, `pnpm list --parseable`, `gh pr "
+        "view`, or `gh issue view` command"
+    )
+    if security_audit:
+        allowed_list += (
+            ", or `bin/brakeman --quiet --no-pager --exit-on-warn "
+            "--exit-on-error`, `bin/bundler-audit check`, or `pnpm audit "
+            "[--prod|--dev] [--audit-level <level>] [--json]`"
         )
-        if os.environ.get("ALLOW_SECURITY_AUDIT") == "1":
-            allowed_list += (
-                ", or `bin/brakeman`/`bin/bundler-audit`/`pnpm audit` (without "
-                "-o/--output/--update/-u flags)"
-            )
-        print(json.dumps({
-            "permissionDecision": "deny",
-            "permissionDecisionReason": (
-                "Read-only reviewer agents may only run `execute` for "
-                + allowed_list + ". Use the read/search/github-mcp-server "
-                "tools instead of: " + segment
-            ),
-        }))
-        sys.exit(0)
+    print(json.dumps({
+        "permissionDecision": "deny",
+        "permissionDecisionReason": (
+            "Read-only reviewer agents may only run `execute` for "
+            + allowed_list + ", with no chaining, substitution, redirection, "
+            "`$`/brace expansion, unquoted globs, or `#` comments. Use the read/search/github-mcp-server tools "
+            "instead. Denied: " + detail
+        ),
+    }))
+    sys.exit(0)
+
+
+# enforce-devenv-shell.sh may already have prepended exactly this line;
+# check only the agent's original command.
+loader_line = ". " + shlex.quote(sys.argv[2]) + "\n"
+if command.startswith(loader_line):
+    command = command[len(loader_line):]
+
+def unquoted(text):
+    # The characters bash would see outside quotes and backslash escapes.
+    out, quote, escaped = [], None, False
+    for ch in text:
+        if escaped:
+            escaped = False
+        elif ch == "\\" and quote != "'":
+            escaped = True
+        elif quote:
+            quote = None if ch == quote else quote
+        elif ch in "'\"":
+            quote = ch
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
+# One simple command only: anything that could chain another command,
+# substitute one, redirect to a file, or expand into extra arguments is
+# rejected before tokenizing. That covers `$`-expansion, brace expansion
+# (including nested `{--output=x,@{0}}`), and unquoted globs/parentheses,
+# since a glob can expand to a committed file named like `--output=x`. NUL is
+# rejected because bash would stop reading the command there.
+if (
+    re.search(r"[\n\r\0;&|`$<>]", command)
+    or re.search(r"\{[^}]*(,|\.\.)", command)
+    or re.search(r"[*?\[()]", unquoted(command))
+):
+    deny(command)
+
+try:
+    tokens = shlex.split(command)
+except ValueError:
+    deny(command)
+
+# shlex reads `#` as an ordinary argument, but bash starts a comment at a
+# word beginning with `#`, so the hook would check words bash never runs.
+if any(t.startswith("#") for t in tokens):
+    deny(command)
+
+if tokens[:1] == ["AI_AGENT=1"]:
+    tokens = tokens[1:]
+if tokens[:3] == ["devenv", "shell", "--"]:
+    tokens = tokens[3:]
+
+
+def abbreviates(token, names):
+    # Git, Ruby's OptionParser, and others accept unambiguous long-option
+    # prefixes, so `--outp=x` must be treated like `--output=x`.
+    if not token.startswith("--"):
+        return False
+    name = token[2:].split("=", 1)[0]
+    return bool(name) and any(n.startswith(name) for n in names)
+
+
+def short_flags(token):
+    return set(token[1:]) if token.startswith("-") and not token.startswith("--") else set()
+
+
+GIT_READ = {"log", "show", "diff", "status", "blame", "ls-files", "rev-parse"}
+BRANCH_OPTIONS = {
+    "-a", "-r", "-v", "-vv", "-l", "-i", "--all", "--remotes", "--verbose",
+    "--list", "--show-current", "--ignore-case", "--contains", "--no-contains",
+    "--merged", "--no-merged", "--points-at", "--sort", "--format", "--color",
+    "--no-color", "--column", "--no-column", "--abbrev", "--no-abbrev",
+    "--omit-empty",
+}
+# Options that make `git branch` list (treating names as patterns or option
+# values) instead of creating a branch.
+BRANCH_LIST_MODE = {
+    "-v", "-vv", "-l", "--verbose", "--list", "--contains", "--no-contains",
+    "--merged", "--no-merged", "--points-at",
+}
+
+
+def read_only_git_branch(rest):
+    options = [t for t in rest if t.startswith("-")]
+    for option in options:
+        if option.split("=", 1)[0] not in BRANCH_OPTIONS and not re.fullmatch(r"-[arvli]+", option):
+            return False
+    list_mode = any(
+        o.split("=", 1)[0] in BRANCH_LIST_MODE or short_flags(o) & {"v", "l"}
+        for o in options
+    )
+    return list_mode or len(options) == len(rest)
+
+
+def allowed(tokens):
+    if tokens[:1] == ["git"] and len(tokens) > 1:
+        if tokens[1] in GIT_READ:
+            return not any(abbreviates(t, {"output"}) for t in tokens[2:])
+        if tokens[1] == "branch":
+            return read_only_git_branch(tokens[2:])
+        return False
+    if tokens[:2] == ["bundle", "show"]:
+        return True
+    if tokens[:2] == ["pnpm", "list"]:
+        return "--parseable" in tokens and read_only_pnpm_list(tokens[2:])
+    if tokens[:3] in (["gh", "pr", "view"], ["gh", "issue", "view"]):
+        # `-R`/`--repo` or a URL argument would send the request (and any
+        # data packed into the name) to an arbitrary host.
+        return not any(
+            t.startswith(("-R", "--repo")) or "://" in t for t in tokens[3:]
+        )
+    if not security_audit:
+        return False
+    # Scanner CLIs have many file-writing, network, and code-loading options
+    # (e.g. `brakeman --create-config`, `pnpm audit --registry`), so only the
+    # exact flags the security reviewer needs are allowed.
+    if tokens[:1] == ["bin/brakeman"]:
+        return set(tokens[1:]) <= BRAKEMAN_FLAGS
+    if tokens[:1] == ["bin/bundler-audit"]:
+        rest = tokens[2:] if tokens[1:2] == ["check"] else tokens[1:]
+        return set(rest) <= BUNDLER_AUDIT_FLAGS
+    if tokens[:2] == ["pnpm", "audit"]:
+        return read_only_pnpm_audit(tokens[2:])
+    return False
+
+
+PNPM_LIST_FLAGS = {"--parseable", "-P", "--prod", "-D", "--dev"}
+
+
+def read_only_pnpm_list(rest):
+    # Package names are positional; options like `-C <dir>` or `--pnpmfile`
+    # would load config or code from elsewhere, so only these are allowed.
+    rest = list(rest)
+    while rest:
+        token = rest.pop(0)
+        if token == "--depth":
+            if not rest or not re.fullmatch(r"-?\d+|Infinity", rest.pop(0)):
+                return False
+        elif token.startswith("--depth="):
+            if not re.fullmatch(r"-?\d+|Infinity", token.split("=", 1)[1]):
+                return False
+        elif token.startswith("-") and token not in PNPM_LIST_FLAGS:
+            return False
+    return True
+
+
+BRAKEMAN_FLAGS = {
+    "-q", "--quiet", "--no-pager", "--exit-on-warn", "--exit-on-error",
+    "--no-exit-on-warn", "--no-exit-on-error",
+}
+BUNDLER_AUDIT_FLAGS = {"-q", "--quiet", "-v", "--verbose"}
+PNPM_AUDIT_FLAGS = {"-P", "--prod", "-D", "--dev", "--json"}
+AUDIT_LEVELS = {"low", "moderate", "high", "critical"}
+
+
+def read_only_pnpm_audit(rest):
+    rest = list(rest)
+    while rest:
+        token = rest.pop(0)
+        if token == "--audit-level":
+            if not rest or rest.pop(0) not in AUDIT_LEVELS:
+                return False
+        elif token.startswith("--audit-level="):
+            if token.split("=", 1)[1] not in AUDIT_LEVELS:
+                return False
+        elif token not in PNPM_AUDIT_FLAGS:
+            return False
+    return True
+
+
+if not allowed(tokens):
+    deny(command)
 
 print(json.dumps({"permissionDecision": "allow"}))
 PYEOF

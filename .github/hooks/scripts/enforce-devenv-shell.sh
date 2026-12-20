@@ -67,18 +67,21 @@ if not isinstance(command, str) or not command.strip():
     print("{}")
     sys.exit(0)
 
-# Skip if the agent copied the injected line from an earlier call. Commands
-# that also run `devenv shell` are still rewritten: the loader is a no-op once
-# DEVENV_ROOT is set, and matching on that substring misfired on commands that
-# merely mention it (e.g. in a heredoc or commit message).
-first_line = command.lstrip().split("\n", 1)[0]
-if first_line.startswith(". ") and first_line.rstrip().rstrip("'\"").endswith("devenv-agent-env.sh"):
+loader_line = ". " + shlex.quote(loader)
+
+# Skip if the agent copied the injected line from an earlier call. Only the
+# exact line this hook emits counts; a lookalike (e.g. `. /dev/null; …;
+# . '…/devenv-agent-env.sh'`) is still rewritten. Commands that also run
+# `devenv shell` are still rewritten: the loader is a no-op once DEVENV_ROOT
+# is set, and matching on that substring misfired on commands that merely
+# mention it (e.g. in a heredoc or commit message).
+if command.split("\n", 1)[0] == loader_line:
     print("{}")
     sys.exit(0)
 
 # A newline (not `&&`) keeps the original command's semantics intact,
 # including heredocs, `set -e`, and its exit status.
 modified = dict(tool_args)
-modified["command"] = ". " + shlex.quote(loader) + "\n" + command
+modified["command"] = loader_line + "\n" + command
 print(json.dumps({"modifiedArgs": modified}))
 PYEOF

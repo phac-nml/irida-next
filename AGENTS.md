@@ -49,6 +49,8 @@ Agent `bash` commands run inside the project's devenv environment automatically:
 
 Under Claude Code (which doesn't read `.github/hooks`), a `SessionStart` hook in [.claude/settings.json](.claude/settings.json) runs [.github/hooks/scripts/claude-session-env.sh](.github/hooks/scripts/claude-session-env.sh) instead, which makes Claude source the same loader before every command via `$CLAUDE_ENV_FILE`; no line is injected.
 
+The read-only reviewer agents (`.github/agents/irida-next-reviewer.agent.md`, `irida-next-security-reviewer.agent.md`) keep `execute` for local git inspection and the security scanners, which no agent-file `tools:` list can restrict per command. Their agent-scoped `preToolUse` hook, [.github/hooks/scripts/restrict-reviewer-execute.sh](.github/hooks/scripts/restrict-reviewer-execute.sh), allows only a single allowlisted command. It denies chaining (newlines, `;`, `&`, `|`), substitution, redirection, `$`/brace expansion, env-var prefixes, and mutating flags (e.g. `git branch -D`, `--output`). It strips only the exact loader line that `enforce-devenv-shell.sh` emits. Changes to either hook must keep [test/hooks/](test/hooks/) passing.
+
 1. **Never run `devenv up` in the foreground:** Manage background services (`postgres`, `sapporo-service`) using structured process commands:
    - Check status: `devenv processes status`
    - View logs: `devenv processes logs <process-name>`
