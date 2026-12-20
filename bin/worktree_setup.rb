@@ -13,6 +13,10 @@ require "fileutils"
 # safety net that catches worktrees created by other means, e.g. a bare
 # `git worktree add` or an editor's built-in worktree creation) so both
 # paths stay in sync.
+#
+# Keep this file compatible with macOS's system Ruby 2.6 (e.g. no
+# `filter_map`): editors like VS Code run the post-checkout hook outside the
+# devenv shell, where `ruby` resolves to /usr/bin/ruby.
 module WorktreeSetup
   PORT_STEP = 10
   BASE_PORTS = {
@@ -63,7 +67,7 @@ module WorktreeSetup
     return unless paths.include?(worktree_path)
     return 0 if paths.first == worktree_path
 
-    claimed = (paths - [ worktree_path ]).filter_map { |path| claimed_index(path) }
+    claimed = (paths - [ worktree_path ]).map { |path| claimed_index(path) }.compact
     current = claimed_index(worktree_path)
     return current if current && !claimed.include?(current)
 
