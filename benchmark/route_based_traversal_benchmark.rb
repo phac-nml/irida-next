@@ -11,12 +11,10 @@ require "benchmark/ips"
 # statements with LIKE rewritten to ILIKE, which is exactly what the code emitted previously.
 #
 # For each operation it reports per-run and mean planning/execution times from
-# EXPLAIN (ANALYZE, BUFFERS) and, with statistics, an end-to-end Benchmark.ips comparison.
+# EXPLAIN (ANALYZE, BUFFERS) and an end-to-end Benchmark.ips comparison.
 #
-# Each dataset is measured with planner statistics (after ANALYZE) and without them
-# (pg_statistic wiped, mimicking a freshly loaded, never-analyzed database such as the
-# per-worker CI test databases; requires a superuser connection). Everything, including the
-# synthetic production-scale hierarchy, runs inside a transaction that is rolled back.
+# Each dataset is measured with up-to-date planner statistics (after ANALYZE). Everything,
+# including the synthetic production-scale hierarchy, runs inside a transaction that is rolled back.
 #
 #   bin/rails runner benchmark/route_based_traversal_benchmark.rb
 #   DATABASE_URL=postgres://user:pass@localhost:5432/<db> bin/rails runner benchmark/route_based_traversal_benchmark.rb
@@ -24,7 +22,6 @@ class RouteBasedTraversalBenchmark
   STATEMENT_TIMEOUT = "60s"
   SLOW_RUN_MS = 5_000
   EXPLAIN_RUNS = 10
-  EXPLAIN_RUNS_WITHOUT_STATISTICS = 3
   SYNTHETIC_ROOT = "bench-g1"
 
   def run
@@ -56,8 +53,7 @@ class RouteBasedTraversalBenchmark
     after = capture_operations(group)
     before = after.transform_values { |sqls| sqls.map { |sql| sql.gsub(/\bLIKE\b/, "ILIKE") } }
 
-    report("with planner statistics", before, after, ips: true)
-    report("without planner statistics", before, after, ips: false) if wipe_statistics!
+    report(before, after)
   end
 
   # Runs each app-level operation once and records the SQL it emits, with binds inlined.
@@ -99,18 +95,15 @@ class RouteBasedTraversalBenchmark
     ActiveSupport::Notifications.unsubscribe(subscriber)
   end
 
-  def report(label, before, after, ips:)
-    puts "\n-- #{label} --\n\n"
-    runs = ips ? EXPLAIN_RUNS : EXPLAIN_RUNS_WITHOUT_STATISTICS
+  def report(before, after)
+    puts
     after.each_key do |operation|
       # Warm the page cache with both variants first so neither EXPLAIN run is unfairly
-      # penalized by cold-cache reads the other already paid for. Skipped without statistics,
-      # where a single pathological run can take tens of seconds.
-      warm(before[operation], after[operation]) if ips
-      explain("#{operation} / before ILIKE", before[operation], runs:, cache_warm: ips)
-      explain("#{operation} / after LIKE", after[operation], runs:, cache_warm: ips)
+      # penalized by cold-cache reads the other already paid for.
+      warm(before[operation], after[operation])
+      explain("#{operation} / before ILIKE", before[operation], runs: EXPLAIN_RUNS)
+      explain("#{operation} / after LIKE", after[operation], runs: EXPLAIN_RUNS)
     end
-    return unless ips
 
     after.each_key do |operation|
       Benchmark.ips do |x|
@@ -131,7 +124,7 @@ class RouteBasedTraversalBenchmark
   end
 
   # An operation may issue several statements; each run sums their planning/execution times.
-  def explain(label, statements, runs: 1, cache_warm: true)
+  def explain(label, statements, runs: 1)
     exec_times = []
     plan_times = []
     runs.times do
@@ -140,7 +133,7 @@ class RouteBasedTraversalBenchmark
       exec_times << execution
       break if execution > SLOW_RUN_MS # don't repeat pathological plans
     end
-    puts "== #{label} (mean of #{exec_times.size} run#{'s' if exec_times.size > 1}#{', cache warm' if cache_warm}) =="
+    puts "== #{label} (mean of #{exec_times.size} run#{'s' if exec_times.size > 1}, cache warm) =="
     puts "Execution Time (ms) per run: #{exec_times.map { |t| round_ms(t) }}"
     puts "Mean execution time: #{round_ms(mean(exec_times))} ms"
     puts "Planning Time (ms) per run: #{plan_times.map { |t| round_ms(t) }}"
@@ -169,22 +162,6 @@ class RouteBasedTraversalBenchmark
 
   def round_ms(value)
     value.finite? ? value.round(3) : "> #{STATEMENT_TIMEOUT}"
-  end
-
-  # Mimics a database whose tables were loaded but never analyzed (rolled back afterwards).
-  def wipe_statistics!
-    connection.transaction(requires_new: true) do
-      connection.execute(<<~SQL.squish)
-        DELETE FROM pg_statistic WHERE starelid IN (SELECT oid FROM pg_class WHERE relnamespace = 'public'::regnamespace)
-      SQL
-      connection.execute(<<~SQL.squish)
-        UPDATE pg_class SET reltuples = -1, relpages = 0 WHERE relnamespace = 'public'::regnamespace
-      SQL
-    end
-    true
-  rescue ActiveRecord::StatementInvalid => e
-    puts "\n-- skipping 'without planner statistics' (needs a superuser connection): #{e.message.lines.first}"
-    false
   end
 
   def largest_top_level_group
