@@ -42,10 +42,10 @@ class WorktreeSetupTest < ActiveSupport::TestCase
     capture_io { WorktreeSetup.call(app_root: @primary, worktree_path: @worktree) }
     contents = File.read(dest)
 
-    assert_includes File.read(File.join(other, "devenv.local.nix")), "services.postgres.port = lib.mkForce 5442;"
-    assert_equal 1, contents.scan(WorktreeSetup::OVERRIDE_MARKER).size
+    assert_includes File.read(File.join(other, "devenv.local.nix")), %(env.WEB_PORT = lib.mkForce "3010";)
+    assert_equal 1, contents.scan(WorktreeSetup::BLOCK_START).size
     assert_includes contents, "worktree #2 (linked)"
-    assert_includes contents, "services.postgres.port = lib.mkForce 5452;"
+    assert_includes contents, %(env.WEB_PORT = lib.mkForce "3020";)
     assert_equal 1, contents.scan('env.PARALLEL_WORKERS = "4";').size
   end
 

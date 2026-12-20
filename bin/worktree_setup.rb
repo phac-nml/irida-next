@@ -1,12 +1,20 @@
 # frozen_string_literal: true
 
+require "digest"
 require "fileutils"
 
 # Provisions a linked git worktree with the gitignored, per-developer files
-# devenv needs: `devenv.local.nix` port overrides, `config/master.key`, and
+# devenv needs: `devenv.local.nix` overrides, `config/master.key`, and
 # `config/credentials.yml.enc`. `git worktree add` never brings these along
 # on its own since they're gitignored (this app manages credentials and
 # per-developer devenv overrides outside of git).
+#
+# By default a linked worktree shares the main checkout's Postgres,
+# Sapporo/WES, and vnu (so only the main checkout runs `devenv up`) and keeps
+# its data apart via a per-worktree DB_SUFFIX on its database names. With
+# WORKTREE_ISOLATED_SERVICES=1 (`bin/worktree --isolated-services`) it gets
+# its own Postgres/Sapporo/vnu on offset ports instead, for branches that
+# change their versions or Postgres's initialScript.
 #
 # Shared by `bin/worktree` (the explicit, documented entry point) and
 # `.lefthook/post-checkout/worktree_setup.rb` (a `post-checkout` git hook
@@ -19,18 +27,27 @@ require "fileutils"
 # devenv shell, where `ruby` resolves to /usr/bin/ruby.
 module WorktreeSetup
   PORT_STEP = 10
-  BASE_PORTS = {
+  DEFAULT_PORTS = {
     postgres: 5432,
     sapporo: 1122,
     vnu: 8888,
     rails: 3000
   }.freeze
+  # Port overrides the main checkout's own devenv.local.nix may set.
+  PORT_PATTERNS = {
+    postgres: /^\s*services\.postgres\.port\s*=\s*(?:lib\.mkForce\s+)?(\d+)\s*;/,
+    sapporo: /^\s*processes\.sapporo\.ports\.http\.allocate\s*=\s*(?:lib\.mkForce\s+)?(\d+)\s*;/,
+    vnu: /^\s*processes\.vnu\.ports\.http\.allocate\s*=\s*(?:lib\.mkForce\s+)?(\d+)\s*;/,
+    rails: /^\s*env\.WEB_PORT\s*=\s*(?:lib\.mkForce\s+)?"(\d+)"\s*;/
+  }.freeze
+  # The longest dev/test database name plus Rails' parallel-test "_NN"
+  # suffix must fit Postgres's 63-byte identifier limit.
+  MAX_DB_SUFFIX_LENGTH = 63 - "irida_next_cable_development".length - "_NN".length
+  DATABASE_NAME_PATTERN = /\Airida_next_(?:jobs_|cable_)?(?:development|test)/
+  BLOCK_START = "# --- bin/worktree:"
+  BLOCK_END = "# --- end bin/worktree overrides ---"
+  BLOCK_PATTERN = /^#{Regexp.escape(BLOCK_START)}.*?^#{Regexp.escape(BLOCK_END)}\n/m
   HEADER_PATTERN = /\A(.*?\}:)/m
-  OVERRIDE_MARKER = "# --- bin/worktree: port overrides"
-  OVERRIDE_END_MARKER = "# --- end bin/worktree overrides ---"
-  # Matches a previously injected block, including the newline that
-  # inject_overrides puts before it, so stripping it restores the original.
-  OVERRIDE_BLOCK_PATTERN = /\n[ \t]*#{Regexp.escape(OVERRIDE_MARKER)}.*?#{Regexp.escape(OVERRIDE_END_MARKER)}[ \t]*\n/m
   DEFAULT_LOCAL_NIX = <<~NIX
     { pkgs, lib, ... }:
 
@@ -38,10 +55,12 @@ module WorktreeSetup
     }
   NIX
 
-  # app_root is the primary checkout's working directory; worktree_path is
-  # the linked worktree to provision (already created by the time this
-  # runs, so it's listed by `git worktree list`).
-  def self.call(app_root:, worktree_path:)
+  # app_root is the primary checkout's working directory (see
+  # primary_checkout), whose devenv.local.nix, ports, and credentials
+  # worktrees are based on; worktree_path is the linked worktree to
+  # provision (already created by the time this runs, so it's listed by
+  # `git worktree list`).
+  def self.call(app_root:, worktree_path:, isolated: ENV["WORKTREE_ISOLATED_SERVICES"] == "1")
     worktree_path = File.realpath(worktree_path)
     index = worktree_index(app_root, worktree_path)
 
@@ -50,9 +69,38 @@ module WorktreeSetup
       return
     end
 
-    write_devenv_overrides(app_root, worktree_path, index) unless index.zero?
+    write_devenv_overrides(app_root, worktree_path, index, isolated: isolated) unless index.zero?
     copy_gitignored_file(app_root, worktree_path, "config/master.key")
     copy_gitignored_file(app_root, worktree_path, "config/credentials.yml.enc")
+  end
+
+  # Removes a linked worktree, then drops its suffixed databases from the
+  # shared Postgres (isolated worktrees' databases live in their own
+  # .devenv/state, which `git worktree remove` deletes along with them).
+  def self.remove(app_root:, worktree_path:, force: false)
+    worktree_path = File.realpath(worktree_path)
+    paths = worktree_paths(app_root)
+    raise "#{worktree_path} is not a linked git worktree of #{app_root}" unless paths.index(worktree_path)&.positive?
+
+    contents = read_local_nix(worktree_path)
+    suffix = local_db_suffix(contents)
+    port = contents[/^env\.DB_PORT = lib\.mkForce "(\d+)";/, 1] || DEFAULT_PORTS[:postgres].to_s
+    other_suffixes = (paths - [ worktree_path ]).map { |path| local_db_suffix(read_local_nix(path)) }.compact
+
+    system("git", "worktree", "remove", *("--force" if force), worktree_path, chdir: app_root, exception: true)
+    puts "Removed worktree #{worktree_path}"
+
+    if suffix.nil?
+      puts "No DB_SUFFIX in its devenv.local.nix; no shared databases to drop."
+    elsif other_suffixes.include?(suffix)
+      warn "Another worktree also uses DB_SUFFIX #{suffix}; leaving its databases alone."
+    else
+      drop_databases(suffix, port, other_suffixes)
+    end
+  end
+
+  def self.local_db_suffix(contents)
+    contents[/^env\.DB_SUFFIX = lib\.mkForce "(_[a-z0-9_]+)";/, 1]
   end
 
   # The primary checkout (listed first by `git worktree list`) is index 0
@@ -63,8 +111,7 @@ module WorktreeSetup
   # in `git worktree list` isn't usable here: it shifts as worktrees are
   # added and removed, which handed the same ports to two worktrees.
   def self.worktree_index(app_root, worktree_path)
-    output = IO.popen(%w[git worktree list --porcelain], chdir: app_root, &:read)
-    paths = output.lines.grep(/^worktree /).map { |line| line.sub("worktree ", "").strip }
+    paths = worktree_paths(app_root)
     return unless paths.include?(worktree_path)
     return 0 if paths.first == worktree_path
 
@@ -75,11 +122,13 @@ module WorktreeSetup
     (1..).find { |index| !claimed.include?(index) }
   end
 
+  # Matches both the shared/isolated block headers and the older
+  # "port overrides" one.
   def self.claimed_index(path)
     local_nix = File.join(path, "devenv.local.nix")
     return unless File.exist?(local_nix)
 
-    File.read(local_nix)[/#{Regexp.escape(OVERRIDE_MARKER)} for worktree #(\d+)/, 1]&.to_i
+    File.read(local_nix)[/^#{Regexp.escape(BLOCK_START)} .* for worktree #(\d+) /, 1]&.to_i
   end
 
   # The primary checkout, resolved from any working tree of the repository
@@ -89,34 +138,93 @@ module WorktreeSetup
     File.dirname(common_dir)
   end
 
-  # Always (re)writes this worktree's port block. A devenv.local.nix that is
-  # already in the new worktree (e.g. copied over by an editor from the
-  # worktree it was created from) may carry *that* worktree's ports, so an
-  # existing block is replaced rather than trusted.
-  def self.write_devenv_overrides(app_root, worktree_path, index)
+  def self.worktree_paths(app_root)
+    output = IO.popen(%w[git worktree list --porcelain], chdir: app_root, &:read)
+    output.lines.grep(/^worktree /).map { |line| line.sub("worktree ", "").strip }
+  end
+
+  def self.write_devenv_overrides(app_root, worktree_path, index, isolated:)
     dest = File.join(worktree_path, "devenv.local.nix")
+    main_contents = read_local_nix(app_root)
+    base_contents = File.exist?(dest) ? File.read(dest) : main_contents
+    block = override_block(index: index, name: File.basename(worktree_path), main_ports: main_ports(main_contents),
+                           isolated: isolated)
+    contents = apply_overrides(base_contents, block)
 
-    offset = index * PORT_STEP
-    ports = BASE_PORTS.transform_values { |port| port + offset }
+    if contents == base_contents && File.exist?(dest)
+      puts "#{dest} already has these bin/worktree overrides; leaving it alone."
+    else
+      File.write(dest, contents)
+      puts "Wrote #{dest} (#{isolated ? 'isolated' : 'shared'} services)"
+    end
+  end
 
-    override_block = <<~NIX
-      #{OVERRIDE_MARKER} for worktree ##{index} (#{File.basename(worktree_path)}) ---
-      # devenv.nix derives DB_PORT, GA4GH_WES_URL, and VALIDATOR_PORT from these, so overriding
-      # just the allocated ports here is enough to keep everything in sync.
-      services.postgres.port = lib.mkForce #{ports[:postgres]};
-      processes.sapporo.ports.http.allocate = lib.mkForce #{ports[:sapporo]};
-      processes.vnu.ports.http.allocate = lib.mkForce #{ports[:vnu]};
-      env.WEB_PORT = lib.mkForce "#{ports[:rails]}";
-      #{OVERRIDE_END_MARKER}
-    NIX
+  def self.read_local_nix(dir)
+    path = File.join(dir, "devenv.local.nix")
+    File.exist?(path) ? File.read(path) : DEFAULT_LOCAL_NIX
+  end
 
-    source_local_nix = [ dest, File.join(app_root, "devenv.local.nix") ].find { |path| File.exist?(path) }
-    base_contents = source_local_nix ? File.read(source_local_nix) : DEFAULT_LOCAL_NIX
-    replaced = base_contents.match?(OVERRIDE_BLOCK_PATTERN)
-    base_contents = base_contents.gsub(OVERRIDE_BLOCK_PATTERN, "")
-    File.write(dest, inject_overrides(base_contents, override_block))
-    action = replaced ? "Replaced existing bin/worktree overrides in" : "Wrote"
-    puts "#{action} #{dest} (Postgres=#{ports[:postgres]}, Sapporo=#{ports[:sapporo]}, vnu=#{ports[:vnu]}, Rails=#{ports[:rails]})"
+  # The main checkout's ports: its devenv.local.nix overrides if any, else
+  # devenv.nix's defaults.
+  def self.main_ports(local_nix_contents)
+    contents = local_nix_contents.sub(BLOCK_PATTERN, "")
+    DEFAULT_PORTS.to_h { |service, port| [ service, contents[PORT_PATTERNS[service], 1]&.to_i || port ] }
+  end
+
+  # "_<worktree name>", restricted to [a-z0-9_] and truncated with a short
+  # hash when needed to keep every database name within Postgres's limit.
+  def self.db_suffix(name)
+    slug = name.downcase.gsub(/[^a-z0-9_]+/, "_").gsub(/\A_+|_+\z/, "")
+    slug = "worktree" if slug.empty?
+    suffix = "_#{slug}"
+    return suffix if suffix.length <= MAX_DB_SUFFIX_LENGTH
+
+    hash = Digest::SHA256.hexdigest(name)[0, 8]
+    "#{suffix[0, MAX_DB_SUFFIX_LENGTH - hash.length - 1].sub(/_+\z/, '')}_#{hash}"
+  end
+
+  def self.override_block(index:, name:, main_ports:, isolated:)
+    web_port = main_ports[:rails] + (index * PORT_STEP)
+
+    if isolated
+      offset = index * PORT_STEP
+      <<~NIX
+        #{BLOCK_START} isolated services for worktree ##{index} (#{name}) ---
+        # Runs its own Postgres, Sapporo/WES, and vnu (`devenv up -d` here) on
+        # offset ports; devenv.nix derives DB_PORT, GA4GH_WES_URL, and
+        # VALIDATOR_PORT from them.
+        services.postgres.port = lib.mkForce #{main_ports[:postgres] + offset};
+        processes.sapporo.ports.http.allocate = lib.mkForce #{main_ports[:sapporo] + offset};
+        processes.vnu.ports.http.allocate = lib.mkForce #{main_ports[:vnu] + offset};
+        env.WEB_PORT = lib.mkForce "#{web_port}";
+        #{BLOCK_END}
+      NIX
+    else
+      <<~NIX
+        #{BLOCK_START} shared services for worktree ##{index} (#{name}) ---
+        # Uses the main checkout's Postgres, Sapporo/WES, and vnu (start them
+        # there with `devenv up -d`); this worktree's data lives in databases
+        # suffixed with DB_SUFFIX. Use `bin/worktree --isolated-services <path>`
+        # for dedicated services instead.
+        services.postgres.enable = lib.mkForce false;
+        processes.sapporo.start.enable = lib.mkForce false;
+        processes.vnu.start.enable = lib.mkForce false;
+        env.DB_PORT = lib.mkForce "#{main_ports[:postgres]}";
+        env.GA4GH_WES_URL = lib.mkForce "http://localhost:#{main_ports[:sapporo]}";
+        env.VALIDATOR_PORT = lib.mkForce "#{main_ports[:vnu]}";
+        env.DB_SUFFIX = lib.mkForce "#{db_suffix(name)}";
+        env.WEB_PORT = lib.mkForce "#{web_port}";
+        #{BLOCK_END}
+      NIX
+    end
+  end
+
+  # Replaces an existing bin/worktree block in place (including the older
+  # per-worktree "port overrides" block), or injects a new one.
+  def self.apply_overrides(contents, block)
+    return contents.sub(BLOCK_PATTERN) { block } if contents.match?(BLOCK_PATTERN)
+
+    inject_overrides(contents, block)
   end
 
   def self.inject_overrides(contents, override_block)
@@ -138,6 +246,37 @@ module WorktreeSetup
     return header if header.include?("lib")
 
     header.sub(/\{\s*/, "{ lib, ")
+  end
+
+  # Only names that are one of this app's dev/test databases with exactly
+  # this suffix (optionally a parallel-test "_N"), so the main checkout's
+  # unsuffixed databases can never match. Names that also fit another live
+  # worktree's suffix are skipped, since e.g. "_feat" + parallel "_2" is
+  # indistinguishable from worktree "feat-2"'s "_feat_2".
+  def self.database_names_for_suffix(names, suffix, other_suffixes = [])
+    raise ArgumentError, "suffix must start with '_'" unless suffix.to_s.start_with?("_")
+
+    pattern = ->(s) { /#{DATABASE_NAME_PATTERN.source}#{Regexp.escape(s)}(?:_\d+)?\z/ }
+    names.grep(pattern.call(suffix)).reject { |name| other_suffixes.any? { |other| name.match?(pattern.call(other)) } }
+  end
+
+  def self.drop_databases(suffix, port, other_suffixes)
+    env = { "PGPASSWORD" => ENV.fetch("DB_PASSWORD", "test") }
+    psql = [ "psql", "-h", ENV.fetch("DB_HOST", "localhost"), "-p", port, "-U", ENV.fetch("DB_USERNAME", "test"),
+             "-d", "postgres", "-Atq", "-v", "ON_ERROR_STOP=1" ]
+    names = IO.popen(env, [ *psql, "-c", "SELECT datname FROM pg_database" ], err: File::NULL, &:read)
+
+    unless Process.last_status.success?
+      warn "Could not reach Postgres on port #{port}; drop the irida_next_*#{suffix} databases there manually."
+      return
+    end
+
+    dropped = database_names_for_suffix(names.lines.map(&:strip), suffix, other_suffixes)
+    puts "No databases ending in #{suffix} found." if dropped.empty?
+    dropped.each do |name|
+      system(env, *psql, "-c", %(DROP DATABASE IF EXISTS "#{name}" WITH (FORCE)), exception: true)
+      puts "Dropped database #{name}"
+    end
   end
 
   def self.copy_gitignored_file(app_root, worktree_path, relative_path)

@@ -29,18 +29,22 @@ default: &default
   username: <%= ENV.fetch("DB_USERNAME", "test") %>
   password: <%= ENV.fetch("DB_PASSWORD", "test") %>
 
+# DB_SUFFIX (empty by default) keeps linked git worktrees that share the main
+# checkout's Postgres from colliding on database names; bin/worktree sets it
+# per worktree in devenv.local.nix.
+
 
 development:
   primary:
     <<: *default
-    database: irida_next_development
+    database: irida_next_development<%= ENV["DB_SUFFIX"] %>
   jobs:
     <<: *default
-    database: irida_next_jobs_development
+    database: irida_next_jobs_development<%= ENV["DB_SUFFIX"] %>
     migrations_paths: db/jobs_migrate
   cable:
     <<: *default
-    database: irida_next_cable_development
+    database: irida_next_cable_development<%= ENV["DB_SUFFIX"] %>
     migrations_paths: db/cable_migrate
 
 # Warning: The database defined as "test" will be erased and
@@ -49,14 +53,14 @@ development:
 test:
   primary:
     <<: *default
-    database: irida_next_test
+    database: irida_next_test<%= ENV["DB_SUFFIX"] %>
   jobs:
     <<: *default
-    database: irida_next_jobs_test
+    database: irida_next_jobs_test<%= ENV["DB_SUFFIX"] %>
     migrations_paths: db/jobs_migrate
   cable:
     <<: *default
-    database: irida_next_cable_test
+    database: irida_next_cable_test<%= ENV["DB_SUFFIX"] %>
     migrations_paths: db/cable_migrate
 
 # As with config/credentials.yml, you never want to store sensitive information,
