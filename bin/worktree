@@ -20,7 +20,10 @@
 
 require_relative "worktree_setup"
 
-APP_ROOT = File.expand_path("..", __dir__)
+# Always the primary checkout, even when this script is run from a linked
+# worktree, so the new worktree is based on the primary's devenv.local.nix
+# and credentials rather than another worktree's.
+APP_ROOT = WorktreeSetup.primary_checkout(File.expand_path("..", __dir__))
 
 def system!(*args)
   system(*args, exception: true)
