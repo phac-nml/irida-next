@@ -59,7 +59,43 @@ class WorktreeSetupTest < ActiveSupport::TestCase
     assert_equal first, File.read(dest)
   end
 
+  test "provisions shared services by default and isolated services with WORKTREE_ISOLATED_SERVICES=1" do
+    dest = File.join(@worktree, "devenv.local.nix")
+
+    capture_io { WorktreeSetup.call(app_root: @primary, worktree_path: @worktree) }
+    shared = File.read(dest)
+
+    assert_includes shared, "shared services for worktree #1 (linked)"
+    assert_includes shared, "services.postgres.enable = lib.mkForce false;"
+    assert_includes shared, %(env.DB_SUFFIX = lib.mkForce "_linked";)
+    assert_not_includes shared, "services.postgres.port"
+
+    with_isolated_services_env("1") do
+      capture_io { WorktreeSetup.call(app_root: @primary, worktree_path: @worktree) }
+    end
+    isolated = File.read(dest)
+
+    assert_equal 1, isolated.scan(WorktreeSetup::BLOCK_START).size
+    assert_includes isolated, "isolated services for worktree #1 (linked)"
+    assert_includes isolated, "services.postgres.port = lib.mkForce 5442;"
+    assert_includes isolated, "processes.sapporo.ports.http.allocate = lib.mkForce 1132;"
+    assert_not_includes isolated, "DB_SUFFIX = lib.mkForce"
+    assert_not_includes isolated, "services.postgres.enable"
+
+    capture_io { WorktreeSetup.call(app_root: @primary, worktree_path: @worktree) }
+
+    assert_equal shared, File.read(dest)
+  end
+
   private
+
+  def with_isolated_services_env(value)
+    original = ENV.fetch("WORKTREE_ISOLATED_SERVICES", nil)
+    ENV["WORKTREE_ISOLATED_SERVICES"] = value
+    yield
+  ensure
+    ENV["WORKTREE_ISOLATED_SERVICES"] = original
+  end
 
   def git(*args)
     _out, err, status = Open3.capture3("git", "-c", "core.hooksPath=/dev/null", "-c", "user.name=test",
