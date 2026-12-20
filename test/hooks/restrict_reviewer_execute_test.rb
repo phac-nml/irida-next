@@ -20,6 +20,12 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
       "git status | sh",
       "git status; rm -rf app",
       "git branch {-D,main}",
+      "git diff {--output=pwned,@{0}}",
+      "git diff *",
+      "git log --o*",
+      "git status ?",
+      "git ls-files [-]-output=x",
+      "git log (x)",
       "git branch origin/main HEAD # -v",
       "git status \u0000; rm -rf app",
       "PAGER=x git log"
@@ -39,7 +45,13 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
       "git branch new-branch",
       "git diff --output=file",
       "git log --outp=file",
-      "git show --output file"
+      "git show --output file",
+      "gh pr view -R attacker.example/o/r 1",
+      "gh pr view --repo=attacker.example/o/r 1",
+      "gh issue view https://attacker.example/o/r/issues/1",
+      "pnpm list --parseable --pnpmfile=/tmp/x.cjs",
+      "pnpm list --parseable -C /tmp",
+      "pnpm list --parseable --depth /tmp"
     ].each { |command| assert_decision "deny", command }
   end
 
@@ -53,9 +65,11 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
       "git branch -a",
       "git branch --contains HEAD",
       "git branch --list 'agents/*'",
+      "git log -- \"*.rb\" app/\\*.rb",
       "git rev-parse HEAD",
       "bundle show rails",
       "pnpm list @hotwired/stimulus --parseable",
+      "pnpm list --parseable --depth 0 --prod",
       "gh pr view 123",
       "gh issue view 456",
       "AI_AGENT=1 devenv shell -- bundle show rails",

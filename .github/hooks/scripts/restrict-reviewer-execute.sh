@@ -52,7 +52,7 @@ def deny(detail):
         "permissionDecisionReason": (
             "Read-only reviewer agents may only run `execute` for "
             + allowed_list + ", with no chaining, substitution, redirection, "
-            "`$` expansion, or `#` comments. Use the read/search/github-mcp-server tools "
+            "`$`/brace expansion, unquoted globs, or `#` comments. Use the read/search/github-mcp-server tools "
             "instead. Denied: " + detail
         ),
     }))
@@ -65,11 +65,34 @@ loader_line = ". " + shlex.quote(sys.argv[2]) + "\n"
 if command.startswith(loader_line):
     command = command[len(loader_line):]
 
+def unquoted(text):
+    # The characters bash would see outside quotes and backslash escapes.
+    out, quote, escaped = [], None, False
+    for ch in text:
+        if escaped:
+            escaped = False
+        elif ch == "\\" and quote != "'":
+            escaped = True
+        elif quote:
+            quote = None if ch == quote else quote
+        elif ch in "'\"":
+            quote = ch
+        else:
+            out.append(ch)
+    return "".join(out)
+
+
 # One simple command only: anything that could chain another command,
-# substitute one, redirect to a file, or expand into extra arguments
-# (`$`-expansion, brace expansion) is rejected before tokenizing. NUL is
+# substitute one, redirect to a file, or expand into extra arguments is
+# rejected before tokenizing. That covers `$`-expansion, brace expansion
+# (including nested `{--output=x,@{0}}`), and unquoted globs/parentheses,
+# since a glob can expand to a committed file named like `--output=x`. NUL is
 # rejected because bash would stop reading the command there.
-if re.search(r"[\n\r\0;&|`$<>]", command) or re.search(r"\{[^{}]*(,|\.\.)[^{}]*\}", command):
+if (
+    re.search(r"[\n\r\0;&|`$<>]", command)
+    or re.search(r"\{[^}]*(,|\.\.)", command)
+    or re.search(r"[*?\[()]", unquoted(command))
+):
     deny(command)
 
 try:
@@ -139,9 +162,13 @@ def allowed(tokens):
     if tokens[:2] == ["bundle", "show"]:
         return True
     if tokens[:2] == ["pnpm", "list"]:
-        return "--parseable" in tokens
+        return "--parseable" in tokens and read_only_pnpm_list(tokens[2:])
     if tokens[:3] in (["gh", "pr", "view"], ["gh", "issue", "view"]):
-        return True
+        # `-R`/`--repo` or a URL argument would send the request (and any
+        # data packed into the name) to an arbitrary host.
+        return not any(
+            t.startswith(("-R", "--repo")) or "://" in t for t in tokens[3:]
+        )
     if not security_audit:
         return False
     # Scanner CLIs have many file-writing, network, and code-loading options
@@ -155,6 +182,26 @@ def allowed(tokens):
     if tokens[:2] == ["pnpm", "audit"]:
         return read_only_pnpm_audit(tokens[2:])
     return False
+
+
+PNPM_LIST_FLAGS = {"--parseable", "-P", "--prod", "-D", "--dev"}
+
+
+def read_only_pnpm_list(rest):
+    # Package names are positional; options like `-C <dir>` or `--pnpmfile`
+    # would load config or code from elsewhere, so only these are allowed.
+    rest = list(rest)
+    while rest:
+        token = rest.pop(0)
+        if token == "--depth":
+            if not rest or not re.fullmatch(r"-?\d+|Infinity", rest.pop(0)):
+                return False
+        elif token.startswith("--depth="):
+            if not re.fullmatch(r"-?\d+|Infinity", token.split("=", 1)[1]):
+                return False
+        elif token.startswith("-") and token not in PNPM_LIST_FLAGS:
+            return False
+    return True
 
 
 BRAKEMAN_FLAGS = {
