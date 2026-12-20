@@ -58,11 +58,10 @@ module Namespaces
         # namespaces.
         #
         # Implementation:
-        # - Similar approach to `self_and_ancestors` but matches descendant paths
-        #   by checking whether the descendant route's path matches the current
-        #   namespace's path with a trailing '/%'. Uses an aliased
-        #   `descendant_routes` table and constructs a distinct list of matching
-        #   route ids which is used to filter namespaces.
+        # - Joins an aliased `descendant_routes` table to each route of the
+        #   receiver relation, matching the same route or any live route below
+        #   it (see `descendant_paths_of`), and constructs a distinct list of
+        #   matching route ids which is used to filter namespaces.
         #
         # Returns an ActiveRecord::Relation of Namespace records (self + descendants).
         def self_and_descendants # rubocop:disable Metrics/AbcSize
@@ -70,9 +69,7 @@ module Namespaces
           descendant_routes = Arel::Table.new(Route.table_name, as: "descendant_routes")
           descendant_route_ids = Route.arel_table.join(descendant_routes, Arel::Nodes::OuterJoin).on(
             descendant_routes[:id].eq(Route.arel_table[:id]).or(
-              descendant_routes[:path].matches(
-                concat_path_with_wildcard(Route.arel_table[:path]), nil, true
-              )
+              descendant_paths_of(descendant_routes, Route.arel_table[:path])
             )
           ).where(
             Route.arel_table[:source_type].eq(Namespace.sti_name).and(
@@ -118,6 +115,25 @@ module Namespaces
                    ))
         end
         alias_method :route_based_without_descendants, :without_descendants
+
+        # Arel condition matching live `routes` rows whose path lies strictly
+        # below `path_node`; equivalent to `path LIKE '<path_node>/%'`.
+        #
+        # A per-row LIKE pattern can't use an index, so a join on it compares
+        # every route with every input route. Instead this uses the byte-wise
+        # range `path_node/ <= path < path_node0` ('0' is the byte after '/'),
+        # whose text_pattern_ops operators (`~>=~`, `~<~`) let each input route
+        # do an index range scan on `index_routes_on_path_pattern` regardless
+        # of the database collation. That index is partial, hence the
+        # `deleted_at IS NULL` condition.
+        def descendant_paths_of(routes, path_node)
+          lower_bound = concat_path_with_slash(path_node)
+          upper_bound = Arel::Nodes::NamedFunction.new("CONCAT", [ path_node, Arel::Nodes::Quoted.new("0") ])
+
+          Arel::Nodes::InfixOperation.new("~>=~", routes[:path], lower_bound)
+                                     .and(Arel::Nodes::InfixOperation.new("~<~", routes[:path], upper_bound))
+                                     .and(routes[:deleted_at].eq(nil))
+        end
       end
     end
   end

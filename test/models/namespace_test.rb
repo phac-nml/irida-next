@@ -265,4 +265,63 @@ class NamespaceTest < ActiveSupport::TestCase
       Namespace.restore(project_namespace.id, recursive: true)
     end
   end
+
+  test "class-level self_and_descendants matches the per-row LIKE join it replaced" do
+    owner = users(:john_doe)
+    root = Group.create!(name: "Parity Root", path: "Parity-Root", owner:)
+    groups = {}
+    kids = {}
+    %w[group-1 group-10 abc abc-d abc.d abc_d abcXd].each do |path|
+      groups[path] = Group.create!(name: path, path:, parent: root, owner:)
+      kids[path] = Group.create!(name: "kid", path: "kid", parent: groups[path], owner:)
+    end
+    Group.create!(name: "parity-root-x", path: "parity-root-x", owner:)
+    deep = (1..8).reduce(groups["abc_d"]) { |parent, depth| Group.create!(name: "deep#{depth}", path: "deep#{depth}", parent:, owner:) }
+
+    deleted = Group.create!(name: "gone", path: "gone", parent: root, owner:)
+    deleted_child = Group.create!(name: "kid", path: "kid", parent: deleted, owner:)
+    deleted.destroy!
+    recreated = Group.create!(name: "gone", path: "gone", parent: root, owner:)
+    kids["group-1"].route.update_column(:deleted_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
+    kids["abc.d"].update_column(:deleted_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_equal [ groups["abc"], kids["abc"] ].map(&:id).sort, Group.where(id: groups["abc"]).self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ groups["group-1"].id ], Group.where(id: groups["group-1"]).self_and_descendant_ids.pluck(:id)
+
+    assert_self_and_descendants_parity = lambda do
+      inputs = {
+        "empty" => Namespace.where(id: []),
+        "overlapping subtrees" => Namespace.where(id: [ root, groups["abc"], deep, kids["abcXd"] ]),
+        "prefix siblings" => Group.where(id: [ groups["group-1"], groups["abc"] ]),
+        "soft-deleted input" => Namespace.with_deleted.where(id: [ deleted, deleted_child, recreated, kids["abc.d"] ]),
+        "all groups" => Group.all,
+        "all namespaces" => Namespace.all,
+        "shared namespaces" => Namespace.where(id: NamespaceGroupLink.select(:namespace_id)),
+        "user namespace" => Namespace.where(id: owner.namespace)
+      }
+      Namespace.with_deleted.find_each { |namespace| inputs[namespace.full_path] = Namespace.with_deleted.where(id: namespace) }
+
+      inputs.each do |label, input|
+        assert_equal legacy_self_and_descendant_ids(input), input.self_and_descendant_ids.pluck(:id).sort, label
+      end
+    end
+
+    assert_self_and_descendants_parity.call
+    root.update!(path: "parity-root")
+    assert_self_and_descendants_parity.call
+  end
+
+  private
+
+  # The pre-optimization query: a per-row `LIKE` pattern join that no index can serve.
+  def legacy_self_and_descendant_ids(relation)
+    relation.klass.unscoped.joins(:route).where(<<~SQL.squish, relation.select(:id)).pluck(:id).sort
+      routes.id IN (
+        SELECT DISTINCT descendant_routes.id FROM routes
+        LEFT OUTER JOIN routes descendant_routes
+          ON (descendant_routes.id = routes.id
+              OR descendant_routes.path LIKE CONCAT(REPLACE(routes.path, '_', '\\_'), '/%'))
+        WHERE routes.source_type = 'Namespace' AND routes.source_id IN (?) AND routes.deleted_at IS NULL)
+    SQL
+  end
 end
