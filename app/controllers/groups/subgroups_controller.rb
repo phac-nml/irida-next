@@ -14,7 +14,8 @@ module Groups
 
     def render_subgroup
       @group = Group.find(params.expect(:parent_id))
-      @children = namespace_children
+      @children = namespace_children.include_route.preload(parent: :route).to_a
+      Namespace.preload_row_details([ @group, *@children ], Current.user)
       @level = params[:level].to_i
       @posinset = params[:posinset].to_i
       @setsize = params[:setsize].to_i

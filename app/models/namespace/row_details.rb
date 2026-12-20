@@ -22,6 +22,8 @@ class Namespace
                          {}
         end
         samples_counts = Group.aggregated_samples_counts(groups)
+        project_namespaces = namespaces.select(&:project_namespace?)
+        ActiveRecord::Associations::Preloader.new(records: project_namespaces, associations: :project).call
 
         namespaces.each do |namespace|
           namespace.preload_effective_access_level(user, access_levels[namespace.id])
@@ -59,6 +61,10 @@ class Namespace
 
     def project_namespaces_count
       @project_namespaces_count ||= Namespaces::ProjectNamespace.where(parent_id: id).count
+    end
+
+    def child_namespaces?
+      group_namespace? && (subgroups_count.positive? || project_namespaces_count.positive?)
     end
 
     def reload(...)

@@ -558,6 +558,8 @@ class NamespaceTest < ActiveSupport::TestCase
     assert_no_queries do
       namespaces.each do |namespace|
         namespace.effective_access_level_for(users.first)
+        namespace.child_namespaces?
+        namespace.project.samples_count if namespace.project_namespace?
         next unless namespace.group_namespace?
 
         namespace.subgroups_count
@@ -569,6 +571,11 @@ class NamespaceTest < ActiveSupport::TestCase
     groups.each do |group|
       assert_equal group.children.count, group.subgroups_count
       assert_equal Namespaces::ProjectNamespace.where(parent_id: group.id).count, group.project_namespaces_count
+    end
+
+    namespaces.each do |namespace|
+      assert_equal namespace.children_of_type?([ Group.sti_name, Namespaces::ProjectNamespace.sti_name ]),
+                   namespace.child_namespaces?
     end
   end
 
