@@ -89,7 +89,7 @@ module Namespaces
       # @return [ActiveRecord::Relation<Namespace>] matching descendant namespaces of the given types
       def self_and_descendants_of_type(types)
         route_path = Route.arel_table[:path]
-        descendant_pattern = "#{full_path.gsub('_', '\_')}/%"
+        descendant_pattern = "#{Route.escape_like(full_path)}/%"
 
         Namespace.joins(:route)
                  .where(route_path.eq(full_path).or(route_path.matches(descendant_pattern, nil, true)))

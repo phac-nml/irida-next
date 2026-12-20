@@ -13,8 +13,12 @@ class Route < ApplicationRecord
 
   after_update :rename_descendants
 
-  # `_` is the only LIKE wildcard a path may contain; escape it so it matches literally.
-  scope :inside_path, ->(path) { where(Route.arel_table[:path].matches("#{path.gsub('_', '\_')}/%", nil, true)) }
+  # `_` is the only LIKE wildcard a path may contain; escape it (and the escape character) so it matches literally.
+  scope :inside_path, ->(path) { where(Route.arel_table[:path].matches("#{escape_like(path)}/%", nil, true)) }
+
+  def self.escape_like(path)
+    path.gsub(/[\\_]/) { |character| "\\#{character}" }
+  end
 
   def rename_descendants # rubocop:disable Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
     return unless saved_change_to_path? || saved_change_to_name?
