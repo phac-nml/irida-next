@@ -22,6 +22,10 @@ module WorktreeSetup
   }.freeze
   HEADER_PATTERN = /\A(.*?\}:)/m
   OVERRIDE_MARKER = "# --- bin/worktree: port overrides"
+  OVERRIDE_END_MARKER = "# --- end bin/worktree overrides ---"
+  # Matches a previously injected block, including the newline that
+  # inject_overrides puts before it, so stripping it restores the original.
+  OVERRIDE_BLOCK_PATTERN = /\n[ \t]*#{Regexp.escape(OVERRIDE_MARKER)}.*?#{Regexp.escape(OVERRIDE_END_MARKER)}[ \t]*\n/m
   DEFAULT_LOCAL_NIX = <<~NIX
     { pkgs, lib, ... }:
 
@@ -31,7 +35,7 @@ module WorktreeSetup
 
   # app_root is the primary checkout's working directory; worktree_path is
   # the linked worktree to provision (already created by the time this
-  # runs, so its index is its position in `git worktree list`).
+  # runs, so it's listed by `git worktree list`).
   def self.call(app_root:, worktree_path:)
     worktree_path = File.realpath(worktree_path)
     index = worktree_index(app_root, worktree_path)
@@ -46,21 +50,46 @@ module WorktreeSetup
     copy_gitignored_file(app_root, worktree_path, "config/credentials.yml.enc")
   end
 
-  # `git worktree list --porcelain` lists the main checkout first, followed
-  # by every linked worktree in creation order; a worktree's position in
-  # that list is a stable, collision-free index to base port offsets on.
+  # The primary checkout (listed first by `git worktree list`) is index 0
+  # and keeps the default ports. A linked worktree keeps the index already
+  # recorded in its own devenv.local.nix unless another worktree claims it
+  # (e.g. a block copied over from the worktree it was created from);
+  # otherwise it gets the lowest index no other worktree claims. A position
+  # in `git worktree list` isn't usable here: it shifts as worktrees are
+  # added and removed, which handed the same ports to two worktrees.
   def self.worktree_index(app_root, worktree_path)
     output = IO.popen(%w[git worktree list --porcelain], chdir: app_root, &:read)
     paths = output.lines.grep(/^worktree /).map { |line| line.sub("worktree ", "").strip }
-    paths.index(worktree_path)
+    return unless paths.include?(worktree_path)
+    return 0 if paths.first == worktree_path
+
+    claimed = (paths - [ worktree_path ]).filter_map { |path| claimed_index(path) }
+    current = claimed_index(worktree_path)
+    return current if current && !claimed.include?(current)
+
+    (1..).find { |index| !claimed.include?(index) }
   end
 
+  def self.claimed_index(path)
+    local_nix = File.join(path, "devenv.local.nix")
+    return unless File.exist?(local_nix)
+
+    File.read(local_nix)[/#{Regexp.escape(OVERRIDE_MARKER)} for worktree #(\d+)/, 1]&.to_i
+  end
+
+  # The primary checkout, resolved from any working tree of the repository
+  # (including a linked worktree), via the shared `.git` directory.
+  def self.primary_checkout(dir)
+    common_dir = IO.popen(%w[git rev-parse --path-format=absolute --git-common-dir], chdir: dir, &:read).strip
+    File.dirname(common_dir)
+  end
+
+  # Always (re)writes this worktree's port block. A devenv.local.nix that is
+  # already in the new worktree (e.g. copied over by an editor from the
+  # worktree it was created from) may carry *that* worktree's ports, so an
+  # existing block is replaced rather than trusted.
   def self.write_devenv_overrides(app_root, worktree_path, index)
     dest = File.join(worktree_path, "devenv.local.nix")
-    if File.exist?(dest) && File.read(dest).include?(OVERRIDE_MARKER)
-      puts "#{dest} already has bin/worktree overrides; leaving it alone."
-      return
-    end
 
     offset = index * PORT_STEP
     ports = BASE_PORTS.transform_values { |port| port + offset }
@@ -72,13 +101,16 @@ module WorktreeSetup
       services.postgres.port = lib.mkForce #{ports[:postgres]};
       processes.sapporo.ports.http.allocate = lib.mkForce #{ports[:sapporo]};
       env.WEB_PORT = lib.mkForce "#{ports[:rails]}";
-      # --- end bin/worktree overrides ---
+      #{OVERRIDE_END_MARKER}
     NIX
 
-    source_local_nix = File.join(app_root, "devenv.local.nix")
-    base_contents = File.exist?(source_local_nix) ? File.read(source_local_nix) : DEFAULT_LOCAL_NIX
+    source_local_nix = [ dest, File.join(app_root, "devenv.local.nix") ].find { |path| File.exist?(path) }
+    base_contents = source_local_nix ? File.read(source_local_nix) : DEFAULT_LOCAL_NIX
+    replaced = base_contents.match?(OVERRIDE_BLOCK_PATTERN)
+    base_contents = base_contents.gsub(OVERRIDE_BLOCK_PATTERN, "")
     File.write(dest, inject_overrides(base_contents, override_block))
-    puts "Wrote #{dest} (Postgres=#{ports[:postgres]}, Sapporo=#{ports[:sapporo]}, Rails=#{ports[:rails]})"
+    action = replaced ? "Replaced existing bin/worktree overrides in" : "Wrote"
+    puts "#{action} #{dest} (Postgres=#{ports[:postgres]}, Sapporo=#{ports[:sapporo]}, Rails=#{ports[:rails]})"
   end
 
   def self.inject_overrides(contents, override_block)

@@ -30,7 +30,4 @@ exit 0 unless File.file?(File.join(Dir.pwd, ".git"))
 
 require_relative "../../bin/worktree_setup"
 
-app_root = IO.popen(%w[git rev-parse --path-format=absolute --git-common-dir], &:read).strip
-app_root = File.dirname(app_root) # strip the trailing "/.git"
-
-WorktreeSetup.call(app_root: app_root, worktree_path: Dir.pwd)
+WorktreeSetup.call(app_root: WorktreeSetup.primary_checkout(Dir.pwd), worktree_path: Dir.pwd)
