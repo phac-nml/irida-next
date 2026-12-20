@@ -1756,6 +1756,13 @@ CREATE UNIQUE INDEX index_routes_on_path ON public.routes USING btree (path) WHE
 
 
 --
+-- Name: index_routes_on_path_pattern; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX index_routes_on_path_pattern ON public.routes USING btree (path text_pattern_ops) WHERE (deleted_at IS NULL);
+
+
+--
 -- Name: index_routes_on_source_id; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2218,6 +2225,7 @@ ALTER TABLE ONLY public.workflow_executions
 SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
+('20261220030200'),
 ('20261109120000'),
 ('20261105120531'),
 ('20261021000000'),
