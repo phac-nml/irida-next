@@ -39,7 +39,8 @@ module Irida
     #   }
     #
     # `combinator` defaults to :and when `conditions` is given without one.
-    # :not groups must have exactly one entry in `conditions`.
+    # Every group needs a non-empty `conditions` array, and :not groups must
+    # have exactly one entry in it.
     module Tree
       Group = Data.define(:combinator, :children)
       Condition = Data.define(:field, :operator, :value)
@@ -48,13 +49,13 @@ module Irida
 
       COMBINATORS = %i[and or not].freeze
 
-      # Caps how many levels of nested groups a condition tree may have, so
-      # a maliciously (or accidentally) deeply-nested params hash can't blow
-      # the Ruby call stack during parsing or produce an Arel tree so large
-      # that building/executing its SQL becomes a resource-exhaustion vector.
-      # 5 balances flexibility (real filter UIs rarely need more than a
-      # couple of nested groups) against keeping that bound small.
+      # Caps the size of a condition tree, so a maliciously (or accidentally)
+      # deep or wide params hash can't blow the Ruby call stack during parsing
+      # or produce SQL so large that building/executing it becomes a
+      # resource-exhaustion vector. Real filter UIs rarely need more than a
+      # couple of nested groups or a few dozen conditions.
       MAX_DEPTH = 5
+      MAX_CONDITIONS = 100
 
       # An empty (or absent) top-level params hash is the only case that
       # resolves to an empty, always-true "match everything" group -- the
@@ -62,18 +63,15 @@ module Irida
       # hash -- top-level or nested inside a group's `conditions` -- must
       # match one of the two recognized shapes; see `parse_node`.
       def self.parse(params)
-        hash = (params || {}).to_h.symbolize_keys
-        return Group.new(combinator: :and, children: []) if hash.empty?
+        return Group.new(combinator: :and, children: []) if params.nil? || (hash_like?(params) && params.to_h.empty?)
 
-        parse_node(hash, depth: 0)
+        parse_node(params, depth: 0, count: { conditions: 0 })
       end
 
-      def self.parse_node(hash, depth:)
-        if depth > MAX_DEPTH
-          raise InvalidNodeError, "Query tree is nested more than #{MAX_DEPTH} levels deep"
-        end
+      def self.parse_node(node, depth:, count:)
+        raise InvalidNodeError, "A node must be a hash, got #{node.inspect}" unless hash_like?(node)
 
-        hash = hash.to_h.symbolize_keys
+        hash = node.to_h.symbolize_keys
         group = hash.key?(:conditions) || hash.key?(:combinator)
         leaf = hash.key?(:field)
 
@@ -83,21 +81,27 @@ module Irida
                 "(field/operator/value), not both: #{hash.inspect}"
         end
 
-        return parse_condition(hash) if leaf
-        return parse_group(hash, depth:) if group
+        return parse_condition(hash, count:) if leaf
+        return parse_group(hash, depth:, count:) if group
 
         raise InvalidNodeError,
               "A node must be a group (combinator/conditions) or a condition " \
               "(field/operator/value): #{hash.inspect}"
       end
+      private_class_method :parse_node
 
-      def self.parse_group(hash, depth:)
-        combinator = (hash[:combinator] || :and).to_sym
-        unless COMBINATORS.include?(combinator)
-          raise InvalidNodeError, "Unknown combinator #{combinator.inspect}, expected one of #{COMBINATORS.inspect}"
+      def self.parse_group(hash, depth:, count:)
+        if depth >= MAX_DEPTH
+          raise InvalidNodeError, "Query tree has more than #{MAX_DEPTH} levels of nested groups"
         end
 
-        children = Array(hash[:conditions]).map { |sub_hash| parse_node(sub_hash, depth: depth + 1) }
+        combinator = parse_combinator(hash.fetch(:combinator, :and))
+        conditions = hash[:conditions]
+        unless conditions.is_a?(Array) && conditions.any?
+          raise InvalidNodeError, "conditions must be a non-empty array, got #{conditions.inspect}"
+        end
+
+        children = conditions.map { |child| parse_node(child, depth: depth + 1, count:) }
         if combinator == :not && children.size != 1
           raise InvalidNodeError, "not expects exactly one entry in conditions, got #{children.size}"
         end
@@ -106,10 +110,33 @@ module Irida
       end
       private_class_method :parse_group
 
-      def self.parse_condition(condition)
-        Condition.new(field: condition[:field].to_s, operator: condition[:operator].to_s, value: condition[:value])
+      def self.parse_combinator(value)
+        combinator = value.to_sym if value.is_a?(String) || value.is_a?(Symbol)
+        return combinator if COMBINATORS.include?(combinator)
+
+        raise InvalidNodeError, "Unknown combinator #{value.inspect}, expected one of #{COMBINATORS.inspect}"
+      end
+      private_class_method :parse_combinator
+
+      def self.parse_condition(hash, count:)
+        count[:conditions] += 1
+        if count[:conditions] > MAX_CONDITIONS
+          raise InvalidNodeError, "Query tree has more than #{MAX_CONDITIONS} conditions"
+        end
+
+        field, operator = hash.values_at(:field, :operator)
+        unless [ field, operator ].all? { |part| (part.is_a?(String) || part.is_a?(Symbol)) && part.present? }
+          raise InvalidNodeError, "A condition needs a field and operator name: #{hash.inspect}"
+        end
+
+        Condition.new(field: field.to_s, operator: operator.to_s, value: hash[:value])
       end
       private_class_method :parse_condition
+
+      def self.hash_like?(node)
+        node.is_a?(Hash) || node.is_a?(ActionController::Parameters)
+      end
+      private_class_method :hash_like?
     end
   end
 end
