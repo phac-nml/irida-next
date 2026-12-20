@@ -217,6 +217,26 @@ class NamespaceTest < ActiveSupport::TestCase
     Namespace.transfer_samples_count_delta(old_parent, new_parent, sample_count)
   end
 
+  test "route-based traversal matches mixed-case paths, including after a case-only rename" do
+    owner = users(:john_doe)
+    parent = Group.create!(name: "Case Parent", path: "Case-Parent", owner:)
+    child = Group.create!(name: "Case Child", path: "Case-Child", parent:, owner:)
+    grandchild = Group.create!(name: "Case Grandchild", path: "cAsE-gRaNdChIlD", parent: child, owner:)
+
+    assert_equal "Case-Parent/Case-Child/cAsE-gRaNdChIlD", grandchild.full_path
+    assert_equal [ parent, child, grandchild ].map(&:id).sort, parent.self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ parent, child, grandchild ].map(&:id).sort,
+                 Group.where(id: parent.id).self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ parent, child, grandchild ].map(&:id).sort, grandchild.self_and_ancestor_ids.pluck(:id).sort
+    assert_equal [ parent.id ], Group.where(id: [ parent, child, grandchild ]).without_descendants.pluck(:id)
+
+    parent.update!(path: "case-parent")
+
+    assert_equal "case-parent/Case-Child/cAsE-gRaNdChIlD", grandchild.reload.full_path
+    assert_equal [ parent, child, grandchild ].map(&:id).sort, parent.reload.self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ parent, child, grandchild ].map(&:id).sort, grandchild.self_and_ancestor_ids.pluck(:id).sort
+  end
+
   test "destroying and restoring project namespace with nil samples_count does not raise an error" do
     project_namespace = namespaces_project_namespaces(:john_doe_project3_namespace)
     project_namespace.update_column(:samples_count, nil) # rubocop:disable Rails/SkipsModelValidations

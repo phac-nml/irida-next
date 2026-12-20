@@ -34,7 +34,7 @@ module Namespaces
           ancestral_route_ids = Route.arel_table.join(ancestral_routes, Arel::Nodes::OuterJoin).on(
             ancestral_routes[:id].eq(Route.arel_table[:id]).or(
               concat_path_with_slash(Route.arel_table[:path]).matches(
-                concat_path_with_wildcard(ancestral_routes[:path])
+                concat_path_with_wildcard(ancestral_routes[:path]), nil, true
               )
             )
           ).where(
@@ -71,7 +71,7 @@ module Namespaces
           descendant_route_ids = Route.arel_table.join(descendant_routes, Arel::Nodes::OuterJoin).on(
             descendant_routes[:id].eq(Route.arel_table[:id]).or(
               descendant_routes[:path].matches(
-                concat_path_with_wildcard(Route.arel_table[:path])
+                concat_path_with_wildcard(Route.arel_table[:path]), nil, true
               )
             )
           ).where(
@@ -99,8 +99,8 @@ module Namespaces
         # - Builds a subquery producing wildcard paths (CONCAT(path, '/%')) for
         #   each joined route and then filters namespaces whose path does not
         #   match ANY of those wildcard patterns using PostgreSQL's `NOT LIKE ALL`
-        #   semantics (`does_not_match` wraps `NOT ILIKE`/`NOT LIKE` depending on
-        #   adapter).
+        #   semantics (case-sensitive `NOT LIKE`, since descendant paths share their
+        #   ancestor's exact case).
         #
         # Returns an ActiveRecord::Relation of Namespace records that have no
         # descendants within the given relation.
@@ -114,7 +114,7 @@ module Namespaces
                      Arel::Nodes::NamedFunction.new("ALL",
                                                     [ Arel::Nodes::NamedFunction.new(
                                                       "ARRAY", [ wildcard_path_select ]
-                                                    ) ])
+                                                    ) ]), nil, true
                    ))
         end
         alias_method :route_based_without_descendants, :without_descendants

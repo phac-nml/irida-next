@@ -51,7 +51,7 @@ module Namespaces
                      Route.arel_table.project(
                        self.class.concat_path_with_slash(Route.arel_table[:path])
                      ).where(Route.arel_table[:source_id].eq(id))
-                   ).matches(self.class.concat_path_with_wildcard(Route.arel_table[:path]))
+                   ).matches(self.class.concat_path_with_wildcard(Route.arel_table[:path]), nil, true)
                  ).where(type: types)
       end
       alias route_based_self_and_ancestors_of_type self_and_ancestors_of_type
@@ -78,8 +78,10 @@ module Namespaces
       #
       # Implementation details:
       # - Matches routes whose `path` begins with the current namespace's
-      #   `full_path` (or `full_path/` followed by anything) using SQL `LIKE` with
-      #   a trailing '/%' wildcard. We use Arel's `matches_any` for the OR-style
+      #   `full_path` (or `full_path/` followed by anything) using case-sensitive
+      #   SQL `LIKE` with a trailing '/%' wildcard. Descendant route paths are
+      #   built from the ancestor's stored path, so they share its exact case;
+      #   `LIKE` (unlike `ILIKE`) lets the planner use index_routes_on_path. We use Arel's `matches_any` for the OR-style
       #   pattern matching against both exact path and prefixed descendants.
       # - This method keeps the Arel expression straightforward by delegating
       #   the path concatenation and wildcard creation to the class-level helpers
@@ -92,7 +94,7 @@ module Namespaces
         route_path = Route.arel_table[:path]
 
         Namespace.joins(:route)
-                 .where(route_path.matches_any([ full_path, "#{full_path}/%" ]))
+                 .where(route_path.matches_any([ full_path, "#{full_path}/%" ], nil, true))
                  .where(type: types)
       end
 
