@@ -237,6 +237,22 @@ class NamespaceTest < ActiveSupport::TestCase
     assert_equal [ parent, child, grandchild ].map(&:id).sort, grandchild.self_and_ancestor_ids.pluck(:id).sort
   end
 
+  test "route-based traversal treats underscores in paths literally, not as LIKE wildcards" do
+    owner = users(:john_doe)
+    target = Group.create!(name: "Under Score", path: "under_score", owner:)
+    target_child = Group.create!(name: "Kid", path: "kid", parent: target, owner:)
+    look_alike = Group.create!(name: "Under X Score", path: "underXscore", owner:)
+    look_alike_child = Group.create!(name: "Kid", path: "kid", parent: look_alike, owner:)
+
+    assert_equal [ target, target_child ].map(&:id).sort, target.self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ target, target_child ].map(&:id).sort,
+                 Group.where(id: target.id).self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ look_alike, look_alike_child ].map(&:id).sort,
+                 look_alike_child.self_and_ancestor_ids.pluck(:id).sort
+    assert_equal [ target, look_alike_child ].map(&:id).sort,
+                 Group.where(id: [ target, look_alike_child ]).without_descendants.pluck(:id).sort
+  end
+
   test "destroying and restoring project namespace with nil samples_count does not raise an error" do
     project_namespace = namespaces_project_namespaces(:john_doe_project3_namespace)
     project_namespace.update_column(:samples_count, nil) # rubocop:disable Rails/SkipsModelValidations

@@ -77,24 +77,21 @@ module Namespaces
       # particular namespace subtypes (e.g. Group, ProjectNamespace).
       #
       # Implementation details:
-      # - Matches routes whose `path` begins with the current namespace's
-      #   `full_path` (or `full_path/` followed by anything) using case-sensitive
-      #   SQL `LIKE` with a trailing '/%' wildcard. Descendant route paths are
-      #   built from the ancestor's stored path, so they share its exact case;
-      #   `LIKE` (unlike `ILIKE`) lets the planner use index_routes_on_path. We use Arel's `matches_any` for the OR-style
-      #   pattern matching against both exact path and prefixed descendants.
-      # - This method keeps the Arel expression straightforward by delegating
-      #   the path concatenation and wildcard creation to the class-level helpers
-      #   where appropriate; here we inline a `matches_any` over the two patterns
-      #   since the descendants check is simple and avoids extra subqueries.
+      # - Matches routes whose `path` equals the current namespace's `full_path`
+      #   or begins with `full_path/`, using case-sensitive SQL `LIKE` with a
+      #   trailing '/%' wildcard. Descendant route paths are built from the
+      #   ancestor's stored path, so they share its exact case; `LIKE` (unlike
+      #   `ILIKE`) lets the planner use an index range scan. LIKE metacharacters
+      #   in `full_path` (notably `_`) are escaped so they match literally.
       #
       # @param types [Array<String>, String] STI type(s) to filter the namespaces
       # @return [ActiveRecord::Relation<Namespace>] matching descendant namespaces of the given types
       def self_and_descendants_of_type(types)
         route_path = Route.arel_table[:path]
+        descendant_pattern = "#{Namespace.sanitize_sql_like(full_path)}/%"
 
         Namespace.joins(:route)
-                 .where(route_path.matches_any([ full_path, "#{full_path}/%" ], nil, true))
+                 .where(route_path.eq(full_path).or(route_path.matches(descendant_pattern, nil, true)))
                  .where(type: types)
       end
 
