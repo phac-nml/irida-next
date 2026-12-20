@@ -21,6 +21,30 @@ class NamespaceTest < ActiveSupport::TestCase
     ].map(&:id))).empty?
   end
 
+  test "#self_and_ancestors includes every ancestor of a nested namespace" do
+    deep_group = groups(:subgroup_twelve_a_a)
+    expected_ids = [ groups(:group_twelve), groups(:subgroup_twelve_a), deep_group ].map(&:id).sort
+    relation = Group.where(id: deep_group.id)
+
+    assert_equal expected_ids, relation.self_and_ancestors.pluck(:id).sort
+    assert_equal expected_ids, relation.self_and_ancestor_ids.pluck(:id).sort
+    assert_equal deep_group.self_and_ancestors.pluck(:id).sort, relation.self_and_ancestors.pluck(:id).sort
+  end
+
+  test "#self_and_ancestors returns the union of ancestors for multiple namespaces" do
+    deep_groups = [ groups(:subgroup_twelve_a_a), groups(:group_ten) ]
+    expected_ids = [
+      groups(:group_twelve), groups(:subgroup_twelve_a), groups(:subgroup_twelve_a_a),
+      groups(:group_nine), groups(:subgroup_one_group_nine), groups(:group_ten)
+    ].map(&:id).sort
+    relation = Group.where(id: deep_groups.map(&:id))
+
+    assert_equal expected_ids, relation.self_and_ancestors.pluck(:id).sort
+    assert_equal expected_ids, relation.self_and_ancestor_ids.pluck(:id).sort
+    assert_equal deep_groups.flat_map { |g| g.self_and_ancestors.pluck(:id) }.uniq.sort,
+                 relation.self_and_ancestors.pluck(:id).sort
+  end
+
   test "#self_and_decendants when collection is empty" do
     assert_equal [], Namespace.none.self_and_descendants
   end
