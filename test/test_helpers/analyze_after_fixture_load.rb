@@ -6,11 +6,13 @@
 # get pathological plans that take tens of seconds to minutes, which hangs early
 # system tests in CI. Analyzing right after fixtures are inserted avoids that.
 module AnalyzeAfterFixtureLoad
-  private
+  def create_fixtures(fixtures_directories, fixture_set_names, class_names = {}, config = ActiveRecord::Base)
+    pool = config.connection_pool
+    inserting = Array(fixture_set_names).any? { |name| !fixture_is_cached?(pool, name.to_s) }
 
-  def insert(fixture_sets, connection_pool)
-    super
-    connection_pool.with_connection { |conn| conn.execute("ANALYZE") }
+    super.tap do
+      pool.with_connection { |conn| conn.execute("ANALYZE") } if inserting
+    end
   end
 end
 
