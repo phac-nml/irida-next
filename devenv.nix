@@ -9,6 +9,9 @@ lib.mkMerge [
     # Read by config/database.yml so overriding `services.postgres.port`
     # (e.g. per git worktree) is enough to point Rails at the right Postgres.
     env.DB_PORT = lib.mkDefault (toString config.services.postgres.port);
+    # Read by test/test_helpers/w3c_validation_helpers.rb; derived from the
+    # vnu process's allocated port for the same reason as above.
+    env.VALIDATOR_PORT = lib.mkDefault (toString config.processes.vnu.ports.http.value);
     env.PLAYWRIGHT_BROWSERS_PATH="${pkgs.playwright.passthru.browsers}";
     env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS="true";
 
@@ -43,7 +46,14 @@ lib.mkMerge [
     };
 
     # https://devenv.sh/processes/
-    # processes.dev.exec = "${lib.getExe pkgs.watchexec} -n -- ls -la";
+    # Local W3C Nu HTML Checker (vnu) used by test/test_helpers/w3c_validation_helpers.rb,
+    # so system tests don't need a separately managed vnu Docker container.
+    # Readiness uses devenv's automatic TCP check on the allocated port (vnu
+    # only binds once its schemas are loaded).
+    processes.vnu = {
+      exec = "${lib.getExe' pkgs.jdk_headless "java"} -Dnu.validator.servlet.bind-address=127.0.0.1 -cp ${pkgs.validator-nu}/share/java/vnu.jar nu.validator.servlet.Main ${toString config.processes.vnu.ports.http.value}";
+      ports.http.allocate = 8888;
+    };
 
     # https://devenv.sh/services/
     services.postgres = {

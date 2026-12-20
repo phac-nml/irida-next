@@ -22,6 +22,7 @@ module WorktreeSetup
   BASE_PORTS = {
     postgres: 5432,
     sapporo: 1122,
+    vnu: 8888,
     rails: 3000
   }.freeze
   HEADER_PATTERN = /\A(.*?\}:)/m
@@ -100,10 +101,11 @@ module WorktreeSetup
 
     override_block = <<~NIX
       #{OVERRIDE_MARKER} for worktree ##{index} (#{File.basename(worktree_path)}) ---
-      # devenv.nix derives DB_PORT and GA4GH_WES_URL from these, so overriding
+      # devenv.nix derives DB_PORT, GA4GH_WES_URL, and VALIDATOR_PORT from these, so overriding
       # just the allocated ports here is enough to keep everything in sync.
       services.postgres.port = lib.mkForce #{ports[:postgres]};
       processes.sapporo.ports.http.allocate = lib.mkForce #{ports[:sapporo]};
+      processes.vnu.ports.http.allocate = lib.mkForce #{ports[:vnu]};
       env.WEB_PORT = lib.mkForce "#{ports[:rails]}";
       #{OVERRIDE_END_MARKER}
     NIX
@@ -114,7 +116,7 @@ module WorktreeSetup
     base_contents = base_contents.gsub(OVERRIDE_BLOCK_PATTERN, "")
     File.write(dest, inject_overrides(base_contents, override_block))
     action = replaced ? "Replaced existing bin/worktree overrides in" : "Wrote"
-    puts "#{action} #{dest} (Postgres=#{ports[:postgres]}, Sapporo=#{ports[:sapporo]}, Rails=#{ports[:rails]})"
+    puts "#{action} #{dest} (Postgres=#{ports[:postgres]}, Sapporo=#{ports[:sapporo]}, vnu=#{ports[:vnu]}, Rails=#{ports[:rails]})"
   end
 
   def self.inject_overrides(contents, override_block)
