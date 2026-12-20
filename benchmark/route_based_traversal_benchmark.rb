@@ -10,6 +10,9 @@ require "benchmark/ips"
 # The "after" SQL is captured from the real app calls; the "before" SQL is the same
 # statements with LIKE rewritten to ILIKE, which is exactly what the code emitted previously.
 #
+# For each operation it reports per-run and mean planning/execution times from
+# EXPLAIN (ANALYZE, BUFFERS) and, with statistics, an end-to-end Benchmark.ips comparison.
+#
 # Each dataset is measured with planner statistics (after ANALYZE) and without them
 # (pg_statistic wiped, mimicking a freshly loaded, never-analyzed database such as the
 # per-worker CI test databases; requires a superuser connection). Everything, including the
@@ -20,7 +23,8 @@ require "benchmark/ips"
 class RouteBasedTraversalBenchmark
   STATEMENT_TIMEOUT = "60s"
   SLOW_RUN_MS = 5_000
-  MEDIAN_RUNS = 5
+  EXPLAIN_RUNS = 10
+  EXPLAIN_RUNS_WITHOUT_STATISTICS = 3
   SYNTHETIC_ROOT = "bench-g1"
 
   def run
@@ -96,19 +100,21 @@ class RouteBasedTraversalBenchmark
   end
 
   def report(label, before, after, ips:)
-    puts "\n-- #{label}: median wall-clock ms, before (ILIKE) -> after (LIKE) --"
+    puts "\n-- #{label} --\n\n"
+    runs = ips ? EXPLAIN_RUNS : EXPLAIN_RUNS_WITHOUT_STATISTICS
     after.each_key do |operation|
-      before_ms = median_ms(before[operation])
-      after_ms = median_ms(after[operation])
-      puts format("%-40<op>s %12<before>s -> %12<after>s  %<speedup>s",
-                  op: operation, before: format_ms(before_ms), after: format_ms(after_ms),
-                  speedup: format_speedup(before_ms, after_ms))
+      # Warm the page cache with both variants first so neither EXPLAIN run is unfairly
+      # penalized by cold-cache reads the other already paid for. Skipped without statistics,
+      # where a single pathological run can take tens of seconds.
+      warm(before[operation], after[operation]) if ips
+      explain("#{operation} / before ILIKE", before[operation], runs:, cache_warm: ips)
+      explain("#{operation} / after LIKE", after[operation], runs:, cache_warm: ips)
     end
     return unless ips
 
     after.each_key do |operation|
       Benchmark.ips do |x|
-        x.config(time: 2, warmup: 1)
+        x.config(time: 5, warmup: 1)
         x.report("#{operation} / before ILIKE") { execute_all(before[operation]) }
         x.report("#{operation} / after LIKE") { execute_all(after[operation]) }
         x.compare!
@@ -116,35 +122,53 @@ class RouteBasedTraversalBenchmark
     end
   end
 
-  def median_ms(statements)
-    timings = []
-    MEDIAN_RUNS.times do
-      timings << timed_ms(statements)
-      break if timings.last > SLOW_RUN_MS # don't repeat pathological plans
-    end
-    timings.sort[timings.size / 2]
-  end
-
-  def timed_ms(statements)
-    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
-    connection.transaction(requires_new: true) { execute_all(statements) }
-    (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started) * 1000
-  rescue ActiveRecord::QueryCanceled
-    Float::INFINITY
+  def warm(*statement_sets)
+    statement_sets.each { |statements| execute_all(statements) }
   end
 
   def execute_all(statements)
     statements.each { |sql| connection.select_all(sql) }
   end
 
-  def format_ms(value)
-    value.infinite? ? "> #{STATEMENT_TIMEOUT}" : format("%.2f", value)
+  # An operation may issue several statements; each run sums their planning/execution times.
+  def explain(label, statements, runs: 1, cache_warm: true)
+    exec_times = []
+    plan_times = []
+    runs.times do
+      planning, execution = explain_statements(statements)
+      plan_times << planning
+      exec_times << execution
+      break if execution > SLOW_RUN_MS # don't repeat pathological plans
+    end
+    puts "== #{label} (mean of #{exec_times.size} run#{'s' if exec_times.size > 1}#{', cache warm' if cache_warm}) =="
+    puts "Execution Time (ms) per run: #{exec_times.map { |t| round_ms(t) }}"
+    puts "Mean execution time: #{round_ms(mean(exec_times))} ms"
+    puts "Planning Time (ms) per run: #{plan_times.map { |t| round_ms(t) }}"
+    puts "Mean planning time: #{round_ms(mean(plan_times))} ms"
+    puts
   end
 
-  def format_speedup(before_ms, after_ms)
-    return "" if before_ms.infinite? || after_ms.infinite? || after_ms.zero?
+  def explain_statements(statements)
+    connection.transaction(requires_new: true) do
+      statements.reduce([ 0.0, 0.0 ]) do |(planning, execution), sql|
+        rows = connection.execute("EXPLAIN (ANALYZE, BUFFERS) #{sql}").to_a
+        [ planning + extract_ms(rows, "Planning Time"), execution + extract_ms(rows, "Execution Time") ]
+      end
+    end
+  rescue ActiveRecord::QueryCanceled
+    [ 0.0, Float::INFINITY ]
+  end
 
-    format("(%.1fx)", before_ms / after_ms)
+  def extract_ms(rows, prefix)
+    rows.find { |row| row.values.first.start_with?(prefix) }&.values&.first.to_s[/[\d.]+/].to_f
+  end
+
+  def mean(values)
+    values.sum / values.size
+  end
+
+  def round_ms(value)
+    value.finite? ? value.round(3) : "> #{STATEMENT_TIMEOUT}"
   end
 
   # Mimics a database whose tables were loaded but never analyzed (rolled back afterwards).
