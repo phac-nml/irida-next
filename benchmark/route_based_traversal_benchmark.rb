@@ -151,16 +151,16 @@ class RouteBasedTraversalBenchmark
   def explain_statements(statements)
     connection.transaction(requires_new: true) do
       statements.reduce([ 0.0, 0.0 ]) do |(planning, execution), sql|
-        rows = connection.execute("EXPLAIN (ANALYZE, BUFFERS) #{sql}").to_a
-        [ planning + extract_ms(rows, "Planning Time"), execution + extract_ms(rows, "Execution Time") ]
+        output = connection.explain(sql, [], [ :analyze, :buffers ])
+        [ planning + extract_ms(output, "Planning Time"), execution + extract_ms(output, "Execution Time") ]
       end
     end
   rescue ActiveRecord::QueryCanceled
     [ 0.0, Float::INFINITY ]
   end
 
-  def extract_ms(rows, prefix)
-    rows.find { |row| row.values.first.start_with?(prefix) }&.values&.first.to_s[/[\d.]+/].to_f
+  def extract_ms(explain_output, prefix)
+    explain_output[/#{prefix}: ([\d.]+) ms/, 1].to_f
   end
 
   def mean(values)
