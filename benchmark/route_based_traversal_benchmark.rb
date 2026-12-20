@@ -3,12 +3,24 @@
 require_relative "../config/environment"
 require "benchmark/ips"
 
-# Compares route-based namespace traversal queries using case-insensitive route path
-# matching (ILIKE, before) against case-sensitive matching (LIKE, after). See
-# app/models/namespaces/traversal/route_based.rb, route_based_scopes.rb and Route.inside_path.
+# Compares route-based namespace traversal queries before and after they were made index-friendly
+# (app/models/namespaces/traversal/route_based.rb, route_based_scopes.rb and Route.inside_path):
 #
-# The "after" SQL is captured from the real app calls; the "before" SQL is the same
-# statements with LIKE rewritten to ILIKE, which is exactly what the code emitted previously.
+# - Before: every route path match used ILIKE (no btree index can serve it), including the class-level
+#   self_and_descendants join, descendant_routes.path ILIKE CONCAT(routes.path, '/%'), which compares
+#   every input route with every route.
+# - After: case-sensitive LIKE (with `_` escaped) and `=` for a namespace's own path, served by
+#   index_routes_on_path_pattern under any collation; the descendants join is the byte-wise range
+#   path ~>=~ routes.path || '/' AND path ~<~ routes.path || '0', one index range scan per input route.
+#
+# The "after" SQL is captured from the real app calls; the "before" SQL is the same statements
+# rewritten (see before_sql) into exactly what the previous code emitted.
+#
+# Before measuring each dataset, a parity check runs the before and after descendants queries for
+# every namespace on its own (including soft-deleted ones) and for multi-namespace inputs (all groups,
+# top-level groups, subgroups, project and user namespaces, each group's subtree and the
+# NamespaceGroupLink-shared namespaces of each subtree, as used by Group#aggregated_samples_count and
+# ProjectPolicy group_projects); any difference in the returned ids raises.
 #
 # For each operation it reports per-run and mean planning/execution times from
 # EXPLAIN (ANALYZE, BUFFERS) and an end-to-end Benchmark.ips comparison.
@@ -23,8 +35,12 @@ class RouteBasedTraversalBenchmark
   SLOW_RUN_MS = 5_000
   EXPLAIN_RUNS = 10
   SYNTHETIC_ROOT = "bench-g1"
+  RANGE_JOIN = %q("descendant_routes"."path" ~>=~ CONCAT("routes"."path", '/') AND ) +
+               %q("descendant_routes"."path" ~<~ CONCAT("routes"."path", '0') AND "descendant_routes"."deleted_at" IS NULL)
+  LIKE_JOIN = %q("descendant_routes"."path" LIKE CONCAT("routes"."path", '/%'))
 
   def run
+    $stdout.sync = true # stream progress when output is redirected to a file
     puts "database collation: #{connection.select_value('SELECT datcollate FROM pg_database WHERE datname = current_database()')}"
 
     ActiveRecord::Base.uncached do
@@ -49,33 +65,96 @@ class RouteBasedTraversalBenchmark
   def measure(label, group)
     connection.execute("ANALYZE")
     puts "\n=== #{label}: #{Route.count} routes, #{Namespace.count} namespaces, group #{group.full_path} ==="
+    check_parity!(label)
 
     after = capture_operations(group)
-    before = after.transform_values { |sqls| sqls.map { |sql| sql.gsub(/\bLIKE\b/, "ILIKE") } }
+    before = after.transform_values { |sqls| sqls.map { |sql| before_sql(sql) } }
 
     report(before, after)
   end
 
+  # Rewrites an emitted ("after") statement into exactly what the previous code emitted.
+  def before_sql(sql)
+    sql.gsub(RANGE_JOIN) { LIKE_JOIN }
+       .gsub(/REPLACE\(("\w+"\."path"), '_', '\\_'\)/, '\1')
+       .gsub("\\_", "_")
+       .gsub(/\("routes"\."path" = ('[^']*') OR "routes"\."path" LIKE /, '("routes"."path" ILIKE \1 OR "routes"."path" LIKE ')
+       .gsub(/\bLIKE\b/, "ILIKE")
+  end
+
   # Runs each app-level operation once and records the SQL it emits, with binds inlined.
   def capture_operations(group)
+    operations(group).transform_values { |operation| capture_sql { operation.call } }
+  end
+
+  def operations(group) # rubocop:disable Metrics/MethodLength
     user = Member.where(namespace: group, access_level: Member::AccessLevel::OWNER).first&.user
     project_namespace = Namespaces::ProjectNamespace.where(parent_id: group.self_and_descendant_ids).order(:id).last
+    shared = Namespace.where(id: NamespaceGroupLink.where(group_id: group.self_and_descendant_ids).select(:namespace_id))
 
     operations = {
       "Group#aggregated_samples_count" => -> { group.aggregated_samples_count },
       "group.self_and_descendants" => -> { group.self_and_descendants.load },
       "Group.where(id:).self_and_descendants" => -> { Group.where(id: group.id).self_and_descendants.load },
+      "shared namespaces.self_and_descendants" => -> { shared.self_and_descendants.load },
       "project_namespace.self_and_ancestors" => -> { project_namespace&.self_and_ancestors&.load },
       "Group#metadata_fields" => -> { group.metadata_fields }
     }
-    if user
-      operations["ProjectPolicy group_projects"] = lambda {
+    return operations unless user
+
+    operations.merge(
+      "ProjectPolicy group_projects" => lambda {
         ProjectPolicy.new(user:).apply_scope(Project.all, type: :relation, name: :group_projects,
                                                             scope_options: { group: }).load
+      },
+      "SamplePolicy namespace_samples" => lambda {
+        SamplePolicy.new(user:).apply_scope(Sample.all, type: :relation, name: :namespace_samples,
+                                                        scope_options: { namespace: group }).count
+      },
+      "NamespacePolicy relation" => -> { NamespacePolicy.new(user:).apply_scope(Namespace.all, type: :relation).load },
+      "GroupPolicy public_groups" => lambda {
+        GroupPolicy.new(user:).apply_scope(Group.all, type: :relation, name: :public_groups).load
       }
-    end
+    )
+  end
 
-    operations.transform_values { |operation| capture_sql { operation.call } }
+  def check_parity!(label)
+    started = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    inputs = parity_inputs
+    mismatches = inputs.filter_map do |input_label, relation|
+      after = relation.self_and_descendant_ids.to_sql
+      before = before_sql(after)
+      raise "parity: #{input_label} SQL does not contain the range join" if before == after
+
+      after_ids = connection.select_values(after).sort
+      before_ids = connection.select_values(before).sort
+      "#{input_label}: before #{before_ids.size} ids, after #{after_ids.size} ids" unless after_ids == before_ids
+    end
+    elapsed = (Process.clock_gettime(Process::CLOCK_MONOTONIC) - started).round(1)
+    raise "parity check failed on #{label}:\n#{mismatches.join("\n")}" if mismatches.any?
+
+    puts "parity: #{inputs.size} inputs, before and after identical (#{elapsed}s)"
+  end
+
+  def parity_inputs
+    inputs = {
+      "empty" => Namespace.where(id: []),
+      "all groups" => Group.all,
+      "all namespaces" => Namespace.all,
+      "all namespaces with deleted" => Namespace.with_deleted,
+      "top-level groups" => Group.where(parent_id: nil),
+      "subgroups" => Group.where.not(parent_id: nil),
+      "project namespaces" => Namespaces::ProjectNamespace.all,
+      "user namespaces" => Namespaces::UserNamespace.all,
+      "all shared namespaces" => Namespace.where(id: NamespaceGroupLink.select(:namespace_id))
+    }
+    Group.find_each do |group|
+      inputs["#{group.full_path} subtree"] = Namespace.where(id: group.self_and_descendant_ids)
+      inputs["shared with #{group.full_path} subtree"] =
+        Namespace.where(id: NamespaceGroupLink.where(group_id: group.self_and_descendant_ids).select(:namespace_id))
+    end
+    Namespace.with_deleted.find_each { |namespace| inputs[namespace.id] = Namespace.with_deleted.where(id: namespace.id) }
+    inputs
   end
 
   def capture_sql
@@ -101,15 +180,15 @@ class RouteBasedTraversalBenchmark
       # Warm the page cache with both variants first so neither EXPLAIN run is unfairly
       # penalized by cold-cache reads the other already paid for.
       warm(before[operation], after[operation])
-      explain("#{operation} / before ILIKE", before[operation], runs: EXPLAIN_RUNS)
-      explain("#{operation} / after LIKE", after[operation], runs: EXPLAIN_RUNS)
+      explain("#{operation} / before", before[operation], runs: EXPLAIN_RUNS)
+      explain("#{operation} / after", after[operation], runs: EXPLAIN_RUNS)
     end
 
     after.each_key do |operation|
       Benchmark.ips do |x|
         x.config(time: 5, warmup: 1)
-        x.report("#{operation} / before ILIKE") { execute_all(before[operation]) }
-        x.report("#{operation} / after LIKE") { execute_all(after[operation]) }
+        x.report("#{operation} / before") { execute_all(before[operation]) }
+        x.report("#{operation} / after") { execute_all(after[operation]) }
         x.compare!
       end
     end
