@@ -11,6 +11,7 @@ module Users
       @user = User.from_omniauth(request.env["omniauth.auth"], locale: locale)
 
       if @user.persisted?
+        User.sync_system_account_access!(@user)
         sign_in_and_redirect @user, event: :authentication # this will throw if @user is not activated
         set_flash_message(:notice, :success, kind: action_kind, locale: locale)
       else

@@ -50,6 +50,57 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     %w[first_name last_name email created_at]
   end
 
+  # Promotes/demotes users' `system` (metrics) access based on the configured credentials.
+  # When a user is given, only that user's access is reconciled (used at login time);
+  # otherwise all users are reconciled (used at boot time).
+  def self.sync_system_account_access!(user = nil)
+    user_emails = system_account_user_emails
+
+    user ? sync_single_system_account_access!(user, user_emails) : sync_all_system_account_access!(user_emails)
+  end
+
+  def self.system_account_user_emails
+    system_accounts = Rails.application.credentials.system_accounts
+    return [] if system_accounts.nil?
+
+    unless system_accounts.respond_to?(:user_emails)
+      raise ArgumentError,
+            "Invalid `system_accounts` credential: expected a hash with a `user_emails` key, " \
+            "got #{system_accounts.class}. See docs-site/docs/configuration/system_accounts.md " \
+            "for the expected format."
+    end
+
+    user_emails = system_accounts.user_emails
+    return [] if user_emails.nil?
+
+    unless user_emails.is_a?(Array)
+      raise ArgumentError,
+            "Invalid `system_accounts` credential: `user_emails` must be a list of email " \
+            "addresses, got #{user_emails.class}."
+    end
+
+    user_emails.map { |email| email.to_s.downcase }
+  end
+  private_class_method :system_account_user_emails
+
+  def self.sync_single_system_account_access!(user, user_emails)
+    should_have_access = user_emails.include?(user.email.downcase)
+    user.update(system: true) if should_have_access && !user.system
+    user.update(system: false) if !should_have_access && user.system
+  end
+  private_class_method :sync_single_system_account_access!
+
+  def self.sync_all_system_account_access!(user_emails)
+    # Remove users who are no longer given `system` (metrics) access
+    where(system: true).where(arel_table[:email].lower.not_in(user_emails))
+                        .update_all(system: false, updated_at: Time.current)
+
+    # Only update users to be given `system` (metrics) access if they have not already been provided access
+    where(arel_table[:email].lower.in(user_emails)).where(system: false)
+                                                    .update_all(system: true, updated_at: Time.current)
+  end
+  private_class_method :sync_all_system_account_access!
+
   def self.ransackable_associations(_auth_object = nil)
     %w[]
   end
