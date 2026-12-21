@@ -22,17 +22,13 @@ require "w3c_validators"
 #     gem 'w3c_validators'
 #   end
 #
-# To use these methods with your local VNU server (Default),
-# you must install vnu first (+brew install vnu+ in macOS Homebrew).
+# These methods use a local VNU server (Default). In the devenv environment it runs
+# as the +vnu+ process (started by +devenv up+, or +devenv processes start vnu+),
+# listening on 127.0.0.1:$VALIDATOR_PORT (8888 by default).
 #
-# Then, start up a local VNU server in a separate terminal with (in the case of Homebrew):
-#
-#    java -Dnu.validator.servlet.bind-address=127.0.0.1 -cp $HOMEBREW_CELLAR/vnu/`vnu --version`/libexec/vnu.jar \
-#      nu.validator.servlet.Main 8888
-#
-# NOTE1: If +$HOMEBREW_CELLAR+ is not defined, your machine is probably Intel and it is /usr/local/Cellar
-# NOTE2: The vnu default server may be http://0.0.0.0:8888/ but vnu warns it will be changed to http://127.0.0.1:8888/
-# NOTE3: If the server address is different from the default, you simply give is to the methods in thi module,
+# NOTE1: +VALIDATOR_HOST+ and +VALIDATOR_PORT+ override the host/port (e.g. the devcontainer
+#   sets +VALIDATOR_HOST=vnu+).
+# NOTE2: If the server address is different from the default, you simply give is to the methods in thi module,
 #   making sure you include the forward slash '/' at the tail.
 module W3cValidationHelpers
   extend ActiveSupport::Concern
@@ -42,7 +38,7 @@ module W3cValidationHelpers
   # @note For +validator_uri+, the trailing "/" is indispensable.
   DEF_W3C_VALIDATOR_PARAMS = {
     use_local: true,
-    validator_uri: "http://#{ENV.fetch('VALIDATOR_HOST', '127.0.0.1')}:8888/"
+    validator_uri: "http://#{ENV.fetch('VALIDATOR_HOST', '127.0.0.1')}:#{ENV.fetch('VALIDATOR_PORT', '8888')}/"
   }.with_indifferent_access
 
   # The Nu validator silently returns *no* messages for documents above its default
