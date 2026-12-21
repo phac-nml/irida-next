@@ -227,6 +227,10 @@ export function renderRangeFixture(locale = "en") {
     "data-combobox-datepicker--v1--calendar-range-complete-announcement-value",
     "Date range selected.",
   );
+  calendarRoot.setAttribute(
+    "data-combobox-datepicker--v1--calendar-range-cancel-announcement-value",
+    "Start date selection cancelled.",
+  );
   calendarRoot.insertAdjacentHTML(
     "beforeend",
     `<div data-combobox-datepicker--v1--calendar-target="rangeStatus" aria-live="polite"></div>`,

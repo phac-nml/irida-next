@@ -148,6 +148,8 @@ module ComboboxDatepicker
           I18n.t("components.datepicker.aria_label.range_start_selected")
         @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-complete-announcement-value"] =
           I18n.t("components.datepicker.aria_label.range_complete")
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-cancel-announcement-value"] =
+          I18n.t("components.datepicker.aria_label.range_start_cancelled")
       end
     end
   end

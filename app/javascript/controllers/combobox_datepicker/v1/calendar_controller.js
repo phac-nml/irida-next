@@ -36,6 +36,7 @@ export default class extends Controller {
     range: Boolean,
     rangeStartAnnouncement: String,
     rangeCompleteAnnouncement: String,
+    rangeCancelAnnouncement: String,
   };
 
   // today's date attributes for quick access
@@ -454,10 +455,11 @@ export default class extends Controller {
       return node;
     };
 
+    // while an anchor is pending, the committed range is hidden (but kept, so Escape can restore it)
     const rangeStart = this.#rangeAnchor || this.#selectedFromDate;
-    const rangeEnd =
-      this.#selectedToDate ||
-      (this.#rangeAnchor && previewDate ? previewDate : "");
+    const rangeEnd = this.#rangeAnchor
+      ? previewDate || ""
+      : this.#selectedToDate;
 
     const startNode = endpointStyle(rangeStart);
     if (rangeEnd && rangeEnd !== rangeStart) endpointStyle(rangeEnd);
@@ -711,7 +713,6 @@ export default class extends Controller {
   #selectRangeDate(clickedDate, event) {
     if (!this.#rangeAnchor) {
       this.#rangeAnchor = clickedDate;
-      this.#selectedToDate = "";
       this.#updateRangeStatus("start");
       // restyle in place (no grid rebuild) so keyboard focus on the anchor date is preserved
       this.#addStylingToDates();
@@ -737,10 +738,12 @@ export default class extends Controller {
 
   #updateRangeStatus(state) {
     if (!this.hasRangeStatusTarget) return;
-    this.rangeStatusTarget.innerText =
-      state === "start"
-        ? this.rangeStartAnnouncementValue
-        : this.rangeCompleteAnnouncementValue;
+    const announcements = {
+      start: this.rangeStartAnnouncementValue,
+      complete: this.rangeCompleteAnnouncementValue,
+      cancel: this.rangeCancelAnnouncementValue,
+    };
+    this.rangeStatusTarget.innerText = announcements[state];
   }
 
   // clear selection by clicking clear button
@@ -754,15 +757,37 @@ export default class extends Controller {
     this.#hideCalendar();
   }
 
-  // range mode: called by the input controller when the user escapes out of an in-progress (anchor-only)
-  // selection, so the next time the calendar opens it isn't still waiting on a second date
-  cancelRangeAnchor() {
+  // range mode: Escape while the start date is chosen but the end date isn't undoes the start date
+  // instead of closing the calendar. Returns true if a pending selection was undone.
+  undoPendingRangeSelection() {
+    if (!this.rangeValue || !this.#rangeAnchor) return false;
+
     this.#rangeAnchor = null;
-    this.#addStylingToDates();
+    this.#updateRangeStatus("cancel");
+
+    if (this.#selectedFromDate && this.#selectedToDate) {
+      // restore the previously committed range and move the calendar back to its start date
+      const fromDate = new Date(this.#selectedFromDate);
+      this.#selectedYear = fromDate.getUTCFullYear();
+      this.#selectedMonthIndex = fromDate.getUTCMonth();
+      this.idempotentConnect();
+      focusDate(
+        this.calendarTarget,
+        getDateNode(this.calendarTarget, this.#selectedFromDate),
+      );
+    } else {
+      // restyle in place (no grid rebuild) so keyboard focus stays on the current date
+      this.#addStylingToDates();
+    }
+    return true;
   }
 
   #escapeCalendar(event) {
     event.stopPropagation(); // avoids dialog escape logic
+    if (this.undoPendingRangeSelection()) {
+      event.preventDefault();
+      return;
+    }
     this.#hideCalendar();
   }
 

@@ -306,11 +306,17 @@ export default class extends Controller {
 
   // Handle Escape and Tab key actions once calendar is open
   handleGlobalKeydown(event) {
-    // Escape: close calendar
+    // Escape: undo a pending range start date, otherwise close calendar
     if (event.key === "Escape") {
       // preventDefault stops native <dialog> cancel; stopPropagation stops dialog Escape handlers
       event.preventDefault();
       event.stopPropagation();
+      if (
+        this.rangeValue &&
+        this.comboboxDatepickerV1CalendarOutlet.undoPendingRangeSelection()
+      ) {
+        return;
+      }
       this.hideCalendar();
       if (this.rangeValue) {
         this.#revertRangeInput();
@@ -422,14 +428,13 @@ export default class extends Controller {
     this.setRangeValue("", "");
   }
 
-  // range mode: reverts an edited-but-unsubmitted input back to the last committed range, and cancels any
-  // in-progress (anchor-only) selection, when the user escapes the calendar
+  // range mode: reverts an edited-but-unsubmitted input back to the last committed range when the user
+  // escapes the calendar
   #revertRangeInput() {
     this.datepickerInputTarget.value =
       this.#selectedFromDate && this.#selectedToDate
         ? `${this.#selectedFromDate} - ${this.#selectedToDate}`
         : "";
-    this.comboboxDatepickerV1CalendarOutlet.cancelRangeAnchor?.();
   }
 
   // passes all shared variables required by the calendar, avoids processing or passing values twice

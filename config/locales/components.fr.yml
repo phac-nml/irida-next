@@ -243,6 +243,7 @@ fr:
         previous_month_button: Naviguer au mois précédent
         range_complete: Plage de dates sélectionnée.
         range_dialog: Choisir une plage de dates
+        range_start_cancelled: Sélection de la date de début annulée.
         range_start_selected: Date de début sélectionnée. Choisissez la date de fin.
         select_month: Sélectionner le mois
         select_year: Sélectionner l’année

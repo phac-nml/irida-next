@@ -182,7 +182,77 @@ describe("combobox_datepicker range selection", () => {
     expect(getToHiddenInput().value).toBe("2026-05-20");
   });
 
-  it("reverts a pending anchor selection when Escape is pressed", async () => {
+  it("undoes a pending start date with Escape on a date, keeping focus on that date and the calendar open", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    application = await startController();
+    const input = document.getElementById("test_id-input");
+    const calendar = document.getElementById("test_id-calendar");
+    input.click();
+    await vi.runOnlyPendingTimersAsync();
+
+    const pressKey = (key) =>
+      document.activeElement.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true }),
+      );
+
+    getDateNode("2026-05-07").focus();
+    pressKey("Enter");
+    pressKey("ArrowRight");
+    pressKey("ArrowRight");
+    expect(document.activeElement).toBe(getDateNode("2026-05-09"));
+    expect(getDateNode("2026-05-08")).toHaveClass("bg-primary-100");
+
+    pressKey("Escape");
+
+    expect(calendar.hasAttribute("hidden")).toBe(false);
+    expect(document.activeElement).toBe(getDateNode("2026-05-09"));
+    expect(getDateNode("2026-05-07")).not.toHaveClass("bg-primary-700");
+    expect(getDateNode("2026-05-08")).not.toHaveClass("bg-primary-100");
+    expect(input.value).toBe("");
+    expect(getRangeStatus().innerText).toBe("Start date selection cancelled.");
+
+    // with nothing pending, Escape closes the calendar as before
+    pressKey("Escape");
+    expect(calendar.hasAttribute("hidden")).toBe(true);
+  });
+
+  it("restores the previous range with Escape and returns to its start date", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    application = await startController();
+    const input = document.getElementById("test_id-input");
+    const calendar = document.getElementById("test_id-calendar");
+    input.value = "2026-05-05 - 2026-05-12";
+    input.dispatchEvent(new Event("change", { bubbles: true }));
+    input.click();
+    await vi.runOnlyPendingTimersAsync();
+
+    const pressKey = (key) =>
+      document.activeElement.dispatchEvent(
+        new KeyboardEvent("keydown", { key, bubbles: true }),
+      );
+
+    // start a new range in the next month
+    getDateNode("2026-05-05").focus();
+    pressKey("PageDown");
+    await vi.runOnlyPendingTimersAsync();
+    pressKey("Enter");
+    expect(getDateNode("2026-06-05")).toHaveClass("bg-primary-700");
+
+    pressKey("Escape");
+
+    expect(calendar.hasAttribute("hidden")).toBe(false);
+    expect(document.activeElement).toBe(getDateNode("2026-05-05"));
+    expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
+    expect(getDateNode("2026-05-12")).toHaveClass("bg-primary-700");
+    expect(getDateNode("2026-05-08")).toHaveClass("bg-primary-100");
+    expect(input.value).toBe("2026-05-05 - 2026-05-12");
+    expect(getFromHiddenInput().value).toBe("2026-05-05");
+    expect(getToHiddenInput().value).toBe("2026-05-12");
+  });
+
+  it("undoes a pending anchor selection when Escape is pressed outside the date grid", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
@@ -202,5 +272,19 @@ describe("combobox_datepicker range selection", () => {
     expect(getFromHiddenInput().value).toBe("");
     expect(getToHiddenInput().value).toBe("");
     expect(getDateNode("2026-05-05")).not.toHaveClass("bg-primary-700");
+    expect(
+      document.getElementById("test_id-calendar").hasAttribute("hidden"),
+    ).toBe(false);
+
+    // with nothing pending, a second Escape closes the calendar and reverts any unsubmitted typing
+    input.value = "2026-05-0";
+    input.dispatchEvent(
+      new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
+    );
+
+    expect(
+      document.getElementById("test_id-calendar").hasAttribute("hidden"),
+    ).toBe(true);
+    expect(input.value).toBe("");
   });
 });
