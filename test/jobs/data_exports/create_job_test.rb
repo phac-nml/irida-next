@@ -264,6 +264,17 @@ module DataExports
                  } } ]
              },
              {
+               "name" => attachment_d.puid,
+               "type" => "folder",
+               "irida-next-type" => "attachment",
+               "children" =>
+               [ {
+                 "name" => "test_file_D.fastq",
+                 "type" => "file",
+                 "metadata" => { "format" => "fastq" }
+               } ]
+             },
+             {
                "name" => attachment_e.puid,
                "type" => "folder",
                "irida-next-type" => "attachment",
@@ -284,16 +295,7 @@ module DataExports
                  "type" => "file",
                  "metadata" => { "format" => "fastq" }
                } ]
-             },
-             { "name" => attachment_d.puid,
-               "type" => "folder",
-               "irida-next-type" => "attachment",
-               "children" =>
-              [ {
-                "name" => "test_file_D.fastq",
-                "type" => "file",
-                "metadata" => { "format" => "fastq" }
-              } ] } ]
+             } ]
           } ]
         } ]
       }
@@ -308,8 +310,7 @@ module DataExports
         end
       end
       assert expected_files_in_zip.empty?
-      assert_equal sort_manifest_children(expected_manifest),
-                   sort_manifest_children(JSON.parse(data_export.manifest))
+      assert_equal expected_manifest.to_json, data_export.manifest
     end
 
     test "content of analysis export" do
@@ -616,16 +617,6 @@ module DataExports
       end
 
       assert_match I18n.t("data_exports.create.error"), error.message
-    end
-
-    private
-
-    # Sample attachments are loaded without an ORDER BY, so manifest children can come back in any order
-    def sort_manifest_children(node)
-      return node unless node.is_a?(Hash) && node["children"]
-
-      node.merge("children" => node["children"].map { |child| sort_manifest_children(child) }
-                                               .sort_by { |child| child["name"] })
     end
   end
 end
