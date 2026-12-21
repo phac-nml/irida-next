@@ -93,11 +93,11 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def self.sync_all_system_account_access!(user_emails)
     # Remove users who are no longer given `system` (metrics) access
     where(system: true).where(arel_table[:email].lower.not_in(user_emails))
-                        .find_each { |existing_user| existing_user.update(system: false) }
+                        .update_all(system: false, updated_at: Time.current)
 
     # Only update users to be given `system` (metrics) access if they have not already been provided access
     where(arel_table[:email].lower.in(user_emails)).where(system: false)
-                                                    .find_each { |new_user| new_user.update(system: true) }
+                                                    .update_all(system: true, updated_at: Time.current)
   end
   private_class_method :sync_all_system_account_access!
 
