@@ -350,13 +350,13 @@ module DataExports
             .where(id: sample_ids)
     end
 
+    # Sorted in Ruby (attachments are preloaded) so the zip and manifest are deterministic
     def attachments_query(sample, data_export)
-      if (Attachment::FORMAT_REGEX.keys - data_export.export_parameters["attachment_formats"]).empty?
-        sample.attachments
-      else
-        sample.attachments.select do |attachment|
-          data_export.export_parameters["attachment_formats"].include?(attachment.metadata["format"])
-        end
+      attachments = sample.attachments.sort_by { |attachment| [ attachment.puid, attachment.file.filename.to_s ] }
+      return attachments if (Attachment::FORMAT_REGEX.keys - data_export.export_parameters["attachment_formats"]).empty?
+
+      attachments.select do |attachment|
+        data_export.export_parameters["attachment_formats"].include?(attachment.metadata["format"])
       end
     end
 

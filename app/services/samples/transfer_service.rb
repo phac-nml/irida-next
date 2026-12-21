@@ -202,7 +202,8 @@ module Samples
         lock_id = Zlib.crc32("project_#{new_project.puid}_samples_lock").to_i
         Sample.connection.execute("SELECT pg_advisory_xact_lock(#{lock_id})")
 
-        project_sample_ids_to_transfer.each do |project_id, sample_ids|
+        # Sorted so same-named samples from different source projects resolve deterministically (matches V2)
+        project_sample_ids_to_transfer.sort.each do |project_id, sample_ids|
           # Transfer samples that do not have name conflicts in the target project
           num_transferred = Sample.where(id: sample_ids, project_id: project_id).where.not(
             id: Sample.joins(Sample.arel_table.create_join(conflicting_samples,
