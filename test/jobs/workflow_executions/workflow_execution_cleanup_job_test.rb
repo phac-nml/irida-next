@@ -229,7 +229,7 @@ module WorkflowExecutions
     end
 
     test "job retries and succeeds when blob storage raises a transient connection error" do
-      workflow_execution = workflow_executions(:irida_next_example_completed_unclean_DELETE)
+      workflow_execution = workflow_executions(:irida_next_example_completed_unclean)
 
       assert_not workflow_execution.cleaned?
 
