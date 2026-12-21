@@ -132,10 +132,11 @@ module WorktreeSetup
   end
 
   # The primary checkout, resolved from any working tree of the repository
-  # (including a linked worktree), via the shared `.git` directory.
+  # (including a linked worktree), via the shared `.git` directory. Expanded
+  # in Ruby rather than with `--path-format=absolute`, which needs git 2.31+.
   def self.primary_checkout(dir)
-    common_dir = IO.popen(%w[git rev-parse --path-format=absolute --git-common-dir], chdir: dir, &:read).strip
-    File.dirname(common_dir)
+    common_dir = IO.popen(%w[git rev-parse --git-common-dir], chdir: dir, &:read).strip
+    File.dirname(File.expand_path(common_dir, dir))
   end
 
   def self.worktree_paths(app_root)
