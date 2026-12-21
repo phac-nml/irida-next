@@ -64,10 +64,20 @@ module AdvancedSearch
         fields = AdvancedSearch::Fields.build(
           options: [ %w[Name name] ],
           groups: {},
-          enum_fields: {
-            "metadata.country" => { values: %w[Canada Mexico], labels: { "Canada" => "Canada Label" } },
-            "name" => { values: %w[alpha],
-                        translation_key: "components.advanced_search_component.operations.standard" }
+          configurations: {
+            "metadata.country" => {
+              operators: AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled: true).fetch("metadata"),
+              enum: true,
+              metadata: true,
+              values: %w[Canada Mexico],
+              labels: { "Canada" => "Canada Label" }
+            },
+            "name" => {
+              operators: AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled: true).fetch("standard"),
+              enum: true,
+              values: %w[alpha],
+              translation_key: "components.advanced_search_component.operations.standard"
+            }
           }
         )
 
@@ -91,8 +101,13 @@ module AdvancedSearch
         fields = AdvancedSearch::Fields.build(
           options: [ %w[Country metadata.country] ],
           groups: {},
-          enum_fields: {
-            "metadata.country" => { values: %w[Canada Mexico] }
+          configurations: {
+            "metadata.country" => {
+              operators: AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled: false).fetch("standard"),
+              enum: true,
+              metadata: true,
+              values: %w[Canada Mexico]
+            }
           }
         )
 
@@ -117,7 +132,17 @@ module AdvancedSearch
             )
           ]
         )
-        fields = AdvancedSearch::Fields.build(options: [], groups: {}, enum_fields: {})
+        fields = AdvancedSearch::Fields.build(
+          options: [],
+          groups: {},
+          configurations: {
+            "metadata" => {
+              operators: AdvancedSearch::OperatorCatalog.ui_options(metadata_operators_enabled: true).fetch("metadata"),
+              grouped: true,
+              metadata: true
+            }
+          }
+        )
 
         html = render_builder(search:, fields:)
         fragment = Nokogiri::HTML::DocumentFragment.parse(html)

@@ -48,12 +48,12 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
                  fields[:groups][metadata_group_label]
   end
 
-  test "for_attachments returns enum fields for attachment metadata" do
+  test "for_attachments includes enum configurations for attachment metadata" do
     fields = AdvancedSearch::Fields.for_attachments
 
-    assert_equal %w[assembly pe illumina_pe], fields[:enum_fields]["metadata.type"][:values]
-    assert_equal Attachment::FORMAT_REGEX.keys, fields[:enum_fields]["metadata.format"][:values]
-    assert_equal %w[none gzip], fields[:enum_fields]["metadata.compression"][:values]
+    assert_equal %w[assembly pe illumina_pe], fields[:fields]["metadata.type"][:values]
+    assert_equal Attachment::FORMAT_REGEX.keys, fields[:fields]["metadata.format"][:values]
+    assert_equal %w[none gzip], fields[:fields]["metadata.compression"][:values]
   end
 
   test "for_attachments includes unified metadata enum configurations" do
@@ -91,13 +91,13 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
                     [ I18n.t("workflow_executions.table_component.workflow_version"), "metadata.workflow_version" ]
   end
 
-  test "for_workflow_executions returns enum fields when provided by configuration" do
+  test "for_workflow_executions includes enum configurations when provided by configuration" do
     field_configuration = WorkflowExecution::FieldConfiguration.new
     fields = AdvancedSearch::Fields.for_workflow_executions(field_configuration:)
 
-    assert_includes fields[:enum_fields].keys, "state"
-    assert_includes fields[:enum_fields].keys, "metadata.pipeline_id"
-    assert_includes fields[:enum_fields].keys, "metadata.workflow_version"
+    assert fields[:fields]["state"][:enum]
+    assert fields[:fields]["metadata.pipeline_id"][:enum]
+    assert fields[:fields]["metadata.workflow_version"][:enum]
   end
 
   test "for_workflow_executions includes unified enum configurations" do
