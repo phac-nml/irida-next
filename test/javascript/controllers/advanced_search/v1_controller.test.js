@@ -108,23 +108,27 @@ describe(identifier, () => {
       root,
       identifier,
     );
-    controller.operationsValue = {
-      standard: {
-        Equals: "=",
-        In: "in",
-        "Not in": "not_in",
-        "Text in": "text_in",
-        "Text not in": "text_not_in",
-        Between: "between",
-        "Not between": "not_between",
-        Exists: "exists",
-        "Not exists": "not_exists",
+    controller.fieldsValue = {
+      name: {
+        operators: {
+          Equals: "=",
+          In: "in",
+          "Not in": "not_in",
+          "Text in": "text_in",
+          "Text not in": "text_not_in",
+          Between: "between",
+          "Not between": "not_between",
+          Exists: "exists",
+          "Not exists": "not_exists",
+        },
       },
-      metadata: { Text: { Contains: "contains" }, Numeric: { Greater: ">" } },
-    };
-    controller.enumOperationsValue = {
-      standard: { Equals: "=", In: "in" },
-      metadata: { "Enum metadata": "=" },
+      metadata: {
+        operators: {
+          Text: { Contains: "contains" },
+          Numeric: { Greater: ">" },
+        },
+        metadata: true,
+      },
     };
   }
 
@@ -398,32 +402,48 @@ describe(identifier, () => {
   it.each([
     [
       "status",
-      { values: ["draft", "in-progress"], labels: { draft: "Draft label" } },
+      {
+        operators: { Equals: "=", In: "in" },
+        values: ["draft", "in-progress"],
+        labels: { draft: "Draft label" },
+      },
       "=",
       ["", "draft", "in-progress"],
       ["", "Draft label", "In Progress"],
     ],
     [
       "status",
-      { values: ["needs_review"] },
+      { operators: { Equals: "=", In: "in" }, values: ["needs_review"] },
       "in",
       ["needs_review"],
       ["Needs Review"],
     ],
     [
       "metadata.status",
-      { values: ["draft"] },
+      {
+        operators: { "Enum metadata": "=" },
+        metadata: true,
+        values: ["draft"],
+      },
       "=",
       ["", "draft"],
       ["", "Draft"],
     ],
-    ["status", { labels: { draft: "Draft" } }, "=", [""], [""]],
-    ["status", {}, "=", [""], [""]],
-    ["status", null, "=", [""], [""]],
+    [
+      "status",
+      { operators: { Equals: "=", In: "in" }, labels: { draft: "Draft" } },
+      "=",
+      [""],
+      [""],
+    ],
+    ["status", { operators: { Equals: "=", In: "in" } }, "=", [""], [""]],
   ])(
     "populates enum %s using %j with %s",
     (selected, config, operation, values, labels) => {
-      controller.enumFieldsValue = { [selected]: config };
+      controller.fieldsValue = {
+        ...controller.fieldsValue,
+        [selected]: { enum: true, ...config },
+      };
       change(field(), selected);
       if (selected.startsWith("metadata."))
         expect(operator().options[1].text).toBe("Enum metadata");
@@ -444,19 +464,40 @@ describe(identifier, () => {
     expect(
       [...operator().querySelectorAll("optgroup")].map((g) => g.label),
     ).toEqual(["Text", "Numeric"]);
-    controller.numericFieldsValue = ["number_of_loci"];
-    controller.numericOperationsValue = { Greater: ">" };
+    controller.fieldsValue = {
+      ...controller.fieldsValue,
+      number_of_loci: { operators: { Greater: ">" }, numeric: true },
+    };
     change(field(), "number_of_loci");
     expect([...operator().options].map((opt) => opt.text)).toEqual([
       "",
       "Greater",
     ]);
-    controller.operationsValue = { standard: { Equals: "=" } };
+    controller.fieldsValue = {
+      ...controller.fieldsValue,
+      metadata: { operators: { Equals: "=" }, metadata: true },
+    };
     change(field(), "metadata.other");
     expect(operator().querySelector("optgroup")).toBeNull();
-    controller.enumFieldsValue = { "metadata.enum": { values: ["one"] } };
+    controller.fieldsValue = {
+      ...controller.fieldsValue,
+      "metadata.enum": {
+        operators: { Equals: "=" },
+        enum: true,
+        metadata: true,
+        values: ["one"],
+      },
+    };
     change(field(), "metadata.enum");
     expect(operator().options[1]).toHaveTextContent("Equals");
+  });
+
+  it("falls back to a blank operator list for unknown fields and metadata without a configuration", () => {
+    controller.fieldsValue = {};
+    change(field(), "metadata.unknown");
+    expect([...operator().options].map((o) => o.value)).toEqual([""]);
+    change(field(), "totally_unknown_field");
+    expect([...operator().options].map((o) => o.value)).toEqual([""]);
   });
 
   it("resets values on a field change, preserves them for duplicate events, and hides operators when blank", () => {
@@ -520,7 +561,10 @@ describe(identifier, () => {
   });
 
   it("handles enum templates without select controls or value containers", () => {
-    controller.enumFieldsValue = { status: { values: ["draft"] } };
+    controller.fieldsValue = {
+      ...controller.fieldsValue,
+      status: { operators: { Equals: "=" }, enum: true, values: ["draft"] },
+    };
     change(field(), "status");
     controller.selectValueTemplateTarget.innerHTML = textValue;
     change(operator(), "=");
@@ -538,8 +582,10 @@ describe(identifier, () => {
   });
 
   it("uses date operators and renders date value controls for single and between operators", () => {
-    controller.dateFieldsValue = ["created_at"];
-    controller.dateOperationsValue = { On: "=", Between: "between" };
+    controller.fieldsValue = {
+      ...controller.fieldsValue,
+      created_at: { operators: { On: "=", Between: "between" }, date: true },
+    };
     change(field(), "created_at");
     expect([...operator().options].map((o) => o.text)).toEqual([
       "",
