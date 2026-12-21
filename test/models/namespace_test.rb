@@ -45,6 +45,27 @@ class NamespaceTest < ActiveSupport::TestCase
                  relation.self_and_ancestors.pluck(:id).sort
   end
 
+  test "#self_and_ancestors includes group and user namespace ancestors of project namespaces" do
+    namespaces = [
+      namespaces_project_namespaces(:project1_namespace),
+      namespaces_project_namespaces(:john_doe_project2_namespace)
+    ]
+    expected_ids = [
+      groups(:group_one), namespaces_user_namespaces(:john_doe_namespace), *namespaces
+    ].map(&:id).sort
+    relation = Namespace.where(id: namespaces.map(&:id))
+
+    assert_equal expected_ids, relation.self_and_ancestors.pluck(:id).sort
+  end
+
+  test "#self_and_ancestors handles overlapping routes" do
+    namespaces = [ groups(:group_one), namespaces_project_namespaces(:project1_namespace) ]
+    relation = Namespace.where(id: namespaces.map(&:id))
+
+    assert_equal namespaces.flat_map { |namespace| namespace.self_and_ancestors.pluck(:id) }.uniq.sort,
+                 relation.self_and_ancestors.pluck(:id).sort
+  end
+
   test "#self_and_decendants when collection is empty" do
     assert_equal [], Namespace.none.self_and_descendants
   end
