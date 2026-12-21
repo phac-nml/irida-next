@@ -23,9 +23,9 @@ module Namespaces
         #   CONCAT(ancestral_routes.path, '/%')`.
         # - Filters to routes whose `source_type` is the Namespace STI class and
         #   whose `source_id` is within the set of namespaces in the original
-        #   relation (`select(:id).arel`). The result is a distinct list of route
-        #   ids which is then used to find matching Namespace records via a
-        #   join on `:route`.
+        #   relation (`select(:id).arel`). The result is a distinct list of
+        #   `ancestral_routes` ids (self + ancestors) which is then used to find
+        #   matching Namespace records via a join on `:route`.
         #
         # Returns an ActiveRecord::Relation of Namespace records (self + ancestors).
         def self_and_ancestors # rubocop:disable Metrics/AbcSize
@@ -41,7 +41,7 @@ module Namespaces
             Route.arel_table[:source_type].eq(Namespace.sti_name).and(
               Route.arel_table[:source_id].in(select(:id).arel)
             ).and(Route.arel_table[:deleted_at].eq(nil))
-          ).project(Route.arel_table[:id]).distinct
+          ).project(ancestral_routes[:id]).distinct
 
           unscoped
             .joins(:route)
