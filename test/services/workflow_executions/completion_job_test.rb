@@ -257,21 +257,21 @@ module WorkflowExecutions
 
       assert_not_equal "completing", workflow_execution.state
 
-      perform_enqueued_jobs(only: WorkflowExecutionCompletionJob) do
-        WorkflowExecutionCompletionJob.perform_later(workflow_execution)
+      namespace_activities = PublicActivity::Activity.where(
+        trackable_id: workflow_execution.namespace.id,
+        trackable_type: "Namespace"
+      )
+
+      assert_no_difference -> { namespace_activities.count } do
+        perform_enqueued_jobs(only: WorkflowExecutionCompletionJob) do
+          WorkflowExecutionCompletionJob.perform_later(workflow_execution)
+        end
       end
       workflow_execution.reload
 
       assert_equal "error", workflow_execution.state
 
       assert_enqueued_email_with PipelineMailer, :error_user_email, args: [ workflow_execution ]
-
-      public_activity = PublicActivity::Activity.find_by(
-        trackable_id: workflow_execution.namespace.id,
-        trackable_type: "Namespace"
-      )
-      assert_not_nil public_activity
-      assert_equal public_activity.key, "namespaces_project_namespace.create"
     end
 
     test "complete completing workflow_execution with no files" do
