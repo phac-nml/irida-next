@@ -100,6 +100,7 @@ module Projects
       post list_samples_path(format: :turbo_stream), params: {
         page: 1,
         sample_ids: [ @sample1.id ],
+        namespace_id: @project.namespace.id,
         list_class: "sample"
       }
       assert_response :success

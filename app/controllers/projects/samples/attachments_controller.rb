@@ -5,7 +5,6 @@ module Projects
     # Controller actions for Project Samples Attachments
     class AttachmentsController < Projects::Samples::ApplicationController # rubocop:disable Metrics/ClassLength
       include SampleAttachment
-      include ListActions
 
       before_action :attachment, only: %i[destroy]
       before_action :new_destroy_params, only: %i[new_destroy]
@@ -98,6 +97,19 @@ module Projects
                 end
               end
             end
+          end
+        end
+      end
+
+      def list
+        authorize! @project, to: :read_sample?
+
+        @page = params[:page].to_i
+        @attachments = @sample.attachments.with_attached_file.where(id: params[:attachment_ids])
+
+        respond_to do |format|
+          format.turbo_stream do
+            render status: :ok
           end
         end
       end
