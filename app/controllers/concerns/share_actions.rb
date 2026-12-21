@@ -158,5 +158,9 @@ module ShareActions # rubocop:disable Metrics/ModuleLength
 
   def set_default_sort
     @q.sorts = "group_name asc" if @q.sorts.empty?
+    return if @q.sorts.any? { |sort| sort.name == "group_name" }
+
+    # Tie-break on group name so rows sharing an access level or expiry date keep a stable order
+    @q.sorts = @q.sorts.map { |sort| "#{sort.name} #{sort.dir}" } << "group_name asc"
   end
 end
