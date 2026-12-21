@@ -234,6 +234,9 @@ jobs:
   sapporo-test:
     timeout-minutes: 10
     runs-on: ubuntu-latest
+    # GITHUB_TOKEN is passed into the Sapporo/Nextflow container, so keep it read-only.
+    permissions:
+      contents: read
 
     services:
       postgres:
@@ -274,6 +277,18 @@ jobs:
           ref: irida-next
           path: ./sapporo
 
+      # Nextflow only calls the rate-limited GitHub API when a pipeline isn't already
+      # in NXF_HOME (sapporo/runs/.nextflow). Restore after the checkout above, which
+      # cleans ./sapporo.
+      - name: Cache Nextflow pipelines
+        uses: actions/cache@v6
+        with:
+          path: |
+            sapporo/runs/.nextflow/assets
+            sapporo/runs/.nextflow/plugins
+          key: nextflow-pipelines-${{ hashFiles('test/integration/sapporo/**', 'test/fixtures/workflow_executions.yml', 'config/pipelines/test.json') }}
+          restore-keys: nextflow-pipelines-
+
       - name: Build Sapporo
         run: |
           cd sapporo
@@ -282,9 +297,13 @@ jobs:
 
       - name: Run Sapporo
         uses: JarvusInnovations/background-action@v2
+        env:
+          # Nextflow uses GITHUB_TOKEN for pipeline downloads on a cache miss; unauthenticated
+          # GitHub API calls share a 60/hour limit per runner IP.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         with:
           run: |
-            IRIDA_NEXT_PATH=${GITHUB_WORKSPACE}/tmp MYUID="$(id -u)" MYGID="$(id -g)" docker compose -f compose.irida-next.yml exec app bash -c "sapporo"
+            IRIDA_NEXT_PATH=${GITHUB_WORKSPACE}/tmp MYUID="$(id -u)" MYGID="$(id -g)" docker compose -f compose.irida-next.yml exec -e GITHUB_TOKEN app bash -c "sapporo"
           wait-on: http-get://localhost:1122/service-info
           wait-for: 2m
           working-directory: sapporo
