@@ -553,6 +553,8 @@ export default class extends Controller {
   navigateCalendar(event) {
     const handler = this.#getKeyboardHandler(event.key);
     if (handler) {
+      // Stops page/dialog scrolling, and Escape from closing an ancestor native <dialog>
+      event.preventDefault();
       handler.call(this, event);
     }
   }

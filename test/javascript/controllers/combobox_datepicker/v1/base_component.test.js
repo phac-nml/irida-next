@@ -96,6 +96,42 @@ describe("combobox_datepicker", () => {
       expect(calendar.hidden).toBe(true);
     });
 
+    it("Escape on a calendar date closes only the calendar, not the parent dialog", async () => {
+      vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+      renderBaseFixture();
+
+      const main = document.querySelector("main");
+      const datepicker = document.getElementById("test_id-datepicker");
+      const dialog = document.createElement("dialog");
+      dialog.setAttribute("open", "");
+      main.appendChild(dialog);
+      dialog.appendChild(datepicker);
+      const dialogKeydown = vi.fn();
+      dialog.addEventListener("keydown", dialogKeydown);
+
+      application = await startController();
+      await vi.runOnlyPendingTimersAsync();
+
+      const calendar = document.getElementById("test_id-calendar");
+      openCalendarByInputArrow();
+      expect(calendar.hidden).toBe(false);
+
+      const escape = new KeyboardEvent("keydown", {
+        key: "Escape",
+        bubbles: true,
+        cancelable: true,
+      });
+      getDateNode("2026-05-07").dispatchEvent(escape);
+
+      // preventDefault stops the native <dialog> cancel; stopPropagation stops dialog Escape handlers
+      expect(escape.defaultPrevented).toBe(true);
+      expect(dialogKeydown).not.toHaveBeenCalled();
+      expect(calendar.hidden).toBe(true);
+      expect(document.activeElement).toBe(
+        document.getElementById("test_id-input"),
+      );
+    });
+
     it("show/hide functionality", async () => {
       vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
       renderBaseFixture();
