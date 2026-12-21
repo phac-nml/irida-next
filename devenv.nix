@@ -119,7 +119,7 @@ lib.mkMerge [
 
     # https://devenv.sh/tasks/
     tasks = {
-      # Readiness gates for Postgres and Sapporo/WES that every task below
+      # Readiness gates for Postgres, Sapporo/WES, and vnu that tasks below
       # depends on instead of devenv:processes:*@ready directly. Waiting on
       # a process also starts it, which is wrong for a linked worktree that
       # shares the main checkout's services (bin/worktree's default disables
@@ -143,6 +143,16 @@ lib.mkMerge [
           exit 1
         '';
         after = lib.optional config.processes.sapporo.start.enable "devenv:processes:sapporo@ready";
+      };
+
+      "services:vnu:ready" = {
+        exec = ''
+          curl -fsS -m 5 -o /dev/null "http://''${VALIDATOR_HOST:-127.0.0.1}:$VALIDATOR_PORT/" && exit 0
+          echo "vnu is not reachable on ''${VALIDATOR_HOST:-127.0.0.1}:$VALIDATOR_PORT." >&2
+          echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d), or check them with devenv processes status vnu." >&2
+          exit 1
+        '';
+        after = lib.optional config.processes.vnu.start.enable "devenv:processes:vnu@ready";
       };
 
       # Runs db:prepare (migrate/load schema) once Postgres is ready, but
@@ -172,7 +182,7 @@ lib.mkMerge [
       };
 
       # Fast "is the environment actually usable" check, with no side
-      # effects, so an agent can confirm Postgres/Sapporo/Rails/pnpm are
+      # effects, so an agent can confirm Postgres/Sapporo/vnu/Rails/pnpm are
       # all healthy before making changes instead of guessing from errors.
       "repo:preflight" = {
         exec = ''
@@ -184,6 +194,7 @@ lib.mkMerge [
         after = [
           "services:postgres:ready"
           "services:sapporo:ready"
+          "services:vnu:ready"
         ];
       };
 

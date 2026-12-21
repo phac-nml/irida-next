@@ -69,7 +69,7 @@ The `post-checkout` hook installed by `bin/setup` automatically performs the sam
 
 Run tasks with `devenv tasks run <task>`. Tasks wait for required services and some skip work when their inputs have not changed:
 
-- `repo:preflight` checks that Rails, PostgreSQL, Sapporo/WES, and pnpm are ready.
+- `repo:preflight` checks that Rails, PostgreSQL, Sapporo/WES, vnu, and pnpm are ready.
 - `rails:db:prepare` prepares the database only when migrations, schema, or seeds changed.
 - `rails:db:test:reset` recreates the test database and reloads the schema.
 - `rails:test:targeted` runs Rails tests when application or test inputs changed.
