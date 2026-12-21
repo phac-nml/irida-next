@@ -66,10 +66,11 @@ class SamplePolicyTest < ActiveSupport::TestCase
     group_self_and_descendants = group_one.self_and_descendants
     archived_projects_samples_count = 0
 
-    # Sample counts from projects belonging to group and it's descendants
-    group_self_and_descendants.each_with_index do |group, index|
-      group.project_namespaces.first.update(archived_at: Time.current) if index.zero?
+    # Archive a fixture project with samples; self_and_descendants and project_namespaces are unordered
+    projects(:project1).namespace.update!(archived_at: Time.current)
 
+    # Sample counts from projects belonging to group and it's descendants
+    group_self_and_descendants.each do |group|
       group.project_namespaces.each do |project_namespace|
         if project_namespace.archived_at.present?
           archived_projects_samples_count += project_namespace.project.samples.count
@@ -96,6 +97,7 @@ class SamplePolicyTest < ActiveSupport::TestCase
       end
     end
 
+    assert archived_projects_samples_count.positive?
     assert_equal (projects_samples_count - archived_projects_samples_count), scoped_samples.count
   end
 
