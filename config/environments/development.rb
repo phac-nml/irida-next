@@ -8,6 +8,9 @@ Rails.application.configure do
   # Make code changes take effect immediately without server restart.
   config.enable_reloading = true
 
+  # Reload when icon SVGs change so IconComponent's render cache is rebuilt.
+  config.watchable_dirs[config.root.join("app/assets/svg/icons").to_s] = [ "svg" ]
+
   # Do not eager load code on boot.
   config.eager_load = false
 

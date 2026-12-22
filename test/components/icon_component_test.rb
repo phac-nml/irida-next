@@ -152,24 +152,6 @@ class IconComponentTest < ViewComponentTestCase
     assert_no_selector "svg.check-icon"
   end
 
-  test "render cache is enabled only when class reloading is disabled" do
-    Rails.application.config.stubs(:enable_reloading).returns(false)
-    assert IconComponent.render_cache_enabled?
-
-    Rails.application.config.stubs(:enable_reloading).returns(true)
-    assert_not IconComponent.render_cache_enabled?
-  end
-
-  test "render cache is bypassed when disabled" do
-    with_render_cache(enabled: false) do
-      first = render_icon_html(:check)
-      second = render_icon_html(:check)
-
-      assert_equal first, second
-      assert IconComponent::RENDER_CACHE.empty?
-    end
-  end
-
   test "render cache serves repeated renders without re-rendering the icon" do
     with_render_cache do
       first = render_icon_html(:check, size: :sm, color: :primary)
@@ -295,11 +277,10 @@ class IconComponentTest < ViewComponentTestCase
   end
 
   test "render cache produces correct markup under concurrent renders" do
-    expected = with_render_cache(enabled: false) do
-      { check: render_icon_html(:check), x: render_icon_html(:x) }
-    end
-
     with_render_cache do
+      expected = { check: render_icon_html(:check), x: render_icon_html(:x) }
+      IconComponent::RENDER_CACHE.clear
+
       # View contexts aren't thread-safe, so give each thread its own controller and request.
       view_contexts = Array.new(8) { build_isolated_view_context }
 
@@ -317,12 +298,10 @@ class IconComponentTest < ViewComponentTestCase
 
   private
 
-  def with_render_cache(enabled: true)
+  def with_render_cache
     IconComponent::RENDER_CACHE.clear
-    IconComponent.stubs(:render_cache_enabled?).returns(enabled)
     yield
   ensure
-    IconComponent.unstub(:render_cache_enabled?)
     IconComponent::RENDER_CACHE.clear
   end
 

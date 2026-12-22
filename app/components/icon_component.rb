@@ -28,9 +28,10 @@ class IconComponent < Component
     apply_styling
   end
 
+  # Rendering reads and parses the SVG file each time, so memoize the cleaned
+  # markup. In development, code reloading (which also watches the icon SVGs)
+  # replaces this class and with it RENDER_CACHE, so stale markup is dropped.
   def call
-    return render_icon unless self.class.render_cache_enabled?
-
     key = [ icon_name, rails_icons_options ].deep_dup
     html = RENDER_CACHE.fetch(key) do
       rendered = render_icon.freeze
@@ -40,12 +41,6 @@ class IconComponent < Component
     html.dup
   rescue StandardError => e
     handle_error(e)
-  end
-
-  # Rendering reads and parses the SVG file each time, so memoize the cleaned
-  # markup unless code (and therefore icon files) may be reloaded.
-  def self.render_cache_enabled?
-    !Rails.application.config.enable_reloading
   end
 
   private
