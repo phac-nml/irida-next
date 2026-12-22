@@ -89,7 +89,7 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
     def user_emails(namespace, locale)
       user_memberships = Member.for_namespace_and_ancestors(namespace).not_expired
       users = User.human_users.where(id: user_memberships.select(:user_id), locale:).distinct
-      users.pluck(:email)
+      users.order(:email).pluck(:email)
     end
 
     def manager_emails(namespace, locale, access_level = Member::AccessLevel.manageable, member = nil) # rubocop:disable Metrics/AbcSize
@@ -101,7 +101,7 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       else
                    User.human_users.where(id: manager_memberships.select(:user_id), locale:).distinct
       end
-      manager_emails = managers.pluck(:email)
+      manager_emails = managers.order(:email).pluck(:email)
 
       if namespace.parent&.user_namespace? && (namespace.parent&.owner&.locale == locale.to_s)
         manager_emails << namespace.parent.owner.email
@@ -133,9 +133,7 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
     # Joins each group link to the user's highest unexpired membership on the link's group or any of its
     # ancestors, exposed as user_members.access_level; links the user can't reach through a membership drop out.
     # Its LIMIT stops the planner from flattening the LATERAL subquery, so it runs per link, driven by the link's
-    # group, and every step is an index lookup: the group's route by source_id, its self-and-ancestor paths by the
-    # unique path index, then the user's membership on each. Cost grows with links times hierarchy depth, not with
-    # the user's memberships or the size of routes.
+    # group through Namespace.self_and_ancestors, whose ancestor match is an index lookup on routes.path.
     def group_link_memberships_join(user)
       links = NamespaceGroupLink.arel_table
       user_members = Arel::Nodes::Lateral.new(highest_link_group_membership(user).arel).as("user_members")
@@ -143,42 +141,12 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       links.join(user_members).on(Arel::Nodes::SqlLiteral.new("TRUE")).join_sources
     end
 
-    def highest_link_group_membership(user) # rubocop:disable Metrics/AbcSize
-      members = Member.arel_table
-      group_routes = Arel::Table.new(Route.table_name, as: "link_group_routes")
-      member_routes = Arel::Table.new(Route.table_name, as: "member_routes")
-      link_group_paths = Arel::Nodes::NamedFunction.new("ANY", [ self_and_ancestor_paths(group_routes[:path]) ])
+    def highest_link_group_membership(user)
+      link_group_and_ancestors = Namespace.where(Namespace.arel_table[:id].eq(NamespaceGroupLink.arel_table[:group_id]))
+                                          .self_and_ancestors
 
-      route_joins = members.join(group_routes).on(
-        group_routes[:source_id].eq(NamespaceGroupLink.arel_table[:group_id])
-          .and(group_routes[:source_type].eq(Namespace.sti_name))
-          .and(group_routes[:deleted_at].eq(nil))
-      ).join(member_routes).on(
-        member_routes[:source_id].eq(members[:namespace_id])
-          .and(member_routes[:source_type].eq(Namespace.sti_name))
-          .and(member_routes[:deleted_at].eq(nil))
-          .and(member_routes[:path].eq(link_group_paths))
-      ).join_sources
-
-      Member.not_expired.where(user:).joins(route_joins).order(access_level: :desc).limit(1).select(:access_level)
-    end
-
-    # ARRAY of the given route path and its ancestors' paths ('a/b/c' => {a,a/b,a/b/c}): path segments with 0..n-1
-    # trailing segments trimmed. Matched by equality, these are served by the unique index on routes.path, and only
-    # whole segments match, so a route sharing a mere prefix (abc vs abc-def) is never an ancestor.
-    def self_and_ancestor_paths(path)
-      segments = Arel::Nodes::NamedFunction.new("string_to_array", [ path, Arel::Nodes::Quoted.new("/") ])
-      trimmed = Arel::Table.new(:trimmed)
-      trim_counts = Arel::Nodes::NamedFunction.new(
-        "generate_series", [ Arel::Nodes::Quoted.new(0),
-                             Arel::Nodes::NamedFunction.new("cardinality", [ segments ]) - 1 ]
-      ).as(trimmed.name)
-      ancestor_path = Arel::Nodes::NamedFunction.new(
-        "array_to_string", [ Arel::Nodes::NamedFunction.new("trim_array", [ segments, trimmed[trimmed.name] ]),
-                             Arel::Nodes::Quoted.new("/") ]
-      )
-
-      Arel::Nodes::NamedFunction.new("ARRAY", [ Arel::SelectManager.new(trim_counts).project(ancestor_path).ast ])
+      Member.not_expired.where(user:, namespace_id: link_group_and_ancestors.select(:id))
+            .order(access_level: :desc).limit(1).select(:access_level)
     end
   end
 

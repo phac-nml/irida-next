@@ -32,27 +32,23 @@ module Namespaces
       # particular namespace subtypes (e.g. Group, ProjectNamespace).
       #
       # Implementation details:
-      # - Projects a CONCAT(path, '/') expression from the `routes` table for the
-      #   current set of routes and matches it against routes whose path begins
-      #   with that projected value using a trailing wildcard (CONCAT(path, '/%')).
-      # - Uses Arel functions to build the CONCAT and LIKE expressions because
-      #   the SQL is Postgres-specific and not modelled directly by Arel.
-      # - We call the helpers on `self.class` because `concat_path_with_slash` and
-      #   `concat_path_with_wildcard` are defined as class-level helpers inside the
-      #   `class << self` block above. Calling them via `self.class` keeps this
-      #   instance-level method concise while reusing the shared Arel builders.
+      # - Reads the namespace's own route path from the database (its live route, or its latest
+      #   soft-deleted one so a namespace being destroyed still resolves its live ancestors) and matches
+      #   live routes at that path or its ancestors' paths (see `self_and_ancestor_paths_of`).
       #
       # @param types [Array<String>, String] STI type(s) to filter the namespaces
       # @return [ActiveRecord::Relation<Namespace>] matching ancestor namespaces of the given types
       def self_and_ancestors_of_type(types)
+        routes = Route.arel_table
+        own_path = Arel::Nodes::Grouping.new(
+          routes.project(routes[:path])
+                .where(routes[:source_id].eq(id).and(routes[:source_type].eq(Namespace.sti_name)))
+                .order(routes[:deleted_at].desc.nulls_first).take(1)
+        )
+
         Namespace.joins(:route)
-                 .where(
-                   Arel::Nodes::Grouping.new(
-                     Route.arel_table.project(
-                       self.class.concat_path_with_slash(Route.arel_table[:path])
-                     ).where(Route.arel_table[:source_id].eq(id))
-                   ).matches(self.class.concat_path_with_wildcard(Route.arel_table[:path]), nil, true)
-                 ).where(type: types)
+                 .where(self.class.self_and_ancestor_paths_of(routes, own_path))
+                 .where(type: types)
       end
       alias route_based_self_and_ancestors_of_type self_and_ancestors_of_type
 
