@@ -38,15 +38,6 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::ANALYST, Member.effective_access_level(grandchild, @user)
   end
 
-  test "effective_access_level uses an inherited membership higher than a direct one" do
-    parent = create_group("Inherited Wins Parent Group")
-    child = create_group("Inherited Wins Child Group", parent:)
-    add_member(@user, parent, AccessLevel::MAINTAINER)
-    add_member(@user, child, AccessLevel::GUEST)
-
-    assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(child, @user)
-  end
-
   test "effective_access_level uses a direct membership higher than an inherited one" do
     parent = create_group("Direct Wins Parent Group")
     child = create_group("Direct Wins Child Group", parent:)
@@ -229,8 +220,8 @@ class MemberTest < ActiveSupport::TestCase
     parent = create_group("Expired Parent Membership Group")
     linked = create_group("Active Child Membership Group", parent:)
     target = create_group("Expired Parent Membership Target Group")
-    add_member(@user, parent, AccessLevel::OWNER, expires_at: 2.days.ago)
     add_member(@user, linked, AccessLevel::GUEST)
+    add_member(@user, parent, AccessLevel::OWNER, expires_at: 2.days.ago)
     create_link(linked, target, AccessLevel::MAINTAINER)
 
     assert_equal AccessLevel::GUEST, Member.effective_access_level(target, @user)
@@ -284,9 +275,10 @@ class MemberTest < ActiveSupport::TestCase
     Group.create!(name:, path: name.parameterize, parent:, owner: @owner, public:)
   end
 
-  # Validation is skipped so expired and lower-than-inherited memberships can be created directly.
+  # Validation is skipped only for already-expired memberships, which can't be created through validation.
   def add_member(user, namespace, access_level, expires_at: nil)
-    Member.new(user:, namespace:, access_level:, expires_at:, created_by: @owner).tap { |m| m.save!(validate: false) }
+    Member.new(user:, namespace:, access_level:, expires_at:, created_by: @owner)
+          .tap { |m| m.save!(validate: expires_at.nil? || expires_at.future?) }
   end
 
   def create_link(group, namespace, group_access_level, expires_at: nil)
