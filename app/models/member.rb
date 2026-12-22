@@ -76,14 +76,29 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
     def access_level_in_namespace_group_links(user, namespace)
       return AccessLevel::NO_ACCESS if user.nil?
 
+      group_links = Arel::Table.new(:group_links)
+      # Correlated so each link's live group and path are index lookups; a join lets the planner hash the whole
+      # namespaces or routes table instead. A link whose group is gone gets a NULL path and drops out below.
+      group_path = Group.where(Namespace.arel_table[:id].eq(NamespaceGroupLink.arel_table[:group_id]))
+                        .joins(:route).select(Route.arel_table[:path])
+
       # Each link grants at most the user's level in the linked group (from a membership on that group or an
       # ancestor) and the best link wins: MAX(LEAST(link level, membership level)) over all such pairs.
-      NamespaceGroupLink.for_namespace_and_ancestors(namespace).not_expired
-                        .joins(group_link_memberships_join(user))
-                        .maximum(Arel::Nodes::NamedFunction.new(
-                                   "LEAST", [ NamespaceGroupLink.arel_table[:group_access_level],
-                                              Arel::Table.new(:user_members)[:access_level] ]
-                                 )) || AccessLevel::NO_ACCESS
+      Member
+        .with(
+          # Unexpired links on the namespace or its ancestors, paired with each linked group's live route path.
+          group_links: NamespaceGroupLink.for_namespace_and_ancestors(namespace).not_expired
+                                         .select(:group_access_level, Arel::Nodes::As.new(group_path.arel,
+                                                                                          Arel.sql("group_path")))
+        )
+        .not_expired.where(user:)
+        .joins(namespace: :route)
+        .joins(Route.arel_table.join(group_links)
+                                .on(Namespace.self_and_ancestor_paths_of(Route.arel_table, group_links[:group_path]))
+                                .join_sources)
+        .maximum(Arel::Nodes::NamedFunction.new(
+                   "LEAST", [ group_links[:group_access_level], arel_table[:access_level] ]
+                 )) || AccessLevel::NO_ACCESS
     end
 
     def user_emails(namespace, locale)
@@ -126,27 +141,6 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       raise ArgumentError, "access_level must be provided" if access_level.nil?
 
       where(access_level: access_level)
-    end
-
-    private
-
-    # Joins each group link to the user's highest unexpired membership on the link's group or any of its
-    # ancestors, exposed as user_members.access_level; links the user can't reach through a membership drop out.
-    # Its LIMIT stops the planner from flattening the LATERAL subquery, so it runs per link, driven by the link's
-    # group through Namespace.self_and_ancestors, whose ancestor match is an index lookup on routes.path.
-    def group_link_memberships_join(user)
-      links = NamespaceGroupLink.arel_table
-      user_members = Arel::Nodes::Lateral.new(highest_link_group_membership(user).arel).as("user_members")
-
-      links.join(user_members).on(Arel::Nodes::SqlLiteral.new("TRUE")).join_sources
-    end
-
-    def highest_link_group_membership(user)
-      link_group_and_ancestors = Namespace.where(Namespace.arel_table[:id].eq(NamespaceGroupLink.arel_table[:group_id]))
-                                          .self_and_ancestors
-
-      Member.not_expired.where(user:, namespace_id: link_group_and_ancestors.select(:id))
-            .order(access_level: :desc).limit(1).select(:access_level)
     end
   end
 
