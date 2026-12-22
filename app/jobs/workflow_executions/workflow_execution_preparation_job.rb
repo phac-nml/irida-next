@@ -22,7 +22,8 @@ module WorkflowExecutions
       step :pipeline_validation
       step :build_run_directory
       step :copy_attachments_to_run_dir, start: [ 0, 0 ]
-      step :build_samplesheet
+      step :create_samplesheet_blob
+      step :attach_samplesheet_blob
       step :update_state_step
       step :queue_next_job
     end
@@ -58,10 +59,16 @@ module WorkflowExecutions
       execute_copy_step(@workflow_execution, step)
     end
 
-    def build_samplesheet
+    def create_samplesheet_blob
       return if @workflow_execution.state.to_sym == :error
 
-      execute_processing_step(@workflow_execution)
+      execute_create_samplesheet_blob_step(@workflow_execution)
+    end
+
+    def attach_samplesheet_blob
+      return if @workflow_execution.state.to_sym == :error
+
+      execute_attach_samplesheet_blob_step(@workflow_execution)
     end
 
     def queue_next_job
