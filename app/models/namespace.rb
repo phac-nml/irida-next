@@ -126,9 +126,13 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
     end
 
     # Helper to build an Arel CONCAT(path, '/%') node for prefix/wildcard
-    # matching. Accepts an optional path_node for aliased tables.
+    # matching. Accepts an optional path_node for aliased tables. `_` (the only
+    # LIKE wildcard a path may contain) is escaped so it matches literally.
     def concat_path_with_wildcard(path_node = Route.arel_table[:path])
-      Arel::Nodes::NamedFunction.new("CONCAT", [ path_node, Arel::Nodes::Quoted.new("/%") ])
+      escaped_path = Arel::Nodes::NamedFunction.new(
+        "REPLACE", [ path_node, Arel::Nodes::Quoted.new("_"), Arel::Nodes::Quoted.new("\\_") ]
+      )
+      Arel::Nodes::NamedFunction.new("CONCAT", [ escaped_path, Arel::Nodes::Quoted.new("/%") ])
     end
 
     private

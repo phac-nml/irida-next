@@ -28,6 +28,15 @@ class RouteTest < ActiveSupport::TestCase
     assert_includes Route.inside_path(@subgroup8_route.path), @subgroup9_route
   end
 
+  test "#inside_path treats underscores literally" do
+    owner = users(:john_doe)
+    Group.create!(name: "Under Score", path: "under_score", owner:)
+    look_alike = Group.create!(name: "Under X Score", path: "underXscore", owner:)
+    look_alike_child = Group.create!(name: "Kid", path: "kid", parent: look_alike, owner:)
+
+    assert_not_includes Route.inside_path("under_score"), look_alike_child.route
+  end
+
   test "#rename_descendants" do
     @subgroup8_route = routes(:subgroup8_route)
     @subgroup9_route = routes(:subgroup9_route)

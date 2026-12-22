@@ -217,6 +217,42 @@ class NamespaceTest < ActiveSupport::TestCase
     Namespace.transfer_samples_count_delta(old_parent, new_parent, sample_count)
   end
 
+  test "route-based traversal matches mixed-case paths, including after a case-only rename" do
+    owner = users(:john_doe)
+    parent = Group.create!(name: "Case Parent", path: "Case-Parent", owner:)
+    child = Group.create!(name: "Case Child", path: "Case-Child", parent:, owner:)
+    grandchild = Group.create!(name: "Case Grandchild", path: "cAsE-gRaNdChIlD", parent: child, owner:)
+
+    assert_equal "Case-Parent/Case-Child/cAsE-gRaNdChIlD", grandchild.full_path
+    assert_equal [ parent, child, grandchild ].map(&:id).sort, parent.self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ parent, child, grandchild ].map(&:id).sort,
+                 Group.where(id: parent.id).self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ parent, child, grandchild ].map(&:id).sort, grandchild.self_and_ancestor_ids.pluck(:id).sort
+    assert_equal [ parent.id ], Group.where(id: [ parent, child, grandchild ]).without_descendants.pluck(:id)
+
+    parent.update!(path: "case-parent")
+
+    assert_equal "case-parent/Case-Child/cAsE-gRaNdChIlD", grandchild.reload.full_path
+    assert_equal [ parent, child, grandchild ].map(&:id).sort, parent.reload.self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ parent, child, grandchild ].map(&:id).sort, grandchild.self_and_ancestor_ids.pluck(:id).sort
+  end
+
+  test "route-based traversal treats underscores in paths literally, not as LIKE wildcards" do
+    owner = users(:john_doe)
+    target = Group.create!(name: "Under Score", path: "under_score", owner:)
+    target_child = Group.create!(name: "Kid", path: "kid", parent: target, owner:)
+    look_alike = Group.create!(name: "Under X Score", path: "underXscore", owner:)
+    look_alike_child = Group.create!(name: "Kid", path: "kid", parent: look_alike, owner:)
+
+    assert_equal [ target, target_child ].map(&:id).sort, target.self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ target, target_child ].map(&:id).sort,
+                 Group.where(id: target.id).self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ look_alike, look_alike_child ].map(&:id).sort,
+                 look_alike_child.self_and_ancestor_ids.pluck(:id).sort
+    assert_equal [ target, look_alike_child ].map(&:id).sort,
+                 Group.where(id: [ target, look_alike_child ]).without_descendants.pluck(:id).sort
+  end
+
   test "destroying and restoring project namespace with nil samples_count does not raise an error" do
     project_namespace = namespaces_project_namespaces(:john_doe_project3_namespace)
     project_namespace.update_column(:samples_count, nil) # rubocop:disable Rails/SkipsModelValidations
@@ -228,5 +264,64 @@ class NamespaceTest < ActiveSupport::TestCase
     assert_nothing_raised do
       Namespace.restore(project_namespace.id, recursive: true)
     end
+  end
+
+  test "class-level self_and_descendants matches the per-row LIKE join it replaced" do
+    owner = users(:john_doe)
+    root = Group.create!(name: "Parity Root", path: "Parity-Root", owner:)
+    groups = {}
+    kids = {}
+    %w[group-1 group-10 abc abc-d abc.d abc_d abcXd].each do |path|
+      groups[path] = Group.create!(name: path, path:, parent: root, owner:)
+      kids[path] = Group.create!(name: "kid", path: "kid", parent: groups[path], owner:)
+    end
+    Group.create!(name: "parity-root-x", path: "parity-root-x", owner:)
+    deep = (1..8).reduce(groups["abc_d"]) { |parent, depth| Group.create!(name: "deep#{depth}", path: "deep#{depth}", parent:, owner:) }
+
+    deleted = Group.create!(name: "gone", path: "gone", parent: root, owner:)
+    deleted_child = Group.create!(name: "kid", path: "kid", parent: deleted, owner:)
+    deleted.destroy!
+    recreated = Group.create!(name: "gone", path: "gone", parent: root, owner:)
+    kids["group-1"].route.update_column(:deleted_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
+    kids["abc.d"].update_column(:deleted_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_equal [ groups["abc"], kids["abc"] ].map(&:id).sort, Group.where(id: groups["abc"]).self_and_descendant_ids.pluck(:id).sort
+    assert_equal [ groups["group-1"].id ], Group.where(id: groups["group-1"]).self_and_descendant_ids.pluck(:id)
+
+    assert_self_and_descendants_parity = lambda do
+      inputs = {
+        "empty" => Namespace.where(id: []),
+        "overlapping subtrees" => Namespace.where(id: [ root, groups["abc"], deep, kids["abcXd"] ]),
+        "prefix siblings" => Group.where(id: [ groups["group-1"], groups["abc"] ]),
+        "soft-deleted input" => Namespace.with_deleted.where(id: [ deleted, deleted_child, recreated, kids["abc.d"] ]),
+        "all groups" => Group.all,
+        "all namespaces" => Namespace.all,
+        "shared namespaces" => Namespace.where(id: NamespaceGroupLink.select(:namespace_id)),
+        "user namespace" => Namespace.where(id: owner.namespace)
+      }
+      Namespace.with_deleted.find_each { |namespace| inputs[namespace.full_path] = Namespace.with_deleted.where(id: namespace) }
+
+      inputs.each do |label, input|
+        assert_equal legacy_self_and_descendant_ids(input), input.self_and_descendant_ids.pluck(:id).sort, label
+      end
+    end
+
+    assert_self_and_descendants_parity.call
+    root.update!(path: "parity-root")
+    assert_self_and_descendants_parity.call
+  end
+
+  private
+
+  # The pre-optimization query: a per-row `LIKE` pattern join that no index can serve.
+  def legacy_self_and_descendant_ids(relation)
+    relation.klass.unscoped.joins(:route).where(<<~SQL.squish, relation.select(:id)).pluck(:id).sort
+      routes.id IN (
+        SELECT DISTINCT descendant_routes.id FROM routes
+        LEFT OUTER JOIN routes descendant_routes
+          ON (descendant_routes.id = routes.id
+              OR descendant_routes.path LIKE CONCAT(REPLACE(routes.path, '_', '\\_'), '/%'))
+        WHERE routes.source_type = 'Namespace' AND routes.source_id IN (?) AND routes.deleted_at IS NULL)
+    SQL
   end
 end
