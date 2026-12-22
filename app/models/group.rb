@@ -74,19 +74,36 @@ class Group < Namespace
   end
 
   # Batched equivalent of `aggregated_samples_count` for a page of groups: `{ group_id => count }`.
-  # Reuses each group's `accessible_shared_projects` relation, combined into a single query.
+  # Runs `accessible_shared_projects_for` once per group through a LATERAL join, so the page is one query
+  # whose size doesn't grow with the number of groups.
   def self.aggregated_samples_counts(groups)
     return {} if groups.empty?
 
-    shared_projects = groups.map do |group|
-      group.accessible_shared_projects.select(Arel::Nodes.build_quoted(group.id).as("group_id"), :samples_count).arel.ast
-    end.reduce { |union, query| Arel::Nodes::UnionAll.new(union, query) }
-    shared_counts = Project.unscoped.from(Arel::Nodes::Grouping.new(shared_projects).as(Project.table_name))
-                           .group(:group_id).sum(:samples_count)
+    page_groups = Namespace.arel_table.alias("page_groups")
+    shared_projects = accessible_shared_projects_for(
+      Namespace.unscoped.where(Namespace.arel_table[:id].eq(page_groups[:id]))
+    ).select(:samples_count)
+    shared_counts = Namespace.unscoped.from(page_groups)
+                             .joins("CROSS JOIN LATERAL (#{shared_projects.to_sql}) shared_projects")
+                             .where(page_groups[:id].in(groups.map(&:id)))
+                             .group(page_groups[:id]).sum("shared_projects.samples_count")
 
     groups.to_h do |group|
       [ group.id, aggregated_samples_count(group.samples_count, shared_counts.fetch(group.id, 0)) ]
     end
+  end
+
+  # Projects shared (via active group links) into the subtree of the groups in `group_scope`
+  # that don't already live in that subtree.
+  def self.accessible_shared_projects_for(group_scope)
+    project_type = Namespaces::ProjectNamespace.sti_name
+    subtree = group_scope.self_and_descendants
+    links = NamespaceGroupLink.not_expired.with_access.where(group_id: subtree.where(type: sti_name).select(:id))
+    shared_namespaces = Namespace.where(id: links.select(:namespace_id)).self_and_descendants
+                                 .where(type: project_type)
+                                 .where.not(id: subtree.where(type: project_type).select(:id))
+
+    Project.where(namespace_id: shared_namespaces.select(:id))
   end
 
   def self.aggregated_samples_count(samples_count, shared_samples_count)
@@ -118,19 +135,8 @@ class Group < Namespace
     self.class.aggregated_samples_count(samples_count, accessible_shared_projects.sum(:samples_count))
   end
 
-  # Projects shared into this group's subtree (via active group links) that don't already live in it.
   def accessible_shared_projects
-    active_shared_namespaces = Namespace
-                               .where(
-                                 id: NamespaceGroupLink
-                                     .not_expired
-                                     .with_access
-                                     .where(group_id: self_and_descendant_ids)
-                                     .select(:namespace_id)
-                               ).self_and_descendants.where(type: [ Namespaces::ProjectNamespace.sti_name ])
-                               .where.not(id: self_and_descendants_of_type([ Namespaces::ProjectNamespace.sti_name ]).select(:id))
-
-    Project.where(namespace_id: active_shared_namespaces.select(:id))
+    self.class.accessible_shared_projects_for(Namespace.where(id:))
   end
 
   def retrieve_group_activity
