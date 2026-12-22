@@ -220,7 +220,10 @@ export function renderRangeFixture(locale = "en") {
   `;
   datepickerContainer.insertAdjacentHTML(
     "beforeend",
-    `<p data-message="Enter a valid date." data-combobox-datepicker--v1--input-target="inputError"></p>`,
+    `<p data-message="Enter a valid date." data-before-min-message="Enter a date on or after %{date}."
+      data-after-max-message="Enter a date on or before %{date}."
+      data-start-after-end-message="Start date must be on or before the end date."
+      data-end-before-start-message="End date must be on or after the start date." data-combobox-datepicker--v1--input-target="inputError"></p>`,
   );
 
   const calendarTemplate = datepickerContainer.querySelector(

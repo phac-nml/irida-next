@@ -91,12 +91,12 @@
       selected_date: [ range_value(0), range_value(1) ],
       min_date: nil,
       required: true,
-      errored: invalid_range_value,
+      errored: invalid_date_range_inputs,
       range: true,
     ) %>
 
       <%= render "shared/form/field_errors",
-    errors: @condition.errors.full_messages_for(:from_value) + @condition.errors.full_messages_for(:to_value),
+    errors: date_range_error_messages,
     id: @conditions_form.field_id(:value, "error") %>
     </div>
   <% else %>

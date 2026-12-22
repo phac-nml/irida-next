@@ -188,6 +188,19 @@ en:
         connective:
           and: AND
           or: OR
+        date_range_errors:
+          both_blank: Enter a start and end date.
+          end_date:
+            blank: End date can't be blank
+            label: End date
+            lower_than_from: End date must be on or after the start date
+            not_a_date: End date must be formatted YYYY-MM-DD
+          fallback: "%{label} %{message}"
+          start_date:
+            blank: Start date can't be blank
+            greater_than_to: Start date must be on or before the end date
+            label: Start date
+            not_a_date: Start date must be formatted YYYY-MM-DD
     attachments:
       dialogs:
         delete_attachment_component:
@@ -251,6 +264,8 @@ en:
         select_year: Select year
         show_today: Show today
       clear_selection: Clear selection
+      date_after_max: Enter a date on or before %{date}.
+      date_before_min: Enter a date on or after %{date}.
       date_format_regex: "^\\d{4}-\\d{2}-\\d{2}$"
       date_selection: Date Selection
       days_of_week_full:
@@ -269,6 +284,7 @@ en:
         thursday: Thu
         tuesday: Tue
         wednesday: Wed
+      end_before_start: End date must be on or after the start date.
       invalid_date: Enter a valid date.
       months:
         april: April
@@ -286,6 +302,7 @@ en:
       placeholder: YYYY-MM-DD
       range_separator: to
       show_today: Show Today
+      start_after_end: Start date must be on or before the end date.
     dialog:
       close: Close dialog
       pagination:

@@ -35,10 +35,11 @@
     <div
       class="
         flex min-h-11 items-center gap-1 rounded-[var(--pvc-radius-control)] border
-        border-[var(--pvc-color-border-strong)] bg-white ps-10 pe-10 text-sm dark:bg-slate-800
+        border-[var(--pvc-color-border-strong)] bg-white ps-10 pe-10 text-sm
+        has-[[aria-invalid=true]]:border-[var(--pvc-color-danger-strong)] dark:bg-slate-800
       "
     >
-      <% range_inputs.each do |position, input_label, value| %>
+      <% range_inputs.each do |position, input_label, value, input_errored| %>
         <% if position == "to" %>
           <span class="text-slate-500 dark:text-slate-400" aria-hidden="true">
             <%= t("components.datepicker.range_separator") %>
@@ -59,8 +60,9 @@
           id="<%= @input_id %>-<%= position %>"
           class="
             block min-h-0! w-[11ch]! min-w-0 rounded-none! border-0! border-b-2! border-transparent! bg-transparent!
-            p-0! py-0.5! text-sm text-slate-900 outline-hidden! focus:border-primary-700! dark:text-white
-            dark:placeholder-slate-400 dark:focus:border-primary-300!
+            p-0! py-0.5! text-sm text-slate-900 outline-hidden! focus:border-primary-700!
+            aria-invalid:border-[var(--pvc-color-danger-strong)]! dark:text-white dark:placeholder-slate-400
+            dark:focus:border-primary-300!
           "
           role="combobox"
           aria-label="<%= input_label %>"
@@ -71,7 +73,7 @@
           <% if @required %>
             aria-required="true"
           <% end %>
-          <% if @errored %>
+          <% if input_errored %>
             aria-invalid="true"
           <% end %>
         >
@@ -136,6 +138,10 @@
     class="mt-1 text-sm text-red-600 empty:mt-0 dark:text-red-400"
     role="alert"
     data-message="<%= t("components.datepicker.invalid_date") %>"
+    data-before-min-message="<%= t("components.datepicker.date_before_min", date: "%{date}") %>"
+    data-after-max-message="<%= t("components.datepicker.date_after_max", date: "%{date}") %>"
+    data-start-after-end-message="<%= t("components.datepicker.start_after_end") %>"
+    data-end-before-start-message="<%= t("components.datepicker.end_before_start") %>"
     data-combobox-datepicker--v1--input-target="inputError"
   ></p>
 <% end %>

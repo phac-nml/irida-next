@@ -22,7 +22,8 @@ module ComboboxDatepicker
       # @param min_date [String] A minimum date the user can input.
       # @param selected_date [String] The already selected date if it exists.
       # @param required [Boolean] Sets aria-required="true" on input_field_component if true
-      # @param errored [Boolean] Initializes the datepicker in an error state if true (determined by backend validation)
+      # @param errored [Boolean] Initializes the datepicker in an error state if true (determined by backend validation).
+      #   In range mode, a two-element array [from_errored, to_errored] flags only the start and/or end input.
       # @param range [Boolean] Enables date-range selection. When true, selected_date is expected to be a two-element
       #   array [from, to], rendered as separate start and end inputs that submit two input_name values.
       # @param calendar_arguments [Hash] HTML attributes for the datepicker
@@ -117,7 +118,6 @@ module ComboboxDatepicker
         @system_arguments[:data]["combobox-datepicker--v1--input-date-format-regex-value"] =
           I18n.t("components.datepicker.date_format_regex")
         @system_arguments[:data]["combobox-datepicker--v1--input-range-value"] = @range
-        @system_arguments[:data]["combobox-datepicker--v1--input-errored-value"] = @errored
       end
 
       # Configures HTML attributes for the <div> datepicker calendar.

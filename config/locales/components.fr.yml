@@ -188,6 +188,19 @@ fr:
         connective:
           and: ET
           or: OU
+        date_range_errors:
+          both_blank: Saisissez une date de début et une date de fin.
+          end_date:
+            blank: La date de fin doit être renseignée
+            label: Date de fin
+            lower_than_from: La date de fin doit être postérieure ou égale à la date de début
+            not_a_date: La date de fin doit être au format AAAA-MM-JJ
+          fallback: "%{label} %{message}"
+          start_date:
+            blank: La date de début doit être renseignée
+            greater_than_to: La date de début doit être antérieure ou égale à la date de fin
+            label: Date de début
+            not_a_date: La date de début doit être au format AAAA-MM-JJ
     attachments:
       dialogs:
         delete_attachment_component:
@@ -251,6 +264,8 @@ fr:
         select_year: Sélectionner l’année
         show_today: Montrer aujourd’hui
       clear_selection: Effacer la sélection
+      date_after_max: Saisissez une date égale ou antérieure au %{date}.
+      date_before_min: Saisissez une date égale ou postérieure au %{date}.
       date_format_regex: "^\\d{4}-\\d{2}-\\d{2}$"
       date_selection: Sélection de la date
       days_of_week_full:
@@ -269,6 +284,7 @@ fr:
         thursday: jeu
         tuesday: mar
         wednesday: mer
+      end_before_start: La date de fin doit être égale ou postérieure à la date de début.
       invalid_date: Saisissez une date valide.
       months:
         april: avril
@@ -286,6 +302,7 @@ fr:
       placeholder: AAAA-MM-JJ
       range_separator: à
       show_today: Montrer aujourd’hui
+      start_after_end: La date de début doit être égale ou antérieure à la date de fin.
     dialog:
       close: Fermer la boîte de dialogue
       pagination:

@@ -217,6 +217,47 @@ module AdvancedSearch
                        "data-combobox-datepicker--v1--input-range-value"
                      ]
       end
+
+      def render_date_range_errors(value:, errors:)
+        condition = Attachment::SearchCondition.new(field: "created_at", operator: "between", value:)
+        errors.each { |attribute, type| condition.errors.add(attribute, type) }
+        search = Attachment::Query.new(groups: [ Attachment::SearchGroup.new(conditions: [ condition ]) ])
+        fieldset = Nokogiri::HTML::DocumentFragment.parse(
+          render_builder(search:, fields: AdvancedSearch::Fields.for_attachments)
+        ).at_css('fieldset[data-advanced-search-selected-field="created_at"]')
+        inputs = %w[fromDatepickerInput toDatepickerInput].map do |target|
+          fieldset.at_css("input[data-combobox-datepicker--v1--input-target='#{target}']")
+        end
+
+        [ fieldset.text.squish, inputs.map { |input| input["aria-invalid"] } ]
+      end
+
+      test "shows a single message when both dates of a range are blank" do
+        text, invalid = render_date_range_errors(value: [ "", "" ],
+                                                 errors: [ %i[from_value blank], %i[to_value blank] ])
+
+        assert_includes text, "Enter a start and end date."
+        assert_not_includes text, "can't be blank"
+        assert_equal [ "true", "true" ], invalid
+      end
+
+      test "names and flags only the blank date of a range" do
+        text, invalid = render_date_range_errors(value: [ "2024-01-01", "" ], errors: [ %i[to_value blank] ])
+
+        assert_includes text, "End date can't be blank"
+        assert_not_includes text, "To value"
+        assert_equal [ nil, "true" ], invalid
+      end
+
+      test "shows one message for an out of order date range" do
+        text, invalid = render_date_range_errors(value: [ "2024-02-01", "2024-01-01" ],
+                                                 errors: [ %i[from_value greater_than_to],
+                                                           %i[to_value lower_than_from] ])
+
+        assert_includes text, "Start date must be on or before the end date"
+        assert_not_includes text, "End date must be on or after the start date"
+        assert_equal [ "true", "true" ], invalid
+      end
     end
   end
 end

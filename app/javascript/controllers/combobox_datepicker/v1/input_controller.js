@@ -21,7 +21,6 @@ export default class extends Controller {
     calendarId: String,
     dateFormatRegex: String,
     range: Boolean,
-    errored: Boolean,
   };
 
   // today's date attributes for quick access
@@ -49,6 +48,9 @@ export default class extends Controller {
 
   #arrowSvg;
 
+  // range mode: inputs flagged invalid by server-side validation when rendered
+  #serverInvalidInputs = [];
+
   initialize() {
     this.boundHandleCalendarFocus = this.handleCalendarFocus.bind(this);
     this.boundHandleGlobalKeydown = this.handleGlobalKeydown.bind(this);
@@ -63,6 +65,11 @@ export default class extends Controller {
     }
 
     this.#arrowSvg = this.inputArrowTarget.firstElementChild;
+    if (this.rangeValue) {
+      this.#serverInvalidInputs = this.#rangeInputs().filter(
+        (input) => input.getAttribute("aria-invalid") === "true",
+      );
+    }
     this.idempotentConnect();
   }
 
@@ -432,7 +439,7 @@ export default class extends Controller {
 
     if (date && (!this.#isSelectableDate(date) || outOfOrder)) {
       input.value = "";
-      this.#showRangeInputError(input);
+      this.#showRangeInputError(input, date, isFromInput);
       this.#setRangeInputState(isFromInput, "");
       return;
     }
@@ -468,17 +475,40 @@ export default class extends Controller {
     this.comboboxDatepickerV1CalendarOutlet.setRangeAnchor(remainingDate);
   }
 
-  #showRangeInputError(input) {
+  // a malformed date gets the generic message; a well formed one names the min/max bound it broke, otherwise it
+  // was rejected for being on the wrong side of the other end of the range
+  #rangeInputErrorMessage(date, isFromInput) {
+    const {
+      message,
+      beforeMinMessage,
+      afterMaxMessage,
+      startAfterEndMessage,
+      endBeforeStartMessage,
+    } = this.inputErrorTarget.dataset;
+    if (!this.#validateDateInput(date)) return message;
+    if (this.#minDate && date < this.#minDate) {
+      return beforeMinMessage.replace("%{date}", this.#minDate);
+    }
+    if (this.#maxDate && date > this.#maxDate) {
+      return afterMaxMessage.replace("%{date}", this.#maxDate);
+    }
+    return isFromInput ? startAfterEndMessage : endBeforeStartMessage;
+  }
+
+  #showRangeInputError(input, date, isFromInput) {
     input.setAttribute("aria-invalid", "true");
     if (!this.hasInputErrorTarget) return;
     // the alert stays rendered (empty when there's no error) so screen readers announce the text change
-    this.inputErrorTarget.textContent = this.inputErrorTarget.dataset.message;
+    this.inputErrorTarget.textContent = this.#rangeInputErrorMessage(
+      date,
+      isFromInput,
+    );
   }
 
   // clears only the client-side error; a server-side validation error stays flagged until the form is resubmitted
   #hideRangeInputError() {
     this.#rangeInputs().forEach((input) => {
-      if (this.erroredValue) {
+      if (this.#serverInvalidInputs.includes(input)) {
         input.setAttribute("aria-invalid", "true");
       } else {
         input.removeAttribute("aria-invalid");
