@@ -112,6 +112,37 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal @group.route.path, @group.full_path
   end
 
+  test "#parent_full_path and #parent_full_name are derived from the route without loading the parent" do
+    subgroup = Group.includes(:route).find(@subgroup_one.id)
+    expected_path = @group.full_path
+    expected_name = @group.full_name
+
+    assert_no_queries do
+      assert_equal expected_path, subgroup.parent_full_path
+      assert_equal expected_name, subgroup.parent_full_name
+    end
+    assert_not subgroup.association(:parent).loaded?
+  end
+
+  test "#parent_full_name handles a parent name containing the route separator" do
+    @group.update!(name: "Group / One")
+
+    assert_equal "Group / One", @subgroup_one.reload.parent_full_name
+  end
+
+  test "#parent_full_path and #parent_full_name fall back to the parent when the route is stale" do
+    @subgroup_one.path = "renamed-subgroup"
+    @subgroup_one.name = "Renamed Subgroup"
+
+    assert_equal @group.full_path, @subgroup_one.parent_full_path
+    assert_equal @group.full_name, @subgroup_one.parent_full_name
+  end
+
+  test "#parent_full_path and #parent_full_name are nil without a parent" do
+    assert_nil @group.parent_full_path
+    assert_nil @group.parent_full_name
+  end
+
   test "#abbreviated_path" do
     assert_equal "g/subgroup-1", @subgroup_one.abbreviated_path
   end

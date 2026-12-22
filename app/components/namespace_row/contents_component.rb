@@ -51,10 +51,5 @@ module NamespaceRow
     def top_frame_link_data
       TOP_FRAME_LINK_DATA.dup
     end
-
-    # Rendered several times per row; only compute it once when it wasn't preloaded.
-    def aggregated_samples_count
-      @aggregated_samples_count ||= @namespace.aggregated_samples_count
-    end
   end
 end

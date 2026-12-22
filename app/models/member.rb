@@ -103,11 +103,13 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
     # Batched equivalent of `effective_access_level` for a page of namespaces, returning
     # `{ namespace_id => access_level }`. Ancestors are resolved from each namespace's route path
-    # (preload `route`, and `parent` for project namespaces) so the whole page costs a few queries
-    # instead of several per namespace.
+    # (preload `route`) so the whole page costs a few queries instead of several per namespace.
     def effective_access_levels(namespaces, user)
       return {} if namespaces.empty?
 
+      # Personal-namespace ownership needs project namespaces' parents; already-loaded ones are skipped.
+      ActiveRecord::Associations::Preloader.new(records: namespaces.select(&:project_namespace?),
+                                                associations: :parent).call
       path_prefixes = namespaces.to_h { |namespace| [ namespace.id, route_path_prefixes(namespace.full_path) ] }
       membership_levels = Member.not_expired.where(user:).joins(namespace: :route)
                                 .where(routes: { path: path_prefixes.values.flatten.uniq })

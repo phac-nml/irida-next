@@ -11,7 +11,7 @@ module Dashboard
       all_groups = authorized_groups
       @q = build_ransack_query(all_groups)
       set_default_sort
-      @pagy, @groups = pagy(@q.result.include_route.preload(parent: :route), raise_range_error: true)
+      @pagy, @groups = pagy(@q.result.include_route, raise_range_error: true)
       @has_groups = @pagy.count.positive? || (@q.conditions.any? && all_groups.exists?)
       Namespace.preload_row_details(@groups, Current.user)
       set_tab_variables
