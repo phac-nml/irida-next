@@ -9,6 +9,7 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
       metadata_fields: %w[country food]
     )
 
+    assert_equal %i[fields groups options], fields.keys.sort
     assert_equal 2, fields[:options].count
     assert_equal [ I18n.t("samples.table_component.name"), "name" ], fields[:options][0]
     assert_equal [ I18n.t("samples.table_component.puid"), "puid" ], fields[:options][1]
@@ -48,35 +49,43 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
                  fields[:groups][metadata_group_label]
   end
 
-  test "for_attachments returns enum fields for attachment metadata" do
-    fields = AdvancedSearch::Fields.for_attachments
+  test "for_attachments uses standard enum operators for metadata enums when metadata operators are disabled" do
+    Flipper.disable(:advanced_search_metadata_operators)
 
-    assert_equal %w[assembly pe illumina_pe], fields[:enum_fields]["metadata.type"][:values]
-    assert_equal Attachment::FORMAT_REGEX.keys, fields[:enum_fields]["metadata.format"][:values]
-    assert_equal %w[none gzip], fields[:enum_fields]["metadata.compression"][:values]
-  end
-
-  test "for_attachments includes unified metadata enum configurations" do
     fields = AdvancedSearch::Fields.for_attachments
 
     configuration = fields[:fields]["metadata.type"]
-
     assert configuration[:enum]
     assert configuration[:metadata]
+    assert_equal false, configuration[:grouped]
     assert_equal %w[assembly pe illumina_pe], configuration[:values]
-    operator_key = Flipper.enabled?(:advanced_search_metadata_operators) ? "metadata" : "standard"
+    assert_equal Attachment::FORMAT_REGEX.keys, fields[:fields]["metadata.format"][:values]
+    assert_equal %w[none gzip], fields[:fields]["metadata.compression"][:values]
     assert_equal(
-      AdvancedSearch::OperatorCatalog.enum_operator_options(
-        metadata_operators_enabled: Flipper.enabled?(:advanced_search_metadata_operators)
-      ).fetch(operator_key),
+      AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled: false).fetch("standard"),
       configuration[:operators]
     )
   end
 
-  test "for_workflow_executions returns workflow labels and metadata grouping" do
-    field_configuration = Struct.new(:fields).new(
-      [ "id", "run_id", "state", "metadata.pipeline_id", "metadata.workflow_version" ]
+  test "for_attachments uses metadata enum operators for metadata enums when metadata operators are enabled" do
+    Flipper.enable(:advanced_search_metadata_operators)
+
+    fields = AdvancedSearch::Fields.for_attachments
+
+    configuration = fields[:fields]["metadata.type"]
+    assert configuration[:enum]
+    assert configuration[:metadata]
+    assert_equal false, configuration[:grouped]
+    assert_equal(
+      AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled: true).fetch("metadata"),
+      configuration[:operators]
     )
+  ensure
+    Flipper.disable(:advanced_search_metadata_operators)
+  end
+
+  test "for_workflow_executions returns workflow labels and metadata grouping" do
+    field_configuration = WorkflowExecution::FieldConfiguration.new(pipelines: [])
 
     fields = AdvancedSearch::Fields.for_workflow_executions(field_configuration:)
 
@@ -91,16 +100,7 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
                     [ I18n.t("workflow_executions.table_component.workflow_version"), "metadata.workflow_version" ]
   end
 
-  test "for_workflow_executions returns enum fields when provided by configuration" do
-    field_configuration = WorkflowExecution::FieldConfiguration.new
-    fields = AdvancedSearch::Fields.for_workflow_executions(field_configuration:)
-
-    assert_includes fields[:enum_fields].keys, "state"
-    assert_includes fields[:enum_fields].keys, "metadata.pipeline_id"
-    assert_includes fields[:enum_fields].keys, "metadata.workflow_version"
-  end
-
-  test "for_workflow_executions includes unified enum configurations" do
+  test "for_workflow_executions includes enum configurations from the field configuration" do
     fields = AdvancedSearch::Fields.for_workflow_executions
 
     assert fields[:fields]["state"][:enum]

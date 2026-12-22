@@ -63,11 +63,9 @@ module AdvancedSearch
         )
         fields = AdvancedSearch::Fields.build(
           options: [ %w[Name name] ],
-          groups: {},
-          enum_fields: {
+          enum_configurations: {
             "metadata.country" => { values: %w[Canada Mexico], labels: { "Canada" => "Canada Label" } },
-            "name" => { values: %w[alpha],
-                        translation_key: "components.advanced_search_component.operations.standard" }
+            "name" => { values: %w[alpha], translation_key: "components.advanced_search_component.operations.standard" }
           }
         )
 
@@ -90,8 +88,7 @@ module AdvancedSearch
         )
         fields = AdvancedSearch::Fields.build(
           options: [ %w[Country metadata.country] ],
-          groups: {},
-          enum_fields: {
+          enum_configurations: {
             "metadata.country" => { values: %w[Canada Mexico] }
           }
         )
@@ -117,7 +114,7 @@ module AdvancedSearch
             )
           ]
         )
-        fields = AdvancedSearch::Fields.build(options: [], groups: {}, enum_fields: {})
+        fields = AdvancedSearch::Fields.build(options: [])
 
         html = render_builder(search:, fields:)
         fragment = Nokogiri::HTML::DocumentFragment.parse(html)

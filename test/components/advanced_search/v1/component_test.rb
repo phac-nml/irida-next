@@ -41,8 +41,7 @@ module AdvancedSearch
         )
         fields = AdvancedSearch::Fields.build(
           options: [ %w[Country metadata.country] ],
-          groups: {},
-          enum_fields: {
+          enum_configurations: {
             "metadata.country" => { values: %w[Canada Mexico] }
           }
         )
@@ -71,7 +70,7 @@ module AdvancedSearch
             )
           ]
         )
-        fields = AdvancedSearch::Fields.build(options: [], groups: {}, enum_fields: {})
+        fields = AdvancedSearch::Fields.build(options: [])
 
         html = ApplicationController.render(
           AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields:),

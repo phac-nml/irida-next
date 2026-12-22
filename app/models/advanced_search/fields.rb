@@ -23,23 +23,19 @@ module AdvancedSearch
     }.freeze
 
     class << self
-      def build(options:, groups: {}, enum_fields: {}, numeric_fields: [], date_fields: [])
-        enum_fields = enum_fields.to_h
-        numeric_fields = Array(numeric_fields)
-        date_fields = Array(date_fields)
+      def build(options:, groups: {}, enum_configurations: {}, numeric_field_names: [], date_field_names: [])
+        options = Array(options)
+        groups ||= {}
 
         {
-          options: Array(options),
-          groups: groups || {},
-          enum_fields:,
-          numeric_fields:,
-          date_fields:,
+          options:,
+          groups:,
           fields: field_configurations(
             options:,
             groups:,
-            enum_fields:,
-            numeric_fields:,
-            date_fields:
+            enum_configurations: enum_configurations.to_h,
+            numeric_field_names: Array(numeric_field_names),
+            date_field_names: Array(date_field_names)
           )
         }
       end
@@ -60,9 +56,9 @@ module AdvancedSearch
         build(
           options:,
           groups: metadata_group(metadata_options),
-          enum_fields: normalized_enum_fields(field_configuration),
-          numeric_fields: field_configuration.numeric_fields,
-          date_fields: date_fields_for(base_fields)
+          enum_configurations: field_configuration.enum_fields,
+          numeric_field_names: field_configuration.numeric_fields,
+          date_field_names: date_fields_for(base_fields)
         )
       end
 
@@ -75,7 +71,7 @@ module AdvancedSearch
           [ field, "metadata.#{field}" ]
         end
 
-        build(options:, groups: metadata_group(metadata_options), date_fields: date_fields_for(sample_fields))
+        build(options:, groups: metadata_group(metadata_options), date_field_names: date_fields_for(sample_fields))
       end
 
       def for_workflow_executions(field_configuration: WorkflowExecution::FieldConfiguration.new)
@@ -85,8 +81,12 @@ module AdvancedSearch
         options = base_fields.map { |field| [ workflow_field_label(field), field ] }
         metadata_options = metadata_fields.map { |field| [ workflow_field_label(field), field ] }
 
-        build(options:, groups: metadata_group(metadata_options),
-              enum_fields: normalized_enum_fields(field_configuration), date_fields: date_fields_for(base_fields))
+        build(
+          options:,
+          groups: metadata_group(metadata_options),
+          enum_configurations: field_configuration.enum_fields,
+          date_field_names: date_fields_for(base_fields)
+        )
       end
 
       private
@@ -96,34 +96,33 @@ module AdvancedSearch
         Array(fields).select { |field| field.to_s.end_with?("_at") }
       end
 
-      def normalized_enum_fields(field_configuration)
-        return {} unless field_configuration.respond_to?(:enum_fields)
-
-        field_configuration.enum_fields.to_h
-      end
-
-      def field_configurations(options:, groups:, enum_fields:, numeric_fields:, date_fields:)
-        field_names = Array(options).map(&:last) +
-                      groups.to_h.values.flatten(1).map(&:last) +
-                      enum_fields.keys
+      def field_configurations(options:, groups:, enum_configurations:, numeric_field_names:, date_field_names:)
+        field_names = options.map(&:last) +
+                      groups.values.flatten(1).map(&:last) +
+                      enum_configurations.keys
         field_names = field_names.compact.map(&:to_s).uniq
         field_names << "metadata"
 
+        metadata_operators_enabled = Flipper.enabled?(:advanced_search_metadata_operators)
+
         field_names.index_with do |field|
           metadata = field == "metadata" || field.start_with?("metadata.")
-          enum_config = enum_fields[field]
+          enum_config = enum_configurations[field]
+          enum = enum_config.present?
+          date = date_field_names.include?(field)
+          numeric = numeric_field_names.include?(field)
           {
             operators: OperatorCatalog.field_operator_options(
               field:,
-              enum: enum_config.present?,
-              numeric: numeric_fields.include?(field),
-              date: date_fields.include?(field),
-              metadata_operators_enabled: Flipper.enabled?(:advanced_search_metadata_operators)
+              enum:,
+              numeric:,
+              date:,
+              metadata_operators_enabled:
             ),
-            date: date_fields.include?(field),
-            numeric: numeric_fields.include?(field),
-            enum: enum_config.present?,
-            grouped: metadata && !enum_config.present? && Flipper.enabled?(:advanced_search_metadata_operators),
+            date:,
+            numeric:,
+            enum:,
+            grouped: metadata && !enum && metadata_operators_enabled,
             metadata:
           }.tap do |configuration|
             configuration.merge!(enum_config) if enum_config
