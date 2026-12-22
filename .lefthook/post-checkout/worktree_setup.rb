@@ -23,7 +23,7 @@
 #      this; the primary checkout (including right after `git clone`) has a
 #      real `.git` directory.
 #
-# New worktrees share the main checkout's Postgres and Sapporo/WES by
+# New worktrees share the main checkout's Postgres, Sapporo/WES, and vnu by
 # default; set WORKTREE_ISOLATED_SERVICES=1 (e.g.
 # `WORKTREE_ISOLATED_SERVICES=1 git worktree add ...`) to give one its own
 # (see bin/worktree_setup.rb).

@@ -59,7 +59,7 @@ direnv allow .
 bin/setup --skip-server
 ```
 
-This copies the gitignored configuration and credentials into the new worktree. By default, the new worktree uses the main checkout's PostgreSQL and Sapporo/WES rather than starting its own, so keep them running in the main checkout (`devenv up -d` there). Its data stays separate in databases named with a per-worktree `DB_SUFFIX`, and it gets its own Rails port. Use `bin/worktree --isolated-services <path> [<branch>]` for a worktree that needs its own PostgreSQL and Sapporo/WES on separate ports, for example when a branch changes their versions.
+This copies the gitignored configuration and credentials into the new worktree. By default, the new worktree uses the main checkout's PostgreSQL, Sapporo/WES, and vnu HTML validator rather than starting its own, so keep them running in the main checkout (`devenv up -d` there). Its data stays separate in databases named with a per-worktree `DB_SUFFIX`, and it gets its own Rails port. Use `bin/worktree --isolated-services <path> [<branch>]` for a worktree that needs its own PostgreSQL, Sapporo/WES, and vnu on separate ports, for example when a branch changes their versions.
 
 To remove a worktree and drop its databases, run `bin/worktree remove <path>`. To move an existing worktree to shared services, run `bin/worktree <path>` for it, then `bin/rails db:prepare` inside it.
 

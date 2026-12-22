@@ -6,7 +6,7 @@
 #
 # See bin/worktree_setup.rb for what provisioning does and why (gitignored
 # devenv overrides and credentials that plain `git worktree add` can't bring
-# along on its own, plus shared vs. isolated Postgres/Sapporo). A
+# along on its own, plus shared vs. isolated Postgres/Sapporo/vnu). A
 # `post-checkout` git hook (.lefthook/post-checkout/worktree_setup.rb, wired
 # via lefthook.yml) runs the same provisioning automatically as a safety net
 # for worktrees created by other means (e.g. a bare `git worktree add` or an
@@ -20,7 +20,7 @@
 #   bin/worktree ../irida-next-feature-x feature-x   # new branch "feature-x"
 #   bin/worktree ../irida-next-review origin/main    # check out an existing ref
 #   bin/worktree ../irida-next-feature-x             # re-provision an existing worktree
-#   bin/worktree --isolated-services ../irida-next-pg19 pg19  # own Postgres/Sapporo
+#   bin/worktree --isolated-services ../irida-next-pg19 pg19  # own Postgres/Sapporo/vnu
 #   bin/worktree remove ../irida-next-feature-x      # git worktree remove + drop its databases
 
 require_relative "worktree_setup"
@@ -85,8 +85,8 @@ puts "  cd #{worktree_path}"
 puts "  direnv allow ." # no-op if direnv isn't installed; devenv shell also works directly
 puts "  bin/setup --skip-server"
 if ENV["WORKTREE_ISOLATED_SERVICES"] == "1"
-  puts "  devenv up -d   # this worktree runs its own Postgres and Sapporo/WES"
+  puts "  devenv up -d   # this worktree runs its own Postgres, Sapporo/WES, and vnu"
 else
-  puts "This worktree uses the main checkout's Postgres and Sapporo/WES; keep them running there:"
+  puts "This worktree uses the main checkout's Postgres, Sapporo/WES, and vnu; keep them running there:"
   puts "  (cd #{APP_ROOT} && devenv up -d)"
 end

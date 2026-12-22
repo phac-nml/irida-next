@@ -107,12 +107,12 @@ Run these checks on modified files before finishing a task:
 
 ### Devenv Tasks (Agent-Friendly Shortcuts)
 
-`devenv.nix` defines `tasks` that wrap common workflows with dependent-service readiness checks (Postgres, Sapporo/WES) and, where safe, skip redundant work via `execIfModified`. Run any of them with `devenv tasks run <name>`; see the full dependency graph with `devenv tasks list`.
+`devenv.nix` defines `tasks` that wrap common workflows with dependent-service readiness checks (Postgres, Sapporo/WES, vnu) and, where safe, skip redundant work via `execIfModified`. Run any of them with `devenv tasks run <name>`; see the full dependency graph with `devenv tasks list`.
 
 - **`rails:up`** — waits for Postgres and Sapporo to be ready, runs `rails:db:prepare`, then execs `bin/dev`. Prefer this over a bare `bin/dev` when dependent services may not be up yet.
 - **`rails:db:prepare`** — `bin/rails db:prepare`, skipped if nothing under `db/migrate/`, `db/structure.sql`, or `db/seeds.rb` changed since the last successful run.
 - **`rails:db:test:reset`** — `bin/rails db:test:prepare`: drops/recreates the test database and reloads the schema. Does **not** run `db:seed` (Minitest tests use `test/fixtures/`, not seed data).
-- **`rails:test:targeted`** — `bin/rails test`, skipped if nothing under `app/`, `test/`, `db/migrate/`, `config/`, or `Gemfile.lock` changed since the last successful run.
+- **`rails:test:targeted`** — `bin/rails test`, skipped if nothing under `app/`, `test/`, `db/migrate/`, `config/`, or `Gemfile.lock` changed since the last successful run; waits for Postgres, Sapporo, and vnu, since controller/component tests call `w3c_validate` and the Sapporo integration test needs WES.
 - **`repo:preflight`** — no-side-effect check that Postgres, Sapporo, vnu, Rails, and pnpm are all healthy; run this first when debugging an unfamiliar or possibly broken environment instead of guessing from error output.
 - **`repo:lint`** — runs the full lint/format suite from lefthook.yml (RuboCop, Herb, ESLint, Prettier scoped to files changed vs. HEAD, i18n-tasks normalize) as one command.
 - **`ci:fast`** — reduced local CI subset (RuboCop + `bin/rails test`) for fast iterative feedback; see `bin/ci` for a broader local subset and "CI parity" above for what only `ci.yml` runs.
