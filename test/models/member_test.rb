@@ -184,6 +184,95 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::NO_ACCESS, Member.access_level_in_namespace_group_links(@user, group)
   end
 
+  test "access_level_in_namespace_group_links returns the capped link level" do
+    shared_with = create_group("Direct Helper Source Group")
+    target = create_group("Direct Helper Target Group")
+    add_member(@user, shared_with, AccessLevel::ANALYST)
+    create_link(shared_with, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::ANALYST, Member.access_level_in_namespace_group_links(@user, target)
+  end
+
+  test "effective_access_level grants link access through a membership on an ancestor of the linked group" do
+    parent = create_group("Linked Group Parent")
+    linked = create_group("Linked Group Child", parent:)
+    target = create_group("Ancestor Membership Target Group")
+    add_member(@user, parent, AccessLevel::ANALYST)
+    create_link(linked, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::ANALYST, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level ignores link access through a membership only on a descendant of the linked group" do
+    linked = create_group("Linked Group With Member Child")
+    child = create_group("Member Only Child Group", parent: linked)
+    target = create_group("Descendant Membership Target Group")
+    add_member(@user, child, AccessLevel::OWNER)
+    create_link(linked, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level ignores links from groups whose path only shares a prefix with a membership" do
+    member_group = create_group("Shared Prefix")
+    dash_sibling = create_group("Shared Prefix Sibling")
+    letter_sibling = create_group("Shared Prefixd")
+    target = create_group("Shared Prefix Target Group")
+    add_member(@user, member_group, AccessLevel::OWNER)
+    create_link(dash_sibling, target, AccessLevel::MAINTAINER)
+    create_link(letter_sibling, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level caps link access by the active membership when an ancestor membership expired" do
+    parent = create_group("Expired Parent Membership Group")
+    linked = create_group("Active Child Membership Group", parent:)
+    target = create_group("Expired Parent Membership Target Group")
+    add_member(@user, parent, AccessLevel::OWNER, expires_at: 2.days.ago)
+    add_member(@user, linked, AccessLevel::GUEST)
+    create_link(linked, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level grants link access to a project namespace" do
+    shared_with = create_group("Project Link Source Group")
+    project_namespace = namespaces_project_namespaces(:project1_namespace)
+    add_member(@user, shared_with, AccessLevel::ANALYST)
+    create_link(shared_with, project_namespace, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::ANALYST, Member.effective_access_level(project_namespace, @user)
+  end
+
+  test "effective_access_level grants link access to projects inside a linked group" do
+    shared_with = create_group("Parent Group Link Source Group")
+    add_member(@user, shared_with, AccessLevel::ANALYST)
+    create_link(shared_with, groups(:group_one), AccessLevel::GUEST)
+
+    assert_equal AccessLevel::GUEST,
+                 Member.effective_access_level(namespaces_project_namespaces(:project1_namespace), @user)
+  end
+
+  test "effective_access_level ignores soft-deleted links" do
+    shared_with = create_group("Deleted Link Source Group")
+    target = create_group("Deleted Link Target Group")
+    add_member(@user, shared_with, AccessLevel::MAINTAINER)
+    create_link(shared_with, target, AccessLevel::MAINTAINER).destroy!
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level ignores links from soft-deleted groups" do
+    shared_with = create_group("Deleted Source Group")
+    target = create_group("Deleted Source Target Group")
+    add_member(@user, shared_with, AccessLevel::MAINTAINER)
+    create_link(shared_with, target, AccessLevel::MAINTAINER)
+    shared_with.destroy!
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target.reload, @user)
+  end
+
   private
 
   def create_user(name)
@@ -197,11 +286,11 @@ class MemberTest < ActiveSupport::TestCase
 
   # Validation is skipped so expired and lower-than-inherited memberships can be created directly.
   def add_member(user, namespace, access_level, expires_at: nil)
-    Member.new(user:, namespace:, access_level:, expires_at:, created_by: @owner).save!(validate: false)
+    Member.new(user:, namespace:, access_level:, expires_at:, created_by: @owner).tap { |m| m.save!(validate: false) }
   end
 
   def create_link(group, namespace, group_access_level, expires_at: nil)
-    NamespaceGroupLink.new(group:, namespace:, group_access_level:, expires_at:,
-                           namespace_type: namespace.type).save!(validate: false)
+    NamespaceGroupLink.new(group:, namespace:, group_access_level:, expires_at:, namespace_type: namespace.type)
+                      .tap { |link| link.save!(validate: false) }
   end
 end

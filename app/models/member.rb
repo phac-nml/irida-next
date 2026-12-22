@@ -36,7 +36,9 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
                                         where(namespace:).or(where(namespace: namespace.parent&.self_and_ancestors))
                                       }
 
-  scope :not_expired, -> { where("expires_at IS NULL OR expires_at > ?", Time.zone.now.beginning_of_day) }
+  scope :not_expired, lambda {
+    where(arel_table[:expires_at].eq(nil).or(arel_table[:expires_at].gt(Time.zone.now.beginning_of_day)))
+  }
 
   scope :without_automation_bots, lambda {
                                     joins(:user).where.not(
@@ -129,7 +131,9 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
     private
 
     # Joins each group link to the user's unexpired memberships on the link's group or any of its ancestors,
-    # exposed as user_members.access_level.
+    # exposed as user_members.access_level. The ancestor match is a per-pair join filter (the OR rules out the
+    # routes path index), so cost is bounded by the namespace's links times the user's memberships, both of
+    # which are found through indexes (namespace_group_links.namespace_id, members.user_id, routes.source_id).
     def group_link_memberships_join(user) # rubocop:disable Metrics/AbcSize
       links = NamespaceGroupLink.arel_table
       group_routes = Arel::Table.new(Route.table_name, as: "link_group_routes")
