@@ -395,7 +395,7 @@ GEM
       rb-inotify (~> 0.9, >= 0.9.10)
     local_time (3.0.3)
     logger (1.7.0)
-    logidze (1.4.1)
+    logidze (1.4.2)
       activerecord (>= 6.0)
       railties (>= 6.0)
     loofah (2.25.3)
