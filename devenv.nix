@@ -227,10 +227,16 @@ lib.mkMerge [
       };
 
       # bin/rails test, skipped when nothing under app/test/db/migrate/config
-      # has changed since the last successful run.
+      # has changed since the last successful run. Waits on Sapporo (for the
+      # Sapporo integration test) and vnu (for w3c_validate in controller
+      # and component tests) as well as Postgres.
       "rails:test:targeted" = {
         exec = "bin/rails test";
-        after = [ "services:postgres:ready" ];
+        after = [
+          "services:postgres:ready"
+          "services:sapporo:ready"
+          "services:vnu:ready"
+        ];
         execIfModified = [
           "app/**"
           "test/**"
@@ -259,7 +265,11 @@ lib.mkMerge [
           bin/rubocop
           bin/rails test
         '';
-        after = [ "services:postgres:ready" ];
+        after = [
+          "services:postgres:ready"
+          "services:sapporo:ready"
+          "services:vnu:ready"
+        ];
       };
     };
 
