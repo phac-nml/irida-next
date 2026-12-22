@@ -74,7 +74,9 @@ class UserTest < ActiveSupport::TestCase
 
     assert_not bot.confirmed?
 
-    assert bot.save
+    assert_no_emails do
+      assert bot.save
+    end
     assert bot.confirmed?
     assert bot.active_for_authentication?
   end
@@ -88,7 +90,9 @@ class UserTest < ActiveSupport::TestCase
 
     assert_not bot.confirmed?
 
-    assert bot.update(last_name: "Bot Renamed")
+    assert_no_emails do
+      assert bot.update(last_name: "Bot Renamed")
+    end
     assert bot.confirmed?
   end
 
@@ -96,7 +100,9 @@ class UserTest < ActiveSupport::TestCase
     human = User.new(email: "new_human@localhost", first_name: "New", last_name: "Human",
                      password: "password123", password_confirmation: "password123")
 
-    assert human.save
+    assert_emails 1 do
+      assert human.save
+    end
     assert_not human.confirmed?
   end
 
