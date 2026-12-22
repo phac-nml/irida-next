@@ -553,6 +553,8 @@ export default class extends Controller {
   navigateCalendar(event) {
     const handler = this.#getKeyboardHandler(event.key);
     if (handler) {
+      // Stops page/dialog scrolling
+      event.preventDefault();
       handler.call(this, event);
     }
   }
@@ -569,7 +571,6 @@ export default class extends Controller {
       End: (event) => this.#handleWeekNavigation(event, "end"),
       PageUp: (event) => this.#handleNavigationByPageKeys(event, "up"),
       PageDown: (event) => this.#handleNavigationByPageKeys(event, "down"),
-      Escape: (event) => this.#escapeCalendar(event),
     };
     return handlers[key];
   }
@@ -594,11 +595,6 @@ export default class extends Controller {
   // clear selection by clicking clear button
   clearSelection() {
     this.comboboxDatepickerV1InputOutlet.setInputValue("");
-    this.#hideCalendar();
-  }
-
-  #escapeCalendar(event) {
-    event.stopPropagation(); // avoids dialog escape logic
     this.#hideCalendar();
   }
 

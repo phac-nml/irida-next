@@ -90,7 +90,8 @@ export default class extends Controller {
 
   #onShow() {
     this.#calendar.removeAttribute("hidden");
-    document.addEventListener("keydown", this.boundHandleGlobalKeydown);
+    // capture phase so Escape is handled before an ancestor dialog's keydown.esc handler
+    document.addEventListener("keydown", this.boundHandleGlobalKeydown, true);
     this.#calendar.addEventListener("focusin", this.boundHandleCalendarFocus);
     this.#arrowSvg.classList.add("rotate-180");
     this.datepickerInputTarget.setAttribute("aria-expanded", "true");
@@ -98,7 +99,11 @@ export default class extends Controller {
 
   #onHide() {
     this.#calendar.setAttribute("hidden", "");
-    document.removeEventListener("keydown", this.boundHandleGlobalKeydown);
+    document.removeEventListener(
+      "keydown",
+      this.boundHandleGlobalKeydown,
+      true,
+    );
     this.#calendar.removeEventListener(
       "focusin",
       this.boundHandleCalendarFocus,
@@ -247,7 +252,9 @@ export default class extends Controller {
   handleGlobalKeydown(event) {
     // Escape: close calendar
     if (event.key === "Escape") {
+      // preventDefault stops native <dialog> cancel; stopPropagation stops dialog Escape handlers
       event.preventDefault();
+      event.stopPropagation();
       this.hideCalendar();
       this.setInputValue(this.#selectedDate);
       this.focusDatepickerInput();
