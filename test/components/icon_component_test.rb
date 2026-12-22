@@ -152,7 +152,171 @@ class IconComponentTest < ViewComponentTestCase
     assert_no_selector "svg.check-icon"
   end
 
+  test "render cache serves repeated renders without re-rendering the icon" do
+    with_render_cache do
+      first = render_icon_html(:check, size: :sm, color: :primary)
+
+      assert_equal 1, IconComponent::RENDER_CACHE.size
+
+      IconComponent.any_instance.expects(:native_rails_icon).never
+      second = render_icon_html(:check, size: :sm, color: :primary)
+
+      assert_equal first, second
+      assert_equal 1, IconComponent::RENDER_CACHE.size
+      fragment = Nokogiri::HTML::DocumentFragment.parse(second)
+      assert_equal 1, fragment.css("svg.check-icon.size-4.text-primary-600").count
+    end
+  end
+
+  test "render cache keeps distinct entries for distinct icon arguments" do
+    with_render_cache do
+      variants = {
+        check: [ :check, {} ],
+        x: [ :x, {} ],
+        check_sm: [ :check, { size: :sm } ],
+        check_success: [ :check, { color: :success } ],
+        check_fill: [ :check, { variant: :fill } ],
+        check_class: [ :check, { class: "custom-class" } ],
+        check_aria: [ :check, { "aria-label": "Done" } ],
+        check_data: [ :check, { data: { testid: "check-icon" } } ]
+      }
+
+      # Render twice to ensure cached entries are not cross-contaminated.
+      2.times do
+        rendered = variants.transform_values { |(name, options)| render_icon_html(name, **options) }
+
+        assert_equal variants.size, rendered.values.uniq.size
+        assert_equal variants.size, IconComponent::RENDER_CACHE.size
+
+        frag = rendered.transform_values { |html| Nokogiri::HTML::DocumentFragment.parse(html).at_css("svg") }
+
+        assert_includes frag[:check]["class"], "check-icon"
+        assert_includes frag[:x]["class"], "x-icon"
+        assert_not_includes frag[:x]["class"], "check-icon"
+        assert_includes frag[:check]["class"], "size-6"
+        assert_includes frag[:check_sm]["class"], "size-4"
+        assert_not_includes frag[:check_sm]["class"], "size-6"
+        assert_includes frag[:check]["class"], "text-slate-900"
+        assert_includes frag[:check_success]["class"], "text-green-600"
+        assert_not_includes frag[:check_success]["class"], "text-slate-900"
+        assert_not_equal frag[:check].inner_html, frag[:check_fill].inner_html
+        assert_includes frag[:check_class]["class"], "custom-class"
+        assert_not_includes frag[:check]["class"], "custom-class"
+        assert_equal "Done", frag[:check_aria]["aria-label"]
+        assert_nil frag[:check]["aria-label"]
+        assert_equal "check-icon", frag[:check_data]["data-testid"]
+        assert_nil frag[:check]["data-testid"]
+      end
+    end
+  end
+
+  test "render cache returns copies that callers cannot mutate" do
+    with_render_cache do
+      first = render_icon_html(:check)
+      cached = IconComponent::RENDER_CACHE.values.first
+
+      assert_predicate cached, :frozen?
+      assert_not_same cached, first
+      first << "<!-- mutated -->"
+
+      assert_not_includes render_icon_html(:check), "mutated"
+      assert_not_includes IconComponent::RENDER_CACHE.values.first, "mutated"
+    end
+  end
+
+  test "render cache key is not affected by later option mutation" do
+    with_render_cache do
+      component = IconComponent.new(:check, class: "original")
+      render_inline(component)
+      original = rendered_content
+
+      component.rails_icons_options[:class] = "mutated"
+
+      key = IconComponent::RENDER_CACHE.keys.first
+      assert_includes key.last[:class], "original"
+      assert_equal original, render_icon_html(:check, class: "original")
+    end
+  end
+
+  test "render cache does not store failed renders" do
+    with_render_cache do
+      component = IconComponent.new(:missing_icon)
+      component.define_singleton_method(:native_rails_icon) do |name, **|
+        raise StandardError, "missing icon" if name == "missing-icon"
+
+        '<svg class="fallback-icon"></svg>'
+      end
+
+      render_inline(component)
+
+      assert_selector "svg.fallback-icon", count: 1
+      assert IconComponent::RENDER_CACHE.empty?
+    end
+  end
+
+  test "render cache is cleared when it reaches its size limit" do
+    with_render_cache do
+      IconComponent::RENDER_CACHE_LIMIT.times { |i| IconComponent::RENDER_CACHE[[ "filler-#{i}", {} ]] = "x" }
+
+      html = render_icon_html(:check)
+
+      assert_equal 1, IconComponent::RENDER_CACHE.size
+      assert_equal html, IconComponent::RENDER_CACHE.values.first
+      assert_includes html, "check-icon"
+    end
+  end
+
+  test "render cache does not evict while under its size limit" do
+    with_render_cache do
+      (IconComponent::RENDER_CACHE_LIMIT - 1).times { |i| IconComponent::RENDER_CACHE[[ "filler-#{i}", {} ]] = "x" }
+
+      render_icon_html(:check)
+
+      assert_equal IconComponent::RENDER_CACHE_LIMIT, IconComponent::RENDER_CACHE.size
+    end
+  end
+
+  test "render cache produces correct markup under concurrent renders" do
+    with_render_cache do
+      expected = { check: render_icon_html(:check), x: render_icon_html(:x) }
+      IconComponent::RENDER_CACHE.clear
+
+      # View contexts aren't thread-safe, so give each thread its own controller and request.
+      view_contexts = Array.new(8) { build_isolated_view_context }
+
+      results = view_contexts.each_with_index.map do |view_context, index|
+        name = index.even? ? :check : :x
+        Thread.new { [ name, Array.new(5) { view_context.render(IconComponent.new(name)).to_s } ] }
+      end.map(&:value)
+
+      results.each do |name, htmls|
+        htmls.each { |html| assert_equal expected[name], html }
+      end
+      assert_equal 2, IconComponent::RENDER_CACHE.size
+    end
+  end
+
   private
+
+  def with_render_cache
+    IconComponent::RENDER_CACHE.clear
+    yield
+  ensure
+    IconComponent::RENDER_CACHE.clear
+  end
+
+  def render_icon_html(name, **)
+    render_inline(IconComponent.new(name, **))
+    rendered_content
+  end
+
+  def build_isolated_view_context
+    request = ActionDispatch::TestRequest.create
+    request.session = ActionController::TestSession.new
+    controller = vc_test_controller_class.new
+    controller.request = request
+    controller.view_context
+  end
 
   def with_rails_env(name)
     original_env = Rails.env

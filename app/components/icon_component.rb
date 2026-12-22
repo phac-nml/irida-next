@@ -14,6 +14,8 @@ class IconComponent < Component
     /eye/ => %w[eye eye-slash],
     /heart/ => %w[heart heart-fill]
   }.freeze
+  RENDER_CACHE = Concurrent::Map.new
+  RENDER_CACHE_LIMIT = 1_000
   attr_reader :icon_name, :color, :size, :variant, :rails_icons_options
 
   # rubocop:disable-next Metrics/ParameterLists
@@ -26,13 +28,26 @@ class IconComponent < Component
     apply_styling
   end
 
+  # Rendering reads and parses the SVG file each time, so memoize the cleaned
+  # markup. In development, code reloading (which also watches the icon SVGs)
+  # replaces this class and with it RENDER_CACHE, so stale markup is dropped.
   def call
-    IconRenderer.clean_html(native_rails_icon(icon_name, **rails_icons_options))
+    key = [ icon_name, rails_icons_options ].deep_dup
+    html = RENDER_CACHE.fetch(key) do
+      rendered = render_icon.freeze
+      RENDER_CACHE.clear if RENDER_CACHE.size >= RENDER_CACHE_LIMIT
+      RENDER_CACHE.put_if_absent(key, rendered) || rendered
+    end
+    html.dup
   rescue StandardError => e
     handle_error(e)
   end
 
   private
+
+  def render_icon
+    IconRenderer.clean_html(native_rails_icon(icon_name, **rails_icons_options))
+  end
 
   def build_rails_icons_options(variant, library, additional_options)
     options = IconRenderer.build_options(variant, library, additional_options)
