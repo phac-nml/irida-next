@@ -1524,7 +1524,7 @@ en:
       password: Password
       preferences: Preferences
       profile: Profile
-    success_flash_message:
+    update:
       email_confirmation_pending: Profile updated successfully. We need to verify your new email address — check %{email} for a confirmation link before the change takes effect.
       success: Profile updated successfully
   project_dashboard:

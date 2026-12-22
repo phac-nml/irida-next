@@ -1528,7 +1528,7 @@ fr:
       password: Mot de passe
       preferences: Préférences
       profile: Profil
-    success_flash_message:
+    update:
       email_confirmation_pending: Profil mis à jour avec succès. Nous devons vérifier votre nouvelle adresse courriel. Veuillez consulter %{email} et cliquer sur le lien de confirmation pour confirmer votre nouvelle adresse.
       success: Profil mis à jour avec succès
   project_dashboard:

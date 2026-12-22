@@ -28,9 +28,9 @@ class ProfilesController < Profiles::ApplicationController
   private
 
   def success_flash_message
-    return t(".email_confirmation_pending", email: @user.unconfirmed_email) if @user.pending_reconfirmation?
+    return t("profiles.update.email_confirmation_pending", email: @user.unconfirmed_email) if @user.pending_reconfirmation?
 
-    t(".success")
+    t("profiles.update.success")
   end
 
   def update_params
