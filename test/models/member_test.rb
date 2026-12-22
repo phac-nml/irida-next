@@ -88,6 +88,15 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user)
   end
 
+  test "effective_access_level ignores group links through an expired membership in the linked group" do
+    shared_with = create_group("Expired Source Membership Group")
+    target = create_group("Expired Source Membership Target Group")
+    add_member(@user, shared_with, AccessLevel::MAINTAINER, expires_at: 2.days.ago)
+    create_link(shared_with, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user)
+  end
+
   test "effective_access_level uses the highest competing group link" do
     low_source = create_group("Low Link Source Group")
     high_source = create_group("High Link Source Group")
@@ -102,18 +111,28 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(target_child, @user)
   end
 
-  test "effective_access_level breaks tied group links by the lowest group id" do
-    # Fixed ids make the tie-break deterministic: the lower group_id link wins, capped at GUEST in that group.
-    # The higher group_id link is created first so the result can't depend on insertion order.
-    lower_source = create_group("Tie Link Lower Source Group", id: "00000000-0000-4000-8000-000000000001")
-    higher_source = create_group("Tie Link Higher Source Group", id: "ffffffff-ffff-4fff-bfff-ffffffffffff")
+  test "effective_access_level uses the best of tied group links" do
+    guest_source = create_group("Tie Link Guest Source Group")
+    maintainer_source = create_group("Tie Link Maintainer Source Group")
     target = create_group("Tie Link Target Group")
-    add_member(@user, lower_source, AccessLevel::GUEST)
-    add_member(@user, higher_source, AccessLevel::MAINTAINER)
-    create_link(higher_source, target, AccessLevel::MAINTAINER)
-    create_link(lower_source, target, AccessLevel::MAINTAINER)
+    add_member(@user, guest_source, AccessLevel::GUEST)
+    add_member(@user, maintainer_source, AccessLevel::MAINTAINER)
+    create_link(guest_source, target, AccessLevel::MAINTAINER)
+    create_link(maintainer_source, target, AccessLevel::MAINTAINER)
 
-    assert_equal AccessLevel::GUEST, Member.effective_access_level(target, @user)
+    assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level uses the best capped link rather than the highest link level" do
+    owner_link_source = create_group("Owner Link Source Group")
+    maintainer_link_source = create_group("Maintainer Link Source Group")
+    target = create_group("Best Capped Link Target Group")
+    add_member(@user, owner_link_source, AccessLevel::GUEST)
+    add_member(@user, maintainer_link_source, AccessLevel::OWNER)
+    create_link(owner_link_source, target, AccessLevel::OWNER)
+    create_link(maintainer_link_source, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(target, @user)
   end
 
   test "effective_access_level prefers direct membership over group links" do
@@ -172,8 +191,8 @@ class MemberTest < ActiveSupport::TestCase
                  first_name: "Effective", last_name: "Access")
   end
 
-  def create_group(name, parent: nil, public: false, id: nil)
-    Group.create!(id:, name:, path: name.parameterize, parent:, owner: @owner, public:)
+  def create_group(name, parent: nil, public: false)
+    Group.create!(name:, path: name.parameterize, parent:, owner: @owner, public:)
   end
 
   # Validation is skipped so expired and lower-than-inherited memberships can be created directly.

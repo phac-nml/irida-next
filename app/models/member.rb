@@ -74,17 +74,14 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
     def access_level_in_namespace_group_links(user, namespace)
       return AccessLevel::NO_ACCESS if user.nil?
 
-      effective_namespace_group_link = NamespaceGroupLink.for_namespace_and_ancestors(namespace)
-                                                         .where(group: user.groups.self_and_descendants)
-                                                         .not_expired
-                                                         .order(group_access_level: :desc, group_id: :asc).first
-
-      if effective_namespace_group_link.nil?
-        AccessLevel::NO_ACCESS
-      else
-        [ effective_namespace_group_link.group_access_level,
-         Member.effective_access_level(effective_namespace_group_link&.group, user) ].min
-      end
+      # Each link grants at most the user's level in the linked group (from a membership on that group or an
+      # ancestor) and the best link wins: MAX(LEAST(link level, membership level)) over all such pairs.
+      NamespaceGroupLink.for_namespace_and_ancestors(namespace).not_expired
+                        .joins(group_link_memberships_join(user))
+                        .maximum(Arel::Nodes::NamedFunction.new(
+                                   "LEAST", [ NamespaceGroupLink.arel_table[:group_access_level],
+                                              Arel::Table.new(:user_members)[:access_level] ]
+                                 )) || AccessLevel::NO_ACCESS
     end
 
     def user_emails(namespace, locale)
@@ -127,6 +124,30 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       raise ArgumentError, "access_level must be provided" if access_level.nil?
 
       where(access_level: access_level)
+    end
+
+    private
+
+    # Joins each group link to the user's unexpired memberships on the link's group or any of its ancestors,
+    # exposed as user_members.access_level.
+    def group_link_memberships_join(user) # rubocop:disable Metrics/AbcSize
+      links = NamespaceGroupLink.arel_table
+      group_routes = Arel::Table.new(Route.table_name, as: "link_group_routes")
+      member_routes = Arel::Table.new(Route.table_name, as: "member_routes")
+      user_members = Member.not_expired.where(user:).select(:namespace_id, :access_level).arel.as("user_members")
+
+      links.join(group_routes).on(
+        group_routes[:source_id].eq(links[:group_id])
+          .and(group_routes[:source_type].eq(Namespace.sti_name))
+          .and(group_routes[:deleted_at].eq(nil))
+      ).join(member_routes).on(
+        member_routes[:source_type].eq(Namespace.sti_name)
+          .and(member_routes[:deleted_at].eq(nil))
+          .and(member_routes[:id].eq(group_routes[:id])
+            .or(Namespace.descendant_paths_of(group_routes, member_routes[:path])))
+      ).join(user_members).on(
+        user_members[:namespace_id].eq(member_routes[:source_id])
+      ).join_sources
     end
   end
 
