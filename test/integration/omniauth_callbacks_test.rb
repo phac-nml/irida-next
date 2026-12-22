@@ -58,8 +58,10 @@ class OmniauthCallbacksDeveloperTest < OmniauthIntegrationTestCase
 
   test "new user created via developer auth is automatically confirmed" do
     valid_developer_login_setup
-    assert_difference "User.count" do
-      get "/users/auth/developer/callback"
+    assert_no_emails do
+      assert_difference "User.count" do
+        get "/users/auth/developer/callback"
+      end
     end
 
     user = User.last
@@ -93,8 +95,10 @@ class OmniauthCallbacksAzureTest < OmniauthIntegrationTestCase
 
   test "new user created via Entra ID auth is automatically confirmed" do
     valid_azure_login_setup
-    assert_difference "User.count" do
-      get "/users/auth/entra_id/callback"
+    assert_no_emails do
+      assert_difference "User.count" do
+        get "/users/auth/entra_id/callback"
+      end
     end
 
     user = User.last
@@ -128,8 +132,10 @@ class OmniauthCallbacksSamlTest < OmniauthIntegrationTestCase
 
   test "new user created via SAML auth is automatically confirmed" do
     valid_saml_login_setup
-    assert_difference "User.count" do
-      get "/users/auth/saml/callback"
+    assert_no_emails do
+      assert_difference "User.count" do
+        get "/users/auth/saml/callback"
+      end
     end
 
     user = User.last

@@ -42,7 +42,10 @@ module Bots
         }
       }
 
-      result = Bots::CreateService.new(@user, @project.namespace, @project_bot_type, valid_params).execute
+      result = nil
+      assert_no_emails do
+        result = Bots::CreateService.new(@user, @project.namespace, @project_bot_type, valid_params).execute
+      end
 
       assert result.user.confirmed?
       assert result.user.active_for_authentication?
