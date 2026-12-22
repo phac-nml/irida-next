@@ -8,7 +8,7 @@ module NamespacePathHelper
     if namespace&.group_namespace?
       helpers.group_path(namespace)
     elsif namespace&.project_namespace?
-      helpers.namespace_project_path(namespace.parent, namespace.project)
+      helpers.namespace_project_path(namespace.parent_full_path, namespace.project)
     end
   end
 end

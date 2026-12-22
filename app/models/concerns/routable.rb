@@ -45,6 +45,22 @@ module Routable
     route&.path || build_full_path
   end
 
+  # The route stores the parent's full path/name as a prefix (see `prepare_route`), so the parent
+  # doesn't need to be loaded. Falls back to `parent` when the route is missing or out of date.
+  def parent_full_path
+    return unless parent_id
+
+    suffix = "/#{path}"
+    route&.path&.end_with?(suffix) ? route.path.delete_suffix(suffix) : parent&.full_path
+  end
+
+  def parent_full_name
+    return unless parent_id
+
+    suffix = " / #{name}"
+    route&.name&.end_with?(suffix) ? route.name.delete_suffix(suffix) : parent&.full_name
+  end
+
   def abbreviated_path
     paths = route&.path&.split("/")
     new_path = paths.map { |path_part| path_part == path ? path_part : path_part[0] }
