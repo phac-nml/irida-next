@@ -15,8 +15,7 @@ class Namespace
         access_levels = Member.effective_access_levels(namespaces, user)
         groups = namespaces.select(&:group_namespace?)
         child_counts = if groups.any?
-                         Namespace.where(parent_id: groups.map(&:id),
-                                         type: [ Group.sti_name, Namespaces::ProjectNamespace.sti_name ])
+                         Namespace.children_for(groups.map(&:id))
                                   .group(:parent_id, :type).count
         else
                          {}
@@ -56,11 +55,11 @@ class Namespace
     end
 
     def subgroups_count
-      @subgroups_count ||= children.count
+      @subgroups_count ||= Namespace.children_for(id, Group.sti_name).count
     end
 
     def project_namespaces_count
-      @project_namespaces_count ||= Namespaces::ProjectNamespace.where(parent_id: id).count
+      @project_namespaces_count ||= Namespace.children_for(id, Namespaces::ProjectNamespace.sti_name).count
     end
 
     def child_namespaces?

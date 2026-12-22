@@ -31,6 +31,6 @@ module NamespaceRowHelper
     t(:'components.treegrid.row.project.aria_label',
       name: namespace.name, puid: namespace.puid,
       role: effective_access_level(namespace),
-      samples_count: namespace.project.samples.size)
+      samples_count: namespace.project.samples_count)
   end
 end
