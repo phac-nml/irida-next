@@ -243,8 +243,10 @@ fr:
         previous_month_button: Naviguer au mois précédent
         range_complete: Plage de dates sélectionnée.
         range_dialog: Choisir une plage de dates
+        range_from: Date de début
         range_start_cancelled: Sélection de la date de début annulée.
         range_start_selected: Date de début sélectionnée. Choisissez la date de fin.
+        range_to: Date de fin
         select_month: Sélectionner le mois
         select_year: Sélectionner l’année
         show_today: Montrer aujourd’hui
@@ -267,6 +269,7 @@ fr:
         thursday: jeu
         tuesday: mar
         wednesday: mer
+      invalid_date: Saisissez une date valide.
       months:
         april: avril
         august: août
@@ -281,7 +284,7 @@ fr:
         october: octobre
         september: septembre
       placeholder: AAAA-MM-JJ
-      range_placeholder: AAAA-MM-JJ - AAAA-MM-JJ
+      range_separator: à
       show_today: Montrer aujourd’hui
     dialog:
       close: Fermer la boîte de dialogue

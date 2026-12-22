@@ -202,14 +202,14 @@ module AdvancedSearch
         created_at_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="created_at"]')
 
         value_containers = created_at_fieldset.css("div.value")
-        visible_input = created_at_fieldset.at_css(
-          'input[data-combobox-datepicker--v1--input-target="datepickerInput"]'
-        )
+        from_input = created_at_fieldset.at_css('input[data-combobox-datepicker--v1--input-target="fromDatepickerInput"]')
+        to_input = created_at_fieldset.at_css('input[data-combobox-datepicker--v1--input-target="toDatepickerInput"]')
         hidden_inputs = created_at_fieldset.css('input[type="hidden"][name$="[value][]"]')
 
         assert_equal 1, value_containers.size
-        assert_equal "2024-01-01 - 2024-01-31", visible_input["value"]
-        assert_nil visible_input["name"]
+        assert_equal [ "2024-01-01", "2024-01-31" ], [ from_input["value"], to_input["value"] ]
+        assert_nil from_input["name"]
+        assert_nil to_input["name"]
         assert_equal 2, hidden_inputs.size
         assert_equal [ "2024-01-01", "2024-01-31" ], hidden_inputs.map { |input| input["value"] } # rubocop:disable Rails/Pluck
         assert_equal "true",

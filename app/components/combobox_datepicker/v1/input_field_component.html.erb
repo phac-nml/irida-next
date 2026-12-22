@@ -1,5 +1,8 @@
 <% if @label %>
-  <label for="<%= @input_id %>" class="mb-2 block w-fit text-sm font-medium text-slate-900 dark:text-white">
+  <label
+    for="<%= range? ? "#{@input_id}-from" : @input_id %>"
+    class="mb-2 block w-fit text-sm font-medium text-slate-900 dark:text-white"
+  >
     <%= @label %>
 
     <% if @required %>
@@ -8,7 +11,7 @@
   </label>
 <% end %>
 
-<div class="relative max-w-sm" aria-live="polite">
+<div class="relative max-w-sm" aria-live="polite" data-combobox-datepicker--v1--input-target="inputContainer">
   <% if range? %>
     <input
       type="hidden"
@@ -28,40 +31,85 @@
     <%= icon(:calendar_dots, color: nil, size: nil, class: "size-6 text-slate-500 dark:text-slate-400") %>
   </div>
 
-  <input
-    placeholder="<%= range? ? t("components.datepicker.range_placeholder") : t("components.datepicker.placeholder") %>"
-    autocomplete="off"
-    value="<%= display_value %>"
-    data-combobox-datepicker--v1--input-target="datepickerInput"
-    data-action="
-      change->combobox-datepicker--v1--input#handleInputChange
-      keydown->combobox-datepicker--v1--input#handleKeyboardInput
-      click->combobox-datepicker--v1--input#toggleCalendar
-    "
-    type="text"
-    <% unless range? %>
+  <% if range? %>
+    <div
+      class="
+        flex items-center rounded-[var(--pvc-radius-control)] border border-[var(--pvc-color-border-strong)] ps-10
+        pe-10 focus-within:ring-2 focus-within:ring-primary-500 dark:bg-slate-800
+      "
+    >
+      <% range_inputs.each do |position, input_label, value| %>
+        <% if position == "to" %>
+          <span class="px-1 text-sm text-slate-500 dark:text-slate-400" aria-hidden="true">
+            <%= t("components.datepicker.range_separator") %>
+          </span>
+        <% end %>
+
+        <input
+          placeholder="<%= t("components.datepicker.placeholder") %>"
+          autocomplete="off"
+          value="<%= value %>"
+          data-combobox-datepicker--v1--input-target="<%= position %>DatepickerInput"
+          data-action="
+            change->combobox-datepicker--v1--input#handleInputChange
+            keydown->combobox-datepicker--v1--input#handleKeyboardInput
+            click->combobox-datepicker--v1--input#toggleCalendar
+          "
+          type="text"
+          id="<%= @input_id %>-<%= position %>"
+          class="
+            w-full min-w-0 border-0 bg-transparent px-1 py-2.5 text-sm text-slate-900 focus:ring-0 dark:text-white
+            dark:placeholder-slate-400
+          "
+          role="combobox"
+          aria-label="<%= input_label %>"
+          aria-haspopup="dialog"
+          aria-autocomplete="none"
+          aria-expanded="false"
+          aria-describedby="<%= range_describedby %>"
+          <% if @required %>
+            aria-required="true"
+          <% end %>
+          <% if @errored %>
+            aria-invalid="true"
+          <% end %>
+        >
+      <% end %>
+    </div>
+  <% else %>
+    <input
+      placeholder="<%= t("components.datepicker.placeholder") %>"
+      autocomplete="off"
+      value="<%= display_value %>"
+      data-combobox-datepicker--v1--input-target="datepickerInput"
+      data-action="
+        change->combobox-datepicker--v1--input#handleInputChange
+        keydown->combobox-datepicker--v1--input#handleKeyboardInput
+        click->combobox-datepicker--v1--input#toggleCalendar
+      "
+      type="text"
       name="<%= @input_name %>"
-    <% end %>
-    id="<%= @input_id %>"
-    class="
+      id="<%= @input_id %>"
+      class="
         min-w-full rounded-[var(--pvc-radius-control)] border-[var(--pvc-color-border-strong)] px-10 py-2.5 text-sm
         text-slate-900 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400
       "
-    role="combobox"
-    aria-haspopup="dialog"
-    aria-autocomplete="none"
-    aria-expanded="false"
-    <% if @input_aria_label %>
-      aria-label="<%= @input_aria_label %>"
-    <% end %>
-    <% if @required %>
-      aria-required="true"
-    <% end %>
-    <% if @errored %>
-      aria-describedby="<%= @error_id %>"
-      aria-invalid="true"
-    <% end %>
-  >
+      role="combobox"
+      aria-haspopup="dialog"
+      aria-autocomplete="none"
+      aria-expanded="false"
+      <% if @input_aria_label %>
+        aria-label="<%= @input_aria_label %>"
+      <% end %>
+      <% if @required %>
+        aria-required="true"
+      <% end %>
+      <% if @errored %>
+        aria-describedby="<%= @error_id %>"
+        aria-invalid="true"
+      <% end %>
+    >
+  <% end %>
 
   <div class="absolute inset-y-0 right-0 z-10 flex items-center">
     <button
@@ -80,3 +128,13 @@
     </button>
   </div>
 </div>
+
+<% if range? %>
+  <p
+    id="<%= client_error_id %>"
+    class="mt-1 hidden text-sm text-red-600 dark:text-red-400"
+    role="alert"
+    data-message="<%= t("components.datepicker.invalid_date") %>"
+    data-combobox-datepicker--v1--input-target="inputError"
+  ></p>
+<% end %>

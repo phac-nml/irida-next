@@ -706,6 +706,17 @@ export default class extends Controller {
     this.#addStylingToDates();
   }
 
+  setRangeAnchor(date) {
+    if (!this.rangeValue) return;
+    this.#rangeAnchor = date || null;
+    this.#addStylingToDates();
+  }
+
+  clearRangeAnchor() {
+    this.#rangeAnchor = null;
+    if (this.rangeValue) this.#addStylingToDates();
+  }
+
   // range mode: first click/Enter/Space sets the anchor (start) date; the second normalizes order and commits
   // the full range. A third click after a completed range starts a brand-new range at that date. The visible
   // input is left untouched until both dates are chosen (see #selectRangeDate's second branch), so it never

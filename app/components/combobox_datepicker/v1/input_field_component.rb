@@ -25,14 +25,29 @@ module ComboboxDatepicker
         @range
       end
 
-      # when range, @selected_date is a [from, to] array; displays as "YYYY-MM-DD - YYYY-MM-DD" once both are present
       def display_value
-        return @selected_date unless range?
+        @selected_date
+      end
 
-        from, to = Array(@selected_date)
-        return "" if from.blank? || to.blank?
+      # [position, accessible name, value] for the separately tabbable start/end inputs
+      def range_inputs
+        [
+          [ "from", range_input_label("range_from"), range_from_value ],
+          [ "to", range_input_label("range_to"), range_to_value ]
+        ]
+      end
 
-        "#{from} - #{to}"
+      def range_input_label(key)
+        [ @label || @input_aria_label, t("components.datepicker.aria_label.#{key}") ].compact_blank.join(", ")
+      end
+
+      # distinct from @error_id, which callers may already use for server-side field errors
+      def client_error_id
+        "#{@input_id}-input-error"
+      end
+
+      def range_describedby
+        [ client_error_id, (@error_id if @errored) ].compact.join(" ")
       end
 
       def range_from_value

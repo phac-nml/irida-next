@@ -3,7 +3,7 @@ export function renderBaseFixture(locale = "en") {
   document.body.innerHTML = `
   <main>
 <div id="test_id-datepicker" data-controller="combobox-datepicker--v1--input" data-combobox-datepicker--v1--input-combobox-datepicker--v1--calendar-outlet="#test_id-calendar" data-combobox-datepicker--v1--input-calendar-id-value="test_id-calendar" data-combobox-datepicker--v1--input-date-format-regex-value="^\\\d{4}-\\\d{2}-\\\d{2}$">
-  <div aria-live="polite">
+  <div aria-live="polite" data-combobox-datepicker--v1--input-target="inputContainer">
     <input
       placeholder="YYYY-MM-DD"
       autocomplete="off"
@@ -209,6 +209,19 @@ export function renderRangeFixture(locale = "en") {
     "data-combobox-datepicker--v1--input-range-value",
     "true",
   );
+  const rangeInput = datepickerContainer.querySelector(
+    '[data-combobox-datepicker--v1--input-target="datepickerInput"]',
+  );
+  rangeInput.outerHTML = `
+    <input id="test_id-input-from" value="" data-combobox-datepicker--v1--input-target="fromDatepickerInput"
+      data-action="change->combobox-datepicker--v1--input#handleInputChange keydown->combobox-datepicker--v1--input#handleKeyboardInput click->combobox-datepicker--v1--input#toggleCalendar">
+    <input id="test_id-input-to" value="" data-combobox-datepicker--v1--input-target="toDatepickerInput"
+      data-action="change->combobox-datepicker--v1--input#handleInputChange keydown->combobox-datepicker--v1--input#handleKeyboardInput click->combobox-datepicker--v1--input#toggleCalendar">
+  `;
+  datepickerContainer.insertAdjacentHTML(
+    "beforeend",
+    `<p class="hidden" data-message="Enter a valid date." data-combobox-datepicker--v1--input-target="inputError"></p>`,
+  );
 
   const calendarTemplate = datepickerContainer.querySelector(
     'template[data-combobox-datepicker--v1--input-target="calendarTemplate"]',
@@ -236,7 +249,7 @@ export function renderRangeFixture(locale = "en") {
     `<div data-combobox-datepicker--v1--calendar-target="rangeStatus" aria-live="polite"></div>`,
   );
 
-  const input = document.getElementById("test_id-input");
+  const input = document.getElementById("test_id-input-from");
   input.removeAttribute("name");
   input.insertAdjacentHTML(
     "beforebegin",
@@ -257,6 +270,13 @@ export function getToHiddenInput() {
   return document.querySelector(
     '[data-combobox-datepicker--v1--input-target="toHiddenInput"]',
   );
+}
+
+export function getRangeInputs() {
+  return {
+    from: document.getElementById("test_id-input-from"),
+    to: document.getElementById("test_id-input-to"),
+  };
 }
 
 export function getRangeStatus() {
