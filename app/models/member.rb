@@ -130,28 +130,55 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
     private
 
-    # Joins each group link to the user's unexpired memberships on the link's group or any of its ancestors,
-    # exposed as user_members.access_level. The ancestor match is a per-pair join filter (the OR rules out the
-    # routes path index), so cost is bounded by the namespace's links times the user's memberships, both of
-    # which are found through indexes (namespace_group_links.namespace_id, members.user_id, routes.source_id).
-    def group_link_memberships_join(user) # rubocop:disable Metrics/AbcSize
+    # Joins each group link to the user's highest unexpired membership on the link's group or any of its
+    # ancestors, exposed as user_members.access_level; links the user can't reach through a membership drop out.
+    # Its LIMIT stops the planner from flattening the LATERAL subquery, so it runs per link, driven by the link's
+    # group, and every step is an index lookup: the group's route by source_id, its self-and-ancestor paths by the
+    # unique path index, then the user's membership on each. Cost grows with links times hierarchy depth, not with
+    # the user's memberships or the size of routes.
+    def group_link_memberships_join(user)
       links = NamespaceGroupLink.arel_table
+      user_members = Arel::Nodes::Lateral.new(highest_link_group_membership(user).arel).as("user_members")
+
+      links.join(user_members).on(Arel::Nodes::SqlLiteral.new("TRUE")).join_sources
+    end
+
+    def highest_link_group_membership(user) # rubocop:disable Metrics/AbcSize
+      members = Member.arel_table
       group_routes = Arel::Table.new(Route.table_name, as: "link_group_routes")
       member_routes = Arel::Table.new(Route.table_name, as: "member_routes")
-      user_members = Member.not_expired.where(user:).select(:namespace_id, :access_level).arel.as("user_members")
+      link_group_paths = Arel::Nodes::NamedFunction.new("ANY", [ self_and_ancestor_paths(group_routes[:path]) ])
 
-      links.join(group_routes).on(
-        group_routes[:source_id].eq(links[:group_id])
+      route_joins = members.join(group_routes).on(
+        group_routes[:source_id].eq(NamespaceGroupLink.arel_table[:group_id])
           .and(group_routes[:source_type].eq(Namespace.sti_name))
           .and(group_routes[:deleted_at].eq(nil))
       ).join(member_routes).on(
-        member_routes[:source_type].eq(Namespace.sti_name)
+        member_routes[:source_id].eq(members[:namespace_id])
+          .and(member_routes[:source_type].eq(Namespace.sti_name))
           .and(member_routes[:deleted_at].eq(nil))
-          .and(member_routes[:id].eq(group_routes[:id])
-            .or(Namespace.descendant_paths_of(group_routes, member_routes[:path])))
-      ).join(user_members).on(
-        user_members[:namespace_id].eq(member_routes[:source_id])
+          .and(member_routes[:path].eq(link_group_paths))
       ).join_sources
+
+      Member.not_expired.where(user:).joins(route_joins).order(access_level: :desc).limit(1).select(:access_level)
+    end
+
+    # ARRAY of the given route path and its ancestors' paths ('a/b/c' => {a,a/b,a/b/c}): path segments with 0..n-1
+    # trailing segments trimmed. Matched by equality, these are served by the unique index on routes.path, and only
+    # whole segments match, so a route sharing a mere prefix (abc vs abc-def) is never an ancestor.
+    def self_and_ancestor_paths(path)
+      segments = Arel::Nodes::NamedFunction.new("string_to_array", [ path, Arel::Nodes::Quoted.new("/") ])
+      trimmed = Arel::Table.new(:trimmed)
+      trim_counts = Arel::Nodes::NamedFunction.new(
+        "generate_series", [ Arel::Nodes::Quoted.new(0),
+                             Arel::Nodes::NamedFunction.new("cardinality", [ segments ]) - 1 ]
+      ).as(trimmed.name)
+      ancestor_path = Arel::Nodes::NamedFunction.new(
+        "array_to_string", [ Arel::Nodes::NamedFunction.new("trim_array", [ segments, trimmed[trimmed.name] ]),
+                             Arel::Nodes::Quoted.new("/") ]
+      )
+
+      Arel::Nodes::NamedFunction.new("ARRAY", [ Arel::SelectManager.new(trim_counts).project(ancestor_path).ast ])
     end
   end
 
