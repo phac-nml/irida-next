@@ -39,7 +39,7 @@ module ActiveStorageFilenameSanitization
 
   def blob_args
     args = super
-    args[:filename] = FilenameUtils.sanitize(args[:filename]) if args[:filename]
+    args[:filename] = FilenameUtils.sanitize(args[:filename])
     args
   rescue FilenameUtils::InvalidFilenameError => e
     raise InvalidDirectUploadFilenameError, e.message
