@@ -725,7 +725,7 @@ GEM
       nokogiri (>= 1.13.10)
       rexml
     ruby2_keywords (0.0.5)
-    rubyzip (3.6.0)
+    rubyzip (3.9.0)
     sanitize (7.0.4)
       crass (~> 1.0.9)
       nokogiri (>= 1.19.7)
