@@ -38,7 +38,7 @@
       border: true,
     ) %>
 
-    <% if Flipper.enabled?(:global_groups) && @namespace.public? %>
+    <% if @namespace.public? && Flipper.enabled?(:global_groups) %>
       <%= render Viral::PillComponent.new(
               text: t(:"components.namespace_row.contents_component.shared_namespaces.public"),
               color: :yellow,
