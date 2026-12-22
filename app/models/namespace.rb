@@ -14,6 +14,7 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
   acts_as_paranoid
 
   MAX_ANCESTORS = 10
+  ROW_CHILD_TYPES = %w[Group Project].freeze
 
   belongs_to :owner, class_name: "User", optional: true
 
@@ -375,11 +376,15 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def children_of_type?(type)
-    Namespace.exists?(parent: self, type:)
+    Namespace.children_for(id, type).exists?
   end
 
   def children_of_type(type)
-    Namespace.where(parent: self, type:)
+    Namespace.children_for(id, type)
+  end
+
+  def self.children_for(parent_ids, types = ROW_CHILD_TYPES)
+    where(parent_id: parent_ids, type: types)
   end
 
   def validate_type

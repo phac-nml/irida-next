@@ -186,6 +186,10 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       AccessLevel::OWNER if parent&.user_namespace? && parent.owner_id == user.id
     end
 
+    def effective_group_link_access_level(link_level, group_level)
+      [ link_level, group_level ].min
+    end
+
     def access_levels_in_namespace_group_links(user, namespaces, path_prefixes)
       return {} if namespaces.empty?
       return namespaces.to_h { |namespace| [ namespace.id, AccessLevel::NO_ACCESS ] } if user.nil?
@@ -200,9 +204,14 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       end
 
       namespaces.to_h do |namespace|
-        _path, link_level, group_id = links.select { |path, _, _| path_prefixes[namespace.id].include?(path) }
-                                           .max_by { |_, level, _| level }
-        [ namespace.id, group_id ? [ link_level, group_levels[group_id] ].min : AccessLevel::NO_ACCESS ]
+        matching_links = links.select { |path, _, _| path_prefixes[namespace.id].include?(path) }
+        _path, link_level, group_id = matching_links.max_by { |_, level, id| [ level, id.to_s ] }
+        access_level = if group_id
+                         effective_group_link_access_level(link_level, group_levels[group_id])
+        else
+                         AccessLevel::NO_ACCESS
+        end
+        [ namespace.id, access_level ]
       end
     end
   end
