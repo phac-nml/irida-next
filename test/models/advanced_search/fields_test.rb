@@ -85,9 +85,7 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
   end
 
   test "for_workflow_executions returns workflow labels and metadata grouping" do
-    field_configuration = Struct.new(:fields).new(
-      [ "id", "run_id", "state", "metadata.pipeline_id", "metadata.workflow_version" ]
-    )
+    field_configuration = WorkflowExecution::FieldConfiguration.new(pipelines: [])
 
     fields = AdvancedSearch::Fields.for_workflow_executions(field_configuration:)
 

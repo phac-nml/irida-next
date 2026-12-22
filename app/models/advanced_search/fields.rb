@@ -56,7 +56,7 @@ module AdvancedSearch
         build(
           options:,
           groups: metadata_group(metadata_options),
-          enum_configurations: normalized_enum_fields(field_configuration),
+          enum_configurations: field_configuration.enum_fields,
           numeric_field_names: field_configuration.numeric_fields,
           date_field_names: date_fields_for(base_fields)
         )
@@ -84,7 +84,7 @@ module AdvancedSearch
         build(
           options:,
           groups: metadata_group(metadata_options),
-          enum_configurations: normalized_enum_fields(field_configuration),
+          enum_configurations: field_configuration.enum_fields,
           date_field_names: date_fields_for(base_fields)
         )
       end
@@ -94,12 +94,6 @@ module AdvancedSearch
       # Fields follow the convention of ending in `_at` for timestamp columns (e.g. created_at, updated_at).
       def date_fields_for(fields)
         Array(fields).select { |field| field.to_s.end_with?("_at") }
-      end
-
-      def normalized_enum_fields(field_configuration)
-        return {} unless field_configuration.respond_to?(:enum_fields)
-
-        field_configuration.enum_fields
       end
 
       def field_configurations(options:, groups:, enum_configurations:, numeric_field_names:, date_field_names:)
