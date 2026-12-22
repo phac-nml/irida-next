@@ -1,0 +1,188 @@
+# frozen_string_literal: true
+
+require "test_helper"
+
+# Records are built in-test so fixture memberships and group links don't interfere.
+class MemberTest < ActiveSupport::TestCase
+  AccessLevel = Member::AccessLevel
+
+  def setup
+    @owner = users(:john_doe)
+    @user = create_user("effective-access-user")
+    @global_groups_was_enabled = Flipper.enabled?(:global_groups)
+    Flipper.disable(:global_groups)
+  end
+
+  def teardown
+    @global_groups_was_enabled ? Flipper.enable(:global_groups) : Flipper.disable(:global_groups)
+  end
+
+  test "effective_access_level ignores expired direct memberships" do
+    expired = create_group("Expired Membership Group")
+    active = create_group("Active Membership Group")
+    add_member(@user, expired, AccessLevel::MAINTAINER, expires_at: 2.days.ago)
+    add_member(@user, active, AccessLevel::ANALYST, expires_at: 2.days.from_now)
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(expired, @user)
+    assert_equal AccessLevel::ANALYST, Member.effective_access_level(active, @user)
+  end
+
+  test "effective_access_level inherits memberships from ancestor groups" do
+    parent = create_group("Inherited Parent Group")
+    child = create_group("Inherited Child Group", parent:)
+    grandchild = create_group("Inherited Grandchild Group", parent: child)
+    add_member(@user, parent, AccessLevel::ANALYST)
+
+    assert_equal AccessLevel::ANALYST, Member.effective_access_level(parent, @user)
+    assert_equal AccessLevel::ANALYST, Member.effective_access_level(child, @user)
+    assert_equal AccessLevel::ANALYST, Member.effective_access_level(grandchild, @user)
+  end
+
+  test "effective_access_level uses an inherited membership higher than a direct one" do
+    parent = create_group("Inherited Wins Parent Group")
+    child = create_group("Inherited Wins Child Group", parent:)
+    add_member(@user, parent, AccessLevel::MAINTAINER)
+    add_member(@user, child, AccessLevel::GUEST)
+
+    assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(child, @user)
+  end
+
+  test "effective_access_level uses a direct membership higher than an inherited one" do
+    parent = create_group("Direct Wins Parent Group")
+    child = create_group("Direct Wins Child Group", parent:)
+    add_member(@user, parent, AccessLevel::GUEST)
+    add_member(@user, child, AccessLevel::OWNER)
+
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(parent, @user)
+    assert_equal AccessLevel::OWNER, Member.effective_access_level(child, @user)
+  end
+
+  test "effective_access_level caps group link access at the user's level in the linked group" do
+    shared_with = create_group("Shared With Group")
+    capped_by_member = create_group("Capped By Member Group")
+    capped_by_link = create_group("Capped By Link Group")
+    add_member(@user, shared_with, AccessLevel::ANALYST)
+    create_link(shared_with, capped_by_member, AccessLevel::OWNER)
+    create_link(shared_with, capped_by_link, AccessLevel::GUEST)
+
+    assert_equal AccessLevel::ANALYST, Member.effective_access_level(capped_by_member, @user)
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(capped_by_link, @user)
+  end
+
+  test "effective_access_level applies a group link on an ancestor to descendants" do
+    shared_with = create_group("Ancestor Link Source Group")
+    target = create_group("Ancestor Link Target Group")
+    target_child = create_group("Ancestor Link Target Child Group", parent: target)
+    add_member(@user, shared_with, AccessLevel::MAINTAINER)
+    create_link(shared_with, target, AccessLevel::ANALYST)
+
+    assert_equal AccessLevel::ANALYST, Member.effective_access_level(target_child, @user)
+  end
+
+  test "effective_access_level ignores expired group links" do
+    shared_with = create_group("Expired Link Source Group")
+    target = create_group("Expired Link Target Group")
+    add_member(@user, shared_with, AccessLevel::MAINTAINER)
+    create_link(shared_with, target, AccessLevel::MAINTAINER, expires_at: 2.days.ago)
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level uses the highest competing group link" do
+    low_source = create_group("Low Link Source Group")
+    high_source = create_group("High Link Source Group")
+    target = create_group("Competing Links Target Group")
+    target_child = create_group("Competing Links Target Child Group", parent: target)
+    add_member(@user, low_source, AccessLevel::OWNER)
+    add_member(@user, high_source, AccessLevel::OWNER)
+    create_link(low_source, target, AccessLevel::GUEST)
+    create_link(high_source, target_child, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(target, @user)
+    assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(target_child, @user)
+  end
+
+  test "effective_access_level breaks tied group links by the lowest group id" do
+    # Fixed ids make the tie-break deterministic: the lower group_id link wins, capped at GUEST in that group.
+    # The higher group_id link is created first so the result can't depend on insertion order.
+    lower_source = create_group("Tie Link Lower Source Group", id: "00000000-0000-4000-8000-000000000001")
+    higher_source = create_group("Tie Link Higher Source Group", id: "ffffffff-ffff-4fff-bfff-ffffffffffff")
+    target = create_group("Tie Link Target Group")
+    add_member(@user, lower_source, AccessLevel::GUEST)
+    add_member(@user, higher_source, AccessLevel::MAINTAINER)
+    create_link(higher_source, target, AccessLevel::MAINTAINER)
+    create_link(lower_source, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level prefers direct membership over group links" do
+    shared_with = create_group("Membership Over Link Source Group")
+    target = create_group("Membership Over Link Target Group")
+    add_member(@user, shared_with, AccessLevel::OWNER)
+    add_member(@user, target, AccessLevel::GUEST)
+    create_link(shared_with, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level grants owner on projects in the user's personal namespace" do
+    personal_namespace = namespaces_user_namespaces(:john_doe_namespace)
+    personal_project = namespaces_project_namespaces(:john_doe_project2_namespace)
+
+    assert_equal AccessLevel::OWNER, Member.effective_access_level(personal_project, @owner)
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(personal_project, @user)
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(personal_namespace, @owner)
+  end
+
+  test "effective_access_level returns no access for unrelated and nil users" do
+    group = create_group("No Access Group")
+    personal_project = namespaces_project_namespaces(:john_doe_project2_namespace)
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(group, @user)
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(personal_project, @user)
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(group, nil)
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(personal_project, nil)
+  end
+
+  test "effective_access_level grants guest on public groups only with global groups enabled" do
+    public_group = create_group("Public Access Group", public: true)
+    private_group = create_group("Private Access Group")
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(public_group, @user)
+
+    Flipper.enable(:global_groups)
+
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(public_group, @user)
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(public_group, nil)
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(private_group, @user)
+  end
+
+  test "access_level_in_namespace_group_links returns no access without a user or link" do
+    group = create_group("Unlinked Group")
+
+    assert_equal AccessLevel::NO_ACCESS, Member.access_level_in_namespace_group_links(nil, group)
+    assert_equal AccessLevel::NO_ACCESS, Member.access_level_in_namespace_group_links(@user, group)
+  end
+
+  private
+
+  def create_user(name)
+    User.create!(email: "#{name}@localhost", password: "password1", password_confirmation: "password1",
+                 first_name: "Effective", last_name: "Access")
+  end
+
+  def create_group(name, parent: nil, public: false, id: nil)
+    Group.create!(id:, name:, path: name.parameterize, parent:, owner: @owner, public:)
+  end
+
+  # Validation is skipped so expired and lower-than-inherited memberships can be created directly.
+  def add_member(user, namespace, access_level, expires_at: nil)
+    Member.new(user:, namespace:, access_level:, expires_at:, created_by: @owner).save!(validate: false)
+  end
+
+  def create_link(group, namespace, group_access_level, expires_at: nil)
+    NamespaceGroupLink.new(group:, namespace:, group_access_level:, expires_at:,
+                           namespace_type: namespace.type).save!(validate: false)
+  end
+end

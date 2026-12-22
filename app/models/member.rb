@@ -76,7 +76,8 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
       effective_namespace_group_link = NamespaceGroupLink.for_namespace_and_ancestors(namespace)
                                                          .where(group: user.groups.self_and_descendants)
-                                                         .not_expired.order(:group_access_level).last
+                                                         .not_expired
+                                                         .order(group_access_level: :desc, group_id: :asc).first
 
       if effective_namespace_group_link.nil?
         AccessLevel::NO_ACCESS
