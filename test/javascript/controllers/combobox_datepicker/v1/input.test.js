@@ -9,6 +9,7 @@ import {
   getMonthSelect,
   getYearInput,
   getDateNode,
+  stopApplication,
 } from "./test_helpers.js";
 
 async function startController() {
@@ -27,10 +28,9 @@ describe("combobox_datepicker input testing", () => {
     vi.useFakeTimers();
   });
 
-  afterEach(() => {
-    application?.stop();
+  afterEach(async () => {
+    await stopApplication(application);
     vi.useRealTimers();
-    document.body.innerHTML = "";
   });
 
   describe("default datepicker without min or max date", () => {

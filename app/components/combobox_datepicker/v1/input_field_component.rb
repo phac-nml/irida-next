@@ -25,10 +25,6 @@ module ComboboxDatepicker
         @range
       end
 
-      def display_value
-        @selected_date
-      end
-
       # [position, accessible name, value] for the separately tabbable start/end inputs
       def range_inputs
         [

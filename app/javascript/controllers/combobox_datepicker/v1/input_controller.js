@@ -21,6 +21,7 @@ export default class extends Controller {
     calendarId: String,
     dateFormatRegex: String,
     range: Boolean,
+    errored: Boolean,
   };
 
   // today's date attributes for quick access
@@ -110,6 +111,7 @@ export default class extends Controller {
     this.#rangeInputs().forEach((input) =>
       input.setAttribute("aria-expanded", "true"),
     );
+    this.#resetCalendarRangeAnchor();
   }
 
   #onHide() {
@@ -127,6 +129,13 @@ export default class extends Controller {
     this.#rangeInputs().forEach((input) =>
       input.setAttribute("aria-expanded", "false"),
     );
+    this.#resetCalendarRangeAnchor();
+  }
+
+  #resetCalendarRangeAnchor() {
+    if (this.rangeValue && this.hasComboboxDatepickerV1CalendarOutlet) {
+      this.comboboxDatepickerV1CalendarOutlet.resetRangeAnchor();
+    }
   }
 
   #setMinDate() {
@@ -462,17 +471,21 @@ export default class extends Controller {
   #showRangeInputError(input) {
     input.setAttribute("aria-invalid", "true");
     if (!this.hasInputErrorTarget) return;
+    // the alert stays rendered (empty when there's no error) so screen readers announce the text change
     this.inputErrorTarget.textContent = this.inputErrorTarget.dataset.message;
-    this.inputErrorTarget.classList.remove("hidden");
   }
 
+  // clears only the client-side error; a server-side validation error stays flagged until the form is resubmitted
   #hideRangeInputError() {
-    this.#rangeInputs().forEach((input) =>
-      input.removeAttribute("aria-invalid"),
-    );
+    this.#rangeInputs().forEach((input) => {
+      if (this.erroredValue) {
+        input.setAttribute("aria-invalid", "true");
+      } else {
+        input.removeAttribute("aria-invalid");
+      }
+    });
     if (!this.hasInputErrorTarget) return;
     this.inputErrorTarget.textContent = "";
-    this.inputErrorTarget.classList.add("hidden");
   }
 
   // handles filling in the date input with the date

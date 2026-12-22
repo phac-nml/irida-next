@@ -717,6 +717,19 @@ export default class extends Controller {
     if (this.rangeValue) this.#addStylingToDates();
   }
 
+  // range mode: called whenever the calendar opens or closes. Discards an unfinished calendar pick so it can't
+  // outlive the popup, falling back to the lone committed date (if any) as the anchor.
+  resetRangeAnchor() {
+    this.#rangeAnchor = this.#committedRangeAnchor();
+    this.#addStylingToDates();
+  }
+
+  // a lone committed start or end date (e.g. typed into one input) anchors the range; the next pick completes it
+  #committedRangeAnchor() {
+    if (this.#selectedFromDate && this.#selectedToDate) return null;
+    return this.#selectedFromDate || this.#selectedToDate || null;
+  }
+
   // range mode: first click/Enter/Space sets the anchor (start) date; the second normalizes order and commits
   // the full range. A third click after a completed range starts a brand-new range at that date. The visible
   // input is left untouched until both dates are chosen (see #selectRangeDate's second branch), so it never
@@ -768,12 +781,19 @@ export default class extends Controller {
     this.#hideCalendar();
   }
 
-  // range mode: Escape while the start date is chosen but the end date isn't undoes the start date
-  // instead of closing the calendar. Returns true if a pending selection was undone.
+  // range mode: Escape while a start date picked in the calendar is awaiting its end date undoes that pick
+  // instead of closing the calendar. An anchor that is a committed (typed) date isn't pending, so it's kept.
+  // Returns true if a pending selection was undone.
   undoPendingRangeSelection() {
-    if (!this.rangeValue || !this.#rangeAnchor) return false;
+    if (
+      !this.rangeValue ||
+      !this.#rangeAnchor ||
+      this.#rangeAnchor === this.#committedRangeAnchor()
+    ) {
+      return false;
+    }
 
-    this.#rangeAnchor = null;
+    this.#rangeAnchor = this.#committedRangeAnchor();
     this.#updateRangeStatus("cancel");
 
     if (this.#selectedFromDate && this.#selectedToDate) {

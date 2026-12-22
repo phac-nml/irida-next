@@ -81,7 +81,7 @@
     <input
       placeholder="<%= t("components.datepicker.placeholder") %>"
       autocomplete="off"
-      value="<%= display_value %>"
+      value="<%= @selected_date %>"
       data-combobox-datepicker--v1--input-target="datepickerInput"
       data-action="
         change->combobox-datepicker--v1--input#handleInputChange
@@ -133,7 +133,7 @@
 <% if range? %>
   <p
     id="<%= client_error_id %>"
-    class="mt-1 hidden text-sm text-red-600 dark:text-red-400"
+    class="mt-1 text-sm text-red-600 empty:mt-0 dark:text-red-400"
     role="alert"
     data-message="<%= t("components.datepicker.invalid_date") %>"
     data-combobox-datepicker--v1--input-target="inputError"

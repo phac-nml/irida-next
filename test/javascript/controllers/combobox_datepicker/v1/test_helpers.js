@@ -220,7 +220,7 @@ export function renderRangeFixture(locale = "en") {
   `;
   datepickerContainer.insertAdjacentHTML(
     "beforeend",
-    `<p class="hidden" data-message="Enter a valid date." data-combobox-datepicker--v1--input-target="inputError"></p>`,
+    `<p data-message="Enter a valid date." data-combobox-datepicker--v1--input-target="inputError"></p>`,
   );
 
   const calendarTemplate = datepickerContainer.querySelector(
@@ -619,4 +619,12 @@ export async function expectKeyboardNavigation(steps) {
 
     expect(document.activeElement).toBe(getDateNode(expectedDate));
   }
+}
+
+// Application#stop doesn't disconnect controllers, so remove the DOM first and let Stimulus disconnect them;
+// otherwise a calendar left open leaks its document listeners into the next (shuffled) test
+export async function stopApplication(application) {
+  document.body.innerHTML = "";
+  await Promise.resolve();
+  application?.stop();
 }
