@@ -42,13 +42,8 @@ module AdvancedSearch
         fields = AdvancedSearch::Fields.build(
           options: [ %w[Country metadata.country] ],
           groups: {},
-          configurations: {
-            "metadata.country" => {
-              operators: AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled: false).fetch("standard"),
-              enum: true,
-              metadata: true,
-              values: %w[Canada Mexico]
-            }
+          enum_configurations: {
+            "metadata.country" => { values: %w[Canada Mexico] }
           }
         )
 
@@ -76,17 +71,7 @@ module AdvancedSearch
             )
           ]
         )
-        fields = AdvancedSearch::Fields.build(
-          options: [],
-          groups: {},
-          configurations: {
-            "metadata" => {
-              operators: AdvancedSearch::OperatorCatalog.ui_options(metadata_operators_enabled: true).fetch("metadata"),
-              grouped: true,
-              metadata: true
-            }
-          }
-        )
+        fields = AdvancedSearch::Fields.build(options: [], groups: {})
 
         html = ApplicationController.render(
           AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields:),

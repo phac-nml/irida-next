@@ -23,11 +23,19 @@ module AdvancedSearch
     }.freeze
 
     class << self
-      def build(options:, groups: {}, configurations: nil)
+      def build(options:, groups: {}, enum_configurations: {}, numeric_field_names: [], date_field_names: [])
+        groups ||= {}
+
         {
           options: Array(options),
-          groups: groups || {},
-          fields: configurations.presence || field_configurations(options:, groups:)
+          groups:,
+          fields: field_configurations(
+            options:,
+            groups:,
+            enum_configurations: enum_configurations.to_h,
+            numeric_field_names: Array(numeric_field_names),
+            date_field_names: Array(date_field_names)
+          )
         }
       end
 
@@ -47,13 +55,9 @@ module AdvancedSearch
         build(
           options:,
           groups: metadata_group(metadata_options),
-          configurations: field_configurations(
-            options:,
-            groups: metadata_group(metadata_options),
-            enum_configurations: normalized_enum_fields(field_configuration),
-            numeric_field_names: field_configuration.numeric_fields,
-            date_field_names: date_fields_for(base_fields)
-          )
+          enum_configurations: normalized_enum_fields(field_configuration),
+          numeric_field_names: field_configuration.numeric_fields,
+          date_field_names: date_fields_for(base_fields)
         )
       end
 
@@ -66,12 +70,7 @@ module AdvancedSearch
           [ field, "metadata.#{field}" ]
         end
 
-        groups = metadata_group(metadata_options)
-        build(
-          options:,
-          groups:,
-          configurations: field_configurations(options:, groups:, date_field_names: date_fields_for(sample_fields))
-        )
+        build(options:, groups: metadata_group(metadata_options), date_field_names: date_fields_for(sample_fields))
       end
 
       def for_workflow_executions(field_configuration: WorkflowExecution::FieldConfiguration.new)
@@ -81,16 +80,11 @@ module AdvancedSearch
         options = base_fields.map { |field| [ workflow_field_label(field), field ] }
         metadata_options = metadata_fields.map { |field| [ workflow_field_label(field), field ] }
 
-        groups = metadata_group(metadata_options)
         build(
           options:,
-          groups:,
-          configurations: field_configurations(
-            options:,
-            groups:,
-            enum_configurations: normalized_enum_fields(field_configuration),
-            date_field_names: date_fields_for(base_fields)
-          )
+          groups: metadata_group(metadata_options),
+          enum_configurations: normalized_enum_fields(field_configuration),
+          date_field_names: date_fields_for(base_fields)
         )
       end
 
@@ -107,7 +101,7 @@ module AdvancedSearch
         field_configuration.enum_fields.to_h
       end
 
-      def field_configurations(options:, groups:, enum_configurations: {}, numeric_field_names: [], date_field_names: [])
+      def field_configurations(options:, groups:, enum_configurations:, numeric_field_names:, date_field_names:)
         field_names = Array(options).map(&:last) +
                       groups.to_h.values.flatten(1).map(&:last) +
                       enum_configurations.keys
