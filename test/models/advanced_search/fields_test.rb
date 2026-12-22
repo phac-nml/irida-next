@@ -9,7 +9,7 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
       metadata_fields: %w[country food]
     )
 
-    assert_equal %i[options groups fields], fields.keys
+    assert_equal %i[fields groups options], fields.keys.sort
     assert_equal 2, fields[:options].count
     assert_equal [ I18n.t("samples.table_component.name"), "name" ], fields[:options][0]
     assert_equal [ I18n.t("samples.table_component.puid"), "puid" ], fields[:options][1]
@@ -65,6 +65,23 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
       AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled: false).fetch("standard"),
       configuration[:operators]
     )
+  end
+
+  test "for_attachments uses metadata enum operators for metadata enums when metadata operators are enabled" do
+    Flipper.enable(:advanced_search_metadata_operators)
+
+    fields = AdvancedSearch::Fields.for_attachments
+
+    configuration = fields[:fields]["metadata.type"]
+    assert configuration[:enum]
+    assert configuration[:metadata]
+    assert_equal false, configuration[:grouped]
+    assert_equal(
+      AdvancedSearch::OperatorCatalog.enum_operator_options(metadata_operators_enabled: true).fetch("metadata"),
+      configuration[:operators]
+    )
+  ensure
+    Flipper.disable(:advanced_search_metadata_operators)
   end
 
   test "for_workflow_executions returns workflow labels and metadata grouping" do

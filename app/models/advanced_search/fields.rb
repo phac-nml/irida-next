@@ -24,10 +24,11 @@ module AdvancedSearch
 
     class << self
       def build(options:, groups: {}, enum_configurations: {}, numeric_field_names: [], date_field_names: [])
+        options = Array(options)
         groups ||= {}
 
         {
-          options: Array(options),
+          options:,
           groups:,
           fields: field_configurations(
             options:,
@@ -98,31 +99,36 @@ module AdvancedSearch
       def normalized_enum_fields(field_configuration)
         return {} unless field_configuration.respond_to?(:enum_fields)
 
-        field_configuration.enum_fields.to_h
+        field_configuration.enum_fields
       end
 
       def field_configurations(options:, groups:, enum_configurations:, numeric_field_names:, date_field_names:)
-        field_names = Array(options).map(&:last) +
-                      groups.to_h.values.flatten(1).map(&:last) +
+        field_names = options.map(&:last) +
+                      groups.values.flatten(1).map(&:last) +
                       enum_configurations.keys
         field_names = field_names.compact.map(&:to_s).uniq
         field_names << "metadata"
 
+        metadata_operators_enabled = Flipper.enabled?(:advanced_search_metadata_operators)
+
         field_names.index_with do |field|
           metadata = field == "metadata" || field.start_with?("metadata.")
           enum_config = enum_configurations[field]
+          enum = enum_config.present?
+          date = date_field_names.include?(field)
+          numeric = numeric_field_names.include?(field)
           {
             operators: OperatorCatalog.field_operator_options(
               field:,
-              enum: enum_config.present?,
-              numeric: numeric_field_names.include?(field),
-              date: date_field_names.include?(field),
-              metadata_operators_enabled: Flipper.enabled?(:advanced_search_metadata_operators)
+              enum:,
+              numeric:,
+              date:,
+              metadata_operators_enabled:
             ),
-            date: date_field_names.include?(field),
-            numeric: numeric_field_names.include?(field),
-            enum: enum_config.present?,
-            grouped: metadata && !enum_config.present? && Flipper.enabled?(:advanced_search_metadata_operators),
+            date:,
+            numeric:,
+            enum:,
+            grouped: metadata && !enum && metadata_operators_enabled,
             metadata:
           }.tap do |configuration|
             configuration.merge!(enum_config) if enum_config
