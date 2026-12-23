@@ -290,4 +290,21 @@ lib.mkMerge [
       fi
     '';
   })
+  # A worktree sharing the main checkout's services (bin/worktree's default)
+  # has nothing to start, so make `devenv up` fail with a pointer to the
+  # main checkout instead of silently doing nothing (or, for an explicit
+  # `devenv up <process>`, starting a duplicate). Process tasks run even when
+  # the process itself is disabled, so hooking `before` all of them catches
+  # every form of `devenv up`.
+  (lib.mkIf (!config.services.postgres.enable && !config.processes.sapporo.start.enable && !config.processes.vnu.start.enable) {
+    tasks."worktree:shared-services:guard" = {
+      exec = ''
+        echo "This worktree shares the main checkout's Postgres, Sapporo/WES, and vnu, so devenv up has nothing to start here." >&2
+        echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d)." >&2
+        echo "For dedicated services, re-provision with bin/worktree --isolated-services <path>." >&2
+        exit 1
+      '';
+      before = map (name: "devenv:processes:${name}") (builtins.attrNames config.processes);
+    };
+  })
 ]
