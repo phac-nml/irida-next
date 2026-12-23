@@ -75,70 +75,76 @@
 <% else %>
   <% invalid_start_value = @condition.errors.include?(:start_value) %>
   <% invalid_end_value = @condition.errors.include?(:end_value) %>
-  <div
-    class="
-      value form-field w-full <%= 'invalid' if invalid_start_value %>
-      <%= 'invisible @max-xl:hidden' if operator_exists %>
-    "
-  >
-    <% if datepicker? %>
+  <% invalid_range_value = invalid_start_value || invalid_end_value %>
+  <% if datepicker? %>
+    <div
+      class="
+        value form-field w-full <%= 'invalid' if invalid_range_value %>
+        <%= 'invisible @max-xl:hidden' if operator_exists %>
+      "
+    >
       <%= combobox_datepicker(
-        id: @conditions_form.field_id(:"start_value"),
-        label: I18n.t('activemodel.attributes.sample/search_condition.start_value'),
+        id: @conditions_form.field_id(:value),
+        label: value_label,
         input_name: @conditions_form.field_name(:value, multiple: true),
-        input_aria_label: I18n.t('activemodel.attributes.sample/search_condition.start_value'),
-        selected_date: range_value(0),
+        input_aria_label: value_label,
+        selected_date: [ range_value(0), range_value(1) ],
         min_date: nil,
         required: true,
-        errored: invalid_start_value,
+        errored: invalid_date_range_inputs,
+        range: true,
+        range_input_labels: [
+          t("components.datepicker.aria_label.range_start_date"),
+          t("components.datepicker.aria_label.range_end_date"),
+        ],
       ) %>
-    <% else %>
+
+      <%= render "shared/form/field_errors",
+        errors: date_range_error_messages,
+        id: @conditions_form.field_id(:value, "error") %>
+    </div>
+  <% else %>
+    <div
+      class="
+        value form-field w-full <%= 'invalid' if invalid_start_value %>
+        <%= 'invisible @max-xl:hidden' if operator_exists %>
+      "
+    >
       <%= @conditions_form.label :"start_value", data: { required: true } %>
-      <%= @conditions_form.text_field :value,
-      id: "#{@conditions_form.field_id(:"start_value")}",
-      multiple: true,
-      value: range_value(0),
-                                  "aria-label":  I18n.t('activemodel.attributes.sample/search_condition.start_value'),
-                                  "aria-invalid": invalid_start_value,
-                                  "aria-describedby":
-                                    @conditions_form.field_id(:"start_value", "error") %>
-    <% end %>
 
-    <%= render "shared/form/field_errors",
-    errors: @condition.errors.full_messages_for(:start_value),
-    id: @conditions_form.field_id(:start_value, "error") %>
-  </div>
-  <div
-    class="
-      value form-field w-full <%= 'invalid' if invalid_end_value %>
-      <%= 'invisible @max-xl:hidden' if operator_exists %>
-    "
-  >
-    <% if datepicker? %>
-      <%= combobox_datepicker(
-        id: @conditions_form.field_id(:"end_value"),
-        label: I18n.t('activemodel.attributes.sample/search_condition.end_value'),
-        input_name: @conditions_form.field_name(:value, multiple: true),
-        input_aria_label: I18n.t('activemodel.attributes.sample/search_condition.end_value'),
-        selected_date: range_value(1),
-        min_date: nil,
-        required: true,
-        errored: invalid_end_value,
-      ) %>
-    <% else %>
+      <%= @conditions_form.text_field :value,
+        id: "#{@conditions_form.field_id(:"start_value")}",
+        multiple: true,
+        value: range_value(0),
+        "aria-label": I18n.t('activemodel.attributes.sample/search_condition.start_value'),
+        "aria-invalid": invalid_start_value,
+        "aria-describedby":
+          @conditions_form.field_id(:"start_value", "error") %>
+
+      <%= render "shared/form/field_errors",
+        errors: @condition.errors.full_messages_for(:start_value),
+        id: @conditions_form.field_id(:start_value, "error") %>
+    </div>
+    <div
+      class="
+        value form-field w-full <%= 'invalid' if invalid_end_value %>
+        <%= 'invisible @max-xl:hidden' if operator_exists %>
+      "
+    >
       <%= @conditions_form.label :"end_value", data: { required: true } %>
-      <%= @conditions_form.text_field :value,
-      id: "#{@conditions_form.field_id(:"end_value")}",
-      multiple: true,
-      value: range_value(1),
-                                  "aria-label": I18n.t('activemodel.attributes.sample/search_condition.end_value'),
-                                  "aria-invalid": invalid_end_value,
-                                  "aria-describedby":
-                                    @conditions_form.field_id(:"end_value", "error") %>
-    <% end %>
 
-    <%= render "shared/form/field_errors",
-      errors: @condition.errors.full_messages_for(:end_value),
-      id: @conditions_form.field_id(:end_value, "error") %>
-  </div>
+      <%= @conditions_form.text_field :value,
+        id: "#{@conditions_form.field_id(:"end_value")}",
+        multiple: true,
+        value: range_value(1),
+        "aria-label": I18n.t('activemodel.attributes.sample/search_condition.end_value'),
+        "aria-invalid": invalid_end_value,
+        "aria-describedby":
+          @conditions_form.field_id(:"end_value", "error") %>
+
+      <%= render "shared/form/field_errors",
+        errors: @condition.errors.full_messages_for(:end_value),
+        id: @conditions_form.field_id(:end_value, "error") %>
+    </div>
+  <% end %>
 <% end %>

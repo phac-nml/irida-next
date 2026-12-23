@@ -182,6 +182,100 @@ module AdvancedSearch
         assert_includes filename_operator_values, "contains"
         assert_equal "combobox-datepicker--v1--input", datepicker["data-controller"]
       end
+
+      test "renders a single range datepicker for a date field with the between operator" do
+        search = Attachment::Query.new(
+          groups: [
+            Attachment::SearchGroup.new(
+              conditions: [
+                Attachment::SearchCondition.new(field: "created_at", operator: "between",
+                                                 value: [ "2024-01-01", "2024-01-31" ])
+              ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.for_attachments
+
+        html = render_builder(search:, fields:)
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+
+        created_at_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="created_at"]')
+
+        value_containers = created_at_fieldset.css("div.value")
+        start_input = created_at_fieldset.at_css('input[data-combobox-datepicker--v1--input-target="startDatepickerInput"]')
+        end_input = created_at_fieldset.at_css('input[data-combobox-datepicker--v1--input-target="endDatepickerInput"]')
+        hidden_inputs = created_at_fieldset.css('input[type="hidden"][name$="[value][]"]')
+
+        assert_equal 1, value_containers.size
+        assert_equal [ "2024-01-01", "2024-01-31" ], [ start_input["value"], end_input["value"] ]
+        assert_nil start_input["name"]
+        assert_nil end_input["name"]
+        assert_equal 2, hidden_inputs.size
+        assert_equal [ "2024-01-01", "2024-01-31" ], hidden_inputs.map { |input| input["value"] } # rubocop:disable Rails/Pluck
+        assert_equal "true",
+                     created_at_fieldset.at_css('[data-controller="combobox-datepicker--v1--input"]')[
+                       "data-combobox-datepicker--v1--input-range-value"
+                     ]
+      end
+
+      %i[en fr].each do |locale|
+        test "labels the range datepicker inputs as start and end date in #{locale}" do
+          I18n.with_locale(locale) do
+            condition = Attachment::SearchCondition.new(field: "created_at", operator: "between", value: [ "", "" ])
+            search = Attachment::Query.new(groups: [ Attachment::SearchGroup.new(conditions: [ condition ]) ])
+            fieldset = Nokogiri::HTML::DocumentFragment.parse(
+              render_builder(search:, fields: AdvancedSearch::Fields.for_attachments)
+            ).at_css('fieldset[data-advanced-search-selected-field="created_at"]')
+
+            labels = %w[startDatepickerInput endDatepickerInput].map do |target|
+              fieldset.at_css("input[data-combobox-datepicker--v1--input-target='#{target}']")["aria-label"]
+            end
+            expected = locale == :en ? [ "Start date", "End date" ] : [ "Date de début", "Date de fin" ]
+            assert_equal expected, labels
+          end
+        end
+      end
+
+      def render_date_range_errors(value:, errors:)
+        condition = Attachment::SearchCondition.new(field: "created_at", operator: "between", value:)
+        errors.each { |attribute, type| condition.errors.add(attribute, type) }
+        search = Attachment::Query.new(groups: [ Attachment::SearchGroup.new(conditions: [ condition ]) ])
+        fieldset = Nokogiri::HTML::DocumentFragment.parse(
+          render_builder(search:, fields: AdvancedSearch::Fields.for_attachments)
+        ).at_css('fieldset[data-advanced-search-selected-field="created_at"]')
+        inputs = %w[startDatepickerInput endDatepickerInput].map do |target|
+          fieldset.at_css("input[data-combobox-datepicker--v1--input-target='#{target}']")
+        end
+
+        [ fieldset.text.squish, inputs.map { |input| input["aria-invalid"] } ]
+      end
+
+      test "shows a single message when both dates of a range are blank" do
+        text, invalid = render_date_range_errors(value: [ "", "" ],
+                                                 errors: [ %i[start_value blank], %i[end_value blank] ])
+
+        assert_includes text, "Enter a start and end date."
+        assert_not_includes text, "can't be blank"
+        assert_equal [ "true", "true" ], invalid
+      end
+
+      test "names and flags only the blank date of a range" do
+        text, invalid = render_date_range_errors(value: [ "2024-01-01", "" ], errors: [ %i[end_value blank] ])
+
+        assert_includes text, "End date can't be blank"
+        assert_not_includes text, "End value"
+        assert_equal [ nil, "true" ], invalid
+      end
+
+      test "shows one message for an out of order date range" do
+        text, invalid = render_date_range_errors(value: [ "2024-02-01", "2024-01-01" ],
+                                                 errors: [ %i[start_value greater_than_to],
+                                                           %i[end_value lower_than_from] ])
+
+        assert_includes text, "Start date must be on or before the end date"
+        assert_not_includes text, "End date must be on or after the start date"
+        assert_equal [ "true", "true" ], invalid
+      end
     end
   end
 end

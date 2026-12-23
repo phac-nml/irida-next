@@ -188,6 +188,19 @@ en:
         connective:
           and: AND
           or: OR
+        date_range_errors:
+          both_blank: Enter a start and end date.
+          end_date:
+            blank: End date can't be blank
+            label: End date
+            lower_than_from: End date must be on or after the start date
+            not_a_date: End date must be formatted YYYY-MM-DD
+          fallback: "%{label} %{message}"
+          start_date:
+            blank: Start date can't be blank
+            greater_than_to: Start date must be on or before the end date
+            label: Start date
+            not_a_date: Start date must be formatted YYYY-MM-DD
     attachments:
       dialogs:
         delete_attachment_component:
