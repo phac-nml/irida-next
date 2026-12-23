@@ -241,10 +241,18 @@ fr:
         dialog: Choisir une date
         next_month_button: Naviguer au prochain mois
         previous_month_button: Naviguer au mois précédent
+        range_complete: Plage de dates sélectionnée.
+        range_dialog: Choisir une plage de dates
+        range_end_date: Date de fin
+        range_start_cancelled: Sélection de la date de début annulée.
+        range_start_date: Date de début
+        range_start_selected: Date de début sélectionnée. Choisissez la date de fin.
         select_month: Sélectionner le mois
         select_year: Sélectionner l’année
         show_today: Montrer aujourd’hui
       clear_selection: Effacer la sélection
+      date_after_max: Saisissez une date égale ou antérieure au %{date}.
+      date_before_min: Saisissez une date égale ou postérieure au %{date}.
       date_format_regex: "^\\d{4}-\\d{2}-\\d{2}$"
       date_selection: Sélection de la date
       days_of_week_full:
@@ -263,6 +271,8 @@ fr:
         thursday: jeu
         tuesday: mar
         wednesday: mer
+      end_before_start: La date de fin doit être égale ou postérieure à la date de début.
+      invalid_date: Saisissez une date valide.
       months:
         april: avril
         august: août
@@ -277,7 +287,9 @@ fr:
         october: octobre
         september: septembre
       placeholder: AAAA-MM-JJ
+      range_separator: à
       show_today: Montrer aujourd’hui
+      start_after_end: La date de début doit être égale ou antérieure à la date de fin.
     dialog:
       close: Fermer la boîte de dialogue
       pagination:

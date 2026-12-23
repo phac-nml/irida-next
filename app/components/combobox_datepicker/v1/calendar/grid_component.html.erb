@@ -4,6 +4,9 @@
     role="grid"
     aria-label="<%= t('components.datepicker.aria_label.calendar') %>"
     aria-labelledby="<%= @calendar_id_header %>"
+    <% if @range %>
+      aria-multiselectable="true"
+    <% end %>
   >
     <thead class="mb-1">
       <tr>
@@ -35,6 +38,10 @@
     data-action="
     keydown->combobox-datepicker--v1--calendar#navigateCalendar
     click->combobox-datepicker--v1--calendar#selectDate
+    mouseover->combobox-datepicker--v1--calendar#previewRangeDate
+    focusin->combobox-datepicker--v1--calendar#previewRangeDate
+    mouseleave->combobox-datepicker--v1--calendar#clearRangePreview
+    focusout->combobox-datepicker--v1--calendar#clearRangePreview
   "
     role="gridcell"
   ></td>
@@ -52,6 +59,10 @@
     data-action="
     keydown->combobox-datepicker--v1--calendar#navigateCalendar
     click->combobox-datepicker--v1--calendar#selectDate
+    mouseover->combobox-datepicker--v1--calendar#previewRangeDate
+    focusin->combobox-datepicker--v1--calendar#previewRangeDate
+    mouseleave->combobox-datepicker--v1--calendar#clearRangePreview
+    focusout->combobox-datepicker--v1--calendar#clearRangePreview
   "
     role="gridcell"
   ></td>
