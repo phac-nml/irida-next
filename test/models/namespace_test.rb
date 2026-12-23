@@ -520,6 +520,26 @@ class NamespaceTest < ActiveSupport::TestCase
                  look_alike_kid.self_and_ancestors_of_type(Group.sti_name).pluck(:id).sort
   end
 
+  test "self_and_ancestor_paths_of matches exactly a path's live self-and-ancestor paths" do
+    # Every candidate a whole-segment or string-prefix mistake could produce, each as a live route and
+    # as a soft-deleted one that must never match.
+    candidates = [ "a/b/c", "a/b", "a", "", "a/", "a/b/", "/a", "b", "c", "b/c", "a/b/c/d", "a/b/c/", "ab", "a/bc" ]
+    rows = candidates.flat_map { |path| [ "(#{Namespace.connection.quote(path)}, NULL::timestamp)",
+                                          "(#{Namespace.connection.quote(path)}, now())" ] }
+    routes = Arel::Table.new(:routes)
+    matching_paths = lambda do |input|
+      condition = Namespace.self_and_ancestor_paths_of(routes, Arel::Nodes::Quoted.new(input))
+      Namespace.connection.select_values(
+        "SELECT routes.path FROM (VALUES #{rows.join(', ')}) AS routes(path, deleted_at) WHERE #{condition.to_sql}"
+      ).sort
+    end
+
+    assert_equal Route.new(path: "a/b/c").split_path_parts.sort, matching_paths.call("a/b/c")
+    assert_equal Route.new(path: "a").split_path_parts, matching_paths.call("a")
+    assert_empty matching_paths.call(nil)
+    assert_empty matching_paths.call("")
+  end
+
   private
 
   # The pre-optimization query: a per-row `LIKE` pattern join that no index can serve.
