@@ -52,12 +52,9 @@ module AdvancedSearch
         field_configuration.fetch(:numeric, false)
       end
 
-      def date_field?
-        field_configuration.fetch(:date, false)
-      end
-
       def datepicker_field?
-        date_field? || field_configuration.fetch(:date_operators, []).include?(@condition.operator)
+        field_configuration.fetch(:date, false) ||
+          field_configuration.fetch(:date_operators, []).include?(@condition.operator)
       end
 
       def operator_select_options
