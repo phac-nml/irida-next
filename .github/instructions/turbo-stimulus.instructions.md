@@ -30,7 +30,7 @@ Build with progressive enhancement: Stimulus for behavior, Turbo for navigation 
 ## Refreshes & Prefetching
 
 - Morphing: `<meta name="turbo-refresh-method" content="morph">`, `<meta name="turbo-refresh-scroll" content="preserve">`; exclude with `data-turbo-permanent`; `refresh="morph"` on frames.
-- Prefetch is on by default (Turbo 8); disable per link with `data-turbo-prefetch="false"`; `data-turbo-preload` for key links.
+- Prefetch is disabled for the main app layout (`data-turbo-prefetch="false"` in `app/components/layout_component.html.erb`); don't re-enable it per link without a reason.
 
 ## Stimulus
 

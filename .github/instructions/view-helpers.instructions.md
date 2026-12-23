@@ -7,19 +7,18 @@ applyTo: "app/helpers/**,app/views/**,app/components/**,test/components/**/*.erb
 ## Core
 
 - Prefer Rails built-in helpers; keep custom helpers presentation-only, in dedicated, functionally grouped, properly namespaced modules (`app/helpers/*_helper.rb`), with comments only on complex ones.
-- Follow semantic HTML; use security helpers for user content; consider caching for expensive rendering.
+- Follow semantic HTML; use security helpers for user content.
 
 ## Formatting
 
-- Time: `time_ago_in_words` / `distance_of_time_in_words`; use `Time.current`, not `Time.now`; format dates consistently.
-- Numbers: `number_to_currency`, `number_to_percentage`, `number_to_human_size` (file sizes), `number_with_delimiter`, `number_with_precision`.
-- Text: `truncate`, `excerpt`, `word_wrap`, `pluralize`, `simple_format`.
+- Dates/times: localize with `l(...)`/`I18n.l`; use the `local_time` gem (`local_time`, `local_time_ago`) for timestamps rendered in the user's time zone; use `Time.current`, not `Time.now`.
+- Numbers/text: `number_to_human_size` for file sizes, `number_with_delimiter`; `truncate`, `pluralize`, `simple_format`.
 
 ## Navigation, Assets, Forms, Layout
 
-- `link_to` with path helpers; `button_to` for actions that change data; `url_for` for dynamic URLs; `current_page?` for nav highlighting; `mail_to` for email links.
-- `image_tag` (with `alt`) instead of `<img>`; `stylesheet_link_tag`, `audio_tag`/`video_tag`, `asset_path`.
-- `form_with` with model binding; proper field helpers (`collection_select` for associations); handle errors via `field_with_errors`; form builders for consistent styling.
+- `link_to` with path helpers; `button_to` for actions that change data; `current_page?` for nav highlighting.
+- `image_tag` (with `alt`) instead of `<img>`.
+- `form_with` with model binding; errors are styled via `field_with_errors`.
 - `content_for`/`yield` for layout regions, `capture` for markup in variables, `render` with proper partial paths, `tag.*` for custom elements.
 
 ## Security
@@ -31,10 +30,9 @@ applyTo: "app/helpers/**,app/views/**,app/components/**,test/components/**/*.erb
 
 - Prefer Stimulus `data-controller`/`data-action` attributes over inline JS or inline event handlers (`onclick`).
 - `javascript_include_tag` references esbuild output in `app/assets/builds` (see `esbuild.instructions.md`); use `javascript_path` for script paths.
-- Every inline script needs a CSP nonce: `javascript_tag nonce: true` / `tag.script nonce: true`; `javascript_csp_nonce` gives the current nonce. Never disable CSP or use `unsafe-inline` as a workaround.
+- Every inline script needs a CSP nonce: `tag.script nonce: content_security_policy_nonce` (or `javascript_tag nonce: true`). Never disable CSP or use `unsafe-inline` as a workaround.
 - Use Turbo Stream responses for dynamic updates and Stimulus for complex behavior.
 
-## Performance & Testing
+## Testing
 
-- Fragment-cache with `cache [record, …]`; use Russian Doll caching for nested content; `benchmark` slow sections; move expensive work to background jobs.
 - Test complex custom helpers across inputs, including HTML escaping.

@@ -10,6 +10,7 @@ Core rules live in `AGENTS.md` ("Environment (devenv.sh)"). This skill holds the
 
 ## Agent shell hooks
 
+- Shell commands already run from the repo/worktree root with devenv loaded automatically by the `preToolUse` hook. Don't `cd` to the repo root or source `devenv-agent-env.sh` yourself — copying the injected line from earlier commands is redundant and wastes tokens.
 - **Copilot:** a `preToolUse` hook ([enforce-devenv-shell.json](../../hooks/enforce-devenv-shell.json)) prepends a line sourcing [devenv-agent-env.sh](../../hooks/scripts/devenv-agent-env.sh), which loads a cached devenv environment (`.devenv/agent-env.sh`). The cache is rebuilt when `devenv.nix`, `devenv.yaml`, `devenv.lock`, `devenv.local.nix`, `.envrc`, `.ruby-version` (read by `languages.ruby.versionFile`), a devenv module under `nix/`, or the loader itself changes. A `sessionStart` hook ([copilot-session-env.sh](../../hooks/scripts/copilot-session-env.sh)) builds the cache up front.
 - The hook only rewrites the command; it returns no `permissionDecision`, so normal tool approval applies. It fails open (command unchanged) if it can't parse the call, `python3` is missing, or devenv isn't installed (e.g. the cloud agent sandbox).
 - **Claude Code** (doesn't read `.github/hooks`): a `SessionStart` hook in [.claude/settings.json](../../../.claude/settings.json) runs [claude-session-env.sh](../../hooks/scripts/claude-session-env.sh), which sources the same loader before every command via `$CLAUDE_ENV_FILE`; no line is injected.

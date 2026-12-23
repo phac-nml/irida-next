@@ -6,12 +6,13 @@ applyTo: "app/**/*.rb,config/**/*.rb,lib/**/*.rb,lib/**/*.rake,db/**/*.rb,test/*
 
 ## Framework
 
-- GoodJob for background jobs; Minitest for tests; PostgreSQL everywhere; follow Rails naming/file conventions; use the ActiveModel attributes API.
+- GoodJob for background jobs; Minitest for tests; PostgreSQL everywhere; follow Rails naming/file conventions.
 - Style is `rubocop-rails-omakase` (`.rubocop.yml`): double-quoted strings, spaced array brackets (`[ a, b ]`); autocorrect with `bundle exec rubocop -A`.
 
 ## Controllers
 
-- Thin, HTTP-only: strong parameters for all input, `before_action` for auth/shared setup, `redirect_to` with notice/alert after form submissions, respond to HTML/Turbo Stream/JSON as appropriate.
+- Thin, HTTP-only: strong parameters for all input, `before_action` for auth/shared setup.
+- Form submissions usually respond with `format.turbo_stream`: `:ok` on success, `status: :unprocessable_content` on failure, with messages rendered via the `shared/flash` partial (`type: "success"`/`"alert"`). Use `redirect_to` with `flash[:success]`/`flash[:error]` (not notice/alert) when navigating away.
 
 ## Models
 
@@ -25,11 +26,11 @@ applyTo: "app/**/*.rb,config/**/*.rb,lib/**/*.rb,lib/**/*.rake,db/**/*.rb,test/*
 
 ## Views
 
-- Partials/components for reuse; keep logic in helpers or view objects; `content_for` for layout regions; Turbo conventions for dynamic updates.
+- ViewComponents (`app/components/`, `Pathogen::*` first) for reusable UI; partials only for simple page-local fragments; keep logic in components or helpers; `content_for` for layout regions; Turbo conventions for dynamic updates.
 
 ## Jobs
 
-- Inherit from `ApplicationJob`; keep jobs idempotent; purpose-based queue names; explicit retry behavior; enqueue with `perform_later`.
+- Inherit from `ApplicationJob`; keep jobs idempotent; explicit `retry_on`/`discard_on` for expected failures; enqueue with `perform_later`.
 
 ## Testing
 

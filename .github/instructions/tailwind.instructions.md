@@ -6,8 +6,9 @@ applyTo: "app/assets/stylesheets/**/*.css,app/views/**/*.erb,app/components/**,t
 
 ## Configuration (CSS-based)
 
-- Tailwind **v4**: there is no `tailwind.config.js`. Customize via `@theme` (design tokens as CSS variables) in `app/assets/stylesheets/application.tailwind.css`.
-- `@plugin` loads plugins (e.g. `@plugin "flowbite/plugin"`); `@source` adds content paths (e.g. `@source "../../../node_modules/flowbite/**/*.js"`); `@source not` excludes directories; `@custom-variant` defines variants (e.g. dark mode).
+- Tailwind **v4**: there is no `tailwind.config.js`. Customize via `@theme` (design tokens as CSS variables) in `app/assets/stylesheets/application.tailwind.css`; ActiveAdmin has its own `active_admin.tailwind.css` (which loads `@plugin "@activeadmin/activeadmin/plugin"`).
+- `@source` registers content paths (components, javascript, views, helpers are already listed); `@source not` excludes directories; `@custom-variant` defines variants.
+- Dark mode is class-based (`@custom-variant dark (&:where(.dark, .dark *))`): every color, background, and border class needs a matching `dark:` variant.
 - Built with `@tailwindcss/cli` (`pnpm run build:css`); unused styles are tree-shaken automatically — no purge config.
 
 ## Custom styles
@@ -17,7 +18,7 @@ applyTo: "app/assets/stylesheets/**/*.css,app/views/**/*.erb,app/components/**,t
 
 ## Usage
 
-- Mobile-first responsive design with breakpoint prefixes; Flexbox/Grid layouts; `container` with max-width constraints; Tailwind's spacing/typography scales consistently.
+- Desktop-first: design for desktop/laptop screens; keep layouts usable on narrower windows, but don't optimize for mobile. Flexbox/Grid layouts; `container` with max-width constraints; Tailwind's spacing/typography scales consistently.
 - Consistent button/form styling, validation states, and accessible labels; visible hover/focus states; transition utilities for interactive elements and Turbo Frame/Stream updates; styles must persist across Turbo navigation.
 
 ## Deprecated utilities (v4.2+)

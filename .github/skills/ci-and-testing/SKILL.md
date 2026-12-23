@@ -6,7 +6,7 @@ tools: bash, rg, glob, view
 
 # CI, Testing & Linting (IRIDA Next)
 
-Run the smallest command that covers your change. All commands run inside devenv automatically (see `AGENTS.md`).
+Run the smallest command that covers your change. Commands already run from the repo/worktree root with devenv loaded by the `preToolUse` hook — don't `cd` to the root or source `devenv-agent-env.sh` yourself.
 
 ## Testing
 
