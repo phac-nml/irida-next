@@ -51,10 +51,13 @@ Under Claude Code (which doesn't read `.github/hooks`), a `SessionStart` hook in
 
 The read-only reviewer agents (`.github/agents/irida-next-reviewer.agent.md`, `irida-next-security-reviewer.agent.md`) keep `execute` for local git inspection and the security scanners, which no agent-file `tools:` list can restrict per command. Their agent-scoped `preToolUse` hook, [.github/hooks/scripts/restrict-reviewer-execute.sh](.github/hooks/scripts/restrict-reviewer-execute.sh), allows only a single allowlisted command. It denies chaining (newlines, `;`, `&`, `|`), substitution, redirection, `$`/brace expansion, env-var prefixes, and mutating flags (e.g. `git branch -D`, `--output`). It strips only the exact loader line that `enforce-devenv-shell.sh` emits. Changes to either hook must keep [test/hooks/](test/hooks/) passing.
 
-1. **Never run `devenv up` in the foreground:** Manage background services (`postgres`, `sapporo-service`, `vnu` — the local W3C HTML validator used by system tests) using structured process commands:
-   - Check status: `devenv processes status`
-   - View logs: `devenv processes logs <process-name>`
-   - Restart service: `devenv processes restart <process-name>`
+1. **Never run `devenv up` in the foreground** (it blocks the session). Background services (`postgres`, `sapporo` — the GA4GH WES service, and `vnu` — the local W3C HTML validator used by system tests) run detached in the main checkout and are shared by linked worktrees; only an `--isolated-services` worktree runs its own (see "Git Worktrees" below). Run these from the checkout that owns the services, and stop any you started when done:
+   - Start: `devenv up -d --no-tui` (returns once the processes are launched, not once they're ready; in a shared-mode worktree it fails by design)
+   - Wait for readiness: `devenv processes wait --timeout 120`; from any worktree, `devenv tasks run repo:preflight` checks the services it uses. In a fresh worktree, run `bin/rails db:prepare` before tests.
+   - List processes, state, and ports: `devenv processes list`
+   - Per-process commands require the process name: `devenv processes status <name>`, `devenv processes logs <name>`, `devenv processes restart <name>`
+   - Stop: `devenv processes down`
+   - `ActiveRecord::ConnectionNotEstablished … Connection refused` on `$DB_PORT`, or `No process manager is running` from `devenv processes`, means the services aren't up; start them as above.
 2. **Playwright & Browsers:** Nix provides Chromium/Playwright via `PLAYWRIGHT_BROWSERS_PATH` and `PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS=true`. Never run `pnpm exec playwright install` to download external browser binaries.
 
 ### Git Worktrees
