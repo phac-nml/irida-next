@@ -29,6 +29,33 @@ module AdvancedSearch
         assert_equal "combobox-datepicker--v1--input", datepicker["data-controller"]
       end
 
+      test "renders a single range datepicker for a date field with the between operator" do
+        search = Attachment::Query.new(
+          groups: [
+            Attachment::SearchGroup.new(
+              conditions: [
+                Attachment::SearchCondition.new(field: "created_at", operator: "between",
+                                                 value: [ "2024-01-01", "2024-01-31" ])
+              ]
+            )
+          ]
+        )
+
+        html = ApplicationController.render(
+          AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields: AdvancedSearch::Fields.for_attachments),
+          layout: false
+        )
+        fieldset = Nokogiri::HTML::DocumentFragment.parse(html)
+                                                  .at_css('fieldset[data-advanced-search-selected-field="created_at"]')
+        hidden_inputs = fieldset.css('input[type="hidden"][name$="[value][]"]')
+
+        assert_equal 1, fieldset.css("div.value").size
+        assert_equal "true", fieldset.at_css('[data-controller="combobox-datepicker--v1--input"]')[
+          "data-combobox-datepicker--v1--input-range-value"
+        ]
+        assert_equal [ "2024-01-01", "2024-01-31" ], hidden_inputs.map { |input| input["value"] } # rubocop:disable Rails/Pluck
+      end
+
       test "uses standard enum operators for metadata enum fields when metadata operators are disabled" do
         Flipper.disable(:advanced_search_metadata_operators)
 

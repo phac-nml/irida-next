@@ -1,0 +1,62 @@
+# frozen_string_literal: true
+
+module AdvancedSearch
+  # Renders the value of a date "between" condition as a single range datepicker. Shared by advanced search v1 and v2.
+  class DateRangeValueComponent < ::Component
+    ERRORS_SCOPE = "components.advanced_search_component.date_range_errors"
+
+    def initialize(conditions_form:, condition:)
+      @conditions_form = conditions_form
+      @condition = condition
+    end
+
+    private
+
+    def value_label
+      @condition.class.human_attribute_name(:value)
+    end
+
+    def range_value(index)
+      Array(@condition.value)[index]
+    end
+
+    def invalid_inputs
+      [ @condition.errors.include?(:from_value), @condition.errors.include?(:to_value) ]
+    end
+
+    # The range datepicker has a single visible label, so its errors name the start/end date inputs rather than the
+    # "From value"/"To value" attributes they are validated against.
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.both_blank')
+    def error_messages
+      start_errors = @condition.errors.where(:from_value)
+      end_errors = @condition.errors.where(:to_value)
+      if start_errors.any? { |error| error.type == :blank } && end_errors.any? { |error| error.type == :blank }
+        return [ t("#{ERRORS_SCOPE}.both_blank") ]
+      end
+
+      # an out of order range is flagged on both attributes; one message is enough
+      if start_errors.any? { |error| error.type == :greater_than_to }
+        end_errors = end_errors.reject { |error| error.type == :lower_than_from }
+      end
+
+      start_errors.map { |error| error_message(:start_date, error) } +
+        end_errors.map { |error| error_message(:end_date, error) }
+    end
+
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.start_date.blank')
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.start_date.greater_than_to')
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.start_date.not_a_date')
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.end_date.blank')
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.end_date.lower_than_from')
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.end_date.not_a_date')
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.start_date.label')
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.end_date.label')
+    # i18n-tasks-use t('components.advanced_search_component.date_range_errors.fallback')
+    def error_message(side, error)
+      scope = "#{ERRORS_SCOPE}.#{side}"
+      return t("#{scope}.#{error.type}") if I18n.exists?("#{scope}.#{error.type}")
+
+      t("#{ERRORS_SCOPE}.fallback", label: t("#{scope}.label"), message: error.message)
+    end
+  end
+end
