@@ -1,0 +1,21 @@
+<div class="value form-field w-full <%= 'invalid' if invalid_inputs.any? %>">
+  <%= combobox_datepicker(
+    id: @conditions_form.field_id(:value),
+    label: value_label,
+    input_name: @conditions_form.field_name(:value, multiple: true),
+    input_aria_label: value_label,
+    selected_date: [ range_value(0), range_value(1) ],
+    min_date: nil,
+    required: true,
+    errored: invalid_inputs,
+    range: true,
+    range_input_labels: [
+      t("components.datepicker.aria_label.range_start_date"),
+      t("components.datepicker.aria_label.range_end_date"),
+    ],
+  ) %>
+
+  <%= render "shared/form/field_errors",
+    errors: error_messages,
+    id: @conditions_form.field_id(:value, "error") %>
+</div>

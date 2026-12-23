@@ -75,34 +75,8 @@
 <% else %>
   <% invalid_start_value = @condition.errors.include?(:start_value) %>
   <% invalid_end_value = @condition.errors.include?(:end_value) %>
-  <% invalid_range_value = invalid_start_value || invalid_end_value %>
   <% if datepicker? %>
-    <div
-      class="
-        value form-field w-full <%= 'invalid' if invalid_range_value %>
-        <%= 'invisible @max-xl:hidden' if operator_exists %>
-      "
-    >
-      <%= combobox_datepicker(
-        id: @conditions_form.field_id(:value),
-        label: value_label,
-        input_name: @conditions_form.field_name(:value, multiple: true),
-        input_aria_label: value_label,
-        selected_date: [ range_value(0), range_value(1) ],
-        min_date: nil,
-        required: true,
-        errored: invalid_date_range_inputs,
-        range: true,
-        range_input_labels: [
-          t("components.datepicker.aria_label.range_start_date"),
-          t("components.datepicker.aria_label.range_end_date"),
-        ],
-      ) %>
-
-      <%= render "shared/form/field_errors",
-        errors: date_range_error_messages,
-        id: @conditions_form.field_id(:value, "error") %>
-    </div>
+    <%= render AdvancedSearch::DateRangeValueComponent.new(conditions_form: @conditions_form, condition: @condition) %>
   <% else %>
     <div
       class="
