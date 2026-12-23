@@ -3,11 +3,16 @@
 lib.mkMerge [
   {
     # Derived (not hardcoded) from the sapporo process's allocated port so that
-    # overriding `processes.sapporo.ports.http.allocate` (e.g. per git worktree,
-    # in devenv.local.nix) is enough to keep this URL in sync.
+    # overriding `processes.sapporo.ports.http.allocate` (e.g. for an isolated
+    # git worktree, in devenv.local.nix) is enough to keep this URL in sync.
+    # Linked worktrees sharing the main checkout's services (bin/worktree's
+    # default) instead pin GA4GH_WES_URL, DB_PORT, VALIDATOR_PORT, and
+    # DB_SUFFIX there with lib.mkForce and disable their own
+    # Postgres/Sapporo/vnu.
     env.GA4GH_WES_URL = lib.mkDefault "http://localhost:${toString config.processes.sapporo.ports.http.value}";
     # Read by config/database.yml so overriding `services.postgres.port`
-    # (e.g. per git worktree) is enough to point Rails at the right Postgres.
+    # (e.g. per isolated git worktree) is enough to point Rails at the right
+    # Postgres.
     env.DB_PORT = lib.mkDefault (toString config.services.postgres.port);
     # Read by test/test_helpers/w3c_validation_helpers.rb; derived from the
     # vnu process's allocated port for the same reason as above.
@@ -114,12 +119,48 @@ lib.mkMerge [
 
     # https://devenv.sh/tasks/
     tasks = {
+      # Readiness gates for Postgres, Sapporo/WES, and vnu that tasks below
+      # depends on instead of devenv:processes:*@ready directly. Waiting on
+      # a process also starts it, which is wrong for a linked worktree that
+      # shares the main checkout's services (bin/worktree's default disables
+      # them here), so the process is only waited on when it's enabled here;
+      # otherwise the probe checks the shared one and says where to start it.
+      "services:postgres:ready" = {
+        exec = ''
+          pg_isready -q -h "''${DB_HOST:-localhost}" -p "$DB_PORT" && exit 0
+          echo "Postgres is not reachable on ''${DB_HOST:-localhost}:$DB_PORT." >&2
+          echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d), or check them with devenv processes status postgres." >&2
+          exit 1
+        '';
+        after = lib.optional config.services.postgres.enable "devenv:processes:postgres@ready";
+      };
+
+      "services:sapporo:ready" = {
+        exec = ''
+          curl -fsS -m 5 -o /dev/null "''${GA4GH_WES_URL%/}/service-info" && exit 0
+          echo "Sapporo/WES is not reachable at $GA4GH_WES_URL." >&2
+          echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d), or check them with devenv processes status sapporo." >&2
+          exit 1
+        '';
+        after = lib.optional config.processes.sapporo.start.enable "devenv:processes:sapporo@ready";
+      };
+
+      "services:vnu:ready" = {
+        exec = ''
+          curl -fsS -m 5 -o /dev/null "http://''${VALIDATOR_HOST:-127.0.0.1}:$VALIDATOR_PORT/" && exit 0
+          echo "vnu is not reachable on ''${VALIDATOR_HOST:-127.0.0.1}:$VALIDATOR_PORT." >&2
+          echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d), or check them with devenv processes status vnu." >&2
+          exit 1
+        '';
+        after = lib.optional config.processes.vnu.start.enable "devenv:processes:vnu@ready";
+      };
+
       # Runs db:prepare (migrate/load schema) once Postgres is ready, but
       # only when migrations/schema/seeds actually changed since the last
       # successful run, so rails:up doesn't pay this cost on every restart.
       "rails:db:prepare" = {
         exec = "bin/rails db:prepare";
-        after = [ "devenv:processes:postgres@ready" ];
+        after = [ "services:postgres:ready" ];
         execIfModified = [
           "db/migrate/**"
           "db/structure.sql"
@@ -136,12 +177,12 @@ lib.mkMerge [
         exec = "bin/dev";
         after = [
           "rails:db:prepare"
-          "devenv:processes:sapporo@ready"
+          "services:sapporo:ready"
         ];
       };
 
       # Fast "is the environment actually usable" check, with no side
-      # effects, so an agent can confirm Postgres/Sapporo/Rails/pnpm are
+      # effects, so an agent can confirm Postgres/Sapporo/vnu/Rails/pnpm are
       # all healthy before making changes instead of guessing from errors.
       "repo:preflight" = {
         exec = ''
@@ -151,8 +192,9 @@ lib.mkMerge [
           echo "environment ready"
         '';
         after = [
-          "devenv:processes:postgres@ready"
-          "devenv:processes:sapporo@ready"
+          "services:postgres:ready"
+          "services:sapporo:ready"
+          "services:vnu:ready"
         ];
       };
 
@@ -185,10 +227,16 @@ lib.mkMerge [
       };
 
       # bin/rails test, skipped when nothing under app/test/db/migrate/config
-      # has changed since the last successful run.
+      # has changed since the last successful run. Waits on Sapporo (for the
+      # Sapporo integration test) and vnu (for w3c_validate in controller
+      # and component tests) as well as Postgres.
       "rails:test:targeted" = {
         exec = "bin/rails test";
-        after = [ "devenv:processes:postgres@ready" ];
+        after = [
+          "services:postgres:ready"
+          "services:sapporo:ready"
+          "services:vnu:ready"
+        ];
         execIfModified = [
           "app/**"
           "test/**"
@@ -204,7 +252,7 @@ lib.mkMerge [
       # Minitest tests load their own data via test/fixtures per run.
       "rails:db:test:reset" = {
         exec = "bin/rails db:test:prepare";
-        after = [ "devenv:processes:postgres@ready" ];
+        after = [ "services:postgres:ready" ];
       };
 
       # Reduced, fast local CI subset (style + unit/integration tests only)
@@ -217,7 +265,11 @@ lib.mkMerge [
           bin/rubocop
           bin/rails test
         '';
-        after = [ "devenv:processes:postgres@ready" ];
+        after = [
+          "services:postgres:ready"
+          "services:sapporo:ready"
+          "services:vnu:ready"
+        ];
       };
     };
 
@@ -237,5 +289,22 @@ lib.mkMerge [
         export LD_PRELOAD="$LIBNSS_SSS_PATH"
       fi
     '';
+  })
+  # A worktree sharing the main checkout's services (bin/worktree's default)
+  # has nothing to start, so make `devenv up` fail with a pointer to the
+  # main checkout instead of silently doing nothing (or, for an explicit
+  # `devenv up <process>`, starting a duplicate). Process tasks run even when
+  # the process itself is disabled, so hooking `before` all of them catches
+  # every form of `devenv up`.
+  (lib.mkIf (!config.services.postgres.enable && !config.processes.sapporo.start.enable && !config.processes.vnu.start.enable) {
+    tasks."worktree:shared-services:guard" = {
+      exec = ''
+        echo "This worktree shares the main checkout's Postgres, Sapporo/WES, and vnu, so devenv up has nothing to start here." >&2
+        echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d)." >&2
+        echo "For dedicated services, re-provision with bin/worktree --isolated-services <path>." >&2
+        exit 1
+      '';
+      before = map (name: "devenv:processes:${name}") (builtins.attrNames config.processes);
+    };
   })
 ]

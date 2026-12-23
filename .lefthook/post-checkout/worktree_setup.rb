@@ -22,6 +22,11 @@
 #      to the primary repo), not a directory. Only linked worktrees have
 #      this; the primary checkout (including right after `git clone`) has a
 #      real `.git` directory.
+#
+# New worktrees share the main checkout's Postgres, Sapporo/WES, and vnu by
+# default; set WORKTREE_ISOLATED_SERVICES=1 (e.g.
+# `WORKTREE_ISOLATED_SERVICES=1 git worktree add ...`) to give one its own
+# (see bin/worktree_setup.rb).
 ZERO_SHA = "0" * 40
 previous_head, = ARGV
 

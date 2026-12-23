@@ -1,22 +1,27 @@
 #!/usr/bin/env ruby
 # frozen_string_literal: true
 
-# Creates a `git worktree` for this repository and provisions it for devenv.
+# Creates (or re-provisions) a `git worktree` for this repository and
+# provisions it for devenv, or removes one along with its databases.
 #
 # See bin/worktree_setup.rb for what provisioning does and why (gitignored
 # devenv overrides and credentials that plain `git worktree add` can't bring
-# along on its own). A `post-checkout` git hook
-# (.lefthook/post-checkout/worktree_setup.rb, wired via lefthook.yml) runs
-# the same provisioning automatically as a safety net for worktrees created
-# by other means (e.g. a bare `git worktree add` or an editor's built-in
-# worktree creation), so this script mainly adds friendlier branch handling
-# and "next steps" output.
+# along on its own, plus shared vs. isolated Postgres/Sapporo/vnu). A
+# `post-checkout` git hook (.lefthook/post-checkout/worktree_setup.rb, wired
+# via lefthook.yml) runs the same provisioning automatically as a safety net
+# for worktrees created by other means (e.g. a bare `git worktree add` or an
+# editor's built-in worktree creation), so this script mainly adds friendlier
+# branch handling, removal, and "next steps" output.
 #
 # Usage:
-#   bin/worktree <path> [<branch>]
+#   bin/worktree [--isolated-services] <path> [<branch>]
+#   bin/worktree remove [--force] <path>
 #
 #   bin/worktree ../irida-next-feature-x feature-x   # new branch "feature-x"
 #   bin/worktree ../irida-next-review origin/main    # check out an existing ref
+#   bin/worktree ../irida-next-feature-x             # re-provision an existing worktree
+#   bin/worktree --isolated-services ../irida-next-pg19 pg19  # own Postgres/Sapporo/vnu
+#   bin/worktree remove ../irida-next-feature-x      # git worktree remove + drop its databases
 
 require_relative "worktree_setup"
 
@@ -24,6 +29,7 @@ require_relative "worktree_setup"
 # worktree, so the new worktree is based on the primary's devenv.local.nix
 # and credentials rather than another worktree's.
 APP_ROOT = WorktreeSetup.primary_checkout(File.expand_path("..", __dir__))
+USAGE = "Usage: bin/worktree [--isolated-services] <path> [<branch>]\n       bin/worktree remove [--force] <path>"
 
 def system!(*args)
   system(*args, exception: true)
@@ -33,23 +39,48 @@ def branch_exists?(branch)
   system("git", "show-ref", "--verify", "--quiet", "refs/heads/#{branch}", chdir: APP_ROOT)
 end
 
-worktree_path, branch = ARGV
-if worktree_path.nil? || worktree_path.start_with?("-")
-  warn "Usage: bin/worktree <path> [<branch>]"
+def usage!
+  warn USAGE
   exit 1
 end
 
-worktree_path = File.expand_path(worktree_path)
+args = ARGV.dup
 
-git_add_args = ["git", "worktree", "add"]
-if branch
-  # `git worktree add <path> <existing-ref>` checks out an existing branch;
-  # a not-yet-existing branch name needs `-b` to create it.
-  git_add_args += branch_exists?(branch) ? [worktree_path, branch] : ["-b", branch, worktree_path]
-else
-  git_add_args << worktree_path
+if args.first == "remove"
+  args.shift
+  force = !args.delete("--force").nil?
+  usage! unless args.size == 1 && !args.first.start_with?("-")
+  begin
+    WorktreeSetup.remove(app_root: APP_ROOT, worktree_path: args.first, force: force)
+  rescue WorktreeSetup::Error => e
+    abort e.message
+  end
+  exit
 end
-system!(*git_add_args)
+
+# Exported (not just passed along) so the post-checkout hook that
+# `git worktree add` fires provisions the same mode.
+ENV["WORKTREE_ISOLATED_SERVICES"] = "1" if args.delete("--isolated-services")
+
+worktree_path, branch = args
+usage! if worktree_path.nil? || worktree_path.start_with?("-")
+
+worktree_path = File.expand_path(worktree_path)
+existing = File.exist?(worktree_path) && WorktreeSetup.worktree_index(APP_ROOT, File.realpath(worktree_path))
+
+if existing
+  puts "#{worktree_path} is already a worktree; re-provisioning it."
+else
+  git_add_args = [ "git", "worktree", "add" ]
+  if branch
+    # `git worktree add <path> <existing-ref>` checks out an existing branch;
+    # a not-yet-existing branch name needs `-b` to create it.
+    git_add_args += branch_exists?(branch) ? [ worktree_path, branch ] : [ "-b", branch, worktree_path ]
+  else
+    git_add_args << worktree_path
+  end
+  system!(*git_add_args)
+end
 
 WorktreeSetup.call(app_root: APP_ROOT, worktree_path: worktree_path)
 
@@ -57,3 +88,9 @@ puts "\nNext steps:"
 puts "  cd #{worktree_path}"
 puts "  direnv allow ." # no-op if direnv isn't installed; devenv shell also works directly
 puts "  bin/setup --skip-server"
+if ENV["WORKTREE_ISOLATED_SERVICES"] == "1"
+  puts "  devenv up -d   # this worktree runs its own Postgres, Sapporo/WES, and vnu"
+else
+  puts "This worktree uses the main checkout's Postgres, Sapporo/WES, and vnu; keep them running there:"
+  puts "  (cd #{APP_ROOT} && devenv up -d)"
+end
