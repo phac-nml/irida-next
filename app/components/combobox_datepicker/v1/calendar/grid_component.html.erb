@@ -4,6 +4,9 @@
     role="grid"
     aria-label="<%= t('components.datepicker.aria_label.calendar') %>"
     aria-labelledby="<%= @calendar_id_header %>"
+    <% if @range %>
+      aria-multiselectable="true"
+    <% end %>
   >
     <thead class="mb-1">
       <tr>

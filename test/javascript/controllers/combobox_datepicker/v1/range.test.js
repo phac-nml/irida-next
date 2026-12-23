@@ -315,6 +315,7 @@ describe("combobox_datepicker range selection", () => {
     expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-12")).toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-08")).toHaveClass("bg-primary-100");
+    expect(getDateNode("2026-05-08")).toHaveAttribute("aria-selected", "true");
     expect(getRangeStatus().innerText).toBe("Date range selected.");
   });
 

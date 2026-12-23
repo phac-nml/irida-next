@@ -471,6 +471,7 @@ export default class extends Controller {
         const date = node.getAttribute("data-date");
         if (date > lowerBound && date < upperBound) {
           node.classList.add(...CALENDAR_CLASSES["IN_RANGE"]);
+          node.setAttribute("aria-selected", "true");
         }
       });
     }
@@ -811,15 +812,6 @@ export default class extends Controller {
       this.#addStylingToDates();
     }
     return true;
-  }
-
-  #escapeCalendar(event) {
-    event.stopPropagation(); // avoids dialog escape logic
-    if (this.undoPendingRangeSelection()) {
-      event.preventDefault();
-      return;
-    }
-    this.#hideCalendar();
   }
 
   // handles ArrowLeft/Right keyboard navigation

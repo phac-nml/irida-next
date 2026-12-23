@@ -133,8 +133,8 @@ module ComboboxDatepicker
 
         @calendar_arguments[:role] = "dialog"
         @calendar_arguments[:aria] =
-          { modal: "true", label: I18n.t(@range ? "components.datepicker.aria_label.range_dialog" :
-                                                   "components.datepicker.aria_label.dialog") }
+          { label: I18n.t(@range ? "components.datepicker.aria_label.range_dialog" :
+                                             "components.datepicker.aria_label.dialog") }
 
         @calendar_arguments[:data] ||= {}
         @calendar_arguments[:data][:controller] = "combobox-datepicker--v1--calendar"
