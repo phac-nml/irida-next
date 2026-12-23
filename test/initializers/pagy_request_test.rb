@@ -86,3 +86,23 @@ class PagyAssignAndCheckTest < ActiveSupport::TestCase
            "PagyAssignAndCheckOverride should be in Pagy ancestors"
   end
 end
+
+class PagyRequestResolvePageTest < ActiveSupport::TestCase
+  test "resolve_page accepts a positional page_key like Pagy's own callers" do
+    request = pagy_request("unit_page" => "3")
+
+    assert_equal 3, request.resolve_page("unit_page")
+  end
+
+  test "resolve_page rejects a dirty value for a positional page_key" do
+    request = pagy_request("unit_page" => "3abc")
+
+    assert_raises(Pagy::RangeError) { request.resolve_page("unit_page") }
+  end
+
+  private
+
+  def pagy_request(params)
+    Pagy::Request.new(request: { base_url: "http://example.com", path: "/", params:, cookie: nil })
+  end
+end
