@@ -301,4 +301,22 @@ describe("SpreadsheetImportController", () => {
 
     expect(ignoreNextRefresh).toHaveBeenCalled();
   });
+
+  it("does not throw when a header value is numeric", async () => {
+    stubWorkbook([7, "sample_name", "country"]);
+
+    const { sampleName, submitButton } = await mount({
+      preselect: [fileObj()],
+    });
+    await vi.waitFor(() => expect(mockSheetToJson).toHaveBeenCalled());
+
+    expect(optionValues(sampleName)).toEqual([
+      "",
+      "sample_name",
+      "7",
+      "country",
+    ]);
+    expect(sampleName.value).toBe("sample_name");
+    expect(submitButton.disabled).toBe(false);
+  });
 });
