@@ -112,7 +112,7 @@ export default class extends Controller {
       })[0];
       // sort case insensitively
       this.#allHeaders = headers.sort(function (a, b) {
-        return a.toLowerCase().localeCompare(b.toLowerCase());
+        return String(a).toLowerCase().localeCompare(String(b).toLowerCase());
       });
       this.#setAutoSelections();
       this.checkFormInputsReadyForSubmit();
@@ -136,7 +136,7 @@ export default class extends Controller {
   #setAutoSelections() {
     // lower case to test for case insensitivity
     const allHeadersToLowerCase = this.#allHeaders.map((header) =>
-      header.toLowerCase(),
+      String(header).toLowerCase(),
     );
     for (const sampleColumnHeader of this.#defaultSampleColumnHeaders) {
       const sampleIndex = allHeadersToLowerCase.indexOf(sampleColumnHeader);
@@ -223,7 +223,7 @@ export default class extends Controller {
       // also create a copy that lower cases all values to test for case insensitivity
       const copyUnselectedHeaders = unselectedHeaders.slice();
       const lowerCasedUnselectedHeaders = copyUnselectedHeaders.map((header) =>
-        header.toLowerCase(),
+        String(header).toLowerCase(),
       );
       for (const sampleColumnHeader of this.#defaultSampleColumnHeaders) {
         const sampleIndex =
