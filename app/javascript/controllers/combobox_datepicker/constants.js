@@ -50,4 +50,6 @@ export const CALENDAR_CLASSES = {
   TODAYS_HOVER: ["hover:bg-slate-200", "dark:hover:bg-slate-500"],
   MONTH_NAV_ARROW_DISABLED: ["text-slate-400", "dark:text-slate-500"],
   MONTH_NAV_ARROW_ENABLED: ["text-slate-900", "dark:text-slate-100"],
+  // shading for dates strictly between a selected range's start/end dates (the endpoints use SELECTED_DATE)
+  IN_RANGE: ["bg-primary-100", "dark:bg-primary-900", "rounded-none"],
 };
