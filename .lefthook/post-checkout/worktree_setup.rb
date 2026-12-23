@@ -35,4 +35,15 @@ exit 0 unless File.file?(File.join(Dir.pwd, ".git"))
 
 require_relative "../../bin/worktree_setup"
 
-WorktreeSetup.call(app_root: WorktreeSetup.primary_checkout(Dir.pwd), worktree_path: Dir.pwd)
+app_root = WorktreeSetup.primary_checkout(Dir.pwd)
+WorktreeSetup.call(app_root: app_root, worktree_path: Dir.pwd)
+
+# Best-effort reminder about databases left behind by worktrees removed
+# without `bin/worktree remove` (e.g. by VS Code). A dry run only, silent
+# when Postgres (or psql, outside the devenv shell) isn't available, and
+# never allowed to fail the checkout.
+begin
+  WorktreeSetup.prune(app_root: app_root, quiet: true)
+rescue StandardError
+  nil
+end

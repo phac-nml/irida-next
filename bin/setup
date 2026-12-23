@@ -41,6 +41,15 @@ FileUtils.chdir APP_ROOT do
   system!({ "SKIP_PIPELINE_INITIALIZATION" => "true" }, "bin/rails db:prepare")
   system!({ "SKIP_PIPELINE_INITIALIZATION" => "true" }, "bin/rails db:reset") if ARGV.include?("--reset")
 
+  # Dry run only: list shared databases left behind by linked worktrees
+  # removed without `bin/worktree remove` (e.g. by VS Code). Dropping them is
+  # left to an explicit `bin/worktree prune --yes`. Primary checkout only,
+  # since that's where the shared Postgres runs.
+  if File.directory?(".git")
+    puts "\n== Checking for orphaned worktree databases =="
+    system("bin/worktree", "prune")
+  end
+
   puts "\n== Removing old logs and tempfiles =="
   system! "bin/rails log:clear tmp:clear"
 

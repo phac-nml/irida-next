@@ -11,6 +11,7 @@ Core worktree and service rules (main checkout, shared services, `$WEB_PORT`, cr
 - **`DB_SUFFIX`** (set by `bin/worktree` in the worktree's gitignored `devenv.local.nix`): `config/database.yml` appends it to every development and test database name, so `db:prepare`, test resets and parallel test copies (`_<n>`) only touch this worktree's databases on the shared Postgres. Never touch another suffix's databases.
 - **Create** with `bin/worktree`, not bare `git worktree add`: it also copies the gitignored `devenv.local.nix`, `config/master.key` and `config/credentials.yml.enc`. Humans using direnv run `direnv allow .` in the new worktree before `bin/setup --skip-server`.
 - **Remove** with `bin/worktree remove [--force] <path>`: it also drops the worktree's databases, so services must be running.
+- **Prune** databases left by worktrees removed any other way (editor cleanup, archiving an Agents session, bare `git worktree remove`, `rm -rf`) with `bin/worktree prune` (dry run) or `bin/worktree prune --yes` / `devenv tasks run worktree:prune` (runs `git worktree prune` and drops them).
 - Hook changes must keep `test/hooks/` passing (`bin/rails test test/hooks`).
 
 ## Reference files

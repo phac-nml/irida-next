@@ -13,15 +13,26 @@
 # editor's built-in worktree creation), so this script mainly adds friendlier
 # branch handling, removal, and "next steps" output.
 #
+# Nothing hooks worktree removal, so a worktree removed some other way (VS
+# Code's worktree cleanup, archiving an Agents session, a bare `git worktree
+# remove`, `rm -rf`) leaves its databases on the shared Postgres. `prune`
+# lists those orphans (any suffixed dev/test database no live worktree's
+# DB_SUFFIX accounts for); `prune --yes` runs `git worktree prune` and drops
+# them. The main checkout's own databases (including parallel-test copies)
+# and production databases are never touched.
+#
 # Usage:
 #   bin/worktree [--isolated-services] <path> [<branch>]
 #   bin/worktree remove [--force] <path>
+#   bin/worktree prune [--yes]
 #
 #   bin/worktree ../irida-next-feature-x feature-x   # new branch "feature-x"
 #   bin/worktree ../irida-next-review origin/main    # check out an existing ref
 #   bin/worktree ../irida-next-feature-x             # re-provision an existing worktree
 #   bin/worktree --isolated-services ../irida-next-pg19 pg19  # own Postgres/Sapporo/vnu
 #   bin/worktree remove ../irida-next-feature-x      # git worktree remove + drop its databases
+#   bin/worktree prune                               # list removed worktrees' leftover databases
+#   bin/worktree prune --yes                         # git worktree prune + drop them
 
 require_relative "worktree_setup"
 
@@ -29,7 +40,8 @@ require_relative "worktree_setup"
 # worktree, so the new worktree is based on the primary's devenv.local.nix
 # and credentials rather than another worktree's.
 APP_ROOT = WorktreeSetup.primary_checkout(File.expand_path("..", __dir__))
-USAGE = "Usage: bin/worktree [--isolated-services] <path> [<branch>]\n       bin/worktree remove [--force] <path>"
+USAGE = "Usage: bin/worktree [--isolated-services] <path> [<branch>]\n       bin/worktree remove [--force] <path>\n" \
+        "       bin/worktree prune [--yes]"
 
 def system!(*args)
   system(*args, exception: true)
@@ -52,6 +64,18 @@ if args.first == "remove"
   usage! unless args.size == 1 && !args.first.start_with?("-")
   begin
     WorktreeSetup.remove(app_root: APP_ROOT, worktree_path: args.first, force: force)
+  rescue WorktreeSetup::Error => e
+    abort e.message
+  end
+  exit
+end
+
+if args.first == "prune"
+  args.shift
+  drop = !args.delete("--yes").nil?
+  usage! unless args.empty?
+  begin
+    WorktreeSetup.prune(app_root: APP_ROOT, drop: drop)
   rescue WorktreeSetup::Error => e
     abort e.message
   end
