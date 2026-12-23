@@ -63,7 +63,7 @@ bin/setup --skip-server
 
 This copies the gitignored configuration and credentials into the new worktree. By default, the new worktree uses the main checkout's PostgreSQL, Sapporo/WES, and vnu HTML validator rather than starting its own, so keep them running in the main checkout (`devenv up -d` there). Its data stays separate in databases named with a per-worktree `DB_SUFFIX`, and it gets its own Rails port. Use `bin/worktree --isolated-services <path> [<branch>]` for a worktree that needs its own PostgreSQL, Sapporo/WES, and vnu on separate ports, for example when a branch changes their versions.
 
-To remove a worktree and drop its databases, run `bin/worktree remove <path>`. To move an existing worktree to shared services, run `bin/worktree <path>` for it, then `bin/rails db:prepare` inside it.
+To remove a worktree and drop its databases, run `bin/worktree remove <path>`. For worktrees removed some other way (for example by VS Code), run `bin/worktree prune` to list their leftover databases and `bin/worktree prune --yes` to drop them. To move an existing worktree to shared services, run `bin/worktree <path>` for it, then `bin/rails db:prepare` inside it.
 
 The `post-checkout` hook installed by `bin/setup` automatically performs the same provisioning when a worktree is created with another tool, such as a plain `git worktree add` or an editor. The hook is idempotent, so it is safe to use `bin/worktree` even if it has already run.
 

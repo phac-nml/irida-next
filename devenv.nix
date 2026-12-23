@@ -268,6 +268,16 @@ in
         after = [ "services:postgres:ready" ];
       };
 
+      # Drops shared-Postgres databases left behind by linked worktrees
+      # removed without `bin/worktree remove` (VS Code's worktree cleanup,
+      # archiving an Agents session, a bare `git worktree remove`, rm -rf),
+      # after a `git worktree prune`. Run `bin/worktree prune` first to see
+      # what it would drop.
+      "worktree:prune" = {
+        exec = "bin/worktree prune --yes";
+        after = [ "services:postgres:ready" ];
+      };
+
       # Reduced, fast local CI subset (style + unit/integration tests only)
       # for iterative feedback during agent-driven work; see bin/ci for a
       # broader local subset (adds system tests, Brakeman, bundler-audit, and

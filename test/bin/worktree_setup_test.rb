@@ -93,4 +93,22 @@ class WorktreeSetupTest < ActiveSupport::TestCase
                  WorktreeSetup.database_names_for_suffix(names, "_feat", %w[_feat_2])
     assert_raises(ArgumentError) { WorktreeSetup.database_names_for_suffix(names, "") }
   end
+
+  test "db_suffix prefixes digit-led names so they can't collide with the main checkout's parallel test databases" do
+    assert_equal "_wt_3", WorktreeSetup.db_suffix("3")
+    assert_equal "_wt_2785_fix", WorktreeSetup.db_suffix("2785-fix")
+  end
+
+  test "orphan_databases finds removed worktrees' databases and keeps live, main, and production ones" do
+    names = %w[
+      irida_next_development_gone irida_next_jobs_test_gone_2 irida_next_cable_test_gone
+      irida_next_development_live irida_next_test_live_3
+      irida_next_development irida_next_test irida_next_test_3 irida_next_jobs_test_12 irida_next_cable_test_1
+      irida_next_production irida_next_jobs_production irida_next_production_gone
+      irida_next_development_Gone irida_next_testing_gone other_app_development_gone postgres
+    ]
+
+    assert_equal %w[irida_next_development_gone irida_next_jobs_test_gone_2 irida_next_cable_test_gone],
+                 WorktreeSetup.orphan_databases(names, %w[_live])
+  end
 end
