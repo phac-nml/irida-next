@@ -168,6 +168,20 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(private_group, @user)
   end
 
+  test "effective_access_level without group links returns no access instead of raising when there is no membership" do
+    shared_with = create_group("Excluded Link Source Group")
+    target = create_group("Excluded Link Target Group")
+    public_group = create_group("Excluded Link Public Group", public: true)
+    add_member(@user, shared_with, AccessLevel::MAINTAINER)
+    create_link(shared_with, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user, false)
+
+    Flipper.enable(:global_groups)
+
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(public_group, @user, false)
+  end
+
   test "access_level_in_namespace_group_links returns no access without a user or link" do
     group = create_group("Unlinked Group")
 

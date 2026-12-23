@@ -66,7 +66,7 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
       access_level = access_level_in_namespace_group_links(user, namespace) if include_group_links && access_level.nil?
 
-      if (access_level.zero? || access_level.nil?) && Flipper.enabled?(:global_groups) && namespace.public?
+      if (access_level.nil? || access_level.zero?) && Flipper.enabled?(:global_groups) && namespace.public?
         return AccessLevel::GUEST
       end
 
