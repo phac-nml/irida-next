@@ -60,11 +60,19 @@ def deny(detail):
     sys.exit(0)
 
 
-# enforce-devenv-shell.sh may already have prepended exactly this line;
-# check only the agent's original command.
-loader_line = ". " + shlex.quote(sys.argv[2]) + "\n"
-if command.startswith(loader_line):
-    command = command[len(loader_line):]
+# enforce-devenv-shell.sh may already have prepended exactly one of these
+# lines; check only the agent's original command. The relative form is only
+# trusted when cwd is the repo root, since elsewhere it would source another
+# directory's file.
+repo_root = os.path.realpath(os.path.join(os.path.dirname(sys.argv[2]), "..", "..", ".."))
+cwd = event.get("cwd")
+loader_lines = [". " + shlex.quote(sys.argv[2]) + "\n"]
+if isinstance(cwd, str) and cwd and os.path.realpath(cwd) == repo_root:
+    loader_lines.append(". .github/hooks/scripts/devenv-agent-env.sh\n")
+for loader_line in loader_lines:
+    if command.startswith(loader_line):
+        command = command[len(loader_line):]
+        break
 
 def unquoted(text):
     # The characters bash would see outside quotes and backslash escapes.

@@ -28,7 +28,7 @@
 
 ## Environment (`devenv.sh`)
 
-- Shell commands already run from the repo/worktree root with devenv loaded automatically by the `preToolUse` hook, which prepends a `. …/devenv-agent-env.sh` line. Don't `cd` to the repo root or source `devenv-agent-env.sh` yourself (don't copy that line from earlier commands); just run commands as-is (e.g. `bin/rails test`). Without devenv installed (e.g. cloud sandbox) commands run unwrapped.
+- Shell commands already run from the repo/worktree root with devenv loaded automatically by the `preToolUse` hook, which prepends a `. .github/hooks/scripts/devenv-agent-env.sh` line (or its absolute path when the session cwd isn't the repo root). Don't `cd` to the repo root or source `devenv-agent-env.sh` yourself (don't copy that line from earlier commands); just run commands as-is (e.g. `bin/rails test`). Without devenv installed (e.g. cloud sandbox) commands run unwrapped.
 - **Never run `devenv up` in the foreground.** Manage `postgres`, `sapporo-service`, and `vnu` (HTML validator for tests) with `devenv processes status`, `devenv processes logs <name>`, `devenv processes restart <name>`. Run the dev server with `devenv processes start app` (this checkout's `bin/dev`), not a bare `bin/dev`.
 - **Playwright:** Nix provides Chromium; never run `pnpm exec playwright install`.
 - **Worktrees:** create with `bin/worktree <path> [<branch>]` (not bare `git worktree add`), then run `bin/setup --skip-server` in it; remove with `bin/worktree remove [--force] <path>`. Worktrees share the main checkout's Postgres/Sapporo/vnu by default, so start services there (`devenv up -d`) and never run `devenv up` in a shared-mode worktree.

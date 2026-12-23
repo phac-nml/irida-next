@@ -36,6 +36,14 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
     assert_decision "deny", ". /dev/null; rm -rf app; . '#{File.dirname(SCRIPT)}/devenv-agent-env.sh'\ngit status"
   end
 
+  test "strips the relative loader line only when cwd is the repo root" do
+    command = ". .github/hooks/scripts/devenv-agent-env.sh\ngit status"
+
+    assert_decision "allow", command, cwd: Rails.root.to_s
+    Dir.mktmpdir { |other| assert_decision "deny", command, cwd: other }
+    assert_decision "deny", command
+  end
+
   test "denies mutating forms of allowed commands" do
     [
       "git branch -D main",
@@ -113,9 +121,11 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
 
   private
 
-  def assert_decision(expected, command, security_audit: false)
+  def assert_decision(expected, command, security_audit: false, cwd: nil)
     env = security_audit ? { "ALLOW_SECURITY_AUDIT" => "1" } : {}
-    output, = Open3.capture2(env, SCRIPT, stdin_data: { toolName: "bash", toolArgs: { command: } }.to_json)
+    event = { toolName: "bash", toolArgs: { command: } }
+    event[:cwd] = cwd if cwd
+    output, = Open3.capture2(env, SCRIPT, stdin_data: event.to_json)
 
     assert_equal expected, JSON.parse(output)["permissionDecision"], "Expected #{expected} for #{command.inspect}"
   end

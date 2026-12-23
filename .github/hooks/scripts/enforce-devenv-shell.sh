@@ -11,6 +11,11 @@
 # No `permissionDecision` is returned, so normal tool approval still applies.
 # Fails open (leaves the tool call unchanged) on any parsing problem, missing
 # interpreter, or when devenv isn't installed (e.g. the cloud agent sandbox).
+#
+# The loader line is relative (`. .github/hooks/scripts/devenv-agent-env.sh`)
+# when the event's `cwd` is the repo root, since agents copy it from history
+# and it costs tokens on every call; otherwise (cwd missing or elsewhere) it
+# falls back to the quoted absolute path.
 set -u
 
 input="$(cat)"
@@ -33,6 +38,7 @@ fi
 
 python3 - "$input" "$script_dir/devenv-agent-env.sh" <<'PYEOF'
 import json
+import os
 import shlex
 import sys
 
@@ -43,6 +49,7 @@ except Exception:
     sys.exit(0)
 
 loader = sys.argv[2]
+repo_root = os.path.realpath(os.path.join(os.path.dirname(loader), "..", "..", ".."))
 
 if event.get("toolName") != "bash":
     print("{}")
@@ -67,15 +74,20 @@ if not isinstance(command, str) or not command.strip():
     print("{}")
     sys.exit(0)
 
-loader_line = ". " + shlex.quote(loader)
+absolute_line = ". " + shlex.quote(loader)
+relative_line = ". .github/hooks/scripts/devenv-agent-env.sh"
 
-# Skip if the agent copied the injected line from an earlier call. Only the
-# exact line this hook emits counts; a lookalike (e.g. `. /dev/null; …;
+cwd = event.get("cwd")
+at_root = isinstance(cwd, str) and bool(cwd) and os.path.realpath(cwd) == repo_root
+loader_line = relative_line if at_root else absolute_line
+
+# Skip if the agent copied an injected line (either form) from an earlier
+# call. Only an exact first line counts; a lookalike (e.g. `. /dev/null; …;
 # . '…/devenv-agent-env.sh'`) is still rewritten. Commands that also run
 # `devenv shell` are still rewritten: the loader is a no-op once DEVENV_ROOT
 # is set, and matching on that substring misfired on commands that merely
 # mention it (e.g. in a heredoc or commit message).
-if command.split("\n", 1)[0] == loader_line:
+if command.split("\n", 1)[0] in (absolute_line, relative_line):
     print("{}")
     sys.exit(0)
 
