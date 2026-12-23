@@ -1,59 +1,40 @@
 ---
-applyTo: "**/*.rb"
+applyTo: "app/**/*.rb,config/**/*.rb,lib/**/*.rb,lib/**/*.rake,db/**/*.rb,test/**/*.rb"
 ---
+
 # Rails 8 Coding Standards
 
-## Framework Best Practices
-- Use GoodJob for background job processing
-- Follow Rails conventions for naming and file organization
-- Use ActiveModel attributes API for defining model attributes
-- Use Rails built-in testing tools (Minitest) for all test cases
-- Use PostgreSQL for development and production environments
-- Style is enforced by RuboCop's `rubocop-rails-omakase` config (`.rubocop.yml`): prefer double-quoted strings and spaced array literal brackets (`[ a, b ]`); run `bundle exec rubocop -A` to autocorrect
+## Framework
 
-## Rails Controllers
-- Keep controllers thin, focused on HTTP concerns
-- Use strong parameters for all user input
-- Prefer redirect_to with notice/alert over render for form submissions
-- Use before_action filters for authentication and shared setup
-- Respond to appropriate formats (HTML, Turbo Stream, JSON)
+- GoodJob for background jobs; Minitest for tests; PostgreSQL everywhere; follow Rails naming/file conventions; use the ActiveModel attributes API.
+- Style is `rubocop-rails-omakase` (`.rubocop.yml`): double-quoted strings, spaced array brackets (`[ a, b ]`); autocorrect with `bundle exec rubocop -A`.
 
-## Rails Models
-- Use Rails validations extensively to ensure data integrity
-- Add custom validation methods when built-in validators aren't sufficient
-- Keep model callbacks minimal; prefer `app/models/concerns` over service objects for domain logic that belongs to a single model
-- Use scopes for common queries that return ActiveRecord::Relation
-- Implement proper associations with dependent options
+## Controllers
+
+- Thin, HTTP-only: strong parameters for all input, `before_action` for auth/shared setup, `redirect_to` with notice/alert after form submissions, respond to HTML/Turbo Stream/JSON as appropriate.
+
+## Models
+
+- Validate extensively (custom validators when built-ins don't suffice); scopes for reusable queries returning relations; associations with explicit `dependent:` options.
+- Keep callbacks minimal. Single-model domain logic goes on the model or in `app/models/concerns`, not a service.
 
 ## Service Objects (`app/services`)
-- Favor fat models/concerns first: if logic operates on a single model's own state, it belongs on the model or in a concern, not a service
-- Reach for a service object only for genuine orchestration — operations spanning multiple models in a transaction, or coordination with an external system (e.g. submitting a workflow run to Nextflow/WES)
-- Don't create a service object as a default landing spot for anything that doesn't fit cleanly in a controller action
-- Avoid speculative abstractions (new base classes, strategy objects, interfaces) for a single use case; duplicate small amounts of logic across two call sites before abstracting on a third
 
-## Rails Views
-- Use partials for reusable components
-- Keep logic out of views, use helpers or view objects when needed
-- Follow Turbo conventions for dynamic page updates
-- Use content_for to define regions of content in layouts
-- Use Rails helpers appropriately (form_with, link_to, etc.)
+- Only for genuine orchestration: multiple models in a transaction, or external systems (e.g. Nextflow/WES workflow submission). Never a default landing spot for code that doesn't fit a controller.
+- No speculative abstractions (base classes, strategies, interfaces) for one use case; duplicate across two call sites before abstracting on the third.
 
-## JavaScript Bundling
-- This project bundles JavaScript with esbuild (`esbuild.config.mjs`), not Rails Import Maps — there is no `config/importmap.rb`
-- Add new entry points in `esbuild.config.mjs`'s `entryPoints` map
-- Import JavaScript modules using ESM imports
-- Manage dependencies with `pnpm`; keep `pnpm-lock.yaml` committed and in sync with `package.json`
-- Organize JavaScript code in modular files under `app/javascript`
+## Views
 
-## ActiveJob and GoodJob
-- Create dedicated job classes that inherit from ApplicationJob
-- Keep jobs idempotent when possible
-- Use meaningful queue names based on purpose
-- Set appropriate retry behavior for each job
-- Use perform_later for background processing
+- Partials/components for reuse; keep logic in helpers or view objects; `content_for` for layout regions; Turbo conventions for dynamic updates.
 
-## Testing Conventions
-- Use Minitest with `test/fixtures` for test data; do not introduce FactoryBot or other factory libraries
-- Exercise real objects and collaborators rather than stubbing them by default
-- Reserve `mocha` for narrow interaction tests (e.g. asserting an external call happened), not as a substitute for fixtures or real object behavior
-- Favor fast, focused unit/integration tests over broad system tests when the behavior doesn't require a real browser
+## Jobs
+
+- Inherit from `ApplicationJob`; keep jobs idempotent; purpose-based queue names; explicit retry behavior; enqueue with `perform_later`.
+
+## Testing
+
+- Minitest with `test/fixtures`; never add FactoryBot or other factory libraries.
+- Exercise real objects by default; reserve `mocha` for narrow interaction tests (e.g. asserting an external call), not as a substitute for fixtures.
+- Prefer fast unit/integration tests over system tests unless a real browser is required.
+
+JavaScript bundling rules (esbuild, not Import Maps; `pnpm`) are in `AGENTS.md` and `esbuild.instructions.md`.

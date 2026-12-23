@@ -1,6 +1,7 @@
 ---
 name: irida-next-researcher
 description: Read-only specialist for investigating the IRIDA Next Rails codebase
+model: ['claude-haiku-4.5', 'Claude Haiku 4.5 (copilot)']
 tools: ['read', 'search', 'execute']
 ---
 

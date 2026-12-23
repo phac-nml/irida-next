@@ -1,6 +1,7 @@
 ---
 name: irida-next-feature-planner
 description: Plans large IRIDA Next features and decomposes them into actionable GitHub issues
+model: ['claude-opus-5.5', 'Claude Opus 5.5 (copilot)']
 tools: ['read', 'search', 'agent']
 ---
 

@@ -1,6 +1,6 @@
 # IRIDA Next — Copilot Instructions
 
-[`AGENTS.md`](../AGENTS.md) is the single source of truth for this repository's agent guidance (environment, commands, conventions, boundaries), with area-specific rules in [`.github/instructions/`](instructions/). Read it before making or reviewing changes.
+[`AGENTS.md`](../AGENTS.md) is the single source of truth for this repository's agent guidance (environment, commands, conventions, boundaries), with area-specific rules in [`.github/instructions/`](instructions/) and on-demand detail in [`.github/skills/`](skills/) (e.g. [`ci-and-testing`](skills/ci-and-testing/SKILL.md), [`devenv-environment`](skills/devenv-environment/SKILL.md)). Read it before making or reviewing changes.
 
 This file exists only for Copilot surfaces that read `.github/copilot-instructions.md` but not `AGENTS.md` (e.g. Copilot Chat on github.com, and code review started from an IDE). Keep it a short summary; put new guidance in `AGENTS.md`.
 
@@ -13,6 +13,6 @@ This file exists only for Copilot surfaces that read `.github/copilot-instructio
 - Never hardcode user-facing strings; add i18n keys under `config/locales/`.
 - Respect `paranoia` soft deletion and `logidze` audit history; don't bypass them.
 - Schema changes go through migrations; never edit `db/structure.sql` by hand (`schema_format = :sql`).
-- Tests use Minitest with `test/fixtures`, not factories; keep `mocha` to narrow interaction tests.
+- Tests use Minitest with `test/fixtures`, not factories; keep `mocha` to narrow interaction tests. Before finishing, lint changed files (`devenv tasks run repo:lint`) and run the smallest relevant tests (e.g. `bin/rails test <file>`).
 - Feature flags are Flipper, defined in `config/features.yml`.
 - The default branch is `main`.

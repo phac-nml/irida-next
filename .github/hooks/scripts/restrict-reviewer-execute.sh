@@ -36,24 +36,25 @@ security_audit = os.environ.get("ALLOW_SECURITY_AUDIT") == "1"
 
 
 def deny(detail):
+    if len(detail) > 80:
+        detail = detail[:77] + "..."
     allowed_list = (
-        "a single git log/show/diff/status/blame/ls-files/rev-parse, `git "
-        "branch` listing, `bundle show`, `pnpm list --parseable`, `gh pr "
-        "view`, or `gh issue view` command"
+        "git log|show|diff|status|blame|ls-files|rev-parse, listing-only "
+        "git branch, bundle show, pnpm list --parseable, gh pr|issue view"
     )
     if security_audit:
         allowed_list += (
-            ", or `bin/brakeman --quiet --no-pager --exit-on-warn "
-            "--exit-on-error`, `bin/bundler-audit check`, or `pnpm audit "
-            "[--prod|--dev] [--audit-level <level>] [--json]`"
+            ", bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error, "
+            "bin/bundler-audit check, pnpm audit [--prod|--dev] "
+            "[--audit-level <level>] [--json]"
         )
     print(json.dumps({
         "permissionDecision": "deny",
         "permissionDecisionReason": (
-            "Read-only reviewer agents may only run `execute` for "
-            + allowed_list + ", with no chaining, substitution, redirection, "
-            "`$`/brace expansion, unquoted globs, or `#` comments. Use the read/search/github-mcp-server tools "
-            "instead. Denied: " + detail
+            "Denied `" + detail + "`. Run ONE allowlisted command per call ("
+            + allowed_list + "): no ; & | newlines, $, backticks, {a,b}, "
+            "redirects, env-var prefixes, # comments, or unquoted globs "
+            "(quote '*.rb'). Use read/search/github-mcp-server tools for the rest."
         ),
     }))
     sys.exit(0)

@@ -1,6 +1,7 @@
 ---
 name: irida-next-security-reviewer
 description: Read-only security reviewer for identifying exploitable vulnerabilities in IRIDA Next
+model: ['claude-opus-5.5', 'Claude Opus 5.5 (copilot)']
 tools: ['read', 'search', 'execute', 'github-mcp-server/pull_request_read', 'github-mcp-server/issue_read', 'github-mcp-server/get_file_contents', 'github-mcp-server/get_commit', 'github-mcp-server/list_commits', 'github-mcp-server/list_branches', 'github-mcp-server/search_issues', 'github-mcp-server/search_pull_requests', 'github-mcp-server/actions_get', 'github-mcp-server/actions_list', 'github-mcp-server/get_job_logs']
 hooks:
   preToolUse:

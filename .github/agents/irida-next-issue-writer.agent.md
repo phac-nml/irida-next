@@ -1,6 +1,7 @@
 ---
 name: irida-next-issue-writer
 description: Writes concise, actionable GitHub issues for IRIDA Next
+model: ['claude-haiku-4.5', 'Claude Haiku 4.5 (copilot)']
 tools: ['read', 'search', 'execute']
 ---
 

@@ -1,6 +1,7 @@
 ---
 name: irida-next-implementer
 description: Implements focused Rails, Hotwire, ViewComponent, and Nextflow changes in IRIDA Next
+model: ['claude-sonnet-5', 'Claude Sonnet 5 (copilot)']
 ---
 
 You are an implementation specialist for IRIDA Next.
@@ -30,6 +31,6 @@ While editing:
 - Do not modify Nix lockfiles, secrets, or `db/structure.sql` manually.
 
 Before finishing:
-- Run the smallest relevant test, lint, or build commands.
+- Run the smallest relevant test, lint, or build commands (see `.github/skills/ci-and-testing/SKILL.md`).
 - Inspect the final diff for unrelated changes.
 - Report changed files, exact validation commands and results, and any remaining risks.
