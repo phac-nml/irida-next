@@ -128,6 +128,43 @@ class NamespaceTest < ActiveSupport::TestCase
     end
   end
 
+  test "#without_descendants treats underscores in paths literally, not as LIKE wildcards" do
+    owner = users(:john_doe)
+    target = Group.create!(name: "wd_us", path: "wd_us", owner:)
+    target_child = Group.create!(name: "kid", path: "kid", parent: target, owner:)
+    target_grandchild = Group.create!(name: "g_c", path: "g_c", parent: target_child, owner:)
+    look_alike = Group.create!(name: "wdXus", path: "wdXus", owner:)
+    look_alike_child = Group.create!(name: "kid", path: "kid", parent: look_alike, owner:)
+    dashed = Group.create!(name: "wd-us", path: "wd-us", owner:)
+    dashed_child = Group.create!(name: "kid", path: "kid", parent: dashed, owner:)
+    nested_root = Group.create!(name: "wd-nested", path: "wd-nested", owner:)
+    nested_target = Group.create!(name: "a_b", path: "a_b", parent: nested_root, owner:)
+    nested_look_alike = Group.create!(name: "aXb", path: "aXb", parent: nested_root, owner:)
+    nested_look_alike_child = Group.create!(name: "kid", path: "kid", parent: nested_look_alike, owner:)
+    all = [ target, target_child, target_grandchild, look_alike, look_alike_child, dashed, dashed_child,
+            nested_root, nested_target, nested_look_alike, nested_look_alike_child ]
+
+    # Children of look-alike paths are not descendants of the underscore path, so they are kept.
+    assert_equal [ target, look_alike_child, dashed_child ].map(&:id).sort,
+                 Group.where(id: [ target, look_alike_child, dashed_child ]).without_descendants.pluck(:id).sort
+    assert_equal [ nested_target, nested_look_alike_child ].map(&:id).sort,
+                 Group.where(id: [ nested_target, nested_look_alike_child ]).without_descendants.pluck(:id).sort
+
+    # Real descendants of underscore paths are still excluded.
+    assert_equal [ target.id ], Group.where(id: [ target, target_child, target_grandchild ]).without_descendants.pluck(:id)
+    assert_equal [ target_child.id ], Group.where(id: [ target_child, target_grandchild ]).without_descendants.pluck(:id)
+    assert_equal [ target, look_alike, dashed, nested_root ].map(&:id).sort,
+                 Group.where(id: all).without_descendants.pluck(:id).sort
+
+    [
+      Group.where(id: all),
+      Group.where(id: [ target, look_alike_child, dashed_child, nested_target, nested_look_alike_child ]),
+      Group.where(id: [ target_grandchild, look_alike, nested_look_alike ])
+    ].each do |input|
+      assert_equal expected_without_descendant_ids(input), input.without_descendants.pluck(:id).sort
+    end
+  end
+
   test "#without_descendants with soft-deleted namespaces in the relation" do
     owner = users(:john_doe)
     parent = Group.create!(name: "wd-deleted", path: "wd-deleted", owner:)
