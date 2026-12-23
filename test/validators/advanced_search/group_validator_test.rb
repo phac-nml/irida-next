@@ -25,11 +25,11 @@ module AdvancedSearch
 
       attr_accessor :field, :operator, :value
 
-      def from_value
+      def start_value
         value&.[](0)
       end
 
-      def to_value
+      def end_value
         value&.[](1)
       end
 
@@ -648,7 +648,7 @@ module AdvancedSearch
 
     test "invalid between queries" do
       Flipper.enable(:advanced_search_metadata_operators)
-      # non-date value for date operator and attaching error to from_value
+      # non-date value for date operator and attaching error to start_value
       record1 = DummyRecord.new(
         groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field", operator: "date_between",
                                                                 value: %w[a 2026-01-01]) ]) ]
@@ -656,9 +656,9 @@ module AdvancedSearch
 
       assert_not record1.valid?
       condition1 = record1.groups.first.conditions.first
-      assert condition1.errors.added?(:from_value, :not_a_date)
+      assert condition1.errors.added?(:start_value, :not_a_date)
 
-      # non-numeric value for numeric operator and attaching error to to_value
+      # non-numeric value for numeric operator and attaching error to end_value
       record2 = DummyRecord.new(
         groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
                                                                 operator: "numeric_between",
@@ -667,7 +667,7 @@ module AdvancedSearch
 
       assert_not record2.valid?
       condition2 = record2.groups.first.conditions.first
-      assert condition2.errors.added?(:to_value, :not_a_number)
+      assert condition2.errors.added?(:end_value, :not_a_number)
 
       # not an array error
       record3 = DummyRecord.new(
@@ -700,8 +700,8 @@ module AdvancedSearch
 
       assert_not record5.valid?
       condition5 = record5.groups.first.conditions.first
-      assert condition5.errors.added?(:from_value, :blank)
-      assert condition5.errors.added?(:to_value, :blank)
+      assert condition5.errors.added?(:start_value, :blank)
+      assert condition5.errors.added?(:end_value, :blank)
 
       record6 = DummyRecord.new(
         groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name",
@@ -711,8 +711,8 @@ module AdvancedSearch
 
       assert_not record6.valid?
       condition6 = record6.groups.first.conditions.first
-      assert condition6.errors.added?(:from_value, :greater_than_to)
-      assert condition6.errors.added?(:to_value, :lower_than_from)
+      assert condition6.errors.added?(:start_value, :greater_than_to)
+      assert condition6.errors.added?(:end_value, :lower_than_from)
 
       record7 = DummyRecord.new(
         groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "name",
@@ -722,8 +722,8 @@ module AdvancedSearch
 
       assert_not record7.valid?
       condition7 = record7.groups.first.conditions.first
-      assert condition7.errors.added?(:from_value, :greater_than_to)
-      assert condition7.errors.added?(:to_value, :lower_than_from)
+      assert condition7.errors.added?(:start_value, :greater_than_to)
+      assert condition7.errors.added?(:end_value, :lower_than_from)
 
       record8 = DummyRecord.new(
         groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "created_at",
@@ -733,8 +733,8 @@ module AdvancedSearch
 
       assert_not record8.valid?
       condition8 = record8.groups.first.conditions.first
-      assert condition8.errors.added?(:from_value, :greater_than_to)
-      assert condition8.errors.added?(:to_value, :lower_than_from)
+      assert condition8.errors.added?(:start_value, :greater_than_to)
+      assert condition8.errors.added?(:end_value, :lower_than_from)
 
       record9 = DummyRecord.new(
         groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
@@ -744,8 +744,8 @@ module AdvancedSearch
 
       assert_not record9.valid?
       condition9 = record9.groups.first.conditions.first
-      assert condition9.errors.added?(:from_value, :greater_than_to)
-      assert condition9.errors.added?(:to_value, :lower_than_from)
+      assert condition9.errors.added?(:start_value, :greater_than_to)
+      assert condition9.errors.added?(:end_value, :lower_than_from)
 
       record10 = DummyRecord.new(
         groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
@@ -755,8 +755,8 @@ module AdvancedSearch
 
       assert_not record10.valid?
       condition10 = record10.groups.first.conditions.first
-      assert condition10.errors.added?(:from_value, :greater_than_to)
-      assert condition10.errors.added?(:to_value, :lower_than_from)
+      assert condition10.errors.added?(:start_value, :greater_than_to)
+      assert condition10.errors.added?(:end_value, :lower_than_from)
 
       record11 = DummyRecord.new(
         groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
@@ -766,8 +766,8 @@ module AdvancedSearch
 
       assert_not record11.valid?
       condition11 = record11.groups.first.conditions.first
-      assert condition11.errors.added?(:from_value, :not_a_date)
-      assert condition11.errors.added?(:to_value, :blank)
+      assert condition11.errors.added?(:start_value, :not_a_date)
+      assert condition11.errors.added?(:end_value, :blank)
 
       record12 = DummyRecord.new(
         groups: [ DummyGroup.new(conditions: [ DummyCondition.new(field: "metadata.test_field",
@@ -777,8 +777,8 @@ module AdvancedSearch
 
       assert_not record12.valid?
       condition12 = record12.groups.first.conditions.first
-      assert condition12.errors.added?(:from_value, :blank)
-      assert condition12.errors.added?(:to_value, :not_a_number)
+      assert condition12.errors.added?(:start_value, :blank)
+      assert condition12.errors.added?(:end_value, :not_a_number)
     ensure
       Flipper.disable(:advanced_search_metadata_operators)
     end

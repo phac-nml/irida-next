@@ -23,11 +23,11 @@ class AdvancedSearchCondition
     value.blank?
   end
 
-  def from_value
+  def start_value
     value&.[](0)
   end
 
-  def to_value
+  def end_value
     value&.[](1)
   end
 end

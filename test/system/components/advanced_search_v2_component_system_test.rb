@@ -167,8 +167,8 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
         find("[role='option'][data-value='metadata.age']").click
         find("select[name$='[operator]']").find("option[value='numeric_between']").select_option
         assert_selector "input[name='#{value_name}']", count: 2
-        find("input[id$='from_value']").fill_in with: "10"
-        find("input[id$='to_value']").fill_in with: "20"
+        find("input[id$='start_value']").fill_in with: "10"
+        find("input[id$='end_value']").fill_in with: "20"
       end
 
       submitted_fields = page.evaluate_script(<<~JS)

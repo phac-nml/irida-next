@@ -121,9 +121,9 @@ module AdvancedSearch
       if BETWEEN_OPERATORS.include?(condition.operator) && condition.value.is_a?(Array) &&
          condition.value.any?(&:blank?)
 
-        condition.errors.add :from_value, :blank if condition.value[0].blank?
+        condition.errors.add :start_value, :blank if condition.value[0].blank?
 
-        condition.errors.add :to_value, :blank if condition.value[1].blank?
+        condition.errors.add :end_value, :blank if condition.value[1].blank?
         return
       end
 
@@ -212,7 +212,7 @@ module AdvancedSearch
         next if number.blank?
 
         error_key = if condition.value.is_a?(Array)
-                      index.zero? ? :from_value : :to_value
+                      index.zero? ? :start_value : :end_value
         else
                       :value
         end
@@ -228,7 +228,7 @@ module AdvancedSearch
         next if date.blank?
 
         error_key = if condition.value.is_a?(Array)
-                      index.zero? ? :from_value : :to_value
+                      index.zero? ? :start_value : :end_value
         else
                       :value
         end
@@ -274,7 +274,7 @@ module AdvancedSearch
 
     def validate_between_values(condition) # rubocop:disable Metrics/AbcSize
       # skip further validation if value is blank or invalid format
-      return if condition.errors[:from_value].any? || condition.errors[:to_value].any?
+      return if condition.errors[:start_value].any? || condition.errors[:end_value].any?
 
       unless condition.value.is_a?(Array) && condition.value.length == 2
         condition.errors.add :value, :invalid_between_value
@@ -289,8 +289,8 @@ module AdvancedSearch
 
       return unless value_comparison == 1
 
-      condition.errors.add :from_value, :greater_than_to
-      condition.errors.add :to_value, :lower_than_from
+      condition.errors.add :start_value, :greater_than_to
+      condition.errors.add :end_value, :lower_than_from
     end
   end
 end

@@ -563,17 +563,17 @@ class AdvancedSearchComponentSystemTest < ApplicationSystemTestCase
           within all("fieldset[data-advanced-search--v1-target='conditionsContainer']")[0] do
             find("input[id$='field']").send_keys("sample name", :enter)
             find("select[name$='[operator]']").find("option[value='between']").select_option
-            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.from_value")
-            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.to_value")
+            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.start_value")
+            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.end_value")
             assert_selector "div.value input", count: 2
             find("select[name$='[operator]']").find("option[value='=']").select_option
-            assert_no_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.from_value")
-            assert_no_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.to_value")
+            assert_no_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.start_value")
+            assert_no_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.end_value")
             assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.value")
             assert_selector "div.value input", count: 1
             find("select[name$='[operator]']").find("option[value='between']").select_option
-            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.from_value")
-            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.to_value")
+            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.start_value")
+            assert_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.end_value")
             assert_no_selector "label", text: I18n.t("activemodel.attributes.sample/search_condition.value")
             assert_selector "div.value input", count: 2
           end

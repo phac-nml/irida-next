@@ -11,30 +11,30 @@ en:
       groups/transfer_form:
         new_parent_id: Parent group
       groups_attributes/conditions_attributes:
+        end_value: Group %{group_index} Condition %{condition_index} End value
         field: Group %{group_index} Condition %{condition_index} Field
-        from_value: Group %{group_index} Condition %{condition_index} From value
         operator: Group %{group_index} Condition %{condition_index} Operator
-        to_value: Group %{group_index} Condition %{condition_index} To value
+        start_value: Group %{group_index} Condition %{condition_index} Start value
         value: Group %{group_index} Condition %{condition_index} Value
       projects/transfer_form:
         new_namespace_id: New namespace
       sample/query:
         group: Group
       sample/search_condition:
+        end_value: End value
         field: Field
-        from_value: From value
         operator: Operator
-        to_value: To value
+        start_value: Start value
         value: Value
       sample/search_group:
         condition: Condition
       sample_deletion_form:
         reason: Reason
       workflow_execution/search_condition:
+        end_value: End value
         field: Field
-        from_value: From value
         operator: Operator
-        to_value: To value
+        start_value: Start value
         value: Value
       workflow_execution/search_group:
         condition: Condition
@@ -42,18 +42,18 @@ en:
       models:
         advanced_search_condition:
           attributes:
+            end_value:
+              lower_than_from: must be greater than Start value
             field:
               not_a_metadata: is an invalid metadata field
               taken: exists within another condition in this group
-            from_value:
-              greater_than_to: must be less than To value
             operator:
               not_a_date_operator: cannot be used on dates
               use_metadata_operator: is an invalid operator for metadata fields
               use_non_metadata_operator: is an invalid operator for non-metadata fields
               use_numeric_operator: is an invalid operator for numeric fields
-            to_value:
-              lower_than_from: must be greater than From value
+            start_value:
+              greater_than_to: must be less than End value
             value:
               invalid_between_value: must be an array with two values
         automated_workflow_executions/trigger_form:
