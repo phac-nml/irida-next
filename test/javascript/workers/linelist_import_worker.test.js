@@ -227,6 +227,28 @@ describe("linelist import worker", () => {
     });
   });
 
+  it("reads CSV headers with raw: true to avoid coercing values like '007'", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+    mockRead.mockReturnValue({
+      SheetNames: ["Sheet1"],
+      Sheets: { Sheet1: {} },
+    });
+    mockSheetToJson.mockReturnValue([["007", "country"]]);
+
+    await handleMessage({
+      data: { type: "read_headers", mime_type: "text/csv", file },
+    });
+
+    expect(mockRead).toHaveBeenCalledWith(
+      expect.any(ArrayBuffer),
+      expect.objectContaining({ sheetRows: 1, raw: true }),
+    );
+    expect(lastMessage()).toEqual({
+      type: "headers",
+      headers: ["007", "country"],
+    });
+  });
+
   it("returns empty headers when the worksheet has no header row", async () => {
     const file = { arrayBuffer: async () => new ArrayBuffer(0) };
     mockRead.mockReturnValue({

@@ -184,7 +184,9 @@ describe("linelist import controller", () => {
     });
 
     expect(controller._fileType).toBe("text/csv");
-    expect(worker.posted).toEqual([{ type: "read_headers", file }]);
+    expect(worker.posted).toEqual([
+      { type: "read_headers", mime_type: "text/csv", file },
+    ]);
     expect(controller.headers).toEqual(["sample_id", "age"]);
     expect(controller.sampleIdColumnTarget.value).toBe("sample_id");
     expect(controller.sampleIdColumnTarget.options).toHaveLength(3);
