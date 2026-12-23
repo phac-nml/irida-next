@@ -56,6 +56,10 @@ module AdvancedSearch
         field_configuration.fetch(:date, false)
       end
 
+      def datepicker_field?
+        date_field? || field_configuration.fetch(:date_operators, []).include?(@condition.operator)
+      end
+
       def operator_select_options
         operators = field_configuration.fetch(:operators, {})
         if field_configuration.fetch(:grouped, false)

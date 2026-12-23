@@ -111,6 +111,7 @@ module AdvancedSearch
           enum = enum_config.present?
           date = date_field_names.include?(field)
           numeric = numeric_field_names.include?(field)
+          grouped = metadata && !enum && metadata_operators_enabled
           {
             operators: OperatorCatalog.field_operator_options(
               field:,
@@ -122,7 +123,9 @@ module AdvancedSearch
             date:,
             numeric:,
             enum:,
-            grouped: metadata && !enum && metadata_operators_enabled,
+            # Operators that take a date value regardless of the field's own type.
+            date_operators: grouped ? OperatorCatalog.metadata_date_operators : [],
+            grouped:,
             metadata:
           }.tap do |configuration|
             configuration.merge!(enum_config) if enum_config
