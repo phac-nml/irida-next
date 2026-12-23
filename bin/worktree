@@ -50,7 +50,11 @@ if args.first == "remove"
   args.shift
   force = !args.delete("--force").nil?
   usage! unless args.size == 1 && !args.first.start_with?("-")
-  WorktreeSetup.remove(app_root: APP_ROOT, worktree_path: args.first, force: force)
+  begin
+    WorktreeSetup.remove(app_root: APP_ROOT, worktree_path: args.first, force: force)
+  rescue WorktreeSetup::Error => e
+    abort e.message
+  end
   exit
 end
 

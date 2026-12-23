@@ -87,6 +87,20 @@ class WorktreeSetupTest < ActiveSupport::TestCase
     assert_equal shared, File.read(dest)
   end
 
+  test "remove keeps the worktree and says to start services when Postgres is unreachable" do
+    capture_io { WorktreeSetup.call(app_root: @primary, worktree_path: @worktree) }
+    dest = File.join(@worktree, "devenv.local.nix")
+    File.write(dest, File.read(dest).sub(/env\.DB_PORT = lib\.mkForce "\d+";/, 'env.DB_PORT = lib.mkForce "1";'))
+
+    error = assert_raises(WorktreeSetup::Error) do
+      WorktreeSetup.remove(app_root: @primary, worktree_path: @worktree)
+    end
+
+    assert_includes error.message, "Could not reach Postgres on port 1"
+    assert_includes error.message, "(cd #{@primary} && devenv up -d), then run this again"
+    assert File.exist?(dest)
+  end
+
   private
 
   def with_isolated_services_env(value)

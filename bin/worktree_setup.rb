@@ -26,6 +26,8 @@ require "fileutils"
 # `filter_map`): editors like VS Code run the post-checkout hook outside the
 # devenv shell, where `ruby` resolves to /usr/bin/ruby.
 module WorktreeSetup
+  class Error < StandardError; end
+
   PORT_STEP = 10
   DEFAULT_PORTS = {
     postgres: 5432,
@@ -86,16 +88,27 @@ module WorktreeSetup
     suffix = local_db_suffix(contents)
     port = contents[/^env\.DB_PORT = lib\.mkForce "(\d+)";/, 1] || DEFAULT_PORTS[:postgres].to_s
     other_suffixes = (paths - [ worktree_path ]).map { |path| local_db_suffix(read_local_nix(path)) }.compact
+    drop = suffix && !other_suffixes.include?(suffix)
+
+    # Checked before removing the worktree: afterwards its devenv.local.nix
+    # (and so its DB_SUFFIX) is gone and re-running can't find the databases.
+    if drop
+      names = database_names(port)
+      if names.nil?
+        raise Error, "Could not reach Postgres on port #{port}, so #{worktree_path} was not removed.\n" \
+                     "Start services in the main checkout: (cd #{paths.first} && devenv up -d), then run this again."
+      end
+    end
 
     system("git", "worktree", "remove", *("--force" if force), worktree_path, chdir: app_root, exception: true)
     puts "Removed worktree #{worktree_path}"
 
     if suffix.nil?
       puts "No DB_SUFFIX in its devenv.local.nix; no shared databases to drop."
-    elsif other_suffixes.include?(suffix)
+    elsif !drop
       warn "Another worktree also uses DB_SUFFIX #{suffix}; leaving its databases alone."
     else
-      drop_databases(suffix, port, other_suffixes)
+      drop_databases(names, suffix, port, other_suffixes)
     end
   end
 
@@ -261,21 +274,28 @@ module WorktreeSetup
     names.grep(pattern.call(suffix)).reject { |name| other_suffixes.any? { |other| name.match?(pattern.call(other)) } }
   end
 
-  def self.drop_databases(suffix, port, other_suffixes)
-    env = { "PGPASSWORD" => ENV.fetch("DB_PASSWORD", "test") }
-    psql = [ "psql", "-h", ENV.fetch("DB_HOST", "localhost"), "-p", port, "-U", ENV.fetch("DB_USERNAME", "test"),
-             "-d", "postgres", "-Atq", "-v", "ON_ERROR_STOP=1" ]
-    names = IO.popen(env, [ *psql, "-c", "SELECT datname FROM pg_database" ], err: File::NULL, &:read)
+  def self.psql_env
+    { "PGPASSWORD" => ENV.fetch("DB_PASSWORD", "test") }
+  end
 
-    unless Process.last_status.success?
-      warn "Could not reach Postgres on port #{port}; drop the irida_next_*#{suffix} databases there manually."
-      return
-    end
+  def self.psql_command(port)
+    [ "psql", "-h", ENV.fetch("DB_HOST", "localhost"), "-p", port, "-U", ENV.fetch("DB_USERNAME", "test"),
+      "-d", "postgres", "-Atq", "-v", "ON_ERROR_STOP=1" ]
+  end
 
-    dropped = database_names_for_suffix(names.lines.map(&:strip), suffix, other_suffixes)
+  # Every database name on the Postgres at port, or nil if it's unreachable.
+  def self.database_names(port)
+    output = IO.popen(psql_env, [ *psql_command(port), "-c", "SELECT datname FROM pg_database" ], err: File::NULL, &:read)
+    output.lines.map(&:strip) if Process.last_status.success?
+  rescue SystemCallError
+    nil
+  end
+
+  def self.drop_databases(names, suffix, port, other_suffixes)
+    dropped = database_names_for_suffix(names, suffix, other_suffixes)
     puts "No databases ending in #{suffix} found." if dropped.empty?
     dropped.each do |name|
-      system(env, *psql, "-c", %(DROP DATABASE IF EXISTS "#{name}" WITH (FORCE)), exception: true)
+      system(psql_env, *psql_command(port), "-c", %(DROP DATABASE IF EXISTS "#{name}" WITH (FORCE)), exception: true)
       puts "Dropped database #{name}"
     end
   end
