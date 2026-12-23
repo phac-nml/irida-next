@@ -77,6 +77,22 @@ export default defineConfig([
     },
   },
 
+  // Standalone demo Node scripts (e.g. CLI scripts run outside the asset pipeline)
+  {
+    name: "demo-node-javascript",
+    files: ["demos/**/*.mjs"],
+    languageOptions: {
+      ecmaVersion: 2022,
+      sourceType: "module",
+      globals: {
+        ...globals.node,
+      },
+    },
+    rules: {
+      "no-console": "off",
+    },
+  },
+
   // Build configuration and Node.js files
   {
     name: "node-files",

@@ -1,0 +1,13 @@
+{
+  "name": "entra-id-obo-demo",
+  "private": true,
+  "type": "module",
+  "description": "Demonstrates a trusted integration (standing in for BDIP) authenticating IRIDA Next's GraphQL API via Entra ID's On-Behalf-Of flow, using a local entra-local emulator.",
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "register-app": "node register-irida-next-app.mjs",
+    "demo": "node server.mjs"
+  }
+}
