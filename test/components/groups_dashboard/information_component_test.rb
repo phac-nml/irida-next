@@ -87,13 +87,8 @@ module GroupsDashboard
       members.times { group_members << Object.new }
       group.define_singleton_method(:group_members) { group_members }
 
-      project_namespaces = []
-      projects.times { project_namespaces << Object.new }
-      group.define_singleton_method(:project_namespaces) { project_namespaces }
-
-      children = []
-      subgroups.times { children << Object.new }
-      group.define_singleton_method(:children) { children }
+      group.define_singleton_method(:project_namespaces_count) { projects }
+      group.define_singleton_method(:subgroups_count) { subgroups }
     end
   end
 end
