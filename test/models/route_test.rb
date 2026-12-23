@@ -54,4 +54,23 @@ class RouteTest < ActiveSupport::TestCase
     split_paths = routes(:subgroup1_route).split_path_parts
     assert_equal [ "group-1", "group-1/subgroup-1" ], split_paths
   end
+
+  test "split_path_parts returns a single-segment path as its only part" do
+    assert_equal [ "group-1" ], routes(:group_one_route).split_path_parts
+  end
+
+  test "split_path_parts returns each ancestor path root first, ending with the path itself" do
+    route = routes(:project31_namespace_route)
+
+    assert_equal [ "group-12", "group-12/subgroup-12-a", "group-12/subgroup-12-a/subgroup-12-a-a",
+                   "group-12/subgroup-12-a/subgroup-12-a-a/project-31" ], route.split_path_parts
+    assert_equal Route.where(source: route.source.self_and_ancestors_of_type(
+      [ Namespaces::ProjectNamespace.sti_name, Group.sti_name ]
+    )).pluck(:path).sort_by(&:length), route.split_path_parts
+  end
+
+  test "split_path_parts splits only on slashes and keeps whole segments" do
+    assert_equal [ "my_grp", "my_grp/a-b.c_d", "my_grp/a-b.c_d/x.y-z" ],
+                 Route.new(path: "my_grp/a-b.c_d/x.y-z").split_path_parts
+  end
 end

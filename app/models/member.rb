@@ -36,7 +36,9 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
                                         where(namespace:).or(where(namespace: namespace.parent&.self_and_ancestors))
                                       }
 
-  scope :not_expired, -> { where("expires_at IS NULL OR expires_at > ?", Time.zone.now.beginning_of_day) }
+  scope :not_expired, lambda {
+    where(arel_table[:expires_at].eq(nil).or(arel_table[:expires_at].gt(Time.zone.now.beginning_of_day)))
+  }
 
   scope :without_automation_bots, lambda {
                                     joins(:user).where.not(
@@ -64,7 +66,7 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
       access_level = access_level_in_namespace_group_links(user, namespace) if include_group_links && access_level.nil?
 
-      if (access_level.zero? || access_level.nil?) && Flipper.enabled?(:global_groups) && namespace.public?
+      if (access_level.nil? || access_level.zero?) && Flipper.enabled?(:global_groups) && namespace.public?
         return AccessLevel::GUEST
       end
 
@@ -74,22 +76,35 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
     def access_level_in_namespace_group_links(user, namespace)
       return AccessLevel::NO_ACCESS if user.nil?
 
-      effective_namespace_group_link = NamespaceGroupLink.for_namespace_and_ancestors(namespace)
-                                                         .where(group: user.groups.self_and_descendants)
-                                                         .not_expired.order(:group_access_level).last
+      group_links = Arel::Table.new(:group_links)
+      # Correlated so each link's live group and path are index lookups; a join lets the planner hash the whole
+      # namespaces or routes table instead. A link whose group is gone gets a NULL path and drops out below.
+      group_path = Group.where(Namespace.arel_table[:id].eq(NamespaceGroupLink.arel_table[:group_id]))
+                        .joins(:route).select(Route.arel_table[:path])
 
-      if effective_namespace_group_link.nil?
-        AccessLevel::NO_ACCESS
-      else
-        [ effective_namespace_group_link.group_access_level,
-         Member.effective_access_level(effective_namespace_group_link&.group, user) ].min
-      end
+      # Each link grants at most the user's level in the linked group (from a membership on that group or an
+      # ancestor) and the best link wins: MAX(LEAST(link level, membership level)) over all such pairs.
+      Member
+        .with(
+          # Unexpired links on the namespace or its ancestors, paired with each linked group's live route path.
+          group_links: NamespaceGroupLink.for_namespace_and_ancestors(namespace).not_expired
+                                         .select(:group_access_level, Arel::Nodes::As.new(group_path.arel,
+                                                                                          Arel.sql("group_path")))
+        )
+        .not_expired.where(user:)
+        .joins(namespace: :route)
+        .joins(Route.arel_table.join(group_links)
+                                .on(Namespace.self_and_ancestor_paths_of(Route.arel_table, group_links[:group_path]))
+                                .join_sources)
+        .maximum(Arel::Nodes::NamedFunction.new(
+                   "LEAST", [ group_links[:group_access_level], arel_table[:access_level] ]
+                 )) || AccessLevel::NO_ACCESS
     end
 
     def user_emails(namespace, locale)
       user_memberships = Member.for_namespace_and_ancestors(namespace).not_expired
       users = User.human_users.where(id: user_memberships.select(:user_id), locale:).distinct
-      users.pluck(:email)
+      users.order(:email).pluck(:email)
     end
 
     def manager_emails(namespace, locale, access_level = Member::AccessLevel.manageable, member = nil) # rubocop:disable Metrics/AbcSize
@@ -101,7 +116,7 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       else
                    User.human_users.where(id: manager_memberships.select(:user_id), locale:).distinct
       end
-      manager_emails = managers.pluck(:email)
+      manager_emails = managers.order(:email).pluck(:email)
 
       if namespace.parent&.user_namespace? && (namespace.parent&.owner&.locale == locale.to_s)
         manager_emails << namespace.parent.owner.email

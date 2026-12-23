@@ -16,27 +16,20 @@ module Namespaces
         # receiver relation) and all ancestor namespaces.
         #
         # Implementation:
-        # - Builds an Arel subquery that finds route ids for any route that is an
-        #   ancestor of the current namespace by matching path prefixes. The
-        #   subquery uses a joined (aliased) `ancestral_routes` table and matches
-        #   either the same id or a path prefix using `CONCAT(path, '/') LIKE
-        #   CONCAT(ancestral_routes.path, '/%')`.
-        # - Filters to routes whose `source_type` is the Namespace STI class and
-        #   whose `source_id` is within the set of namespaces in the original
-        #   relation (`select(:id).arel`). The result is a distinct list of
-        #   `ancestral_routes` ids (self + ancestors) which is then used to find
-        #   matching Namespace records via a join on `:route`.
+        # - Joins each live route of the receiver relation to the live
+        #   `ancestral_routes` whose path is one of its self-and-ancestor paths
+        #   (see `self_and_ancestor_paths`). Matching by equality lets every
+        #   input route look its ancestors up on the unique `routes.path`
+        #   index, and matches whole path segments only.
+        # - The distinct `ancestral_routes` ids (self + ancestors) are then
+        #   used to find matching Namespace records via a join on `:route`.
         #
         # Returns an ActiveRecord::Relation of Namespace records (self + ancestors).
         def self_and_ancestors # rubocop:disable Metrics/AbcSize
           # build sql expression to select the route ids of the self and ancestral groups
           ancestral_routes = Arel::Table.new(Route.table_name, as: "ancestral_routes")
-          ancestral_route_ids = Route.arel_table.join(ancestral_routes, Arel::Nodes::OuterJoin).on(
-            ancestral_routes[:id].eq(Route.arel_table[:id]).or(
-              concat_path_with_slash(Route.arel_table[:path]).matches(
-                concat_path_with_wildcard(ancestral_routes[:path]), nil, true
-              )
-            )
+          ancestral_route_ids = Route.arel_table.join(ancestral_routes).on(
+            self_and_ancestor_paths_of(ancestral_routes, Route.arel_table[:path])
           ).where(
             Route.arel_table[:source_type].eq(Namespace.sti_name).and(
               Route.arel_table[:source_id].in(select(:id).arel)
@@ -133,6 +126,51 @@ module Namespaces
           Arel::Nodes::InfixOperation.new("~>=~", routes[:path], lower_bound)
                                      .and(Arel::Nodes::InfixOperation.new("~<~", routes[:path], upper_bound))
                                      .and(routes[:deleted_at].eq(nil))
+        end
+
+        # Arel condition matching live `routes` rows whose path is `path_node` or one of its ancestors'
+        # paths; the ancestor counterpart of `descendant_paths_of`.
+        #
+        # Each candidate path (see `self_and_ancestor_paths`) is an equality lookup on the unique
+        # `index_routes_on_path`, and only whole segments match, so a route that merely shares a prefix
+        # (abc vs abc-def) is never an ancestor.
+        def self_and_ancestor_paths_of(routes, path_node)
+          routes[:path].eq(Arel::Nodes::NamedFunction.new("ANY", [ self_and_ancestor_paths(path_node) ]))
+                       .and(routes[:deleted_at].eq(nil))
+        end
+
+        private
+
+        # Arel ARRAY of `path_node` and its ancestors' paths ('a/b/c' => a/b/c, a/b and a, in no particular
+        # order, since it is only matched with `= ANY`): the path's segments with 0..n-1 trailing segments
+        # trimmed; the SQL counterpart of Route#split_path_parts. Requires PostgreSQL 14+ for `trim_array`.
+        #
+        # `path_node` is referenced only once, by the `segments` function scan, which every trimmed path then
+        # reads; so an expensive input (such as a scalar subquery) is evaluated once rather than per use:
+        #
+        #   ARRAY(SELECT array_to_string(trim_array(segments.segments, trimmed.trimmed), '/')
+        #         FROM string_to_array(<path_node>, '/') AS segments
+        #         INNER JOIN generate_series(0, cardinality(segments.segments) - 1) AS trimmed ON TRUE)
+        def self_and_ancestor_paths(path_node)
+          segments = Arel::Table.new(:segments)
+          trimmed = Arel::Table.new(:trimmed)
+          split_path = Arel::Nodes::NamedFunction.new(
+            "string_to_array", [ path_node, Arel::Nodes::Quoted.new("/") ]
+          ).as(segments.name)
+          trim_counts = Arel::Nodes::NamedFunction.new(
+            "generate_series", [ Arel::Nodes::Quoted.new(0),
+                                 Arel::Nodes::NamedFunction.new("cardinality", [ segments[segments.name] ]) - 1 ]
+          ).as(trimmed.name)
+          ancestor_path = Arel::Nodes::NamedFunction.new(
+            "array_to_string", [ Arel::Nodes::NamedFunction.new("trim_array", [ segments[segments.name],
+                                                                                trimmed[trimmed.name] ]),
+                                 Arel::Nodes::Quoted.new("/") ]
+          )
+
+          # Every segment count pairs with the one `segments` row, so the join condition is always true. A
+          # function in FROM is implicitly LATERAL, so `trim_counts` can read `segments` across the join.
+          paths = Arel::SelectManager.new(split_path).join(trim_counts).on(Arel::Nodes::True.new)
+          Arel::Nodes::NamedFunction.new("ARRAY", [ paths.project(ancestor_path).ast ])
         end
       end
     end

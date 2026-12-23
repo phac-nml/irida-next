@@ -469,6 +469,77 @@ class NamespaceTest < ActiveSupport::TestCase
     assert_self_and_descendants_parity.call
   end
 
+  test "#self_and_ancestors_of_type on a soft-deleted namespace returns its live ancestors" do
+    project_namespace = namespaces_project_namespaces(:project31_namespace)
+    project_namespace.destroy!
+
+    assert Route.only_deleted.exists?(source: project_namespace)
+    assert_equal [ groups(:group_twelve), groups(:subgroup_twelve_a), groups(:subgroup_twelve_a_a) ].map(&:id).sort,
+                 project_namespace.self_and_ancestors_of_type(
+                   [ Namespaces::ProjectNamespace.sti_name, Group.sti_name ]
+                 ).pluck(:id).sort
+  end
+
+  test "#self_and_ancestors_of_type uses the live route when the namespace also has a soft-deleted route" do
+    owner = users(:john_doe)
+    parent = Group.create!(name: "Live Parent", path: "live-parent", owner:)
+    old_parent = Group.create!(name: "Old Parent", path: "old-parent", owner:)
+    child = Group.create!(name: "Moved Child", path: "moved-child", parent:, owner:)
+    Route.insert!({ source_id: child.id, source_type: Namespace.sti_name, path: "old-parent/moved-child",
+                    name: "Old Parent / Moved Child", deleted_at: 1.day.ago })
+
+    ancestor_ids = assert_nothing_raised { child.self_and_ancestors_of_type(Group.sti_name).pluck(:id) }
+
+    assert_equal [ parent, child ].map(&:id).sort, ancestor_ids.sort
+    assert_not_includes ancestor_ids, old_parent.id
+  end
+
+  test "#self_and_ancestors ignores groups whose path only shares a prefix" do
+    owner = users(:john_doe)
+    abc = Group.create!(name: "Prefix Abc", path: "prefix-abc", owner:)
+    abc_def = Group.create!(name: "Prefix Abc Def", path: "prefix-abc-def", owner:)
+    abc_def_kid = Group.create!(name: "Kid", path: "kid", parent: abc_def, owner:)
+
+    assert_equal [ abc_def, abc_def_kid ].map(&:id).sort,
+                 Group.where(id: abc_def_kid.id).self_and_ancestors.pluck(:id).sort
+    assert_not_includes Group.where(id: abc_def_kid.id).self_and_ancestor_ids.pluck(:id), abc.id
+    assert_equal [ abc_def, abc_def_kid ].map(&:id).sort,
+                 abc_def_kid.self_and_ancestors_of_type(Group.sti_name).pluck(:id).sort
+  end
+
+  test "#self_and_ancestors treats underscores in ancestor paths literally" do
+    owner = users(:john_doe)
+    underscore = Group.create!(name: "Ancestor Under Score", path: "ancestor_under", owner:)
+    look_alike = Group.create!(name: "Ancestor Under X", path: "ancestorXunder", owner:)
+    look_alike_kid = Group.create!(name: "Kid", path: "kid", parent: look_alike, owner:)
+
+    assert_equal [ look_alike, look_alike_kid ].map(&:id).sort,
+                 Group.where(id: look_alike_kid.id).self_and_ancestors.pluck(:id).sort
+    assert_not_includes Group.where(id: look_alike_kid.id).self_and_ancestor_ids.pluck(:id), underscore.id
+    assert_equal [ look_alike, look_alike_kid ].map(&:id).sort,
+                 look_alike_kid.self_and_ancestors_of_type(Group.sti_name).pluck(:id).sort
+  end
+
+  test "self_and_ancestor_paths_of matches exactly a path's live self-and-ancestor paths" do
+    # Every candidate a whole-segment or string-prefix mistake could produce, each as a live route and
+    # as a soft-deleted one that must never match.
+    candidates = [ "a/b/c", "a/b", "a", "", "a/", "a/b/", "/a", "b", "c", "b/c", "a/b/c/d", "a/b/c/", "ab", "a/bc" ]
+    rows = candidates.flat_map { |path| [ "(#{Namespace.connection.quote(path)}, NULL::timestamp)",
+                                          "(#{Namespace.connection.quote(path)}, now())" ] }
+    routes = Arel::Table.new(:routes)
+    matching_paths = lambda do |input|
+      condition = Namespace.self_and_ancestor_paths_of(routes, Arel::Nodes::Quoted.new(input))
+      Namespace.connection.select_values(
+        "SELECT routes.path FROM (VALUES #{rows.join(', ')}) AS routes(path, deleted_at) WHERE #{condition.to_sql}"
+      ).sort
+    end
+
+    assert_equal Route.new(path: "a/b/c").split_path_parts.sort, matching_paths.call("a/b/c")
+    assert_equal Route.new(path: "a").split_path_parts, matching_paths.call("a")
+    assert_empty matching_paths.call(nil)
+    assert_empty matching_paths.call("")
+  end
+
   private
 
   # The pre-optimization query: a per-row `LIKE` pattern join that no index can serve.
