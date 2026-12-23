@@ -56,6 +56,10 @@ CI parity (`.github/workflows/ci.yml` is authoritative; `bin/ci` is only a subse
 - **Data integrity:** destroying a `paranoia` record soft-deletes it — use `with_deleted`/`only_deleted` rather than querying around them. Don't bypass `logidze` (`has_logidze`) with raw SQL writes to audited columns.
 
 Area rules in [.github/instructions/](.github/instructions/) load by path (`rails8`, `jobs`, `turbo-stimulus`, `tailwind`, `esbuild`, `view-helpers`). Domain map: [domain-model](.github/skills/domain-model/SKILL.md) (service-migration scope in its [code-map](.github/skills/domain-model/code-map.md)); feature checklist: [feature-recipe](.github/skills/feature-recipe/SKILL.md); enforcing access: [authorization](.github/skills/authorization/SKILL.md).
+### Background Jobs
+
+- Every job in `app/jobs` must be idempotent: include `ActiveJob::Continuable`, split the work into `step`s with cursors, and make sure any work repeated after a retry, interruption, or resume is safe to run again.
+- Job tests (`test/jobs/`, using `ActiveJob::Continuation::TestHelper`) must cover each idempotency edge case: interruption after each step, interruption mid-step at a cursor, running twice, failure and retry, and exactly-once external side effects. See [active-job.instructions.md](.github/instructions/active-job.instructions.md).
 
 ## Search Scope (All Agents)
 

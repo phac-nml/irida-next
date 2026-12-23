@@ -23,6 +23,7 @@ Check for:
 - Regressions, edge cases, and incorrect assumptions.
 - Missing authorization, unsafe params, validation gaps, and data exposure.
 - Rails/ActiveRecord/PostgreSQL, migration, transaction, and GoodJob issues.
+- Jobs in `app/jobs` that are not idempotent (no `ActiveJob::Continuable` steps, writes outside steps, non-repeatable work between checkpoints, or unguarded external side effects) or whose tests skip an idempotency edge case from `.github/instructions/active-job.instructions.md`.
 - Turbo frame/stream, Stimulus lifecycle, ViewComponent, accessibility, i18n, and Tailwind issues.
 - Missing or misleading Minitest/JavaScript tests.
 - Performance: N+1 queries, unbounded work, unnecessary rendering.
