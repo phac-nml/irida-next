@@ -8,6 +8,8 @@ module Dashboard
     before_action :page_title
 
     def index
+      return respond_to { |format| format.turbo_stream { expand_group } } if expanding_group?
+
       all_groups = authorized_groups
       @q = build_ransack_query(all_groups)
       set_default_sort
@@ -16,13 +18,7 @@ module Dashboard
       Namespace.preload_row_details(@groups, Current.user)
       set_tab_variables
 
-      respond_to do |format|
-        if expanding_group?
-          format.turbo_stream { expand_group }
-        else
-          format.html
-        end
-      end
+      respond_to(&:html)
     end
 
     private
@@ -67,7 +63,9 @@ module Dashboard
     end
 
     def expand_group
-      @group = Group.find(params.expect(:parent_id))
+      @group = Group.include_route.find(params.expect(:parent_id))
+      # Access to a group extends to all of its descendants, so its children need no further checks.
+      authorize! @group, to: :read?
       @level = params[:level].to_i
       @posinset = params[:posinset].to_i
       @setsize = params[:setsize].to_i
