@@ -19,7 +19,9 @@
       required: @required,
       error_id: @error_id,
       errored: @errored,
-      calendar_id: @calendar_id
+      calendar_id: @calendar_id,
+      range: @range,
+      range_input_labels: @range_input_labels
     ) %>
 
     <%= render ComboboxDatepicker::V1::CalendarComponent.new(
@@ -27,7 +29,8 @@
       days_of_the_week: @days_of_the_week,
       months: @months,
       min_date: @min_date,
-      max_date: @max_date
+      max_date: @max_date,
+      range: @range
     ) %>
   <% end %>
 </fieldset>

@@ -22,7 +22,12 @@ module ComboboxDatepicker
       # @param min_date [String] A minimum date the user can input.
       # @param selected_date [String] The already selected date if it exists.
       # @param required [Boolean] Sets aria-required="true" on input_field_component if true
-      # @param errored [Boolean] Initializes the datepicker in an error state if true (determined by backend validation)
+      # @param errored [Boolean] Initializes the datepicker in an error state if true (determined by backend validation).
+      #   In range mode, a two-element array [start_errored, end_errored] flags only the start and/or end input.
+      # @param range [Boolean] Enables date-range selection. When true, selected_date is expected to be a two-element
+      #   array [start, end], rendered as separate start and end inputs that submit two input_name values.
+      # @param range_input_labels [Array<String>] Accessible names [start_label, end_label] for the range inputs.
+      #   Defaults to the label (or input_aria_label) combined with "Start date"/"End date".
       # @param calendar_arguments [Hash] HTML attributes for the datepicker
       # @param system_arguments [Hash] HTML attributes for the main container (<div>).
       # @raise [ArgumentError] if id is not provided.
@@ -30,8 +35,8 @@ module ComboboxDatepicker
 
       # rubocop:disable Metrics/ParameterLists
       def initialize(id:, input_name:, label: nil, input_aria_label: nil, min_date: 1.day.from_now, # rubocop:disable Metrics/MethodLength
-                     max_date: nil, selected_date: nil, required: false, errored: false,
-                     calendar_arguments: {},  **system_arguments)
+                     max_date: nil, selected_date: nil, required: false, errored: false, range: false,
+                     range_input_labels: nil, calendar_arguments: {}, **system_arguments)
         raise ArgumentError, "id is required" if id.blank?
         raise ArgumentError, "input_name is required" if input_name.blank?
 
@@ -41,6 +46,8 @@ module ComboboxDatepicker
         @selected_date = selected_date
         @required = required
         @errored = errored
+        @range = range
+        @range_input_labels = range_input_labels
         @min_date = min_date
         @max_date = max_date
         @system_arguments = system_arguments
@@ -113,6 +120,7 @@ module ComboboxDatepicker
         @system_arguments[:data]["combobox-datepicker--v1--input-calendar-id-value"] = @calendar_id
         @system_arguments[:data]["combobox-datepicker--v1--input-date-format-regex-value"] =
           I18n.t("components.datepicker.date_format_regex")
+        @system_arguments[:data]["combobox-datepicker--v1--input-range-value"] = @range
       end
 
       # Configures HTML attributes for the <div> datepicker calendar.
@@ -128,7 +136,8 @@ module ComboboxDatepicker
 
         @calendar_arguments[:role] = "dialog"
         @calendar_arguments[:aria] =
-          { modal: "true", label: I18n.t("components.datepicker.aria_label.dialog") }
+          { label: I18n.t(@range ? "components.datepicker.aria_label.range_dialog" :
+                                             "components.datepicker.aria_label.dialog") }
 
         @calendar_arguments[:data] ||= {}
         @calendar_arguments[:data][:controller] = "combobox-datepicker--v1--calendar"
@@ -136,6 +145,15 @@ module ComboboxDatepicker
           "##{@container_id}"
         @calendar_arguments[:data]["combobox-datepicker--v1--calendar-months-value"] = @months
         @calendar_arguments[:data]["combobox-datepicker--v1--calendar-locale-value"] = I18n.locale
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-value"] = @range
+        return unless @range
+
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-start-announcement-value"] =
+          I18n.t("components.datepicker.aria_label.range_start_selected")
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-complete-announcement-value"] =
+          I18n.t("components.datepicker.aria_label.range_complete")
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-cancel-announcement-value"] =
+          I18n.t("components.datepicker.aria_label.range_start_cancelled")
       end
     end
   end
