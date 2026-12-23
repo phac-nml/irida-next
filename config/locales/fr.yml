@@ -11,30 +11,30 @@ fr:
       groups/transfer_form:
         new_parent_id: Groupe parent
       groups_attributes/conditions_attributes:
+        end_value: Groupe %{group_index} Condition %{condition_index} Valeur de fin
         field: Groupe %{group_index} Condition %{condition_index} Champ
-        from_value: Groupe %{group_index} Condition %{condition_index} Valeur de départ
         operator: Groupe %{group_index} Condition %{condition_index} Opérateur
-        to_value: Groupe %{group_index} Condition %{condition_index} À évaluer
+        start_value: Groupe %{group_index} Condition %{condition_index} Valeur de début
         value: Groupe %{group_index} Condition %{condition_index} Valeur
       projects/transfer_form:
         new_namespace_id: Nouvel espace de noms
       sample/query:
         group: Groupe
       sample/search_condition:
+        end_value: Valeur de fin
         field: Champ
-        from_value: Valeur de départ
         operator: Opérateur
-        to_value: À évaluer
+        start_value: Valeur de début
         value: Valeur
       sample/search_group:
         condition: Condition
       sample_deletion_form:
         reason: Raison
       workflow_execution/search_condition:
+        end_value: Valeur de fin
         field: Champ
-        from_value: Valeur de départ
         operator: Opérateur
-        to_value: À évaluer
+        start_value: Valeur de début
         value: Valeur
       workflow_execution/search_group:
         condition: Condition
@@ -42,18 +42,18 @@ fr:
       models:
         advanced_search_condition:
           attributes:
+            end_value:
+              lower_than_from: doit être supérieur à la Valeur de début
             field:
               not_a_metadata: est un champ de métadonnées non valide
               taken: existe déjà dans une autre condition de ce groupe
-            from_value:
-              greater_than_to: doit être inférieur à la Valeur à évaluer
             operator:
               not_a_date_operator: ne peut pas être utilisé sur les dates
               use_metadata_operator: est un opérateur non valide pour les champs de métadonnées
               use_non_metadata_operator: est un opérateur non valide pour les champs autres que les métadonnées
               use_numeric_operator: est un opérateur non valide pour les champs numériques
-            to_value:
-              lower_than_from: doit être supérieur à la Valeur de départ
+            start_value:
+              greater_than_to: doit être inférieur à la Valeur de fin
             value:
               invalid_between_value: doit être un tableau contenant deux valeurs
         automated_workflow_executions/trigger_form:
