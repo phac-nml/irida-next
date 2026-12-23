@@ -141,22 +141,37 @@ module Namespaces
 
         private
 
-        # Arel ARRAY of `path_node` and its ancestors' paths ('a/b/c' => {a,a/b,a/b/c}): the path's segments
+        # Arel ARRAY of `path_node` and its ancestors' paths ('a/b/c' => {a/b/c,a/b,a}): the path's segments
         # with 0..n-1 trailing segments trimmed; the SQL counterpart of Route#split_path_parts. Requires
         # PostgreSQL 14+ for `trim_array`.
-        def self_and_ancestor_paths(path_node)
-          segments = Arel::Nodes::NamedFunction.new("string_to_array", [ path_node, Arel::Nodes::Quoted.new("/") ])
+        #
+        # `path_node` is referenced only once, by the `segments` function scan, which every trimmed path then
+        # reads; so an expensive input (such as a scalar subquery) is evaluated once rather than per use:
+        #
+        #   ARRAY(SELECT array_to_string(trim_array(segments.segments, trimmed.trimmed), '/')
+        #         FROM string_to_array(<path_node>, '/') AS segments,
+        #              generate_series(0, cardinality(segments.segments) - 1) AS trimmed)
+        def self_and_ancestor_paths(path_node) # rubocop:disable Metrics/AbcSize
+          segments = Arel::Table.new(:segments)
           trimmed = Arel::Table.new(:trimmed)
+          split_path = Arel::Nodes::NamedFunction.new(
+            "string_to_array", [ path_node, Arel::Nodes::Quoted.new("/") ]
+          ).as(segments.name)
+          # functions in FROM are implicitly LATERAL, so this can read the preceding `segments`
           trim_counts = Arel::Nodes::NamedFunction.new(
             "generate_series", [ Arel::Nodes::Quoted.new(0),
-                                 Arel::Nodes::NamedFunction.new("cardinality", [ segments ]) - 1 ]
+                                 Arel::Nodes::NamedFunction.new("cardinality", [ segments[segments.name] ]) - 1 ]
           ).as(trimmed.name)
           ancestor_path = Arel::Nodes::NamedFunction.new(
-            "array_to_string", [ Arel::Nodes::NamedFunction.new("trim_array", [ segments, trimmed[trimmed.name] ]),
+            "array_to_string", [ Arel::Nodes::NamedFunction.new("trim_array", [ segments[segments.name],
+                                                                                trimmed[trimmed.name] ]),
                                  Arel::Nodes::Quoted.new("/") ]
           )
 
-          Arel::Nodes::NamedFunction.new("ARRAY", [ Arel::SelectManager.new(trim_counts).project(ancestor_path).ast ])
+          # an Array FROM source renders as a comma-separated list (an implicit cross join)
+          Arel::Nodes::NamedFunction.new(
+            "ARRAY", [ Arel::SelectManager.new([ split_path, trim_counts ]).project(ancestor_path).ast ]
+          )
         end
       end
     end
