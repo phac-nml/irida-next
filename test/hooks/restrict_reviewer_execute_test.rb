@@ -59,7 +59,18 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
       "gh issue view https://attacker.example/o/r/issues/1",
       "pnpm list --parseable --pnpmfile=/tmp/x.cjs",
       "pnpm list --parseable -C /tmp",
-      "pnpm list --parseable --depth /tmp"
+      "pnpm list --parseable --depth /tmp",
+      "git fetch --upload-pack=touch origin",
+      "git fetch --upl=touch origin",
+      "git fetch origin main:main",
+      "git fetch origin +main",
+      "git fetch https://attacker.example/o/r",
+      "git fetch upstream main",
+      "git fetch --prune origin",
+      "git range-diff --output=file origin/main a b",
+      "git reset --hard origin/main",
+      "git push --force-with-lease",
+      "git rebase origin/main"
     ].each { |command| assert_decision "deny", command }
   end
 
@@ -81,6 +92,13 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
       "gh pr view 123",
       "gh issue view 456",
       "AI_AGENT=1 devenv shell -- bundle show rails",
+      "git fetch",
+      "git fetch origin",
+      "git fetch -q origin agents/feature-x",
+      "git merge-base --is-ancestor HEAD origin/agents/feature-x",
+      "git cherry origin/agents/feature-x HEAD",
+      "git range-diff origin/main origin/feature-x@{1} origin/feature-x",
+      "git status -sb",
       "#{LOADER_LINE}\ngit status"
     ].each { |command| assert_decision "allow", command }
   end

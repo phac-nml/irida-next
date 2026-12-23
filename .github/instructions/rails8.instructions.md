@@ -17,11 +17,12 @@ applyTo: "app/**/*.rb,config/**/*.rb,lib/**/*.rb,lib/**/*.rake,db/**/*.rb,test/*
 ## Models
 
 - Validate extensively (custom validators when built-ins don't suffice); scopes for reusable queries returning relations; associations with explicit `dependent:` options.
-- Keep callbacks minimal. Single-model domain logic goes on the model or in `app/models/concerns`, not a service.
+- Keep callbacks minimal. Domain logic goes on the model or in `app/models/concerns`, not a service.
 
-## Service Objects (`app/services`)
+## Service Objects (`app/services`) — legacy
 
-- Only for genuine orchestration: multiple models in a transaction, or external systems (e.g. Nextflow/WES workflow submission). Never a default landing spot for code that doesn't fit a controller.
+- Don't add services or `Base*Service` subclasses; only external-system orchestration (Nextflow/GA4GH WES) stays a service. When substantially changing a service, move its logic to the model/concern and leave a thin delegator, or delete it if it has no callers.
+- `BaseService` runs `authorize!` and `update_progress_bar` inside the service: when migrating, move every `authorize!` to the controller or GraphQL mutation (never drop one) and progress broadcasting to a concern or job.
 - No speculative abstractions (base classes, strategies, interfaces) for one use case; duplicate across two call sites before abstracting on the third.
 
 ## Views

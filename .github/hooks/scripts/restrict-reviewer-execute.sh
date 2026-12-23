@@ -3,8 +3,10 @@
 # irida-next-security-reviewer (see their `hooks` frontmatter). These agents
 # are read-only, but `execute` otherwise grants unrestricted shell access, and
 # no supported harness can restrict it per command declaratively. This
-# allowlists a single, simple, non-mutating inspection command and denies
-# everything else. Runs alongside, not instead of, enforce-devenv-shell.sh.
+# allowlists a single, simple, non-mutating inspection command (plus a
+# branch-only `git fetch` from origin, which updates only remote-tracking
+# refs) and denies everything else. Runs alongside, not instead of,
+# enforce-devenv-shell.sh.
 set -u
 
 input="$(cat)"
@@ -39,7 +41,8 @@ def deny(detail):
     if len(detail) > 80:
         detail = detail[:77] + "..."
     allowed_list = (
-        "git log|show|diff|status|blame|ls-files|rev-parse, listing-only "
+        "git log|show|diff|status|blame|ls-files|rev-parse|range-diff|"
+        "merge-base|cherry, git fetch [origin [<branch>...]], listing-only "
         "git branch, bundle show, pnpm list --parseable, gh pr|issue view"
     )
     if security_audit:
@@ -133,7 +136,23 @@ def short_flags(token):
     return set(token[1:]) if token.startswith("-") and not token.startswith("--") else set()
 
 
-GIT_READ = {"log", "show", "diff", "status", "blame", "ls-files", "rev-parse"}
+GIT_READ = {
+    "log", "show", "diff", "status", "blame", "ls-files", "rev-parse",
+    "range-diff", "merge-base", "cherry",
+}
+# `git fetch` only from origin, for plain branch names: options such as
+# `--upload-pack` run commands, and refspecs (`a:b`, `+a`) overwrite local
+# branches, so only these flags and `[A-Za-z0-9._/-]` names are allowed.
+FETCH_FLAGS = {"-q", "--quiet", "--no-tags"}
+
+
+def read_only_git_fetch(rest):
+    positional = [t for t in rest if not t.startswith("-")]
+    if any(t not in FETCH_FLAGS for t in rest if t.startswith("-")):
+        return False
+    if positional and positional[0] != "origin":
+        return False
+    return all(re.fullmatch(r"[A-Za-z0-9._/-]+", t) for t in positional[1:])
 BRANCH_OPTIONS = {
     "-a", "-r", "-v", "-vv", "-l", "-i", "--all", "--remotes", "--verbose",
     "--list", "--show-current", "--ignore-case", "--contains", "--no-contains",
@@ -167,6 +186,8 @@ def allowed(tokens):
             return not any(abbreviates(t, {"output"}) for t in tokens[2:])
         if tokens[1] == "branch":
             return read_only_git_branch(tokens[2:])
+        if tokens[1] == "fetch":
+            return read_only_git_fetch(tokens[2:])
         return False
     if tokens[:2] == ["bundle", "show"]:
         return True

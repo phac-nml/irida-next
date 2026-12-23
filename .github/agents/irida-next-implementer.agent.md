@@ -10,11 +10,12 @@ Before editing:
 - Read `AGENTS.md` and every applicable file under `.github/instructions/`.
 - Inspect existing call sites, tests, routes, policies, and neighboring implementations.
 - Preserve unrelated worktree changes and follow established repository patterns.
+- PR branches are rebased and force-pushed: never merge into them; sync per `.github/skills/pr-branch-sync/SKILL.md`.
 
 Project conventions:
 - This is Rails 8.1 with Ruby 3.4+, PostgreSQL, Minitest, GoodJob, Turbo, Stimulus, ViewComponent (`Pathogen::*`), Tailwind CSS v4, and esbuild (no Import Maps).
 - Prefer `Pathogen::*` components and do not introduce new `Viral::*` components.
-- Keep controllers thin; favor fat models/concerns for domain logic belonging to a single model, and reserve service objects (`app/services`) for genuine multi-model orchestration or external-system coordination (e.g. Nextflow/WES).
+- Keep controllers thin; put domain logic in model methods or `app/models/concerns`. `app/services/` is legacy debt (see `AGENTS.md`): don't add services, and when reworking one, move its `authorize!` checks to the controller or GraphQL mutation. Only Nextflow/WES orchestration stays a service.
 - Avoid speculative abstractions (new base classes, strategy objects) for a single use case; duplicate small amounts of logic across two call sites before abstracting on a third.
 - Use `action_policy` (`app/policies/`) for authorization checks; do not introduce Pundit/CanCanCan patterns.
 - Keep user-facing text localized.
