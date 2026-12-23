@@ -100,6 +100,164 @@ class NamespaceTest < ActiveSupport::TestCase
                              ].map(&:id))).empty?
   end
 
+  test "#without_descendants does not treat path-prefix siblings as descendants" do
+    owner = users(:john_doe)
+    base = Group.create!(name: "wd-prefix", path: "wd-prefix", owner:)
+    base_child = Group.create!(name: "child", path: "child", parent: base, owner:)
+    base_grandchild = Group.create!(name: "grandchild", path: "grandchild", parent: base_child, owner:)
+    longer = Group.create!(name: "wd-prefix0", path: "wd-prefix0", owner:)
+    suffixed = Group.create!(name: "wd-prefix-x", path: "wd-prefix-x", owner:)
+    dotted = Group.create!(name: "wd-prefix.x", path: "wd-prefix.x", owner:)
+    suffixed_child = Group.create!(name: "child", path: "child", parent: suffixed, owner:)
+    all = [ base, base_child, base_grandchild, longer, suffixed, dotted, suffixed_child ]
+
+    assert_equal [ base, longer, suffixed, dotted ].map(&:id).sort,
+                 Group.where(id: all).without_descendants.pluck(:id).sort
+    assert_equal [ base_child, longer, suffixed_child ].map(&:id).sort,
+                 Group.where(id: [ base_child, base_grandchild, longer, suffixed_child ]).without_descendants.pluck(:id).sort
+
+    inputs = [
+      Group.where(id: all),
+      Group.where(id: [ base_child, base_grandchild, longer, suffixed_child ]),
+      Group.where(id: [ base_grandchild, dotted ]),
+      Group.all,
+      Namespace.all
+    ]
+    inputs.each do |input|
+      assert_equal expected_without_descendant_ids(input), input.without_descendants.pluck(:id).sort
+    end
+  end
+
+  test "#without_descendants treats underscores in paths literally, not as LIKE wildcards" do
+    owner = users(:john_doe)
+    target = Group.create!(name: "wd_us", path: "wd_us", owner:)
+    target_child = Group.create!(name: "kid", path: "kid", parent: target, owner:)
+    target_grandchild = Group.create!(name: "g_c", path: "g_c", parent: target_child, owner:)
+    look_alike = Group.create!(name: "wdXus", path: "wdXus", owner:)
+    look_alike_child = Group.create!(name: "kid", path: "kid", parent: look_alike, owner:)
+    dashed = Group.create!(name: "wd-us", path: "wd-us", owner:)
+    dashed_child = Group.create!(name: "kid", path: "kid", parent: dashed, owner:)
+    nested_root = Group.create!(name: "wd-nested", path: "wd-nested", owner:)
+    nested_target = Group.create!(name: "a_b", path: "a_b", parent: nested_root, owner:)
+    nested_look_alike = Group.create!(name: "aXb", path: "aXb", parent: nested_root, owner:)
+    nested_look_alike_child = Group.create!(name: "kid", path: "kid", parent: nested_look_alike, owner:)
+    all = [ target, target_child, target_grandchild, look_alike, look_alike_child, dashed, dashed_child,
+            nested_root, nested_target, nested_look_alike, nested_look_alike_child ]
+
+    # Children of look-alike paths are not descendants of the underscore path, so they are kept.
+    assert_equal [ target, look_alike_child, dashed_child ].map(&:id).sort,
+                 Group.where(id: [ target, look_alike_child, dashed_child ]).without_descendants.pluck(:id).sort
+    assert_equal [ nested_target, nested_look_alike_child ].map(&:id).sort,
+                 Group.where(id: [ nested_target, nested_look_alike_child ]).without_descendants.pluck(:id).sort
+
+    # Real descendants of underscore paths are still excluded.
+    assert_equal [ target.id ], Group.where(id: [ target, target_child, target_grandchild ]).without_descendants.pluck(:id)
+    assert_equal [ target_child.id ], Group.where(id: [ target_child, target_grandchild ]).without_descendants.pluck(:id)
+    assert_equal [ target, look_alike, dashed, nested_root ].map(&:id).sort,
+                 Group.where(id: all).without_descendants.pluck(:id).sort
+
+    [
+      Group.where(id: all),
+      Group.where(id: [ target, look_alike_child, dashed_child, nested_target, nested_look_alike_child ]),
+      Group.where(id: [ target_grandchild, look_alike, nested_look_alike ])
+    ].each do |input|
+      assert_equal expected_without_descendant_ids(input), input.without_descendants.pluck(:id).sort
+    end
+  end
+
+  test "#without_descendants with soft-deleted namespaces in the relation" do
+    owner = users(:john_doe)
+    parent = Group.create!(name: "wd-deleted", path: "wd-deleted", owner:)
+    child = Group.create!(name: "child", path: "child", parent:, owner:)
+    grandchild = Group.create!(name: "grandchild", path: "grandchild", parent: child, owner:)
+    live_parent = Group.create!(name: "wd-live", path: "wd-live", owner:)
+    live_child = Group.create!(name: "child", path: "child", parent: live_parent, owner:)
+
+    parent.destroy!
+    assert_predicate Route.with_deleted.find_by(source: parent), :deleted?
+
+    # Soft-deleted namespaces (and their soft-deleted routes) never act as ancestors or appear in the result.
+    with_deleted = Group.with_deleted.where(id: [ parent, child, grandchild, live_parent, live_child ])
+    assert_equal [ live_parent.id ], with_deleted.without_descendants.pluck(:id)
+    assert_equal expected_without_descendant_ids(with_deleted), with_deleted.without_descendants.pluck(:id).sort
+
+    # A soft-deleted namespace whose route is still live is still matched by path.
+    live_parent.update_column(:deleted_at, Time.current) # rubocop:disable Rails/SkipsModelValidations
+    relation = Group.with_deleted.where(id: [ live_parent, live_child ])
+    assert_equal expected_without_descendant_ids(relation), relation.without_descendants.pluck(:id).sort
+    assert_equal [ live_parent.id ], relation.without_descendants.pluck(:id)
+    assert_equal [ live_child.id ], Group.where(id: [ live_parent, live_child ]).without_descendants.pluck(:id)
+  end
+
+  test "#without_descendants composes with ransack, ordering, limit, count and include_route" do
+    owner = users(:john_doe)
+    parent = Group.create!(name: "WD Compose Parent", path: "wd-compose", owner:, created_at: 3.days.ago)
+    child = Group.create!(name: "WD Compose Child", path: "child", parent:, owner:, created_at: 2.days.ago)
+    other = Group.create!(name: "WD Compose Other", path: "wd-compose-other", owner:, created_at: 1.day.ago)
+    other_child = Group.create!(name: "WD Compose Other Child", path: "child", parent: other, owner:)
+
+    base = Group.where(id: [ parent, child, other, other_child ])
+
+    ransacked = base.ransack(name_cont: "Child").result.without_descendants
+    assert_equal [ child, other_child ].map(&:id).sort, ransacked.pluck(:id).sort
+
+    ransacked = base.ransack(name_cont: "WD Compose").result.without_descendants
+    assert_equal [ parent, other ].map(&:id).sort, ransacked.pluck(:id).sort
+
+    ordered = base.order(created_at: :desc).without_descendants
+    assert_equal 2, ordered.count
+    assert_equal [ other, parent ].map(&:id), ordered.reorder(created_at: :desc).pluck(:id)
+    assert_equal [ parent.id ], ordered.reorder(created_at: :asc).limit(1).pluck(:id)
+    assert_equal [ parent.id ], ordered.reorder(created_at: :desc).offset(1).limit(1).pluck(:id)
+
+    result = base.without_descendants.ransack(s: "created_at desc").result.include_route
+    assert_equal 2, result.count
+    records = result.to_a
+    assert_equal [ other, parent ].map(&:id), records.map(&:id)
+    assert(records.all? { |record| record.association(:route).loaded? })
+    assert_equal %w[wd-compose-other wd-compose], records.map(&:full_path)
+  end
+
+  test "#without_descendants composes with the public_groups authorized scope" do
+    user = users(:john_doe)
+    owner = users(:james_doe)
+    public_root = Group.create!(name: "WD Public Root", path: "wd-public-root", owner:, public: true)
+    public_child = Group.create!(name: "WD Public Child", path: "child", parent: public_root, owner:, public: true)
+    public_nested = Group.create!(name: "WD Public Nested", path: "nested", parent: public_child, owner:, public: true)
+    private_root = Group.create!(name: "WD Private Root", path: "wd-private-root", owner:)
+    public_under_private = Group.create!(name: "WD Public Sub", path: "public-sub", parent: private_root, owner:)
+    public_under_private_child = Group.create!(name: "WD Sub Child", path: "child", parent: public_under_private,
+                                               owner:)
+    # Legacy data: a public subgroup below a private parent, whose private child is public via its ancestor.
+    public_under_private.update_column(:public, true) # rubocop:disable Rails/SkipsModelValidations
+
+    policy = GroupPolicy.new(user:)
+    public_scope = policy.apply_scope(Group, type: :relation, name: :public_groups)
+    result = policy.apply_scope(Group, type: :relation, name: :public_groups).without_descendants
+
+    expected = expected_without_descendant_ids(public_scope)
+    assert_equal expected, result.pluck(:id).sort
+    assert_equal expected.size, result.count
+    assert_includes expected, public_root.id
+    assert_includes expected, public_under_private.id
+    assert_not_includes expected, public_child.id
+    assert_not_includes expected, public_nested.id
+    assert_not_includes expected, public_under_private_child.id
+    assert_not_includes expected, private_root.id
+
+    ransacked = public_scope.ransack(name_cont: "WD").result.without_descendants
+    assert_equal [ public_root, public_under_private ].map(&:id).sort, ransacked.pluck(:id).sort
+    assert_equal expected_without_descendant_ids(public_scope.ransack(name_cont: "WD").result),
+                 ransacked.pluck(:id).sort
+
+    paged = result.ransack(s: "created_at desc").result.include_route
+    assert_equal expected.size, paged.count
+    assert_equal expected.sort, paged.limit(expected.size).to_a.map(&:id).sort
+
+    authorized = policy.apply_scope(Group, type: :relation)
+    assert_equal expected_without_descendant_ids(authorized), authorized.without_descendants.pluck(:id).sort
+  end
+
   test "subtract_from_metadata_summary_count with valid metadata" do
     project29 = namespaces_project_namespaces(:project29_namespace)
     sample32 = samples(:sample32)
@@ -323,5 +481,12 @@ class NamespaceTest < ActiveSupport::TestCase
               OR descendant_routes.path LIKE CONCAT(REPLACE(routes.path, '_', '\\_'), '/%'))
         WHERE routes.source_type = 'Namespace' AND routes.source_id IN (?) AND routes.deleted_at IS NULL)
     SQL
+  end
+
+  # Ruby reference: keep namespaces (with live routes) that have no ancestor path within the relation.
+  def expected_without_descendant_ids(relation)
+    rows = relation.unscope(:order, :limit, :offset).joins(:route).pluck(:id, Route.arel_table[:path])
+    paths = rows.map(&:last)
+    rows.reject { |_, path| paths.any? { |other| path.start_with?("#{other}/") } }.map(&:first).uniq.sort
   end
 end
