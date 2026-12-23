@@ -42,7 +42,7 @@ def deny(detail):
         detail = detail[:77] + "..."
     allowed_list = (
         "git log|show|diff|status|blame|ls-files|rev-parse|range-diff|"
-        "merge-base|cherry, git fetch [origin [<branch>...]], listing-only "
+        "merge-base|cherry, git fetch origin [<branch>...], listing-only "
         "git branch, bundle show, pnpm list --parseable, gh pr|issue view"
     )
     if security_audit:
@@ -140,9 +140,10 @@ GIT_READ = {
     "log", "show", "diff", "status", "blame", "ls-files", "rev-parse",
     "range-diff", "merge-base", "cherry",
 }
-# `git fetch` only from origin, for plain branch names: options such as
-# `--upload-pack` run commands, and refspecs (`a:b`, `+a`) overwrite local
-# branches, so only these flags and `[A-Za-z0-9._/-]` names are allowed.
+# `git fetch` only from an explicit `origin`, for plain branch names: a bare
+# `git fetch` uses the branch's configured remote (possibly a fork), options
+# such as `--upload-pack` run commands, and refspecs (`a:b`, `+a`) overwrite
+# local branches, so only these flags and `[A-Za-z0-9._/-]` names are allowed.
 FETCH_FLAGS = {"-q", "--quiet", "--no-tags"}
 
 
@@ -150,9 +151,11 @@ def read_only_git_fetch(rest):
     positional = [t for t in rest if not t.startswith("-")]
     if any(t not in FETCH_FLAGS for t in rest if t.startswith("-")):
         return False
-    if positional and positional[0] != "origin":
+    if positional[:1] != ["origin"]:
         return False
     return all(re.fullmatch(r"[A-Za-z0-9._/-]+", t) for t in positional[1:])
+
+
 BRANCH_OPTIONS = {
     "-a", "-r", "-v", "-vv", "-l", "-i", "--all", "--remotes", "--verbose",
     "--list", "--show-current", "--ignore-case", "--contains", "--no-contains",

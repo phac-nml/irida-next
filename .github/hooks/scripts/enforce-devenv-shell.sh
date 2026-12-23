@@ -81,13 +81,17 @@ cwd = event.get("cwd")
 at_root = isinstance(cwd, str) and bool(cwd) and os.path.realpath(cwd) == repo_root
 loader_line = relative_line if at_root else absolute_line
 
-# Skip if the agent copied an injected line (either form) from an earlier
-# call. Only an exact first line counts; a lookalike (e.g. `. /dev/null; …;
+# Skip if the agent copied an injected line from an earlier call: the
+# absolute form anywhere, the relative form only when cwd is the repo root
+# (elsewhere it would fail or source another checkout's loader, matching
+# restrict-reviewer-execute.sh). Only an exact first line counts; a
+# lookalike (e.g. `. /dev/null; …;
 # . '…/devenv-agent-env.sh'`) is still rewritten. Commands that also run
 # `devenv shell` are still rewritten: the loader is a no-op once DEVENV_ROOT
 # is set, and matching on that substring misfired on commands that merely
 # mention it (e.g. in a heredoc or commit message).
-if command.split("\n", 1)[0] in (absolute_line, relative_line):
+first_line = command.split("\n", 1)[0]
+if first_line == absolute_line or (at_root and first_line == relative_line):
     print("{}")
     sys.exit(0)
 
