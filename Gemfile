@@ -85,7 +85,7 @@ gem "view_component", [ ">= 4.0", "< 5.0" ]
 gem "activerecord_cursor_paginate", "~> 0.5.1"
 
 # Pagy
-gem "pagy", "~> 43.6.1"
+gem "pagy", "~> 43.8.14"
 
 # Ransack
 gem "ransack", "~> 6.1.3"

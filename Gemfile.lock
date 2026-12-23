@@ -537,7 +537,7 @@ GEM
       opentelemetry-api (~> 1.0)
     orm_adapter (0.5.0)
     os (1.1.4)
-    pagy (43.6.1)
+    pagy (43.8.14)
       json
       uri
       yaml
@@ -881,7 +881,7 @@ DEPENDENCIES
   opentelemetry-metrics-api
   opentelemetry-metrics-sdk
   opentelemetry-sdk
-  pagy (~> 43.6.1)
+  pagy (~> 43.8.14)
   paranoia
   pathogen_view_components (= 1.1.19)
   pg

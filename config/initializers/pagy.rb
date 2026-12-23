@@ -120,8 +120,7 @@ end
 # Overrides Pagy::Request#resolve_page so that an invalid page query param (e.g. "?page=2abc")
 # raises Pagy::RangeError instead of being silently converted/accepted.
 module PagyRequestResolvePage # rubocop:disable Style/OneClassPerFile
-  def resolve_page(force_integer: true)
-    page_key   = @options[:page_key] || Pagy::DEFAULT[:page_key]
+  def resolve_page(page_key = @options[:page_key] || Pagy::DEFAULT[:page_key], force_integer: true)
     page_value = @params.dig(@options[:root_key], page_key) || @params[page_key]
 
     validate_page_value!(page_value)
