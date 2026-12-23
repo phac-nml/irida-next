@@ -4,14 +4,18 @@ import InputController from "../../../../../app/javascript/controllers/combobox_
 import CalendarController from "../../../../../app/javascript/controllers/combobox_datepicker/v1/calendar_controller.js";
 import {
   renderRangeFixture,
+  renderBaseFixture,
   getDateNode,
-  getFromHiddenInput,
-  getToHiddenInput,
+  getStartHiddenInput,
+  getEndHiddenInput,
   getRangeInputs,
   getRangeStatus,
   renderMinDate,
   renderMaxDate,
   stopApplication,
+  inputControllerInstance,
+  calendarControllerInstance,
+  keypressOnDateNode,
 } from "./test_helpers.js";
 
 function typeDate(input, value) {
@@ -50,33 +54,33 @@ describe("combobox_datepicker range selection", () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
+    const { start, end } = getRangeInputs();
 
-    from.value = "2026-05-01";
-    from.dispatchEvent(new Event("change", { bubbles: true }));
-    to.value = "2026-05-10";
-    to.dispatchEvent(new Event("change", { bubbles: true }));
+    start.value = "2026-05-01";
+    start.dispatchEvent(new Event("change", { bubbles: true }));
+    end.value = "2026-05-10";
+    end.dispatchEvent(new Event("change", { bubbles: true }));
 
-    expect(getFromHiddenInput().value).toBe("2026-05-01");
-    expect(getToHiddenInput().value).toBe("2026-05-10");
-    expect(from.value).toBe("2026-05-01");
-    expect(to.value).toBe("2026-05-10");
+    expect(getStartHiddenInput().value).toBe("2026-05-01");
+    expect(getEndHiddenInput().value).toBe("2026-05-10");
+    expect(start.value).toBe("2026-05-01");
+    expect(end.value).toBe("2026-05-10");
   });
 
-  it("rejects a typed range where the from date is after the to date", async () => {
+  it("rejects a typed range where the start date is after the end date", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
+    const { start, end } = getRangeInputs();
 
-    from.value = "2026-05-10";
-    from.dispatchEvent(new Event("change", { bubbles: true }));
-    to.value = "2026-05-01";
-    to.dispatchEvent(new Event("change", { bubbles: true }));
+    start.value = "2026-05-10";
+    start.dispatchEvent(new Event("change", { bubbles: true }));
+    end.value = "2026-05-01";
+    end.dispatchEvent(new Event("change", { bubbles: true }));
 
-    expect(getFromHiddenInput().value).toBe("2026-05-10");
-    expect(getToHiddenInput().value).toBe("");
-    expect(to.value).toBe("");
+    expect(getStartHiddenInput().value).toBe("2026-05-10");
+    expect(getEndHiddenInput().value).toBe("");
+    expect(end.value).toBe("");
     expect(getInputError().textContent).toBe(
       "End date must be on or after the start date.",
     );
@@ -86,13 +90,13 @@ describe("combobox_datepicker range selection", () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
+    const { start, end } = getRangeInputs();
 
-    typeDate(to, "2026-05-01");
-    typeDate(from, "2026-05-10");
+    typeDate(end, "2026-05-01");
+    typeDate(start, "2026-05-10");
 
-    expect(from.value).toBe("");
-    expect(getToHiddenInput().value).toBe("2026-05-01");
+    expect(start.value).toBe("");
+    expect(getEndHiddenInput().value).toBe("2026-05-01");
     expect(getInputError().textContent).toBe(
       "Start date must be on or before the end date.",
     );
@@ -102,42 +106,42 @@ describe("combobox_datepicker range selection", () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
+    const { start, end } = getRangeInputs();
 
-    typeDate(from, "2026-06-03");
-    from.click();
+    typeDate(start, "2026-06-03");
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
-    expect(getFromHiddenInput().value).toBe("2026-06-03");
+    expect(getStartHiddenInput().value).toBe("2026-06-03");
     expect(getDateNode("2026-06-03")).toHaveClass("bg-primary-700");
 
     getDateNode("2026-06-10").click();
 
-    expect(from.value).toBe("2026-06-03");
-    expect(to.value).toBe("2026-06-10");
-    expect(getToHiddenInput().value).toBe("2026-06-10");
+    expect(start.value).toBe("2026-06-03");
+    expect(end.value).toBe("2026-06-10");
+    expect(getEndHiddenInput().value).toBe("2026-06-10");
   });
 
   it("anchors on a typed end date when no start date is entered, then picks the start date", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
+    const { start, end } = getRangeInputs();
 
-    typeDate(to, "2026-05-20");
-    to.click();
+    typeDate(end, "2026-05-20");
+    end.click();
     await vi.runOnlyPendingTimersAsync();
 
-    expect(getFromHiddenInput().value).toBe("");
-    expect(getToHiddenInput().value).toBe("2026-05-20");
+    expect(getStartHiddenInput().value).toBe("");
+    expect(getEndHiddenInput().value).toBe("2026-05-20");
     expect(getDateNode("2026-05-20")).toHaveClass("bg-primary-700");
 
     getDateNode("2026-05-11").click();
 
-    expect(from.value).toBe("2026-05-11");
-    expect(to.value).toBe("2026-05-20");
-    expect(getFromHiddenInput().value).toBe("2026-05-11");
-    expect(getToHiddenInput().value).toBe("2026-05-20");
+    expect(start.value).toBe("2026-05-11");
+    expect(end.value).toBe("2026-05-20");
+    expect(getStartHiddenInput().value).toBe("2026-05-11");
+    expect(getEndHiddenInput().value).toBe("2026-05-20");
   });
 
   it.each([
@@ -159,66 +163,66 @@ describe("combobox_datepicker range selection", () => {
     renderMinDate("2026-05-01");
     renderMaxDate("2026-05-31");
     application = await startController();
-    const { from } = getRangeInputs();
+    const { start } = getRangeInputs();
 
-    typeDate(from, value);
+    typeDate(start, value);
 
-    expect(from.value).toBe("");
-    expect(getFromHiddenInput().value).toBe("");
-    expect(from).toHaveAttribute("aria-invalid", "true");
+    expect(start.value).toBe("");
+    expect(getStartHiddenInput().value).toBe("");
+    expect(start).toHaveAttribute("aria-invalid", "true");
     expect(getInputError().textContent).toBe(error);
 
-    typeDate(from, "2026-05-02");
+    typeDate(start, "2026-05-02");
 
-    expect(from).not.toHaveAttribute("aria-invalid");
+    expect(start).not.toHaveAttribute("aria-invalid");
     expect(getInputError().textContent).toBe("");
-    expect(getFromHiddenInput().value).toBe("2026-05-02");
+    expect(getStartHiddenInput().value).toBe("2026-05-02");
   });
 
   it("keeps a server-side error flagged after a client-side error is resolved", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
-    const { from, to } = getRangeInputs();
-    from.setAttribute("aria-invalid", "true");
-    to.setAttribute("aria-invalid", "true");
+    const { start, end } = getRangeInputs();
+    start.setAttribute("aria-invalid", "true");
+    end.setAttribute("aria-invalid", "true");
     application = await startController();
 
-    typeDate(from, "2026/05/01");
-    typeDate(from, "2026-05-02");
+    typeDate(start, "2026/05/01");
+    typeDate(start, "2026-05-02");
 
     expect(getInputError().textContent).toBe("");
-    expect(from).toHaveAttribute("aria-invalid", "true");
-    expect(to).toHaveAttribute("aria-invalid", "true");
+    expect(start).toHaveAttribute("aria-invalid", "true");
+    expect(end).toHaveAttribute("aria-invalid", "true");
   });
 
   it("only keeps the server-side error on the input it was rendered on", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
-    const { from, to } = getRangeInputs();
-    to.setAttribute("aria-invalid", "true");
+    const { start, end } = getRangeInputs();
+    end.setAttribute("aria-invalid", "true");
     application = await startController();
 
-    typeDate(from, "2026/05/01");
-    expect(from).toHaveAttribute("aria-invalid", "true");
+    typeDate(start, "2026/05/01");
+    expect(start).toHaveAttribute("aria-invalid", "true");
 
-    typeDate(from, "2026-05-02");
+    typeDate(start, "2026-05-02");
 
-    expect(from).not.toHaveAttribute("aria-invalid");
-    expect(to).toHaveAttribute("aria-invalid", "true");
+    expect(start).not.toHaveAttribute("aria-invalid");
+    expect(end).toHaveAttribute("aria-invalid", "true");
   });
 
   it("clearing a typed date removes it without showing an error", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
-    typeDate(from, "2026-05-01");
-    typeDate(to, "2026-05-10");
+    const { start, end } = getRangeInputs();
+    typeDate(start, "2026-05-01");
+    typeDate(end, "2026-05-10");
 
-    typeDate(from, "");
+    typeDate(start, "");
 
-    expect(getFromHiddenInput().value).toBe("");
-    expect(getToHiddenInput().value).toBe("2026-05-10");
+    expect(getStartHiddenInput().value).toBe("");
+    expect(getEndHiddenInput().value).toBe("2026-05-10");
     expect(getInputError().textContent).toBe("");
   });
 
@@ -226,21 +230,21 @@ describe("combobox_datepicker range selection", () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
-    typeDate(from, "2026-05-05");
-    typeDate(to, "2026-05-12");
-    from.click();
+    const { start, end } = getRangeInputs();
+    typeDate(start, "2026-05-05");
+    typeDate(end, "2026-05-12");
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     getDateNode("2026-05-20").click();
-    to.dispatchEvent(
+    end.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Tab", bubbles: true }),
     );
     expect(
       document.getElementById("test_id-calendar").hasAttribute("hidden"),
     ).toBe(true);
 
-    from.click();
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
@@ -250,23 +254,23 @@ describe("combobox_datepicker range selection", () => {
     // the next click starts a new range rather than completing the discarded one
     getDateNode("2026-05-25").click();
 
-    expect(from.value).toBe("2026-05-05");
-    expect(to.value).toBe("2026-05-12");
-    expect(getFromHiddenInput().value).toBe("2026-05-05");
-    expect(getToHiddenInput().value).toBe("2026-05-12");
+    expect(start.value).toBe("2026-05-05");
+    expect(end.value).toBe("2026-05-12");
+    expect(getStartHiddenInput().value).toBe("2026-05-05");
+    expect(getEndHiddenInput().value).toBe("2026-05-12");
   });
 
   it("closes the calendar on Escape and keeps a lone typed date", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from } = getRangeInputs();
+    const { start } = getRangeInputs();
     const calendar = document.getElementById("test_id-calendar");
-    typeDate(from, "2026-05-05");
-    from.click();
+    typeDate(start, "2026-05-05");
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
-    from.dispatchEvent(
+    start.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
 
@@ -274,33 +278,33 @@ describe("combobox_datepicker range selection", () => {
     expect(getRangeStatus().innerText).not.toBe(
       "Start date selection cancelled.",
     );
-    expect(from.value).toBe("2026-05-05");
-    expect(getFromHiddenInput().value).toBe("2026-05-05");
+    expect(start.value).toBe("2026-05-05");
+    expect(getStartHiddenInput().value).toBe("2026-05-05");
 
     // reopening still anchors on the typed date, so one click completes the range
-    from.click();
+    start.click();
     await vi.runOnlyPendingTimersAsync();
     expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
     getDateNode("2026-05-09").click();
 
-    expect(getToHiddenInput().value).toBe("2026-05-09");
+    expect(getEndHiddenInput().value).toBe("2026-05-09");
   });
 
   it("selects a range by clicking a start date then an end date", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
-    from.click();
+    const { start, end } = getRangeInputs();
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     getDateNode("2026-05-05").click();
 
     // the visible input isn't updated until both dates are chosen
-    expect(from.value).toBe("");
-    expect(to.value).toBe("");
-    expect(getFromHiddenInput().value).toBe("");
-    expect(getToHiddenInput().value).toBe("");
+    expect(start.value).toBe("");
+    expect(end.value).toBe("");
+    expect(getStartHiddenInput().value).toBe("");
+    expect(getEndHiddenInput().value).toBe("");
     expect(getRangeStatus().innerText).toBe(
       "Start date selected. Choose the end date.",
     );
@@ -308,10 +312,10 @@ describe("combobox_datepicker range selection", () => {
 
     getDateNode("2026-05-12").click();
 
-    expect(from.value).toBe("2026-05-05");
-    expect(to.value).toBe("2026-05-12");
-    expect(getFromHiddenInput().value).toBe("2026-05-05");
-    expect(getToHiddenInput().value).toBe("2026-05-12");
+    expect(start.value).toBe("2026-05-05");
+    expect(end.value).toBe("2026-05-12");
+    expect(getStartHiddenInput().value).toBe("2026-05-05");
+    expect(getEndHiddenInput().value).toBe("2026-05-12");
     expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-12")).toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-08")).toHaveClass("bg-primary-100");
@@ -323,8 +327,8 @@ describe("combobox_datepicker range selection", () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from } = getRangeInputs();
-    from.click();
+    const { start } = getRangeInputs();
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     // hovering before an anchor is chosen has no effect
@@ -342,7 +346,7 @@ describe("combobox_datepicker range selection", () => {
     expect(getDateNode("2026-05-10")).toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-12")).toHaveClass("bg-primary-100");
     // input remains untouched while only previewing
-    expect(from.value).toBe("");
+    expect(start.value).toBe("");
 
     // moving the mouse to a date on the other side of the anchor clears the previous preview and shows the new one
     getDateNode("2026-05-10").dispatchEvent(
@@ -371,21 +375,21 @@ describe("combobox_datepicker range selection", () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
-    from.click();
+    const { start, end } = getRangeInputs();
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     getDateNode("2026-05-05").click();
     getDateNode("2026-05-12").click();
 
-    expect(from.value).toBe("2026-05-05");
-    expect(to.value).toBe("2026-05-12");
+    expect(start.value).toBe("2026-05-05");
+    expect(end.value).toBe("2026-05-12");
     expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-12")).toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-08")).toHaveClass("bg-primary-100");
 
     // completing the range hides the calendar; reopen it before starting a brand-new range
-    from.click();
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     // starting a brand-new range should immediately hide the previous committed range's highlighting
@@ -401,26 +405,26 @@ describe("combobox_datepicker range selection", () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
-    from.click();
+    const { start, end } = getRangeInputs();
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     getDateNode("2026-05-20").click();
     getDateNode("2026-05-15").click();
 
-    expect(from.value).toBe("2026-05-15");
-    expect(to.value).toBe("2026-05-20");
-    expect(getFromHiddenInput().value).toBe("2026-05-15");
-    expect(getToHiddenInput().value).toBe("2026-05-20");
+    expect(start.value).toBe("2026-05-15");
+    expect(end.value).toBe("2026-05-20");
+    expect(getStartHiddenInput().value).toBe("2026-05-15");
+    expect(getEndHiddenInput().value).toBe("2026-05-20");
   });
 
   it("undoes a pending start date with Escape on a date, keeping focus on that date and the calendar open", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from } = getRangeInputs();
+    const { start } = getRangeInputs();
     const calendar = document.getElementById("test_id-calendar");
-    from.click();
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     const pressKey = (key) =>
@@ -441,7 +445,7 @@ describe("combobox_datepicker range selection", () => {
     expect(document.activeElement).toBe(getDateNode("2026-05-09"));
     expect(getDateNode("2026-05-07")).not.toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-08")).not.toHaveClass("bg-primary-100");
-    expect(from.value).toBe("");
+    expect(start.value).toBe("");
     expect(getRangeStatus().innerText).toBe("Start date selection cancelled.");
 
     // with nothing pending, Escape closes the calendar as before
@@ -453,13 +457,13 @@ describe("combobox_datepicker range selection", () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from, to } = getRangeInputs();
+    const { start, end } = getRangeInputs();
     const calendar = document.getElementById("test_id-calendar");
-    from.value = "2026-05-05";
-    from.dispatchEvent(new Event("change", { bubbles: true }));
-    to.value = "2026-05-12";
-    to.dispatchEvent(new Event("change", { bubbles: true }));
-    from.click();
+    start.value = "2026-05-05";
+    start.dispatchEvent(new Event("change", { bubbles: true }));
+    end.value = "2026-05-12";
+    end.dispatchEvent(new Event("change", { bubbles: true }));
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     const pressKey = (key) =>
@@ -481,45 +485,293 @@ describe("combobox_datepicker range selection", () => {
     expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-12")).toHaveClass("bg-primary-700");
     expect(getDateNode("2026-05-08")).toHaveClass("bg-primary-100");
-    expect(from.value).toBe("2026-05-05");
-    expect(to.value).toBe("2026-05-12");
-    expect(getFromHiddenInput().value).toBe("2026-05-05");
-    expect(getToHiddenInput().value).toBe("2026-05-12");
+    expect(start.value).toBe("2026-05-05");
+    expect(end.value).toBe("2026-05-12");
+    expect(getStartHiddenInput().value).toBe("2026-05-05");
+    expect(getEndHiddenInput().value).toBe("2026-05-12");
   });
 
   it("undoes a pending anchor selection when Escape is pressed outside the date grid", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
-    const { from } = getRangeInputs();
-    from.click();
+    const { start } = getRangeInputs();
+    start.click();
     await vi.runOnlyPendingTimersAsync();
 
     getDateNode("2026-05-05").click();
-    expect(from.value).toBe("");
+    expect(start.value).toBe("");
     expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
 
-    from.dispatchEvent(
+    start.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
 
-    expect(from.value).toBe("");
-    expect(getFromHiddenInput().value).toBe("");
-    expect(getToHiddenInput().value).toBe("");
+    expect(start.value).toBe("");
+    expect(getStartHiddenInput().value).toBe("");
+    expect(getEndHiddenInput().value).toBe("");
     expect(getDateNode("2026-05-05")).not.toHaveClass("bg-primary-700");
     expect(
       document.getElementById("test_id-calendar").hasAttribute("hidden"),
     ).toBe(false);
 
     // with nothing pending, a second Escape closes the calendar and reverts any unsubmitted typing
-    from.value = "2026-05-0";
-    from.dispatchEvent(
+    start.value = "2026-05-0";
+    start.dispatchEvent(
       new KeyboardEvent("keydown", { key: "Escape", bubbles: true }),
     );
 
     expect(
       document.getElementById("test_id-calendar").hasAttribute("hidden"),
     ).toBe(true);
-    expect(from.value).toBe("");
+    expect(start.value).toBe("");
+  });
+
+  it("does not preview a disabled date while hovering during range selection", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    renderMinDate("2026-05-10");
+    application = await startController();
+    const { start } = getRangeInputs();
+    start.click();
+    await vi.runOnlyPendingTimersAsync();
+
+    getDateNode("2026-05-15").click();
+    expect(getDateNode("2026-05-15")).toHaveClass("bg-primary-700");
+
+    getDateNode("2026-05-05").dispatchEvent(
+      new Event("mouseover", { bubbles: true }),
+    );
+
+    expect(getDateNode("2026-05-05")).not.toHaveClass("bg-primary-100");
+    expect(getDateNode("2026-05-05")).not.toHaveAttribute("aria-selected");
+  });
+
+  it("ignores setRangeAnchor/clearRangeAnchor calls outside of range mode", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderBaseFixture();
+    application = await startController();
+    const calendar = calendarControllerInstance(application);
+
+    expect(() => calendar.setRangeAnchor("2026-05-05")).not.toThrow();
+    expect(() => calendar.clearRangeAnchor()).not.toThrow();
+    expect(getDateNode("2026-05-05")).not.toHaveClass("bg-primary-700");
+  });
+
+  it("completes a range selection using the keyboard on both the anchor and completing date", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    application = await startController();
+    const { start, end } = getRangeInputs();
+    start.click();
+    await vi.runOnlyPendingTimersAsync();
+
+    keypressOnDateNode("2026-05-05", " ");
+    expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
+    expect(
+      document.getElementById("test_id-calendar").hasAttribute("hidden"),
+    ).toBe(false);
+
+    keypressOnDateNode("2026-05-12", " ");
+    expect(getDateNode("2026-05-12")).toHaveClass("bg-primary-700");
+    expect(start.value).toBe("2026-05-05");
+    expect(end.value).toBe("2026-05-12");
+    expect(
+      document.getElementById("test_id-calendar").hasAttribute("hidden"),
+    ).toBe(false);
+  });
+
+  it("updates range status safely when no range status target is present", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    document
+      .querySelector(
+        'template[data-combobox-datepicker--v1--input-target="calendarTemplate"]',
+      )
+      .content.querySelector(
+        '[data-combobox-datepicker--v1--calendar-target="rangeStatus"]',
+      )
+      .remove();
+    application = await startController();
+    const { start } = getRangeInputs();
+    start.click();
+    await vi.runOnlyPendingTimersAsync();
+
+    expect(() => getDateNode("2026-05-05").click()).not.toThrow();
+    expect(getDateNode("2026-05-05")).toHaveClass("bg-primary-700");
+  });
+
+  it("clears a committed range via the clear-selection button", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    application = await startController();
+    const { start, end } = getRangeInputs();
+    const clearSelectionButton = document.querySelector(
+      'button[aria-label="Clear date selection"]',
+    );
+    start.click();
+    await vi.runOnlyPendingTimersAsync();
+    getDateNode("2026-05-05").click();
+    getDateNode("2026-05-12").click();
+
+    expect(start.value).toBe("2026-05-05");
+    expect(end.value).toBe("2026-05-12");
+
+    start.click();
+    await vi.runOnlyPendingTimersAsync();
+    clearSelectionButton.click();
+
+    expect(start.value).toBe("");
+    expect(end.value).toBe("");
+    expect(getStartHiddenInput().value).toBe("");
+    expect(getEndHiddenInput().value).toBe("");
+    expect(
+      document.getElementById("test_id-calendar").hasAttribute("hidden"),
+    ).toBe(true);
+
+    // a new anchor can be picked right after clearing, proving the pending anchor was reset
+    start.click();
+    await vi.runOnlyPendingTimersAsync();
+    getDateNode("2026-05-20").click();
+    expect(getDateNode("2026-05-20")).toHaveClass("bg-primary-700");
+  });
+
+  it("returns focus to the last-focused range input when the calendar closes", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    application = await startController();
+    const { end } = getRangeInputs();
+
+    end.dispatchEvent(new FocusEvent("focus"));
+    end.click();
+    await vi.runOnlyPendingTimersAsync();
+
+    getDateNode("2026-05-05").click();
+    getDateNode("2026-05-12").click();
+
+    expect(document.activeElement).toBe(end);
+  });
+
+  it("keeps the calendar open when clicking between the start and end inputs", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    application = await startController();
+    const { start, end } = getRangeInputs();
+    start.click();
+    await vi.runOnlyPendingTimersAsync();
+
+    expect(
+      document.getElementById("test_id-calendar").hasAttribute("hidden"),
+    ).toBe(false);
+
+    end.click();
+
+    expect(
+      document.getElementById("test_id-calendar").hasAttribute("hidden"),
+    ).toBe(false);
+  });
+
+  it("closes the calendar when shift-tabbing out of the start input", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    application = await startController();
+    const { start } = getRangeInputs();
+    start.click();
+    await vi.runOnlyPendingTimersAsync();
+
+    start.dispatchEvent(
+      new KeyboardEvent("keydown", {
+        key: "Tab",
+        shiftKey: true,
+        bubbles: true,
+      }),
+    );
+
+    expect(
+      document.getElementById("test_id-calendar").hasAttribute("hidden"),
+    ).toBe(true);
+  });
+
+  it("safely clears the range value when the calendar outlet isn't connected yet", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    document
+      .getElementById("test_id-datepicker")
+      .removeAttribute(
+        "data-combobox-datepicker--v1--input-combobox-datepicker--v1--calendar-outlet",
+      );
+    application = await startController();
+    const { start, end } = getRangeInputs();
+    start.value = "2026-05-05";
+    start.dispatchEvent(new Event("change", { bubbles: true }));
+    end.value = "2026-05-12";
+    end.dispatchEvent(new Event("change", { bubbles: true }));
+
+    expect(getStartHiddenInput().value).toBe("2026-05-05");
+    expect(getEndHiddenInput().value).toBe("2026-05-12");
+
+    expect(() =>
+      inputControllerInstance(application).clearRangeValue(),
+    ).not.toThrow();
+
+    expect(start.value).toBe("");
+    expect(end.value).toBe("");
+    expect(getStartHiddenInput().value).toBe("");
+    expect(getEndHiddenInput().value).toBe("");
+  });
+
+  it("keeps working when the hidden range form inputs are absent", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    getStartHiddenInput().remove();
+    getEndHiddenInput().remove();
+    application = await startController();
+    const { start, end } = getRangeInputs();
+
+    expect(() => {
+      start.value = "2026-05-05";
+      start.dispatchEvent(new Event("change", { bubbles: true }));
+      end.value = "2026-05-12";
+      end.dispatchEvent(new Event("change", { bubbles: true }));
+    }).not.toThrow();
+
+    expect(start.value).toBe("2026-05-05");
+    expect(end.value).toBe("2026-05-12");
+  });
+
+  it("silently skips the range input error alert when it isn't present", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    document
+      .querySelector(
+        '[data-combobox-datepicker--v1--input-target="inputError"]',
+      )
+      .remove();
+    application = await startController();
+    const { start } = getRangeInputs();
+
+    expect(() => typeDate(start, "2026/05/01")).not.toThrow();
+    expect(start).toHaveAttribute("aria-invalid", "true");
+
+    expect(() => typeDate(start, "2026-05-01")).not.toThrow();
+    expect(start).not.toHaveAttribute("aria-invalid");
+  });
+
+  it("positions the calendar relative to the inputs when no input container wrapper is present", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    document
+      .querySelector(
+        '[data-combobox-datepicker--v1--input-target="inputContainer"]',
+      )
+      .removeAttribute("data-combobox-datepicker--v1--input-target");
+    application = await startController();
+    const { start } = getRangeInputs();
+
+    expect(() => start.click()).not.toThrow();
+
+    expect(
+      document.getElementById("test_id-calendar").hasAttribute("hidden"),
+    ).toBe(false);
   });
 });

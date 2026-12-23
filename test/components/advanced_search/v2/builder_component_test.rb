@@ -202,14 +202,14 @@ module AdvancedSearch
         created_at_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="created_at"]')
 
         value_containers = created_at_fieldset.css("div.value")
-        from_input = created_at_fieldset.at_css('input[data-combobox-datepicker--v1--input-target="fromDatepickerInput"]')
-        to_input = created_at_fieldset.at_css('input[data-combobox-datepicker--v1--input-target="toDatepickerInput"]')
+        start_input = created_at_fieldset.at_css('input[data-combobox-datepicker--v1--input-target="startDatepickerInput"]')
+        end_input = created_at_fieldset.at_css('input[data-combobox-datepicker--v1--input-target="endDatepickerInput"]')
         hidden_inputs = created_at_fieldset.css('input[type="hidden"][name$="[value][]"]')
 
         assert_equal 1, value_containers.size
-        assert_equal [ "2024-01-01", "2024-01-31" ], [ from_input["value"], to_input["value"] ]
-        assert_nil from_input["name"]
-        assert_nil to_input["name"]
+        assert_equal [ "2024-01-01", "2024-01-31" ], [ start_input["value"], end_input["value"] ]
+        assert_nil start_input["name"]
+        assert_nil end_input["name"]
         assert_equal 2, hidden_inputs.size
         assert_equal [ "2024-01-01", "2024-01-31" ], hidden_inputs.map { |input| input["value"] } # rubocop:disable Rails/Pluck
         assert_equal "true",
@@ -225,7 +225,7 @@ module AdvancedSearch
         fieldset = Nokogiri::HTML::DocumentFragment.parse(
           render_builder(search:, fields: AdvancedSearch::Fields.for_attachments)
         ).at_css('fieldset[data-advanced-search-selected-field="created_at"]')
-        inputs = %w[fromDatepickerInput toDatepickerInput].map do |target|
+        inputs = %w[startDatepickerInput endDatepickerInput].map do |target|
           fieldset.at_css("input[data-combobox-datepicker--v1--input-target='#{target}']")
         end
 
@@ -234,7 +234,7 @@ module AdvancedSearch
 
       test "shows a single message when both dates of a range are blank" do
         text, invalid = render_date_range_errors(value: [ "", "" ],
-                                                 errors: [ %i[from_value blank], %i[to_value blank] ])
+                                                 errors: [ %i[start_value blank], %i[end_value blank] ])
 
         assert_includes text, "Enter a start and end date."
         assert_not_includes text, "can't be blank"
@@ -242,17 +242,17 @@ module AdvancedSearch
       end
 
       test "names and flags only the blank date of a range" do
-        text, invalid = render_date_range_errors(value: [ "2024-01-01", "" ], errors: [ %i[to_value blank] ])
+        text, invalid = render_date_range_errors(value: [ "2024-01-01", "" ], errors: [ %i[end_value blank] ])
 
         assert_includes text, "End date can't be blank"
-        assert_not_includes text, "To value"
+        assert_not_includes text, "End value"
         assert_equal [ nil, "true" ], invalid
       end
 
       test "shows one message for an out of order date range" do
         text, invalid = render_date_range_errors(value: [ "2024-02-01", "2024-01-01" ],
-                                                 errors: [ %i[from_value greater_than_to],
-                                                           %i[to_value lower_than_from] ])
+                                                 errors: [ %i[start_value greater_than_to],
+                                                           %i[end_value lower_than_from] ])
 
         assert_includes text, "Start date must be on or before the end date"
         assert_not_includes text, "End date must be on or after the start date"

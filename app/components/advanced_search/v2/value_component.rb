@@ -33,25 +33,25 @@ module AdvancedSearch
       end
 
       # The range datepicker has a single visible label, so its errors name the start/end date inputs rather than the
-      # "From value"/"To value" attributes they are validated against.
+      # "Start value"/"End value" attributes they are validated against.
       def date_range_error_messages
-        from_errors = @condition.errors.where(:from_value)
-        to_errors = @condition.errors.where(:to_value)
-        if from_errors.any? { |error| error.type == :blank } && to_errors.any? { |error| error.type == :blank }
+        start_errors = @condition.errors.where(:start_value)
+        end_errors = @condition.errors.where(:end_value)
+        if start_errors.any? { |error| error.type == :blank } && end_errors.any? { |error| error.type == :blank }
           return [ t("components.advanced_search_component.v2.date_range_errors.both_blank") ]
         end
 
         # an out of order range is flagged on both attributes; one message is enough
-        if from_errors.any? { |error| error.type == :greater_than_to }
-          to_errors = to_errors.reject { |error| error.type == :lower_than_from }
+        if start_errors.any? { |error| error.type == :greater_than_to }
+          end_errors = end_errors.reject { |error| error.type == :lower_than_from }
         end
 
-        from_errors.map { |error| date_range_error_message(:start_date, error) } +
-          to_errors.map { |error| date_range_error_message(:end_date, error) }
+        start_errors.map { |error| date_range_error_message(:start_date, error) } +
+          end_errors.map { |error| date_range_error_message(:end_date, error) }
       end
 
       def invalid_date_range_inputs
-        [ @condition.errors.include?(:from_value), @condition.errors.include?(:to_value) ]
+        [ @condition.errors.include?(:start_value), @condition.errors.include?(:end_value) ]
       end
 
       # i18n-tasks-use t('components.advanced_search_component.v2.date_range_errors.start_date.blank')

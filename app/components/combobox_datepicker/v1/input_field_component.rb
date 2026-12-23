@@ -28,12 +28,12 @@ module ComboboxDatepicker
       # [position, accessible name, value] for the separately tabbable start/end inputs
       def range_inputs
         [
-          [ "from", range_input_label("range_from"), range_from_value, range_input_errored?(0) ],
-          [ "to", range_input_label("range_to"), range_to_value, range_input_errored?(1) ]
+          [ "start", range_input_label("range_start_date"), range_start_value, range_input_errored?(0) ],
+          [ "end", range_input_label("range_end_date"), range_end_value, range_input_errored?(1) ]
         ]
       end
 
-      # @errored is either a boolean (flags both inputs) or a [from_errored, to_errored] array
+      # @errored is either a boolean (flags both inputs) or a [start_errored, end_errored] array
       def range_input_errored?(index)
         @errored.is_a?(Array) ? @errored[index].present? : @errored
       end
@@ -51,11 +51,11 @@ module ComboboxDatepicker
         [ client_error_id, (@error_id if Array(@errored).any?) ].compact.join(" ")
       end
 
-      def range_from_value
+      def range_start_value
         Array(@selected_date)[0]
       end
 
-      def range_to_value
+      def range_end_value
         Array(@selected_date)[1]
       end
     end

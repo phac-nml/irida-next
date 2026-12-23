@@ -1,6 +1,6 @@
 <% if @label %>
   <label
-    for="<%= range? ? "#{@input_id}-from" : @input_id %>"
+    for="<%= range? ? "#{@input_id}-start" : @input_id %>"
     class="mb-2 block w-fit text-sm font-medium text-slate-900 dark:text-white"
   >
     <%= @label %>
@@ -16,14 +16,14 @@
     <input
       type="hidden"
       name="<%= @input_name %>"
-      value="<%= range_from_value %>"
-      data-combobox-datepicker--v1--input-target="fromHiddenInput"
+      value="<%= range_start_value %>"
+      data-combobox-datepicker--v1--input-target="startHiddenInput"
     >
     <input
       type="hidden"
       name="<%= @input_name %>"
-      value="<%= range_to_value %>"
-      data-combobox-datepicker--v1--input-target="toHiddenInput"
+      value="<%= range_end_value %>"
+      data-combobox-datepicker--v1--input-target="endHiddenInput"
     >
   <% end %>
 
@@ -40,7 +40,7 @@
       "
     >
       <% range_inputs.each do |position, input_label, value, input_errored| %>
-        <% if position == "to" %>
+        <% if position == "end" %>
           <span class="text-slate-500 dark:text-slate-400" aria-hidden="true">
             <%= t("components.datepicker.range_separator") %>
           </span>
@@ -55,6 +55,7 @@
             change->combobox-datepicker--v1--input#handleInputChange
             keydown->combobox-datepicker--v1--input#handleKeyboardInput
             click->combobox-datepicker--v1--input#toggleCalendar
+            focus->combobox-datepicker--v1--input#trackFocusedInput
           "
           type="text"
           id="<%= @input_id %>-<%= position %>"

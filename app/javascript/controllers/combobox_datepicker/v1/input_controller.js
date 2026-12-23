@@ -5,16 +5,16 @@ export default class extends Controller {
   static outlets = ["combobox-datepicker--v1--calendar"];
   static targets = [
     "datepickerInput",
-    "fromDatepickerInput",
-    "toDatepickerInput",
+    "startDatepickerInput",
+    "endDatepickerInput",
     "inputError",
     "inputContainer",
     "calendarTemplate",
     "minDate",
     "maxDate",
     "inputArrow",
-    "fromHiddenInput",
-    "toHiddenInput",
+    "startHiddenInput",
+    "endHiddenInput",
   ];
 
   static values = {
@@ -35,8 +35,8 @@ export default class extends Controller {
   #selectedMonthIndex;
 
   // range mode only: the committed start/end dates of the selected range
-  #selectedFromDate;
-  #selectedToDate;
+  #selectedStartDate;
+  #selectedEndDate;
 
   // calendar DOM element once appended
   #calendar;
@@ -50,6 +50,11 @@ export default class extends Controller {
 
   // range mode: inputs flagged invalid by server-side validation when rendered
   #serverInvalidInputs = [];
+
+  // range mode: whichever of the start/end inputs most recently had focus, so closing the calendar
+  // (Escape, outside click/Tab) returns focus to the input the user was actually interacting with
+  // rather than always the start-date input
+  #lastFocusedInput;
 
   initialize() {
     this.boundHandleCalendarFocus = this.handleCalendarFocus.bind(this);
@@ -224,11 +229,11 @@ export default class extends Controller {
   // range mode: reads the start/end text inputs and syncs calendar positioning state. A lone (or out of order)
   // date positions the calendar on that date; the calendar anchors on it via #setRangeInputState.
   #setSelectedRange() {
-    const from = this.fromDatepickerInputTarget.value.trim();
-    const to = this.toDatepickerInputTarget.value.trim();
-    this.#selectedFromDate = this.#isSelectableDate(from) ? from : "";
-    this.#selectedToDate = this.#isSelectableDate(to) ? to : "";
-    this.#selectedDate = this.#selectedFromDate || this.#selectedToDate;
+    const start = this.startDatepickerInputTarget.value.trim();
+    const end = this.endDatepickerInputTarget.value.trim();
+    this.#selectedStartDate = this.#isSelectableDate(start) ? start : "";
+    this.#selectedEndDate = this.#isSelectableDate(end) ? end : "";
+    this.#selectedDate = this.#selectedStartDate || this.#selectedEndDate;
 
     if (this.#selectedDate) {
       const fullSelectedDate = new Date(this.#selectedDate);
@@ -239,10 +244,10 @@ export default class extends Controller {
       this.#selectedMonthIndex = this.#todaysMonthIndex;
     }
 
-    if (this.hasFromHiddenInputTarget)
-      this.fromHiddenInputTarget.value = this.#selectedFromDate;
-    if (this.hasToHiddenInputTarget)
-      this.toHiddenInputTarget.value = this.#selectedToDate;
+    if (this.hasStartHiddenInputTarget)
+      this.startHiddenInputTarget.value = this.#selectedStartDate;
+    if (this.hasEndHiddenInputTarget)
+      this.endHiddenInputTarget.value = this.#selectedEndDate;
     if (this.hasComboboxDatepickerV1CalendarOutlet) {
       this.#shareParamsWithCalendar();
     }
@@ -269,6 +274,11 @@ export default class extends Controller {
   // once the calendar controller connects, share values used by both controllers
   comboboxDatepickerV1CalendarOutletConnected() {
     this.#shareParamsWithCalendar();
+  }
+
+  // range mode: records which of the start/end inputs most recently had focus
+  trackFocusedInput(event) {
+    this.#lastFocusedInput = event.target;
   }
 
   toggleCalendar(event) {
@@ -430,54 +440,56 @@ export default class extends Controller {
   // range; an invalid, out of bounds, or out of order date is cleared and flagged with an inline error.
   #handleRangeInputChange(input) {
     const date = input.value.trim();
-    const isFromInput = input === this.fromDatepickerInputTarget;
-    const otherDate = isFromInput
-      ? this.#selectedToDate
-      : this.#selectedFromDate;
+    const isStartInput = input === this.startDatepickerInputTarget;
+    const otherDate = isStartInput
+      ? this.#selectedEndDate
+      : this.#selectedStartDate;
     const outOfOrder =
-      date && otherDate && (isFromInput ? date > otherDate : otherDate > date);
+      date && otherDate && (isStartInput ? date > otherDate : otherDate > date);
 
     if (date && (!this.#isSelectableDate(date) || outOfOrder)) {
       input.value = "";
-      this.#showRangeInputError(input, date, isFromInput);
-      this.#setRangeInputState(isFromInput, "");
+      this.#showRangeInputError(input, date, isStartInput);
+      this.#setRangeInputState(isStartInput, "");
       return;
     }
 
     input.value = date;
     this.#hideRangeInputError();
-    this.#setRangeInputState(isFromInput, date);
+    this.#setRangeInputState(isStartInput, date);
   }
 
   #rangeInputs() {
     if (!this.rangeValue) return [this.datepickerInputTarget];
-    return [this.fromDatepickerInputTarget, this.toDatepickerInputTarget];
+    return [this.startDatepickerInputTarget, this.endDatepickerInputTarget];
   }
 
   // commits the range once both ends are set; otherwise anchors the calendar on whichever single date remains so
   // the user can pick the other end (either before or after it) from the calendar
-  #setRangeInputState(isFromInput, date) {
-    if (isFromInput) {
-      this.#selectedFromDate = date;
+  #setRangeInputState(isStartInput, date) {
+    if (isStartInput) {
+      this.#selectedStartDate = date;
     } else {
-      this.#selectedToDate = date;
+      this.#selectedEndDate = date;
     }
 
-    if (this.#selectedFromDate && this.#selectedToDate) {
-      this.setRangeValue(this.#selectedFromDate, this.#selectedToDate);
+    if (this.#selectedStartDate && this.#selectedEndDate) {
+      this.setRangeValue(this.#selectedStartDate, this.#selectedEndDate);
       return;
     }
 
-    const remainingDate = this.#selectedFromDate || this.#selectedToDate;
-    this.fromDatepickerInputTarget.value = this.#selectedFromDate;
-    this.toDatepickerInputTarget.value = this.#selectedToDate;
+    const remainingDate = this.#selectedStartDate || this.#selectedEndDate;
+    this.startDatepickerInputTarget.value = this.#selectedStartDate;
+    this.endDatepickerInputTarget.value = this.#selectedEndDate;
     this.#setSelectedRange();
-    this.comboboxDatepickerV1CalendarOutlet.setRangeAnchor(remainingDate);
+    if (this.hasComboboxDatepickerV1CalendarOutlet) {
+      this.comboboxDatepickerV1CalendarOutlet.setRangeAnchor(remainingDate);
+    }
   }
 
   // a malformed date gets the generic message; a well formed one names the min/max bound it broke, otherwise it
   // was rejected for being on the wrong side of the other end of the range
-  #rangeInputErrorMessage(date, isFromInput) {
+  #rangeInputErrorMessage(date, isStartInput) {
     const {
       message,
       beforeMinMessage,
@@ -492,16 +504,16 @@ export default class extends Controller {
     if (this.#maxDate && date > this.#maxDate) {
       return afterMaxMessage.replace("%{date}", this.#maxDate);
     }
-    return isFromInput ? startAfterEndMessage : endBeforeStartMessage;
+    return isStartInput ? startAfterEndMessage : endBeforeStartMessage;
   }
 
-  #showRangeInputError(input, date, isFromInput) {
+  #showRangeInputError(input, date, isStartInput) {
     input.setAttribute("aria-invalid", "true");
     if (!this.hasInputErrorTarget) return;
     // the alert stays rendered (empty when there's no error) so screen readers announce the text change
     this.inputErrorTarget.textContent = this.#rangeInputErrorMessage(
       date,
-      isFromInput,
+      isStartInput,
     );
   }
 
@@ -528,17 +540,19 @@ export default class extends Controller {
     this.#setSelectedDate();
   }
 
-  // range mode: called once both dates of a range are chosen (already normalized so fromDate <= toDate), or
+  // range mode: called once both dates of a range are chosen (already normalized so startDate <= endDate), or
   // with blanks to clear. Commits the range to the start/end inputs and the two hidden form inputs.
-  setRangeValue(fromDate, toDate) {
-    this.fromDatepickerInputTarget.value = fromDate || "";
-    this.toDatepickerInputTarget.value = toDate || "";
+  setRangeValue(startDate, endDate) {
+    this.startDatepickerInputTarget.value = startDate || "";
+    this.endDatepickerInputTarget.value = endDate || "";
     this.#hideRangeInputError();
-    this.comboboxDatepickerV1CalendarOutlet.clearRangeAnchor();
+    if (this.hasComboboxDatepickerV1CalendarOutlet) {
+      this.comboboxDatepickerV1CalendarOutlet.clearRangeAnchor();
+    }
     this.#setSelectedDate();
   }
 
-  // range mode: clears both the visible input and the hidden from/to form inputs
+  // range mode: clears both the visible input and the hidden start/end form inputs
   clearRangeValue() {
     this.setRangeValue("", "");
   }
@@ -546,8 +560,8 @@ export default class extends Controller {
   // range mode: reverts an edited-but-unsubmitted input back to the last committed range when the user
   // escapes the calendar
   #revertRangeInput() {
-    this.fromDatepickerInputTarget.value = this.#selectedFromDate || "";
-    this.toDatepickerInputTarget.value = this.#selectedToDate || "";
+    this.startDatepickerInputTarget.value = this.#selectedStartDate || "";
+    this.endDatepickerInputTarget.value = this.#selectedEndDate || "";
   }
 
   // passes all shared variables required by the calendar, avoids processing or passing values twice
@@ -562,8 +576,8 @@ export default class extends Controller {
       selectedMonthIndex: this.#selectedMonthIndex,
       maxDate: this.#maxDate,
       minDate: this.#minDate,
-      selectedFromDate: this.#selectedFromDate,
-      selectedToDate: this.#selectedToDate,
+      selectedStartDate: this.#selectedStartDate,
+      selectedEndDate: this.#selectedEndDate,
     };
     this.comboboxDatepickerV1CalendarOutlet.shareParamsWithCalendarByInput(
       sharedVariables,
@@ -580,6 +594,10 @@ export default class extends Controller {
 
   // used by combobox_datepicker/calendar_controller.js and input_controller.js
   focusDatepickerInput() {
-    this.#rangeInputs()[0].focus();
+    const inputs = this.#rangeInputs();
+    const input = inputs.includes(this.#lastFocusedInput)
+      ? this.#lastFocusedInput
+      : inputs[0];
+    input.focus();
   }
 }

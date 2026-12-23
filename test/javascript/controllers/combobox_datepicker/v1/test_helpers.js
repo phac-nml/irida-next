@@ -212,12 +212,12 @@ export function renderRangeFixture(locale = "en") {
     '[data-combobox-datepicker--v1--input-target="datepickerInput"]',
   );
   rangeInput.outerHTML = `
-    <input id="test_id-input-from" value="" data-combobox-datepicker--v1--input-target="fromDatepickerInput"
-      data-action="change->combobox-datepicker--v1--input#handleInputChange keydown->combobox-datepicker--v1--input#handleKeyboardInput click->combobox-datepicker--v1--input#toggleCalendar"
+    <input id="test_id-input-start" value="" data-combobox-datepicker--v1--input-target="startDatepickerInput"
+      data-action="change->combobox-datepicker--v1--input#handleInputChange keydown->combobox-datepicker--v1--input#handleKeyboardInput click->combobox-datepicker--v1--input#toggleCalendar focus->combobox-datepicker--v1--input#trackFocusedInput"
       role="combobox" aria-label="Start date" aria-haspopup="dialog" aria-autocomplete="none"
       aria-expanded="false" aria-controls="test_id-calendar" aria-describedby="test_id-input-input-error">
-    <input id="test_id-input-to" value="" data-combobox-datepicker--v1--input-target="toDatepickerInput"
-      data-action="change->combobox-datepicker--v1--input#handleInputChange keydown->combobox-datepicker--v1--input#handleKeyboardInput click->combobox-datepicker--v1--input#toggleCalendar"
+    <input id="test_id-input-end" value="" data-combobox-datepicker--v1--input-target="endDatepickerInput"
+      data-action="change->combobox-datepicker--v1--input#handleInputChange keydown->combobox-datepicker--v1--input#handleKeyboardInput click->combobox-datepicker--v1--input#toggleCalendar focus->combobox-datepicker--v1--input#trackFocusedInput"
       role="combobox" aria-label="End date" aria-haspopup="dialog" aria-autocomplete="none"
       aria-expanded="false" aria-controls="test_id-calendar" aria-describedby="test_id-input-input-error">
   `;
@@ -256,13 +256,13 @@ export function renderRangeFixture(locale = "en") {
     `<div data-combobox-datepicker--v1--calendar-target="rangeStatus" aria-live="polite"></div>`,
   );
 
-  const input = document.getElementById("test_id-input-from");
+  const input = document.getElementById("test_id-input-start");
   input.removeAttribute("name");
   input.insertAdjacentHTML(
     "beforebegin",
     `
-      <input type="hidden" name="test_input_name" value="" data-combobox-datepicker--v1--input-target="fromHiddenInput">
-      <input type="hidden" name="test_input_name" value="" data-combobox-datepicker--v1--input-target="toHiddenInput">
+      <input type="hidden" name="test_input_name" value="" data-combobox-datepicker--v1--input-target="startHiddenInput">
+      <input type="hidden" name="test_input_name" value="" data-combobox-datepicker--v1--input-target="endHiddenInput">
     `,
   );
   calendarRoot
@@ -270,22 +270,22 @@ export function renderRangeFixture(locale = "en") {
     .setAttribute("aria-multiselectable", "true");
 }
 
-export function getFromHiddenInput() {
+export function getStartHiddenInput() {
   return document.querySelector(
-    '[data-combobox-datepicker--v1--input-target="fromHiddenInput"]',
+    '[data-combobox-datepicker--v1--input-target="startHiddenInput"]',
   );
 }
 
-export function getToHiddenInput() {
+export function getEndHiddenInput() {
   return document.querySelector(
-    '[data-combobox-datepicker--v1--input-target="toHiddenInput"]',
+    '[data-combobox-datepicker--v1--input-target="endHiddenInput"]',
   );
 }
 
 export function getRangeInputs() {
   return {
-    from: document.getElementById("test_id-input-from"),
-    to: document.getElementById("test_id-input-to"),
+    start: document.getElementById("test_id-input-start"),
+    end: document.getElementById("test_id-input-end"),
   };
 }
 
@@ -618,6 +618,13 @@ export function inputControllerInstance(app) {
       '[data-controller~="combobox-datepicker--v1--input"]',
     ),
     "combobox-datepicker--v1--input",
+  );
+}
+
+export function calendarControllerInstance(app) {
+  return app.getControllerForElementAndIdentifier(
+    document.getElementById("test_id-calendar"),
+    "combobox-datepicker--v1--calendar",
   );
 }
 

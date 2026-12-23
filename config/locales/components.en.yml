@@ -256,10 +256,10 @@ en:
         previous_month_button: Navigate to previous month
         range_complete: Date range selected.
         range_dialog: Choose date range
-        range_from: Start date
+        range_end_date: End date
         range_start_cancelled: Start date selection cancelled.
+        range_start_date: Start date
         range_start_selected: Start date selected. Choose the end date.
-        range_to: End date
         select_month: Select month
         select_year: Select year
         show_today: Show today
