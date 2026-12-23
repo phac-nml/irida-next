@@ -88,6 +88,30 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user)
   end
 
+  test "effective_access_level does not chain group links through a linked group the user's membership has expired in" do
+    member_group = create_group("Chain Member Group")
+    middle_group = create_group("Chain Middle Group")
+    target = create_group("Chain Target Group")
+    add_member(@user, member_group, AccessLevel::OWNER)
+    add_member(@user, middle_group, AccessLevel::OWNER, expires_at: 2.days.ago)
+    create_link(member_group, middle_group, AccessLevel::MAINTAINER)
+    create_link(middle_group, target, AccessLevel::MAINTAINER)
+
+    assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(middle_group, @user)
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user)
+  end
+
+  test "effective_access_level does not pass a linked group's public access on through its links" do
+    public_source = create_group("Public Link Source Group", public: true)
+    target = create_group("Public Link Target Group")
+    add_member(@user, public_source, AccessLevel::MAINTAINER, expires_at: 2.days.ago)
+    create_link(public_source, target, AccessLevel::MAINTAINER)
+    Flipper.enable(:global_groups)
+
+    assert_equal AccessLevel::GUEST, Member.effective_access_level(public_source, @user)
+    assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target, @user)
+  end
+
   test "effective_access_level uses the highest competing group link" do
     low_source = create_group("Low Link Source Group")
     high_source = create_group("High Link Source Group")
@@ -102,16 +126,20 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(target_child, @user)
   end
 
-  test "effective_access_level uses the best of tied group links" do
+  test "effective_access_level uses the best of tied group links whichever link was created first" do
     guest_source = create_group("Tie Link Guest Source Group")
     maintainer_source = create_group("Tie Link Maintainer Source Group")
-    target = create_group("Tie Link Target Group")
+    guest_first_target = create_group("Tie Link Guest First Target Group")
+    maintainer_first_target = create_group("Tie Link Maintainer First Target Group")
     add_member(@user, guest_source, AccessLevel::GUEST)
     add_member(@user, maintainer_source, AccessLevel::MAINTAINER)
-    create_link(guest_source, target, AccessLevel::MAINTAINER)
-    create_link(maintainer_source, target, AccessLevel::MAINTAINER)
+    create_link(guest_source, guest_first_target, AccessLevel::MAINTAINER)
+    create_link(maintainer_source, guest_first_target, AccessLevel::MAINTAINER)
+    create_link(maintainer_source, maintainer_first_target, AccessLevel::MAINTAINER)
+    create_link(guest_source, maintainer_first_target, AccessLevel::MAINTAINER)
 
-    assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(target, @user)
+    assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(guest_first_target, @user)
+    assert_equal AccessLevel::MAINTAINER, Member.effective_access_level(maintainer_first_target, @user)
   end
 
   test "effective_access_level uses the best capped link rather than the highest link level" do
