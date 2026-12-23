@@ -584,10 +584,15 @@ class GroupsTest < ApplicationSystemTestCase
     assert_selector 'button[aria-selected="true"]', text: I18n.t(:'groups.show.tabs.subgroups_and_projects')
     assert_selector "div.treegrid-row", count: 8
     assert_no_link exact_text: I18n.t(:'components.viral.pagy.pagination_component.next')
+  end
 
+  test "displays populated shared namespaces" do
+    @group = groups(:group_six)
+    visit group_url(@group)
     click_on I18n.t(:'groups.show.tabs.shared_namespaces')
     assert_selector 'button[aria-selected="true"]', text: I18n.t(:'groups.show.tabs.shared_namespaces')
     assert_selector "div.treegrid-row", count: 1
+    assert_text groups(:subgroup2).name
   end
 
   test "displays empty shared namespaces" do

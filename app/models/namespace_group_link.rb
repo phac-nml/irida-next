@@ -16,6 +16,8 @@ class NamespaceGroupLink < ApplicationRecord
 
   validates :group_id, comparison: { other_than: :namespace_id }
 
+  validate :group_not_an_ancestor_of_namespace
+
   validates :group_access_level, inclusion: { in: Member::AccessLevel.all_values_with_owner },
                                  presence: true
 
@@ -88,5 +90,16 @@ class NamespaceGroupLink < ApplicationRecord
     return unless namespace
 
     self.namespace_type = namespace.type
+  end
+
+  # Prevents sharing a namespace with one of its own ancestor groups, since access would
+  # already be inherited through the namespace hierarchy and the link would be redundant.
+  def group_not_an_ancestor_of_namespace
+    return if namespace.blank? || group_id.blank?
+    return if group_id == namespace_id
+
+    return unless namespace.group_ancestor_ids.include?(group_id)
+
+    errors.add(:group_id, :ancestor, group_id:)
   end
 end
