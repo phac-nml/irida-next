@@ -32,12 +32,13 @@ class GroupsController < Groups::ApplicationController # rubocop:disable Metrics
     @render_flat_list = @search_params[:name_or_puid_i_cont].present?
 
     all_namespaces = shared_namespaces_or_sub_namespaces
-    @has_namespaces = all_namespaces.any?
     @q = all_namespaces.ransack(params[search_key], search_key:)
 
     set_default_sort
     @pagy, @namespaces = pagy(@q.result.include_route, raise_range_error: true)
-    Namespace.preload_row_details(@namespaces, Current.user)
+    @has_namespaces = @pagy.count.positive? || (@q.conditions.any? && all_namespaces.exists?)
+    # Include @group so the information header's counts come from the same batched queries.
+    Namespace.preload_row_details([ @group, *@namespaces ], Current.user)
   end
 
   def new
