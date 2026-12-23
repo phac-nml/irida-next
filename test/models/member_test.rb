@@ -306,6 +306,104 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target.reload, @user)
   end
 
+  test "effective_access_levels matches per-record levels for fixture namespaces reached through group links" do
+    namespaces = Namespace.include_route.where(id: NamespaceGroupLink.select(:namespace_id)).to_a
+    users = User.where(id: Member.where(namespace_id: NamespaceGroupLink.select(:group_id)).select(:user_id)).to_a
+    link_only_levels = 0
+
+    users.each do |user|
+      expected = per_record_levels(namespaces, user)
+      assert_equal expected, Member.effective_access_levels(namespaces, user), "access levels differ for #{user.email}"
+
+      link_only_levels += namespaces.count do |namespace|
+        expected[namespace.id].positive? && Member.for_namespace_and_ancestors(namespace).where(user:).none?
+      end
+    end
+
+    assert_predicate link_only_levels, :positive?, "fixtures should reach some namespaces only through group links"
+  end
+
+  test "effective_access_levels matches per-record levels across link and membership edge cases" do
+    namespaces = []
+
+    # Competing links capped by the user's level in each linked group.
+    high = create_group("Batch High Link Group")
+    low = create_group("Batch Low Link Group")
+    add_member(@user, high, AccessLevel::GUEST)
+    add_member(@user, low, AccessLevel::ANALYST)
+    namespaces << create_group("Batch Competing Target").tap do |target|
+      create_link(high, target, AccessLevel::MAINTAINER)
+      create_link(low, target, AccessLevel::MAINTAINER)
+    end
+
+    # A link on an ancestor reaches a subgroup and a project inside it, through a membership on the
+    # linked group's parent.
+    member_parent = create_group("Batch Member Parent")
+    add_member(@user, member_parent, AccessLevel::MAINTAINER)
+    shared_parent = create_group("Batch Shared Parent")
+    create_link(create_group("Batch Linked Child", parent: member_parent), shared_parent, AccessLevel::ANALYST)
+    subgroup = create_group("Batch Shared Subgroup", parent: shared_parent)
+    namespaces << subgroup
+    namespaces << Project.create!(creator: @owner,
+                                  namespace_attributes: { name: "Batch Shared Project", path: "batch-shared-project",
+                                                          parent: subgroup, owner: @owner }).namespace
+
+    # Sharing is not passed on: a chain of links, an expired membership in the linked group, and a public
+    # linked group the user isn't a member of all grant nothing.
+    chain_root = create_group("Batch Chain Root")
+    chain_middle = create_group("Batch Chain Middle")
+    add_member(@user, chain_root, AccessLevel::MAINTAINER)
+    create_link(chain_root, chain_middle, AccessLevel::MAINTAINER)
+    namespaces << create_group("Batch Chain Target").tap do |target|
+      create_link(chain_middle, target, AccessLevel::MAINTAINER)
+    end
+    expired = create_group("Batch Expired Membership Group")
+    add_member(@user, expired, AccessLevel::MAINTAINER, expires_at: 2.days.ago)
+    namespaces << create_group("Batch Expired Target").tap do |target|
+      create_link(expired, target, AccessLevel::MAINTAINER)
+    end
+    namespaces << create_group("Batch Public Linked Target").tap do |target|
+      create_link(create_group("Batch Public Linked Group", public: true), target, AccessLevel::MAINTAINER)
+    end
+    namespaces << create_group("Batch Public Target", public: true)
+
+    namespaces = Namespace.include_route.where(id: namespaces).to_a
+    [ false, true ].each do |global_groups|
+      global_groups ? Flipper.enable(:global_groups) : Flipper.disable(:global_groups)
+      [ @user, nil ].each do |user|
+        expected = per_record_levels(namespaces, user)
+        message = "global_groups=#{global_groups} user=#{user&.email.inspect}"
+        assert_equal expected, Member.effective_access_levels(namespaces, user), message
+        namespaces.each do |namespace|
+          assert_equal expected.slice(namespace.id), Member.effective_access_levels([ namespace ], user), message
+        end
+      end
+    end
+
+    Flipper.disable(:global_groups)
+    assert_equal [ AccessLevel::ANALYST, AccessLevel::ANALYST, AccessLevel::ANALYST ] + [ AccessLevel::NO_ACCESS ] * 4,
+                 Member.effective_access_levels(namespaces, @user).values_at(*namespaces.map(&:id))
+  end
+
+  test "effective_access_levels query count does not grow with the number of group links" do
+    build_targets = lambda do |count|
+      Array.new(count) do |index|
+        linked = create_group("Count #{count} Linked #{index}")
+        add_member(@user, linked, AccessLevel::ANALYST)
+        create_group("Count #{count} Target #{index}").tap do |target|
+          create_link(linked, target, AccessLevel::MAINTAINER)
+        end
+      end
+    end
+
+    one_link = Group.include_route.where(id: build_targets.call(1)).to_a
+    many_links = Group.include_route.where(id: build_targets.call(4)).to_a
+
+    assert_equal [ AccessLevel::ANALYST ] * 4, Member.effective_access_levels(many_links, @user).values
+    assert_equal count_queries { Member.effective_access_levels(one_link, @user) },
+                 count_queries { Member.effective_access_levels(many_links, @user) }
+  end
+
   private
 
   def create_user(name)
@@ -326,5 +424,18 @@ class MemberTest < ActiveSupport::TestCase
   def create_link(group, namespace, group_access_level, expires_at: nil)
     NamespaceGroupLink.new(group:, namespace:, group_access_level:, expires_at:, namespace_type: namespace.type)
                       .tap { |link| link.save!(validate: false) }
+  end
+
+  def per_record_levels(namespaces, user)
+    namespaces.to_h { |namespace| [ namespace.id, Member.effective_access_level(namespace, user) ] }
+  end
+
+  def count_queries(&)
+    count = 0
+    counter = lambda do |*, payload|
+      count += 1 unless %w[SCHEMA TRANSACTION].include?(payload[:name])
+    end
+    ActiveRecord::Base.uncached { ActiveSupport::Notifications.subscribed(counter, "sql.active_record", &) }
+    count
   end
 end
