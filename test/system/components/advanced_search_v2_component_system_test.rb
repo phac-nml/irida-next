@@ -44,10 +44,11 @@ class AdvancedSearchV2ComponentSystemTest < ApplicationSystemTestCase
             assert_equal "solid", page.evaluate_script("getComputedStyle(document.activeElement).outlineStyle")
             legend = I18n.t("components.advanced_search_component.condition", index: [ index + 1, 2 ].min)
             assert_selector "#{selector}:focus legend", text: legend
-            assert_equal "false", survivor.find("input[role='combobox']")["aria-expanded"] if autocomplete
+            field_combobox = "input[role='combobox'][id$='_field']"
+            assert_equal "false", survivor.find(field_combobox)["aria-expanded"] if autocomplete
 
             survivor.send_keys(:tab)
-            field_selector = autocomplete ? "input[role='combobox']" : "select[name$='[field]']"
+            field_selector = autocomplete ? field_combobox : "select[name$='[field]']"
             assert_selector "#{field_selector}:focus"
           end
         end
