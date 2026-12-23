@@ -154,7 +154,11 @@ export default class extends Controller {
     this._fileType = file.type;
     this.#terminateWorker();
     this._worker = this.#buildWorker();
-    this._worker?.postMessage({ type: "read_headers", file });
+    this._worker?.postMessage({
+      type: "read_headers",
+      mime_type: this._fileType,
+      file,
+    });
   }
 
   handleSubmit(event) {
