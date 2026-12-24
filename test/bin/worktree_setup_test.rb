@@ -33,15 +33,21 @@ class WorktreeSetupTest < ActiveSupport::TestCase
     assert_equal({ postgres: 6000, sapporo: 1122, vnu: 8888, rails: 3000 }, WorktreeSetup.main_ports(contents))
   end
 
+  test "main_ports reads the vnu service port and the older vnu process port form" do
+    [ "services.vnu.port = lib.mkForce 9000;\n", "processes.vnu.ports.http.allocate = 9000;\n" ].each do |contents|
+      assert_equal({ postgres: 5432, sapporo: 1122, vnu: 9000, rails: 3000 }, WorktreeSetup.main_ports(contents))
+    end
+  end
+
   test "shared block disables local services and points at the main checkout's" do
     block = WorktreeSetup.override_block(index: 2, name: "feat", isolated: false,
                                          main_ports: { postgres: 6000, sapporo: 2000, vnu: 9000, rails: 4000 })
 
     assert_includes block, "services.postgres.enable = lib.mkForce false;"
+    assert_includes block, "services.vnu.enable = lib.mkForce false;"
     assert_includes block, "processes.sapporo.start.enable = lib.mkForce false;"
-    assert_includes block, "processes.vnu.start.enable = lib.mkForce false;"
     assert_includes block, "processes.sapporo.ports.http.allocate = lib.mkForce 2020;"
-    assert_includes block, "processes.vnu.ports.http.allocate = lib.mkForce 9020;"
+    assert_not_includes block, "processes.vnu"
     assert_includes block, %(env.DB_PORT = lib.mkForce "6000";)
     assert_includes block, %(env.GA4GH_WES_URL = lib.mkForce "http://localhost:2000";)
     assert_includes block, %(env.VALIDATOR_PORT = lib.mkForce "9000";)
@@ -54,7 +60,7 @@ class WorktreeSetupTest < ActiveSupport::TestCase
 
     assert_includes block, "services.postgres.port = lib.mkForce 5452;"
     assert_includes block, "processes.sapporo.ports.http.allocate = lib.mkForce 1142;"
-    assert_includes block, "processes.vnu.ports.http.allocate = lib.mkForce 8908;"
+    assert_includes block, "services.vnu.port = lib.mkForce 8908;"
     assert_includes block, %(env.WEB_PORT = lib.mkForce "3020";)
     assert_not_includes block, "DB_SUFFIX"
   end

@@ -35,11 +35,12 @@ module WorktreeSetup
     vnu: 8888,
     rails: 3000
   }.freeze
-  # Port overrides the main checkout's own devenv.local.nix may set.
+  # Port overrides the main checkout's own devenv.local.nix may set (including
+  # the older `processes.vnu.ports.http.allocate` form for vnu).
   PORT_PATTERNS = {
     postgres: /^\s*services\.postgres\.port\s*=\s*(?:lib\.mkForce\s+)?(\d+)\s*;/,
     sapporo: /^\s*processes\.sapporo\.ports\.http\.allocate\s*=\s*(?:lib\.mkForce\s+)?(\d+)\s*;/,
-    vnu: /^\s*processes\.vnu\.ports\.http\.allocate\s*=\s*(?:lib\.mkForce\s+)?(\d+)\s*;/,
+    vnu: /^\s*(?:services\.vnu\.port|processes\.vnu\.ports\.http\.allocate)\s*=\s*(?:lib\.mkForce\s+)?(\d+)\s*;/,
     rails: /^\s*env\.WEB_PORT\s*=\s*(?:lib\.mkForce\s+)?"(\d+)"\s*;/
   }.freeze
   # The longest dev/test database name plus Rails' parallel-test "_NN"
@@ -209,7 +210,7 @@ module WorktreeSetup
         # VALIDATOR_PORT from them.
         services.postgres.port = lib.mkForce #{main_ports[:postgres] + offset};
         processes.sapporo.ports.http.allocate = lib.mkForce #{main_ports[:sapporo] + offset};
-        processes.vnu.ports.http.allocate = lib.mkForce #{main_ports[:vnu] + offset};
+        services.vnu.port = lib.mkForce #{main_ports[:vnu] + offset};
         env.WEB_PORT = lib.mkForce "#{web_port}";
         #{BLOCK_END}
       NIX
@@ -221,13 +222,12 @@ module WorktreeSetup
         # suffixed with DB_SUFFIX. Use `bin/worktree --isolated-services <path>`
         # for dedicated services instead.
         services.postgres.enable = lib.mkForce false;
+        services.vnu.enable = lib.mkForce false;
         processes.sapporo.start.enable = lib.mkForce false;
-        processes.vnu.start.enable = lib.mkForce false;
-        # Disabled processes still reserve their ports under strict_ports, so
-        # move them off the main checkout's (in use) to let
+        # A disabled process still reserves its port under strict_ports, so
+        # move Sapporo's off the main checkout's (in use) to let
         # `devenv processes start app` run here.
         processes.sapporo.ports.http.allocate = lib.mkForce #{main_ports[:sapporo] + offset};
-        processes.vnu.ports.http.allocate = lib.mkForce #{main_ports[:vnu] + offset};
         env.DB_PORT = lib.mkForce "#{main_ports[:postgres]}";
         env.GA4GH_WES_URL = lib.mkForce "http://localhost:#{main_ports[:sapporo]}";
         env.VALIDATOR_PORT = lib.mkForce "#{main_ports[:vnu]}";

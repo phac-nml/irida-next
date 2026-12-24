@@ -1,14 +1,31 @@
 { pkgs, lib, config, inputs, ... }:
 
-lib.mkMerge [
+{
+  # vnu is a service like Postgres: setting `services.vnu.enable = false`
+  # drops its process entirely, so a worktree sharing the main checkout's vnu
+  # doesn't reserve its port.
+  options.services.vnu = {
+    enable = lib.mkOption {
+      type = lib.types.bool;
+      default = true;
+      description = "Whether to run the local W3C Nu HTML Checker (vnu).";
+    };
+    port = lib.mkOption {
+      type = lib.types.port;
+      default = 8888;
+      description = "Port to allocate for vnu.";
+    };
+  };
+
+  config = lib.mkMerge [
   {
     # Derived (not hardcoded) from the sapporo process's allocated port so that
     # overriding `processes.sapporo.ports.http.allocate` (e.g. for an isolated
     # git worktree, in devenv.local.nix) is enough to keep this URL in sync.
     # Linked worktrees sharing the main checkout's services (bin/worktree's
-    # default) instead pin GA4GH_WES_URL, DB_PORT, VALIDATOR_PORT, and
-    # DB_SUFFIX there with lib.mkForce and disable their own
-    # Postgres/Sapporo/vnu.
+    # default) instead disable their own Postgres/Sapporo/vnu and pin
+    # GA4GH_WES_URL, DB_PORT, VALIDATOR_PORT, and DB_SUFFIX there with
+    # lib.mkForce.
     env.GA4GH_WES_URL = lib.mkDefault "http://localhost:${toString config.processes.sapporo.ports.http.value}";
     # Read by config/database.yml so overriding `services.postgres.port`
     # (e.g. per isolated git worktree) is enough to point Rails at the right
@@ -16,7 +33,7 @@ lib.mkMerge [
     env.DB_PORT = lib.mkDefault (toString config.services.postgres.port);
     # Read by test/test_helpers/w3c_validation_helpers.rb; derived from the
     # vnu process's allocated port for the same reason as above.
-    env.VALIDATOR_PORT = lib.mkDefault (toString config.processes.vnu.ports.http.value);
+    env.VALIDATOR_PORT = lib.mkDefault (toString (config.processes.vnu.ports.http.value or config.services.vnu.port));
     # Rails port read by Procfile.dev and the app process's ready probe;
     # bin/worktree gives each linked worktree its own with lib.mkForce.
     env.WEB_PORT = lib.mkDefault "3000";
@@ -58,9 +75,9 @@ lib.mkMerge [
     # so system tests don't need a separately managed vnu Docker container.
     # Readiness uses devenv's automatic TCP check on the allocated port (vnu
     # only binds once its schemas are loaded).
-    processes.vnu = {
+    processes.vnu = lib.mkIf config.services.vnu.enable {
       exec = "${lib.getExe' pkgs.jdk_headless "java"} -Dnu.validator.servlet.bind-address=127.0.0.1 -cp ${pkgs.validator-nu}/share/java/vnu.jar nu.validator.servlet.Main ${toString config.processes.vnu.ports.http.value}";
-      ports.http.allocate = 8888;
+      ports.http.allocate = config.services.vnu.port;
     };
 
     # bin/dev (foreman: web, css, js, GoodJob worker) as an opt-in process:
@@ -176,7 +193,7 @@ lib.mkMerge [
           echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d), or check them with devenv processes status vnu." >&2
           exit 1
         '';
-        after = lib.optional config.processes.vnu.start.enable "devenv:processes:vnu@ready";
+        after = lib.optional config.services.vnu.enable "devenv:processes:vnu@ready";
       };
 
       # Runs db:prepare (migrate/load schema) once Postgres is ready, but
@@ -301,4 +318,5 @@ lib.mkMerge [
       fi
     '';
   })
-]
+  ];
+}
