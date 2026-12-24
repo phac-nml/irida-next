@@ -16,6 +16,10 @@ require "fileutils"
 # its own Postgres/Sapporo/vnu on offset ports instead, for branches that
 # change their versions or Postgres's initialScript.
 #
+# Shared databases of worktrees removed without `bin/worktree remove` (e.g.
+# by VS Code) are found and dropped afterwards by `prune`, since nothing
+# hooks worktree removal.
+#
 # Shared by `bin/worktree` (the explicit, documented entry point) and
 # `.lefthook/post-checkout/worktree_setup.rb` (a `post-checkout` git hook
 # safety net that catches worktrees created by other means, e.g. a bare
@@ -47,6 +51,11 @@ module WorktreeSetup
   # suffix must fit Postgres's 63-byte identifier limit.
   MAX_DB_SUFFIX_LENGTH = 63 - "irida_next_cable_development".length - "_NN".length
   DATABASE_NAME_PATTERN = /\Airida_next_(?:jobs_|cable_)?(?:development|test)/
+  # A dev/test database with a worktree suffix: "_" and a letter right after
+  # the base name (db_suffix guarantees it), so the main checkout's
+  # unsuffixed databases and their parallel-test copies ("_<digit>...") and
+  # production databases never match.
+  ORPHAN_DATABASE_PATTERN = /#{DATABASE_NAME_PATTERN.source}_[a-z][a-z0-9_]*\z/
   BLOCK_START = "# --- bin/worktree:"
   BLOCK_END = "# --- end bin/worktree overrides ---"
   BLOCK_PATTERN = /^#{Regexp.escape(BLOCK_START)}.*?^#{Regexp.escape(BLOCK_END)}\n/m
@@ -111,6 +120,69 @@ module WorktreeSetup
     else
       drop_databases(names, suffix, port, other_suffixes)
     end
+  end
+
+  # Finds (and with drop: true, drops) shared-Postgres databases left behind
+  # by linked worktrees removed without `bin/worktree remove` (VS Code's
+  # worktree cleanup, archiving an Agents session, a bare `git worktree
+  # remove`, `rm -rf`, ...): nothing hooks those removals, and afterwards the
+  # worktree's devenv.local.nix (and so its DB_SUFFIX) is gone. Anything not
+  # covered by a live worktree's suffix is an orphan.
+  #
+  # Without drop: true it has no side effects (not even `git worktree
+  # prune`): stale worktree entries are treated as gone instead. quiet: true
+  # (for the post-checkout hook) prints only when orphans exist.
+  def self.prune(app_root:, drop: false, quiet: false)
+    system("git", "worktree", "prune", chdir: app_root, exception: true) if drop
+
+    port = main_ports(read_local_nix(app_root))[:postgres].to_s
+    names = database_names(port)
+    if names.nil?
+      return if quiet
+
+      message = "Could not reach Postgres on port #{port}, so no worktree databases were checked.\n" \
+                "Start services in the main checkout: (cd #{app_root} && devenv up -d), then run this again."
+      raise Error, message if drop
+
+      warn message
+      return
+    end
+
+    orphans = orphan_databases(names, live_db_suffixes(app_root))
+    if orphans.empty?
+      puts "No orphaned worktree databases on port #{port}." unless quiet
+    elsif drop
+      drop_named_databases(orphans, port)
+    else
+      puts "Orphaned worktree databases on port #{port} (no live worktree uses their DB_SUFFIX):"
+      orphans.each { |name| puts "  #{name}" }
+      puts "Drop them with: (cd #{app_root} && bin/worktree prune --yes)"
+    end
+  end
+
+  # Suffixed dev/test databases that no live suffix accounts for, with or
+  # without a parallel-test "_N". A name that could belong to a live
+  # worktree (e.g. "_feat" + parallel "_2" vs. a removed "feat-2"'s
+  # "_feat_2") is kept: when ambiguous, err on the side of not dropping.
+  def self.orphan_databases(names, live_suffixes)
+    live = live_suffixes.map { |suffix| /#{DATABASE_NAME_PATTERN.source}#{Regexp.escape(suffix)}(?:_\d+)?\z/ }
+    names.grep(ORPHAN_DATABASE_PATTERN).reject { |name| live.any? { |pattern| name.match?(pattern) } }
+  end
+
+  # Every suffix a live linked worktree uses or would get: the DB_SUFFIX in
+  # its devenv.local.nix, plus the one derived from its name in case that
+  # file hasn't been provisioned (yet).
+  def self.live_db_suffixes(app_root)
+    live_worktree_paths(app_root).drop(1).flat_map do |path|
+      [ local_db_suffix(read_local_nix(path)), db_suffix(File.basename(path)) ]
+    end.compact.uniq
+  end
+
+  # Like worktree_paths, minus entries git reports as prunable (their
+  # directory is gone and they aren't locked).
+  def self.live_worktree_paths(app_root)
+    output = IO.popen(%w[git worktree list --porcelain], chdir: app_root, &:read)
+    output.split(/\n{2,}/).reject { |entry| entry.match?(/^prunable\b/) }.map { |entry| entry[/^worktree (.+)$/, 1] }.compact
   end
 
   def self.local_db_suffix(contents)
@@ -188,9 +260,15 @@ module WorktreeSetup
 
   # "_<worktree name>", restricted to [a-z0-9_] and truncated with a short
   # hash when needed to keep every database name within Postgres's limit.
+  # Always starts with "_" and a letter (digit-led names get a "wt_"
+  # prefix): Rails' parallel test databases append "_<digit>" to the main
+  # checkout's unsuffixed names, so a worktree named "3" would otherwise own
+  # irida_next_test_3, the main checkout's 4th parallel test database, and
+  # `prune` couldn't tell the two apart (see ORPHAN_DATABASE_PATTERN).
   def self.db_suffix(name)
     slug = name.downcase.gsub(/[^a-z0-9_]+/, "_").gsub(/\A_+|_+\z/, "")
     slug = "worktree" if slug.empty?
+    slug = "wt_#{slug}" if slug.match?(/\A\d/)
     suffix = "_#{slug}"
     return suffix if suffix.length <= MAX_DB_SUFFIX_LENGTH
 
@@ -276,7 +354,7 @@ module WorktreeSetup
   end
 
   def self.psql_env
-    { "PGPASSWORD" => ENV.fetch("DB_PASSWORD", "test") }
+    { "PGPASSWORD" => ENV.fetch("DB_PASSWORD", "test"), "PGCONNECT_TIMEOUT" => "5" }
   end
 
   def self.psql_command(port)
@@ -295,7 +373,11 @@ module WorktreeSetup
   def self.drop_databases(names, suffix, port, other_suffixes)
     dropped = database_names_for_suffix(names, suffix, other_suffixes)
     puts "No databases ending in #{suffix} found." if dropped.empty?
-    dropped.each do |name|
+    drop_named_databases(dropped, port)
+  end
+
+  def self.drop_named_databases(names, port)
+    names.each do |name|
       system(psql_env, *psql_command(port), "-c", %(DROP DATABASE IF EXISTS "#{name}" WITH (FORCE)), exception: true)
       puts "Dropped database #{name}"
     end
