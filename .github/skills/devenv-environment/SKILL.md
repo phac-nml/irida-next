@@ -6,16 +6,11 @@ tools: bash, rg, glob, view
 
 # devenv Environment & Worktrees (IRIDA Next)
 
-Most work happens in a **linked git worktree**, not the main checkout. Core rules are in `AGENTS.md` ("Environment (devenv.sh)").
+Core worktree and service rules (main checkout, shared services, `$WEB_PORT`, create/remove commands) are in `AGENTS.md` ("Environment (devenv.sh)"). This skill adds:
 
-- **Shell:** commands already run from the worktree root with devenv loaded by the `preToolUse` hook. Don't `cd` to the root or source `devenv-agent-env.sh` yourself.
-- **Main checkout:** the first entry of `git worktree list`. Never hard-code its path.
-- **Services:** a worktree shares the main checkout's `postgres`, `sapporo` and `vnu` by default. Start them there (`devenv up -d` in the main checkout) and check them with `devenv processes status|logs|restart <name>`. Never run `devenv up` in a shared-mode worktree (it has nothing to start; use `devenv processes start app` for this checkout's `bin/dev`), and never in the foreground.
-- **Per-worktree settings** (from `bin/worktree`, in the worktree's gitignored `devenv.local.nix`):
-  - `WEB_PORT`: use `$WEB_PORT`, never assume 3000.
-  - `DB_SUFFIX`: `config/database.yml` appends it to every development and test database name, so `db:prepare`, test resets and parallel test copies (`_<n>`) only touch this worktree's databases on the shared Postgres. Never touch another suffix's databases.
-- **Create:** `bin/worktree <path> [<branch>]`, not bare `git worktree add` (it also copies `devenv.local.nix`, `config/master.key` and `config/credentials.yml.enc`). Then run `bin/setup --skip-server` inside it.
-- **Remove:** `bin/worktree remove [--force] <path>` (also drops its databases; services must be running).
+- **`DB_SUFFIX`** (set by `bin/worktree` in the worktree's gitignored `devenv.local.nix`): `config/database.yml` appends it to every development and test database name, so `db:prepare`, test resets and parallel test copies (`_<n>`) only touch this worktree's databases on the shared Postgres. Never touch another suffix's databases.
+- **Create** with `bin/worktree`, not bare `git worktree add`: it also copies the gitignored `devenv.local.nix`, `config/master.key` and `config/credentials.yml.enc`. Humans using direnv run `direnv allow .` in the new worktree before `bin/setup --skip-server`.
+- **Remove** with `bin/worktree remove [--force] <path>`: it also drops the worktree's databases, so services must be running.
 - Hook changes must keep `test/hooks/` passing (`bin/rails test test/hooks`).
 
 ## Reference files
