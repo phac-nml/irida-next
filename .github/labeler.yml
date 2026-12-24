@@ -1,0 +1,181 @@
+# Configuration for actions/labeler (v5+ syntax), run by .github/workflows/labeler.yml.
+# Each label is added when any changed file in the PR matches one of its globs.
+
+ci:
+  - changed-files:
+      - any-glob-to-any-file:
+          - .github/workflows/**
+          - config/ci.rb
+          - bin/ci
+
+agents:
+  - changed-files:
+      - any-glob-to-any-file:
+          - AGENTS.md
+          - CLAUDE.md
+          - .github/copilot-instructions.md
+          - .github/agents/**
+          - .github/instructions/**
+          - .github/skills/**
+          - .github/hooks/**
+          - .claude/**
+          - test/hooks/**
+
+developer tooling:
+  - changed-files:
+      - any-glob-to-any-file:
+          - devenv.*
+          - bin/worktree*
+          - bin/setup
+          - lefthook.yml
+          - .lefthook/**
+
+documentation:
+  - changed-files:
+      - any-glob-to-any-file:
+          - docs/**
+          - docs-site/**
+      # Markdown anywhere else, except agent instructions (labelled `agents`).
+      - all-globs-to-any-file:
+          - "**/*.md"
+          - "!AGENTS.md"
+          - "!CLAUDE.md"
+          - "!.github/**"
+          - "!.claude/**"
+
+database:
+  - changed-files:
+      - any-glob-to-any-file:
+          - db/**
+
+graphql:
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/graphql/**
+
+javascript:
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/javascript/**
+
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - test/**
+
+ruby:
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/**/*.rb
+          - lib/**/*.rb
+
+"area: advanced search":
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/models/advanced_search/**
+          - app/models/advanced_search_*.rb
+          - app/models/concerns/advanced_search/**
+          - app/models/sample/query.rb
+          - app/models/sample/search_*.rb
+          - app/models/workflow_execution/query.rb
+          - app/models/workflow_execution/search_*.rb
+          - app/components/advanced_search/**
+          - app/components/advanced_search_component.rb
+          - app/javascript/controllers/advanced_search/**
+          - test/components/advanced_search/**
+
+"area: workflows":
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/models/workflow_execution.rb
+          - app/models/workflow_execution/**
+          - app/models/automated_workflow_execution.rb
+          - app/models/samples_workflow_execution.rb
+          - app/services/base_workflow_execution_service.rb
+          - app/services/workflow_executions/**
+          - app/services/automated_workflow_executions/**
+          - app/jobs/workflow_executions/**
+          - app/jobs/workflow_executions_destroy_job.rb
+          - app/jobs/automated_workflow_executions/**
+          - app/controllers/**/workflow_executions*
+          - app/controllers/**/automated_workflow_executions*
+          - app/controllers/concerns/workflow_execution_*.rb
+          - app/components/workflow_executions/**
+          - app/components/nextflow/**
+          - app/components/nextflow_component.rb
+          - app/views/**/workflow_executions/**
+          - app/views/**/automated_workflow_executions/**
+          - app/policies/workflow_execution_policy.rb
+          - app/javascript/controllers/nextflow/**
+
+"area: metadata":
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/models/metadata_template.rb
+          - app/models/concerns/metadata_sortable.rb
+          - app/services/base_sample_metadata_update_service.rb
+          - app/services/samples/metadata/**
+          - app/controllers/concerns/metadata*.rb
+          - app/controllers/**/metadata/**
+          - app/controllers/**/metadata_controller.rb
+          - app/controllers/**/metadata_templates_controller.rb
+          - app/components/metadata_templates/**
+          - app/views/**/metadata/**
+          - app/views/**/metadata_templates/**
+          - app/policies/metadata_template_policy.rb
+          - app/javascript/controllers/metadata/**
+          - app/javascript/controllers/metadata_toggle_controller.js
+
+"area: storage":
+  - changed-files:
+      - any-glob-to-any-file:
+          - config/storage.yml
+          - app/models/attachment.rb
+          - app/models/concerns/attachment/**
+          - app/services/attachments/**
+          - app/controllers/**/attachments_controller.rb
+          - app/controllers/**/attachments/**
+          - app/controllers/concerns/*attachment*.rb
+          - app/controllers/concerns/storable.rb
+          - app/components/attachments/**
+          - app/views/**/attachments/**
+          - app/jobs/attachments_cleanup_job.rb
+          - app/jobs/unattached_blobs_cleanup_job.rb
+          - app/policies/attachment_policy.rb
+          - app/javascript/controllers/attachment_upload_controller.js
+          - app/javascript/controllers/file_upload_controller.js
+
+"area: access control":
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/policies/**
+          - app/models/member.rb
+          - app/models/namespace_bot.rb
+          - app/models/namespace_group_link.rb
+          - app/models/concerns/has_user_type.rb
+          - app/services/members/**
+          - app/services/bots/**
+          - app/services/group_links/**
+          - app/controllers/**/members_controller.rb
+          - app/controllers/**/bots_controller.rb
+          - app/controllers/**/bots/**
+          - app/controllers/**/group_links_controller.rb
+          - app/controllers/concerns/membership_actions.rb
+          - app/controllers/concerns/bot_*.rb
+          - app/controllers/concerns/share_actions.rb
+          - app/components/members/**
+          - app/components/bots/**
+          - app/views/**/members/**
+          - app/views/**/bots/**
+          - app/views/**/group_links/**
+          - app/jobs/update_memberships_job.rb
+
+"area: ui components":
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/components/**
+          - app/javascript/controllers/combobox/**
+          - app/javascript/controllers/combobox_datepicker/**
+          - app/javascript/controllers/dropdown/**
+          - app/javascript/controllers/viral/**
+          - test/components/**
