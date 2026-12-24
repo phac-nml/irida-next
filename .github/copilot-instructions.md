@@ -16,3 +16,4 @@ This file exists only for Copilot surfaces that read `.github/copilot-instructio
 - Tests use Minitest with `test/fixtures`, not factories; keep `mocha` to narrow interaction tests. Before finishing, lint changed files (`devenv tasks run repo:lint`) and run the smallest relevant tests (e.g. `bin/rails test <file>`).
 - Feature flags are Flipper, defined in `config/features.yml`.
 - The default branch is `main`. PR branches are rebased onto `main` and force-pushed; never merge `main` into them. Before rewriting one, reconcile any remote-only commits and pin the lease to the reviewed head (`--force-with-lease=<branch>:<sha>`).
+- Never resolve or delete PR review comments; the commenter does that. Reply to each with the commit hash that addressed it.
