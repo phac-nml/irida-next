@@ -224,11 +224,11 @@
     "sapporo-service": {
       "flake": false,
       "locked": {
-        "lastModified": 1796818432,
-        "narHash": "sha256-V5sbqc66Iks20zD2yLWznSs/fn1wg2wOi4K0ZVbp7Mo=",
+        "lastModified": 1798143581,
+        "narHash": "sha256-+P4kwbjLFbyM19z9P9zt7H4exAHTU5lKgKx+pMIKD8A=",
         "owner": "phac-nml",
         "repo": "sapporo-service",
-        "rev": "7f1253335209117fce2495487915ec9a8e559489",
+        "rev": "a3d6926ce1c0c2781ab8a98e0e5d5e32f5c2bd86",
         "type": "github"
       },
       "original": {

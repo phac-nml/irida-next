@@ -35,8 +35,10 @@ devenv up
 Then start Rails, CSS, JavaScript, and GoodJob in another terminal:
 
 ```bash
-devenv tasks run rails:up
+devenv processes start app
 ```
+
+Stop them again with `devenv processes stop app` (the devenv services keep running).
 
 Navigate in your browser to [http://localhost:3000](http://localhost:3000). To run setup and start the application directly, omit `--skip-server` from `bin/setup`.
 
