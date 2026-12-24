@@ -30,6 +30,16 @@ developer tooling:
           - lefthook.yml
           - .lefthook/**
 
+deployment:
+  - changed-files:
+      - any-glob-to-any-file:
+          - Dockerfile
+          - .dockerignore
+          - bin/docker-entrypoint*
+          - .devcontainer/**
+          - .github/workflows/docker-publish.yml
+          - config/environments/production.rb
+
 documentation:
   - changed-files:
       - any-glob-to-any-file:
@@ -107,6 +117,7 @@ ruby:
           - app/views/**/automated_workflow_executions/**
           - app/policies/workflow_execution_policy.rb
           - app/javascript/controllers/nextflow/**
+          - config/pipelines/**
 
 "area: metadata":
   - changed-files:
@@ -169,6 +180,22 @@ ruby:
           - app/views/**/bots/**
           - app/views/**/group_links/**
           - app/jobs/update_memberships_job.rb
+
+"area: authentication":
+  - changed-files:
+      - any-glob-to-any-file:
+          - config/authentication/**
+          - config/initializers/devise*.rb
+          - app/controllers/users/omniauth_callbacks_controller.rb
+          - app/controllers/sessions_controller.rb
+          - app/controllers/registrations_controller.rb
+          - app/controllers/passwords_controller.rb
+          - app/controllers/concerns/sessionless_authentication.rb
+          - app/views/devise/**
+          - app/views/layouts/devise.html.erb
+          - test/integration/omniauth_callbacks_test.rb
+          - test/omniauth_integration_test_case.rb
+          - test/test_helpers/omniauth_helpers.rb
 
 "area: ui components":
   - changed-files:
