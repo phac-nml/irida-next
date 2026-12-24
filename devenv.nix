@@ -1,5 +1,13 @@
 { pkgs, lib, config, inputs, ... }:
 
+let
+  # Whether this checkout runs its own Sapporo/vnu. Also honours the older
+  # `processes.<name>.start.enable = lib.mkForce false;` that bin/worktree
+  # wrote for shared-mode worktrees before these became services, so a
+  # worktree that hasn't been re-provisioned doesn't start duplicates of the
+  # main checkout's.
+  runsLocally = name: config.services.${name}.enable && (config.processes.${name}.start.enable or true);
+in
 {
   imports = [ ./nix/services/vnu.nix ];
 
@@ -160,7 +168,7 @@
           echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d), or check them with devenv processes status sapporo." >&2
           exit 1
         '';
-        after = lib.optional config.services.sapporo.enable "devenv:processes:sapporo@ready";
+        after = lib.optional (runsLocally "sapporo") "devenv:processes:sapporo@ready";
       };
 
       "services:vnu:ready" = {
@@ -170,7 +178,7 @@
           echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d), or check them with devenv processes status vnu." >&2
           exit 1
         '';
-        after = lib.optional config.services.vnu.enable "devenv:processes:vnu@ready";
+        after = lib.optional (runsLocally "vnu") "devenv:processes:vnu@ready";
       };
 
       # Runs db:prepare (migrate/load schema) once Postgres is ready, but
