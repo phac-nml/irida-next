@@ -48,6 +48,8 @@ in
       yq
       playwright-test
       gh
+      # `rg` is used by the agent skills' search commands
+      ripgrep
     ];
 
     # https://devenv.sh/languages/
