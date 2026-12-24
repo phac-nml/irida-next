@@ -96,7 +96,11 @@ if first_line == absolute_line or (at_root and first_line == relative_line):
     sys.exit(0)
 
 # A newline (not `&&`) keeps the original command's semantics intact,
-# including heredocs, `set -e`, and its exit status.
+# including heredocs, `set -e`, and its exit status. A copied relative line
+# outside the root is replaced rather than kept, so the result has exactly
+# one loader line (which restrict-reviewer-execute.sh strips).
+if command.startswith(relative_line + "\n"):
+    command = command[len(relative_line) + 1:]
 modified = dict(tool_args)
 modified["command"] = loader_line + "\n" + command
 print(json.dumps({"modifiedArgs": modified}))

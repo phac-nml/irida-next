@@ -14,7 +14,7 @@ Who has which access level (memberships, inheritance, group links, bots) is in [
 - Rules compute access from `effective_access_level` and `Member::AccessLevel` constants, never a direct `Member` lookup on one namespace.
 - Set `details[:name]` before returning `false` when the rule's i18n message uses `%{name}`, and add messages under `action_policy.policy.*` in `config/locales/action_policy.{en,fr}.yml`.
 - Archived projects are read-only: `ProjectPolicy` has `pre_check :check_project_archived` that denies every rule except its read-only `except:` list (add new read-only rules there); `SamplePolicy` applies the same check `only: %i[destroy_attachment?]`.
-- When moving logic out of a service, every `authorize!` in it must move to the caller (controller and GraphQL mutation); never drop one.
+- When moving logic out of a service, every `authorize!` in it must move to the caller (controller and GraphQL mutation), and every `authorized_scope` filter must still narrow the records acted on; never drop one. Keep job-time checks by default ([migrating-service-auth.md](migrating-service-auth.md)).
 - Test the denied path as well as the allowed one.
 
 ## Reference files

@@ -18,7 +18,7 @@
 
 - **Majestic monolith.** Never propose extracting internal features into separate services.
 - **Fat models, skinny controllers.** Domain logic goes in models/`app/models/concerns`; controllers handle strong params, auth, and rendering.
-- **`app/services/` is legacy debt.** Add no services or `Base*Service` subclasses; logic goes in models/concerns. When substantially changing a service, move its logic there and leave a thin delegator (or delete it if unused). Only Nextflow/GA4GH WES orchestration stays a service. Migrating: move every in-service `authorize!` to the controller or GraphQL mutation (never drop one) and `update_progress_bar` broadcasting to a concern or job. `app/forms/` (ActiveModel input validation) isn't part of this debt.
+- **`app/services/` is legacy debt.** Add no services or `Base*Service` subclasses; logic goes in models/concerns. When substantially changing a service, move its logic there and leave a thin delegator (or delete it if unused). Only Nextflow/GA4GH WES orchestration stays a service. Migrating: move every in-service `authorize!` to the controller or GraphQL mutation and keep every `authorized_scope` filter (never drop one), and move `update_progress_bar` broadcasting to a concern or job. `app/forms/` (ActiveModel input validation) isn't part of this debt.
 - **No premature abstraction.** No "just in case" interfaces, strategies, or base classes; duplicate across two call sites, abstract on the third.
 - **Minitest + `test/fixtures`**, not factories or heavy mocking; `mocha` only for narrow interaction tests (e.g. asserting an external call happened).
 - **Hotwire-first.** Server-rendered HTML; JavaScript is a sprinkle, not a client-side framework.
@@ -50,7 +50,7 @@ CI parity (`.github/workflows/ci.yml` is authoritative; `bin/ci` is only a subse
 ## Conventions
 
 - **UI:** prefer `Pathogen::*` (source: `bundle show pathogen_view_components`); app components live in `app/components/`. Never add `Viral::*` components (legacy) — replace `Viral::*` call sites with `Pathogen::*` when touching them. Use semantic, accessible HTML; preview components in Lookbook, not ad hoc pages.
-- **i18n:** never hardcode user-facing strings in controllers, models, components, or views; add keys to `config/locales/en.yml` (and other locale files as applicable).
+- **i18n:** never hardcode user-facing strings in controllers, models, components, or views; add English and French translations in the appropriate locale files under `config/locales/` (`test/i18n_test.rb` fails on missing keys).
 - **JavaScript:** `pnpm` only (`pnpm-lock.yaml` is the source of truth); Vitest tests per [docs/testing/javascript.md](docs/testing/javascript.md).
 - **Feature flags:** follow existing `admin_manageable`/`enable_in_development` conventions in `config/features.yml`.
 - **Data integrity:** destroying a `paranoia` record soft-deletes it — use `with_deleted`/`only_deleted` rather than querying around them. Don't bypass `logidze` (`has_logidze`) with raw SQL writes to audited columns.
@@ -69,4 +69,4 @@ Applies to every agent and subagent:
 - **Don't modify Nix lockfiles** (`devenv.lock`, `flake.lock`) unless explicitly asked to upgrade environment dependencies.
 - **Don't commit secrets** or local `.env` overrides.
 - **Never edit `db/structure.sql` by hand** (`schema_format = :sql`; there is no `db/schema.rb`): use `bin/rails generate migration …` and `bin/rails db:migrate`.
-- **Git:** default branch `main`. PR branches are rebased onto `main` and force-pushed — never `git pull`/merge into them. Update your own PR with `git fetch origin && git rebase origin/main && git push --force-with-lease` (never plain `--force`); make rewritten PR branches match upstream exactly per the [pr-branch-sync skill](.github/skills/pr-branch-sync/SKILL.md).
+- **Git:** default branch `main`. PR branches are rebased onto `main` and force-pushed — never `git pull`/merge into them. Rebase only a branch you alone work on, or after its authors agree (see the [contributor guide](docs-site/docs/development/development_processes/pull_request_workflow.md)). Before rewriting, fetch and reconcile any remote-only commits, then pin the lease to the head you checked (`--force-with-lease=<branch>:<sha>`, never bare `--force-with-lease` or `--force`). Steps and syncing to a rewritten upstream: [pr-branch-sync skill](.github/skills/pr-branch-sync/SKILL.md).

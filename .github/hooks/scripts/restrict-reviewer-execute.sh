@@ -42,7 +42,7 @@ def deny(detail):
         detail = detail[:77] + "..."
     allowed_list = (
         "git log|show|diff|status|blame|ls-files|rev-parse|range-diff|"
-        "merge-base|cherry, git fetch origin [<branch>...], listing-only "
+        "merge-base|cherry, git fetch [--no-tags] origin [<branch>|pull/<n>/head...], listing-only "
         "git branch, bundle show, pnpm list --parseable, gh pr|issue view"
     )
     if security_audit:

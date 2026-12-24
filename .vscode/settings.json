@@ -109,9 +109,5 @@
     "**/.direnv/**": true,
     "**/.devenv/**": true,
     "**/storage/**": true
-  },
-  "chat.tools.terminal.autoApprove": {
-    "/^\\. \\.github/hooks/scripts/devenv-agent-env\\.sh$/": true,
-    "/^\\. '?/[^\\s']+/\\.github/hooks/scripts/devenv-agent-env\\.sh'?$/": true
   }
 }

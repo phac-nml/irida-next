@@ -16,13 +16,21 @@ class EnforceDevenvShellTest < ActiveSupport::TestCase
     assert_equal({}, run_hook("#{RELATIVE_LOADER_LINE}\ngit status", cwd: Rails.root.to_s))
   end
 
-  test "rewrites a copied relative loader line when cwd is not the repo root" do
-    command = "#{RELATIVE_LOADER_LINE}\ngit status"
-
+  test "replaces a copied relative loader line when cwd is not the repo root" do
     Dir.mktmpdir do |other|
-      assert_equal "#{LOADER_LINE}\n#{command}", run_hook(command, cwd: other).dig("modifiedArgs", "command")
+      assert_equal "#{LOADER_LINE}\ngit status",
+                   run_hook("#{RELATIVE_LOADER_LINE}\ngit status", cwd: other).dig("modifiedArgs", "command")
     end
-    assert_equal "#{LOADER_LINE}\n#{command}", run_hook(command).dig("modifiedArgs", "command")
+    assert_equal "#{LOADER_LINE}\ngit status",
+                 run_hook("#{RELATIVE_LOADER_LINE}\ngit status").dig("modifiedArgs", "command")
+  end
+
+  test "a rewritten copied relative loader line passes the reviewer hook" do
+    rewritten = run_hook("#{RELATIVE_LOADER_LINE}\ngit status").dig("modifiedArgs", "command")
+    reviewer = Rails.root.join(".github/hooks/scripts/restrict-reviewer-execute.sh").to_s
+    output, = Open3.capture2(reviewer, stdin_data: { toolName: "bash", toolArgs: { command: rewritten } }.to_json)
+
+    assert_equal "allow", JSON.parse(output)["permissionDecision"]
   end
 
   test "injects the relative loader line when cwd is the repo root" do

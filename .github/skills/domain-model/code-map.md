@@ -36,7 +36,15 @@ Part of the [domain-model skill](SKILL.md). A map, not a spec: confirm details i
 
 ## Service migration scope
 
-24 controller files call `*Service.new`. Also in scope: 11 GraphQL mutations and 10 jobs that call services, and `samples/transfers_controller.rb` / `samples/clones_controller.rb`, which reach services through `Samples::TransferJob` / `CloneJob`.
+Look up the current callers instead of relying on totals:
+
+- Controllers and concerns: `rg -l 'Service(V[0-9]+)?\.new' app/controllers`
+- GraphQL mutations: `rg -l 'Service(V[0-9]+)?\.new' app/graphql`
+- Jobs: `rg -l 'Service(V[0-9]+)?\.new' app/jobs` (includes `Samples::TransferJobV2`, which calls `TransferServiceV2.new`)
+- Controllers that reach services only through a job, e.g. `samples/transfers_controller.rb` / `samples/clones_controller.rb` via `Samples::TransferJob` / `CloneJob`: follow the `perform_later` calls to the jobs above.
+- Access checks to move: `rg -n 'authorize!|authorized_scope' app/services`. Progress broadcasting to move: `rg -l update_progress_bar app/services`.
+
+Examples by area (not exhaustive):
 
 - Shared controller concerns (`app/controllers/concerns/`): `attachment_actions`, `bot_actions`, `bot_personal_access_token_actions`, `membership_actions`, `share_actions`, `workflow_execution_actions`
 - Projects & samples: `projects_controller`, `projects/samples_controller`, `projects/samples/attachments_controller`, `projects/samples/attachments/concatenations_controller`, `projects/samples/attachments/deletions_controller`, `projects/samples/metadata_controller`, `projects/samples/metadata/deletions_controller`, `projects/automated_workflow_executions_controller`, `samples/deletions_controller`, `samples/metadata_controller`
@@ -45,4 +53,4 @@ Part of the [domain-model skill](SKILL.md). A map, not a spec: confirm details i
 - Data exports: `data_exports_controller`
 - Profile & tokens: `profiles_controller`, `profiles/preferences_controller`, `profiles/personal_access_tokens_controller`, `profiles/experimental_features_controller`, `integration_access_token_controller`
 
-When migrating, each of the 59 `authorize!` calls under `app/services/` must move to the controller or GraphQL mutation (never drop one). The `update_progress_bar` broadcasting used by 7 services moves to a concern or job.
+When migrating, every `authorize!` under `app/services/` must move to the controller or GraphQL mutation and every `authorized_scope` filter must still apply (never drop one); see [authorization/migrating-service-auth.md](../authorization/migrating-service-auth.md). `update_progress_bar` broadcasting moves to a concern or job.
