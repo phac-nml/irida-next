@@ -188,6 +188,19 @@ fr:
         connective:
           and: ET
           or: OU
+        date_range_errors:
+          both_blank: Saisissez une date de début et une date de fin.
+          end_date:
+            blank: La date de fin doit être renseignée
+            label: Date de fin
+            lower_than_from: La date de fin doit être postérieure ou égale à la date de début
+            not_a_date: La date de fin doit être au format AAAA-MM-JJ
+          fallback: "%{label} %{message}"
+          start_date:
+            blank: La date de début doit être renseignée
+            greater_than_to: La date de début doit être antérieure ou égale à la date de fin
+            label: Date de début
+            not_a_date: La date de début doit être au format AAAA-MM-JJ
     attachments:
       dialogs:
         delete_attachment_component:
