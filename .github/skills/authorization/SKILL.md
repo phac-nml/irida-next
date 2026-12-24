@@ -13,7 +13,7 @@ Who has which access level (memberships, inheritance, group links, bots) is in [
 - Authorize in the controller or GraphQL layer: `authorize! record, to: :rule?` for one record, `authorized_scope(Model, type: :relation[, as: :named_scope])` for lists. Nothing forces this (there's no `verify_authorized`), so every new action needs its own check. Never rely on a model or a view to hide data.
 - Rules compute access from `effective_access_level` and `Member::AccessLevel` constants, never a direct `Member` lookup on one namespace.
 - Set `details[:name]` before returning `false` when the rule's i18n message uses `%{name}`, and add messages under `action_policy.policy.*` in `config/locales/action_policy.{en,fr}.yml`.
-- Archived projects are read-only: `ProjectPolicy` has `pre_check :check_project_archived` that denies every rule except its read-only `except:` list (add new read-only rules there); `SamplePolicy` applies the same check `only: %i[destroy_attachment?]`.
+- Archived projects are read-only via `pre_check :check_project_archived` in four policies: `ProjectPolicy` and `Namespaces::ProjectNamespacePolicy` deny every rule except their own read-only `except:` lists (add a new read-only rule to the list of the policy that defines it); `SamplePolicy` (`only: %i[destroy_attachment?]`) and `WorkflowExecutionPolicy` (`only: %i[create?]`) deny only the listed rules (add a new write rule there).
 - When moving logic out of a service, every `authorize!` in it must move to the caller (controller and GraphQL mutation), and every `authorized_scope` filter must still narrow the records acted on; never drop one. Keep job-time checks by default ([migrating-service-auth.md](migrating-service-auth.md)).
 - Test the denied path as well as the allowed one.
 

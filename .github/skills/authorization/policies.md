@@ -14,7 +14,9 @@ Part of the [authorization skill](SKILL.md).
 
 ## Special cases
 
-- **Archived projects:** `pre_check :check_project_archived` (`deny!` if the namespace is archived). `ProjectPolicy` applies it to every rule except an `except:` list of read-only rules; a new rule that must work on archived projects goes in that list. `SamplePolicy` applies it `only: %i[destroy_attachment?]`, so other sample rules rely on the project-level checks.
+- **Archived projects:** `pre_check :check_project_archived` (`deny!` if the project namespace is archived) is declared in four policies:
+  - `ProjectPolicy` and `Namespaces::ProjectNamespacePolicy` (most member, bot, automated workflow and metadata template rules) apply it to every rule except their own `except:` list of read-only rules. A new rule that must work on archived projects goes in the `except:` list of the policy that defines it.
+  - `SamplePolicy` (`only: %i[destroy_attachment?]`) and `WorkflowExecutionPolicy` (`only: %i[create?]`, project namespaces only) apply it only to the listed rules. A new write rule there must be added to `only:`, or it will work on archived projects.
 - **UPLOADER and tokens:** `UPLOADER` users (typically bots) are excluded from UI read rules such as `read_sample?` and `activity?` (`effective_access_level != UPLOADER`). They pass selected rules only through `token_active?(effective_access_level)`, i.e. an active `Current.token`. Keep that distinction when adding rules a bot uploader needs over the API.
 - **`global_groups`:** a public namespace gives `GUEST` when the flag is on; this already happens inside `effective_access_level`.
 
