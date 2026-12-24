@@ -29,7 +29,7 @@ refreshes_database = checking || ARGV.include?("update")
 ARGV.concat %w[--config config/bundler-audit.yml] if checking
 
 # Keep the local ruby-advisory-db fresh automatically so callers (bin/setup,
-# rails:up, CI) don't need to remember to pass --update: only refresh it once
+# CI) don't need to remember to pass --update: only refresh it once
 # per hour to avoid a network round-trip on every invocation.
 ARGV << "--update" if checking && (ARGV & %w[--update -u]).empty? && bundler_audit_last_checked_stale?
 

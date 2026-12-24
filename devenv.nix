@@ -17,6 +17,9 @@ lib.mkMerge [
     # Read by test/test_helpers/w3c_validation_helpers.rb; derived from the
     # vnu process's allocated port for the same reason as above.
     env.VALIDATOR_PORT = lib.mkDefault (toString config.processes.vnu.ports.http.value);
+    # Rails port read by Procfile.dev and the app process's ready probe;
+    # bin/worktree gives each linked worktree its own with lib.mkForce.
+    env.WEB_PORT = lib.mkDefault "3000";
     env.PLAYWRIGHT_BROWSERS_PATH="${pkgs.playwright.passthru.browsers}";
     env.PLAYWRIGHT_SKIP_VALIDATE_HOST_REQUIREMENTS="true";
 
@@ -58,6 +61,27 @@ lib.mkMerge [
     processes.vnu = {
       exec = "${lib.getExe' pkgs.jdk_headless "java"} -Dnu.validator.servlet.bind-address=127.0.0.1 -cp ${pkgs.validator-nu}/share/java/vnu.jar nu.validator.servlet.Main ${toString config.processes.vnu.ports.http.value}";
       ports.http.allocate = 8888;
+    };
+
+    # bin/dev (foreman: web, css, js, GoodJob worker) as an opt-in process:
+    # a bare `devenv up` leaves it off, so start/stop it on demand with
+    # `devenv processes start app` / `devenv processes stop app`. In a
+    # worktree that shares the main checkout's services, this starts a
+    # process manager for just this process. Stopping it signals foreman,
+    # which shuts down all of bin/dev's children together.
+    processes.app = {
+      exec = "bin/dev";
+      start.enable = false;
+      after = [
+        "rails:db:prepare"
+        "services:sapporo:ready"
+      ];
+      ready.http.get = {
+        port = lib.toInt config.env.WEB_PORT;
+        path = "/up";
+      };
+      restart.on = "never";
+      shutdown.grace = 10;
     };
 
     # https://devenv.sh/services/
@@ -157,7 +181,7 @@ lib.mkMerge [
 
       # Runs db:prepare (migrate/load schema) once Postgres is ready, but
       # only when migrations/schema/seeds actually changed since the last
-      # successful run, so rails:up doesn't pay this cost on every restart.
+      # successful run, so the app process doesn't pay this cost on every restart.
       "rails:db:prepare" = {
         exec = "bin/rails db:prepare";
         after = [ "services:postgres:ready" ];
@@ -165,19 +189,6 @@ lib.mkMerge [
           "db/migrate/**"
           "db/structure.sql"
           "db/seeds.rb"
-        ];
-      };
-
-      # Ensures the DB is migrated and Sapporo/WES is ready before handing
-      # off to bin/dev (foreman), without taking over bin/dev's own
-      # lifecycle: Postgres/Sapporo stay independently managed via
-      # `devenv up`/`devenv processes *`, so restarting bin/dev never
-      # restarts them.
-      "rails:up" = {
-        exec = "bin/dev";
-        after = [
-          "rails:db:prepare"
-          "services:sapporo:ready"
         ];
       };
 
@@ -289,22 +300,5 @@ lib.mkMerge [
         export LD_PRELOAD="$LIBNSS_SSS_PATH"
       fi
     '';
-  })
-  # A worktree sharing the main checkout's services (bin/worktree's default)
-  # has nothing to start, so make `devenv up` fail with a pointer to the
-  # main checkout instead of silently doing nothing (or, for an explicit
-  # `devenv up <process>`, starting a duplicate). Process tasks run even when
-  # the process itself is disabled, so hooking `before` all of them catches
-  # every form of `devenv up`.
-  (lib.mkIf (!config.services.postgres.enable && !config.processes.sapporo.start.enable && !config.processes.vnu.start.enable) {
-    tasks."worktree:shared-services:guard" = {
-      exec = ''
-        echo "This worktree shares the main checkout's Postgres, Sapporo/WES, and vnu, so devenv up has nothing to start here." >&2
-        echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d)." >&2
-        echo "For dedicated services, re-provision with bin/worktree --isolated-services <path>." >&2
-        exit 1
-      '';
-      before = map (name: "devenv:processes:${name}") (builtins.attrNames config.processes);
-    };
   })
 ]

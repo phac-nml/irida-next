@@ -1,0 +1,60 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Install dependencies",
+      "type": "shell",
+      "command": "devenv shell -- bin/setup --skip-server",
+      "problemMatcher": [],
+      "inAgents": true,
+      "runOptions": {
+        "runOn": "worktreeCreated"
+      }
+    },
+    {
+      "label": "Start development server",
+      "type": "shell",
+      "detail": "Starts this checkout's bin/dev (web, css, js, worker) as the devenv app process",
+      "command": "devenv processes start app",
+      "problemMatcher": [],
+      "inAgents": true
+    },
+    {
+      "label": "Stop development server",
+      "type": "shell",
+      "command": "devenv processes stop app",
+      "problemMatcher": [],
+      "inAgents": true
+    },
+    {
+      "label": "Rebase on main",
+      "type": "shell",
+      "command": "devenv shell -- bash -c 'git fetch origin main && git rebase --autostash origin/main'",
+      "problemMatcher": [],
+      "inAgents": true
+    },
+    {
+      "label": "Force push",
+      "type": "shell",
+      "command": "git push --force-with-lease -u origin HEAD",
+      "problemMatcher": [],
+      "inAgents": true
+    },
+    {
+      "label": "Start services",
+      "detail": "Postgres, Sapporo, and vnu, run from the main checkout so every worktree shares them",
+      "type": "shell",
+      "command": "cd \"$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\")\" && devenv up -d",
+      "problemMatcher": [],
+      "inAgents": true
+    },
+    {
+      "label": "Stop services",
+      "detail": "Stops the main checkout's services, which every shared-mode worktree uses",
+      "type": "shell",
+      "command": "cd \"$(dirname \"$(git rev-parse --path-format=absolute --git-common-dir)\")\" && devenv processes down",
+      "problemMatcher": [],
+      "inAgents": true
+    }
+  ]
+}

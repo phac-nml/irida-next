@@ -198,10 +198,10 @@ module WorktreeSetup
   end
 
   def self.override_block(index:, name:, main_ports:, isolated:)
-    web_port = main_ports[:rails] + (index * PORT_STEP)
+    offset = index * PORT_STEP
+    web_port = main_ports[:rails] + offset
 
     if isolated
-      offset = index * PORT_STEP
       <<~NIX
         #{BLOCK_START} isolated services for worktree ##{index} (#{name}) ---
         # Runs its own Postgres, Sapporo/WES, and vnu (`devenv up -d` here) on
@@ -223,6 +223,11 @@ module WorktreeSetup
         services.postgres.enable = lib.mkForce false;
         processes.sapporo.start.enable = lib.mkForce false;
         processes.vnu.start.enable = lib.mkForce false;
+        # Disabled processes still reserve their ports under strict_ports, so
+        # move them off the main checkout's (in use) to let
+        # `devenv processes start app` run here.
+        processes.sapporo.ports.http.allocate = lib.mkForce #{main_ports[:sapporo] + offset};
+        processes.vnu.ports.http.allocate = lib.mkForce #{main_ports[:vnu] + offset};
         env.DB_PORT = lib.mkForce "#{main_ports[:postgres]}";
         env.GA4GH_WES_URL = lib.mkForce "http://localhost:#{main_ports[:sapporo]}";
         env.VALIDATOR_PORT = lib.mkForce "#{main_ports[:vnu]}";
