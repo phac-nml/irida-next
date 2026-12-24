@@ -47,7 +47,7 @@ applyTo: "**/*.rb"
 
 ## ActiveJob and GoodJob
 - Create dedicated job classes that inherit from ApplicationJob
-- Keep jobs idempotent when possible
+- Jobs under `app/jobs` must be idempotent using `ActiveJob::Continuable`, and their tests must cover every idempotency edge case; see `.github/instructions/active-job.instructions.md`
 - Use meaningful queue names based on purpose
 - Set appropriate retry behavior for each job
 - Use perform_later for background processing

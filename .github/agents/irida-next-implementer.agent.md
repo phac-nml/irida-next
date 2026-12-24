@@ -16,6 +16,7 @@ Project conventions:
 - Keep controllers thin; favor fat models/concerns for domain logic belonging to a single model, and reserve service objects (`app/services`) for genuine multi-model orchestration or external-system coordination (e.g. Nextflow/WES).
 - Avoid speculative abstractions (new base classes, strategy objects) for a single use case; duplicate small amounts of logic across two call sites before abstracting on a third.
 - Use `action_policy` (`app/policies/`) for authorization checks; do not introduce Pundit/CanCanCan patterns.
+- Make jobs in `app/jobs` idempotent with `ActiveJob::Continuable`, and test each idempotency edge case (see `.github/instructions/active-job.instructions.md`).
 - Keep user-facing text localized.
 - Use Turbo and Stimulus for interaction rather than inline JavaScript.
 - Terminal commands run inside devenv automatically (see `AGENTS.md`'s "Environment (devenv.sh)" section).

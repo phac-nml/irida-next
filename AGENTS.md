@@ -144,6 +144,11 @@ Run these checks on modified files before finishing a task:
 - Runtime JavaScript is bundled via **esbuild** (`esbuild.config.mjs`) — this project does not use Rails Import Maps.
 - Write unit tests for Stimulus controllers and JS utilities in Vitest, following [docs/testing/javascript.md](docs/testing/javascript.md).
 
+### Background Jobs
+
+- Every job in `app/jobs` must be idempotent: include `ActiveJob::Continuable`, split the work into `step`s with cursors, and make sure any work repeated after a retry, interruption, or resume is safe to run again.
+- Job tests (`test/jobs/`, using `ActiveJob::Continuation::TestHelper`) must cover each idempotency edge case: interruption after each step, interruption mid-step at a cursor, running twice, failure and retry, and exactly-once external side effects. See [active-job.instructions.md](.github/instructions/active-job.instructions.md).
+
 ### Feature Flags
 
 - Flags are defined in `config/features.yml` and managed via Flipper. Check an existing flag's `admin_manageable`/`enable_in_development` conventions before adding a new one.
@@ -158,6 +163,7 @@ Run these checks on modified files before finishing a task:
 This application uses specialized instruction files to define best practices for specific areas:
 
 - Rails 8: `.github/instructions/rails8.instructions.md` for Rails 8 conventions
+- Active Job: `.github/instructions/active-job.instructions.md` for idempotent, `ActiveJob::Continuable` jobs and their tests
 - Turbo/Stimulus: `.github/instructions/turbo-stimulus.instructions.md` for Hotwire patterns
 - TailwindCSS: `.github/instructions/tailwind.instructions.md` for styling guidelines
 - esbuild/JavaScript assets: `.github/instructions/esbuild.instructions.md` for JS bundling conventions

@@ -14,5 +14,6 @@ This file exists only for Copilot surfaces that read `.github/copilot-instructio
 - Respect `paranoia` soft deletion and `logidze` audit history; don't bypass them.
 - Schema changes go through migrations; never edit `db/structure.sql` by hand (`schema_format = :sql`).
 - Tests use Minitest with `test/fixtures`, not factories; keep `mocha` to narrow interaction tests.
+- Jobs in `app/jobs` must be idempotent via `ActiveJob::Continuable` steps/cursors, with tests covering each idempotency edge case (interrupt/resume per step, re-run, retry).
 - Feature flags are Flipper, defined in `config/features.yml`.
 - The default branch is `main`.
