@@ -7,7 +7,6 @@ applyTo: "app/**/*.rb,config/**/*.rb,lib/**/*.rb,lib/**/*.rake,db/**/*.rb,test/*
 ## Framework
 
 - Style is `rubocop-rails-omakase` (`.rubocop.yml`): double-quoted strings, spaced array brackets (`[ a, b ]`); autocorrect with `bundle exec rubocop -A`.
-- Jobs inherit from `ApplicationJob` (GoodJob backend).
 - `app/services/` is legacy — see AGENTS.md "Code Philosophy"; migrating auth: authorization skill `migrating-service-auth.md`.
 
 ## Controllers

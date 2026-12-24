@@ -55,7 +55,7 @@ CI parity (`.github/workflows/ci.yml` is authoritative; `bin/ci` is only a subse
 - **Feature flags:** follow existing `admin_manageable`/`enable_in_development` conventions in `config/features.yml`.
 - **Data integrity:** destroying a `paranoia` record soft-deletes it — use `with_deleted`/`only_deleted` rather than querying around them. Don't bypass `logidze` (`has_logidze`) with raw SQL writes to audited columns.
 
-Area rules in [.github/instructions/](.github/instructions/) load by path (`rails8`, `turbo-stimulus`, `tailwind`, `esbuild`, `view-helpers`). Domain map: [domain-model](.github/skills/domain-model/SKILL.md) (service-migration scope in its [code-map](.github/skills/domain-model/code-map.md)); feature checklist: [feature-recipe](.github/skills/feature-recipe/SKILL.md); enforcing access: [authorization](.github/skills/authorization/SKILL.md).
+Area rules in [.github/instructions/](.github/instructions/) load by path (`rails8`, `jobs`, `turbo-stimulus`, `tailwind`, `esbuild`, `view-helpers`). Domain map: [domain-model](.github/skills/domain-model/SKILL.md) (service-migration scope in its [code-map](.github/skills/domain-model/code-map.md)); feature checklist: [feature-recipe](.github/skills/feature-recipe/SKILL.md); enforcing access: [authorization](.github/skills/authorization/SKILL.md).
 
 ## Search Scope (All Agents)
 
