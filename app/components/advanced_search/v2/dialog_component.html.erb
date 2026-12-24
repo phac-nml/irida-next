@@ -12,20 +12,20 @@
 ) do %>
   <%= render Viral::DialogComponent.new(id: 'advanced-search-dialog', size: :large, open: @open) do |dialog| %>
     <% dialog.with_trigger do %>
-      <div class="flex w-full grow flex-row" role="group">
-        <%= tag.button(**Pathogen::Button.new(
+      <div class="flex w-full grow flex-row rounded-lg" role="group">
+        <%= render Pathogen::Button.new(
           type: :button,
           tone: :neutral,
           emphasis: :outline,
           block: true,
+          text: t("components.advanced_search_component.title"),
           class: class_names("focus-visible:z-10", { "rounded-e-none border-e-0": @status }),
           data: {
             "viral--dialog-target": "trigger",
             action: "advanced-search--v2--dialog#renderSearch viral--dialog#open",
           },
-        ).html_attributes) do %>
-          <%= t("components.advanced_search_component.title") %>
-        <% end %>
+          aria: { label: t("components.advanced_search_component.title") },
+        ) %>
 
         <% if @status %>
           <%= render Pathogen::Button.new(
@@ -33,13 +33,11 @@
             tone: :neutral,
             emphasis: :outline,
             icon_only: true,
-            text: t("components.advanced_search_component.clear_aria_label"),
             class: "rounded-s-none",
             data: { action: "advanced-search--v2--dialog#clearForm filters#submit" },
+            aria: { label: t("components.advanced_search_component.clear_aria_label") },
           ) do |button| %>
-            <% button.with_leading_visual do %>
-              <%= icon(:x, size: :sm) %>
-            <% end %>
+            <% button.with_leading_visual { icon(:x, size: :sm) } %>
           <% end %>
         <% end %>
       </div>
