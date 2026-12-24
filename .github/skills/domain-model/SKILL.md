@@ -13,7 +13,6 @@ tools: rg, glob, view
 - **Group links give a group access to a namespace:** a `NamespaceGroupLink` shares a `namespace` (group or project) **with** a `group`, so the group's members gain access to that namespace. They count only when the user has no membership on the namespace or its ancestors.
 - **Access inherits down:** a membership or link on a group applies to all its subgroups and projects. Always use `Member.effective_access_level` (or the policy), never a direct `Member` lookup on one namespace.
 - **Use the traversal helpers** (`self_and_ancestors`, `self_and_descendants`, `*_of_type`, `*_ids` in `app/models/namespaces/traversal/`); never write recursive SQL.
-- **`app/services/` is legacy:** put logic in models/concerns, and move every in-service `authorize!` to the controller or GraphQL mutation when migrating (see `AGENTS.md`).
 - **Transfer keeps a sample's `id` and PUID; clone creates a new PUID.** A workflow execution's `cleaned` is a flag, not a state.
 
 ## Reference files
