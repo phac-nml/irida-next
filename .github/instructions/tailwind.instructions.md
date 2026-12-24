@@ -18,8 +18,7 @@ applyTo: "app/assets/stylesheets/**/*.css,app/views/**/*.erb,app/components/**,t
 
 ## Usage
 
-- Desktop-first: design for desktop/laptop screens; keep layouts usable on narrower windows, but don't optimize for mobile. Flexbox/Grid layouts; `container` with max-width constraints; Tailwind's spacing/typography scales consistently.
-- Consistent button/form styling, validation states, and accessible labels; visible hover/focus states; transition utilities for interactive elements and Turbo Frame/Stream updates; styles must persist across Turbo navigation.
+- Desktop-first: design for desktop/laptop screens; keep layouts usable on narrower windows, but don't optimize for mobile.
 
 ## Deprecated utilities (v4.2+)
 
