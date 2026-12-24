@@ -1,0 +1,19 @@
+name: Pull Request Labeler
+
+# pull_request_target runs with the base repository's token so labels can be
+# applied to PRs from forks. Never check out or execute PR code in this workflow.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/labeler@bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13 # v7.0.0
+        with:
+          sync-labels: false
