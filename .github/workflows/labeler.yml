@@ -1,9 +1,10 @@
 name: Pull Request Labeler
 
-# pull_request_target runs with the base repository's token so labels can be
-# applied to PRs from forks. Never check out or execute PR code in this workflow.
+# Runs on pull_request: GitHub restricts pull_request_target on public
+# repositories by default. PRs from forks get a read-only token and won't be
+# labeled, which is fine because PRs here come from branches in this repo.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened]
 
 permissions:
