@@ -29,7 +29,7 @@ Check for:
 - Performance problems such as N+1 queries, unbounded work, or unnecessary rendering.
 - Violations of repository-specific commands, architecture, or protected-file rules.
 - New classes under `app/services/` or new `Base*Service` subclasses (services are legacy debt; logic belongs in models/concerns), and new `Viral::*` components (use `Pathogen::*`).
-- Service-to-model migrations that drop an `authorize!` check: every `authorize!` removed from a service must reappear in the calling controller or GraphQL mutation. Treat a missing one as a high-severity authorization regression.
+- Service-to-model migrations that drop an `authorize!` check: every `authorize!` removed from a service must reappear in the calling controller or GraphQL mutation. Treat a missing one as a high-severity authorization regression. Also flag new actions, resolvers or GraphQL object types with no `authorize!` / `authorized_scope` / `authorized?` check (see `.github/skills/authorization/SKILL.md`).
 - Deployment-neutrality breaks (see `.github/skills/deployment-and-auth/SKILL.md`):
   - local file paths instead of Active Storage APIs, or files passed between web and jobs on local disk;
   - instance-local state that must be shared, such as `Rails.cache` or class-level variables;
