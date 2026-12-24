@@ -173,6 +173,21 @@ describe("floating_dropdown", () => {
     expect(dropdown.style.left).toBe("14px");
   });
 
+  it("finishes an in-flight position update after destroy without throwing", async () => {
+    let resolvePosition;
+    computePosition.mockReturnValueOnce(
+      new Promise((resolve) => (resolvePosition = resolve)),
+    );
+    const { dropdown, instance } = buildDropdown({ autoSize: false });
+
+    instance.update();
+    instance.destroy();
+    resolvePosition({ x: 3, y: 4 });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(dropdown.style.left).toBe("3px");
+  });
+
   it("removes listeners and clears references on destroy", () => {
     const { trigger, dropdown, instance } = buildDropdown();
 

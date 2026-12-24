@@ -526,3 +526,11 @@ export async function expectKeyboardNavigation(steps) {
     expect(document.activeElement).toBe(getDateNode(expectedDate));
   }
 }
+
+// Application#stop doesn't disconnect controllers, so remove the DOM first and let Stimulus disconnect them;
+// otherwise a calendar left open leaks its document listeners into the next (shuffled) test
+export async function stopApplication(application) {
+  document.body.innerHTML = "";
+  await Promise.resolve();
+  application?.stop();
+}

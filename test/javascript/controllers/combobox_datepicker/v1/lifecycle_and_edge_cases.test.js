@@ -3,7 +3,11 @@ import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import FloatingDropdown from "../../../../../app/javascript/utilities/floating_dropdown.js";
 import InputController from "../../../../../app/javascript/controllers/combobox_datepicker/v1/input_controller.js";
 import CalendarController from "../../../../../app/javascript/controllers/combobox_datepicker/v1/calendar_controller.js";
-import { renderBaseFixture, inputControllerInstance } from "./test_helpers.js";
+import {
+  renderBaseFixture,
+  inputControllerInstance,
+  stopApplication,
+} from "./test_helpers.js";
 
 async function startController() {
   const application = Application.start();
@@ -21,10 +25,9 @@ describe("combobox_datepicker lifecycle, edge case, and error handling", () => {
     vi.useFakeTimers();
   });
 
-  afterEach(() => {
-    application?.stop();
+  afterEach(async () => {
+    await stopApplication(application);
     vi.useRealTimers();
-    document.body.innerHTML = "";
   });
 
   describe("error and catch handling", () => {
