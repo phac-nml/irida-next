@@ -10,7 +10,7 @@ Most work happens in a **linked git worktree**, not the main checkout. Core rule
 
 - **Shell:** commands already run from the worktree root with devenv loaded by the `preToolUse` hook. Don't `cd` to the root or source `devenv-agent-env.sh` yourself.
 - **Main checkout:** the first entry of `git worktree list`. Never hard-code its path.
-- **Services:** a worktree shares the main checkout's `postgres`, `sapporo` and `vnu` by default. Start them there (`devenv up -d` in the main checkout) and check them with `devenv processes status|logs|restart <name>`. Never run `devenv up` in a shared-mode worktree (a guard task fails it), and never in the foreground.
+- **Services:** a worktree shares the main checkout's `postgres`, `sapporo` and `vnu` by default. Start them there (`devenv up -d` in the main checkout) and check them with `devenv processes status|logs|restart <name>`. Never run `devenv up` in a shared-mode worktree (it has nothing to start; use `devenv processes start app` for this checkout's `bin/dev`), and never in the foreground.
 - **Per-worktree settings** (from `bin/worktree`, in the worktree's gitignored `devenv.local.nix`):
   - `WEB_PORT`: use `$WEB_PORT`, never assume 3000.
   - `DB_SUFFIX`: `config/database.yml` appends it to every development and test database name, so `db:prepare`, test resets and parallel test copies (`_<n>`) only touch this worktree's databases on the shared Postgres. Never touch another suffix's databases.
