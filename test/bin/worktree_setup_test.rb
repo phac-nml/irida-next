@@ -45,9 +45,8 @@ class WorktreeSetupTest < ActiveSupport::TestCase
 
     assert_includes block, "services.postgres.enable = lib.mkForce false;"
     assert_includes block, "services.vnu.enable = lib.mkForce false;"
-    assert_includes block, "processes.sapporo.start.enable = lib.mkForce false;"
-    assert_includes block, "processes.sapporo.ports.http.allocate = lib.mkForce 2020;"
-    assert_not_includes block, "processes.vnu"
+    assert_includes block, "services.sapporo.enable = lib.mkForce false;"
+    assert_not_includes block, "processes."
     assert_includes block, %(env.DB_PORT = lib.mkForce "6000";)
     assert_includes block, %(env.GA4GH_WES_URL = lib.mkForce "http://localhost:2000";)
     assert_includes block, %(env.VALIDATOR_PORT = lib.mkForce "9000";)
@@ -59,7 +58,7 @@ class WorktreeSetupTest < ActiveSupport::TestCase
     block = WorktreeSetup.override_block(index: 2, name: "feat", main_ports: MAIN_PORTS, isolated: true)
 
     assert_includes block, "services.postgres.port = lib.mkForce 5452;"
-    assert_includes block, "processes.sapporo.ports.http.allocate = lib.mkForce 1142;"
+    assert_includes block, "services.sapporo.port = lib.mkForce 1142;"
     assert_includes block, "services.vnu.port = lib.mkForce 8908;"
     assert_includes block, %(env.WEB_PORT = lib.mkForce "3020";)
     assert_not_includes block, "DB_SUFFIX"

@@ -5,14 +5,14 @@
 
   config = lib.mkMerge [
   {
-    # Derived (not hardcoded) from the sapporo process's allocated port so that
-    # overriding `processes.sapporo.ports.http.allocate` (e.g. for an isolated
-    # git worktree, in devenv.local.nix) is enough to keep this URL in sync.
+    # Derived (not hardcoded) from the sapporo service's port so that
+    # overriding `services.sapporo.port` (e.g. for an isolated git worktree,
+    # in devenv.local.nix) is enough to keep this URL in sync.
     # Linked worktrees sharing the main checkout's services (bin/worktree's
     # default) instead disable their own Postgres/Sapporo/vnu and pin
     # GA4GH_WES_URL, DB_PORT, VALIDATOR_PORT, and DB_SUFFIX there with
     # lib.mkForce.
-    env.GA4GH_WES_URL = lib.mkDefault "http://localhost:${toString config.processes.sapporo.ports.http.value}";
+    env.GA4GH_WES_URL = lib.mkDefault "http://localhost:${toString (config.processes.sapporo.ports.http.value or config.services.sapporo.port)}";
     # Read by config/database.yml so overriding `services.postgres.port`
     # (e.g. per isolated git worktree) is enough to point Rails at the right
     # Postgres.
@@ -160,7 +160,7 @@
           echo "Start services in the main checkout: (cd $(dirname "$(git rev-parse --path-format=absolute --git-common-dir)") && devenv up -d), or check them with devenv processes status sapporo." >&2
           exit 1
         '';
-        after = lib.optional config.processes.sapporo.start.enable "devenv:processes:sapporo@ready";
+        after = lib.optional config.services.sapporo.enable "devenv:processes:sapporo@ready";
       };
 
       "services:vnu:ready" = {

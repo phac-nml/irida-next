@@ -78,7 +78,7 @@ class WorktreeSetupTest < ActiveSupport::TestCase
     assert_equal 1, isolated.scan(WorktreeSetup::BLOCK_START).size
     assert_includes isolated, "isolated services for worktree #1 (linked)"
     assert_includes isolated, "services.postgres.port = lib.mkForce 5442;"
-    assert_includes isolated, "processes.sapporo.ports.http.allocate = lib.mkForce 1132;"
+    assert_includes isolated, "services.sapporo.port = lib.mkForce 1132;"
     assert_not_includes isolated, "DB_SUFFIX = lib.mkForce"
     assert_not_includes isolated, "services.postgres.enable"
 
