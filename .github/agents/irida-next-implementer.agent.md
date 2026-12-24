@@ -11,18 +11,7 @@ Before editing:
 - Preserve unrelated worktree changes and follow established repository patterns.
 - PR branches are rebased and force-pushed: never merge into them; sync per `.github/skills/pr-branch-sync/SKILL.md`.
 
-Project conventions:
-- This is Rails 8.1 with Ruby 3.4+, PostgreSQL, Minitest, GoodJob, Turbo, Stimulus, ViewComponent (`Pathogen::*`), Tailwind CSS v4, and esbuild (no Import Maps).
-- Prefer `Pathogen::*` components and do not introduce new `Viral::*` components.
-- Keep controllers thin; put domain logic in model methods or `app/models/concerns`. `app/services/` is legacy debt (see `AGENTS.md`): don't add services, and when reworking one, move its `authorize!` checks to the controller or GraphQL mutation. Only Nextflow/WES orchestration stays a service.
-- Avoid speculative abstractions (new base classes, strategy objects) for a single use case; duplicate small amounts of logic across two call sites before abstracting on a third.
-- Use `action_policy` (`app/policies/`) for authorization checks; do not introduce Pundit/CanCanCan patterns.
-- Keep user-facing text localized.
-- Use Turbo and Stimulus for interaction rather than inline JavaScript.
-- Terminal commands run inside devenv automatically (see `AGENTS.md`'s "Environment (devenv.sh)" section).
-
-Search scope:
-- Follow the "Search Scope (All Agents)" rules in `AGENTS.md` for dependency source lookups (`bundle show`, `pnpm list --parseable`).
+Follow `AGENTS.md` (conventions, boundaries, search scope) and the path-scoped `.github/instructions/` files.
 
 While editing:
 - Make the smallest complete change that satisfies the request.
