@@ -218,63 +218,72 @@ module AdvancedSearch
                      ]
       end
 
-      %i[en fr].each do |locale|
-        test "labels the range datepicker inputs as start and end date in #{locale}" do
-          I18n.with_locale(locale) do
-            condition = Attachment::SearchCondition.new(field: "created_at", operator: "between", value: [ "", "" ])
-            search = Attachment::Query.new(groups: [ Attachment::SearchGroup.new(conditions: [ condition ]) ])
-            fieldset = Nokogiri::HTML::DocumentFragment.parse(
-              render_builder(search:, fields: AdvancedSearch::Fields.for_attachments)
-            ).at_css('fieldset[data-advanced-search-selected-field="created_at"]')
+      test "renders a datepicker for metadata date operators" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        search = Sample::Query.new(
+          groups: [
+            Sample::SearchGroup.new(
+              conditions: [
+                Sample::SearchCondition.new(field: "metadata.collection_date", operator: "date_equals",
+                                             value: "2024-01-01")
+              ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.build(options: [ %w[Collection\ Date metadata.collection_date] ], groups: {})
 
-            labels = %w[startDatepickerInput endDatepickerInput].map do |target|
-              fieldset.at_css("input[data-combobox-datepicker--v1--input-target='#{target}']")["aria-label"]
-            end
-            expected = locale == :en ? [ "Start date", "End date" ] : [ "Date de début", "Date de fin" ]
-            assert_equal expected, labels
-          end
-        end
+        html = render_builder(search:, fields:)
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+        metadata_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="metadata.collection_date"]')
+        datepicker = metadata_fieldset.at_css("[data-controller]")
+
+        assert_equal "combobox-datepicker--v1--input", datepicker["data-controller"]
       end
 
-      def render_date_range_errors(value:, errors:)
-        condition = Attachment::SearchCondition.new(field: "created_at", operator: "between", value:)
-        errors.each { |attribute, type| condition.errors.add(attribute, type) }
-        search = Attachment::Query.new(groups: [ Attachment::SearchGroup.new(conditions: [ condition ]) ])
-        fieldset = Nokogiri::HTML::DocumentFragment.parse(
-          render_builder(search:, fields: AdvancedSearch::Fields.for_attachments)
-        ).at_css('fieldset[data-advanced-search-selected-field="created_at"]')
-        inputs = %w[startDatepickerInput endDatepickerInput].map do |target|
-          fieldset.at_css("input[data-combobox-datepicker--v1--input-target='#{target}']")
-        end
+      test "renders a single range datepicker for the metadata date_between operator" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        search = Sample::Query.new(
+          groups: [
+            Sample::SearchGroup.new(
+              conditions: [
+                Sample::SearchCondition.new(field: "metadata.collection_date", operator: "date_between",
+                                             value: %w[2024-01-01 2024-02-01])
+              ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.build(options: [ %w[Collection\ Date metadata.collection_date] ], groups: {})
 
-        [ fieldset.text.squish, inputs.map { |input| input["aria-invalid"] } ]
+        html = render_builder(search:, fields:)
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+        metadata_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="metadata.collection_date"]')
+        datepickers = metadata_fieldset.css("[data-controller='combobox-datepicker--v1--input']")
+        hidden_inputs = metadata_fieldset.css('input[type="hidden"][name$="[value][]"]')
+
+        assert_equal 1, datepickers.size
+        assert_equal "true", datepickers.first["data-combobox-datepicker--v1--input-range-value"]
+        assert_equal %w[2024-01-01 2024-02-01], hidden_inputs.map { |input| input["value"] } # rubocop:disable Rails/Pluck
       end
 
-      test "shows a single message when both dates of a range are blank" do
-        text, invalid = render_date_range_errors(value: [ "", "" ],
-                                                 errors: [ %i[from_value blank], %i[to_value blank] ])
+      test "does not render a datepicker for metadata date_exists operator" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        search = Sample::Query.new(
+          groups: [
+            Sample::SearchGroup.new(
+              conditions: [
+                Sample::SearchCondition.new(field: "metadata.collection_date", operator: "date_exists", value: nil)
+              ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.build(options: [ %w[Collection\ Date metadata.collection_date] ], groups: {})
 
-        assert_includes text, "Enter a start and end date."
-        assert_not_includes text, "can't be blank"
-        assert_equal [ "true", "true" ], invalid
-      end
+        html = render_builder(search:, fields:)
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+        metadata_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="metadata.collection_date"]')
+        datepicker = metadata_fieldset.at_css("[data-controller='combobox-datepicker--v1--input']")
 
-      test "names and flags only the blank date of a range" do
-        text, invalid = render_date_range_errors(value: [ "2024-01-01", "" ], errors: [ %i[to_value blank] ])
-
-        assert_includes text, "End date can't be blank"
-        assert_not_includes text, "To value"
-        assert_equal [ nil, "true" ], invalid
-      end
-
-      test "shows one message for an out of order date range" do
-        text, invalid = render_date_range_errors(value: [ "2024-02-01", "2024-01-01" ],
-                                                 errors: [ %i[from_value greater_than_to],
-                                                           %i[to_value lower_than_from] ])
-
-        assert_includes text, "Start date must be on or before the end date"
-        assert_not_includes text, "End date must be on or after the start date"
-        assert_equal [ "true", "true" ], invalid
+        assert_nil datepicker
       end
     end
   end

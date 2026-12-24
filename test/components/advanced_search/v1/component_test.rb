@@ -29,6 +29,33 @@ module AdvancedSearch
         assert_equal "combobox-datepicker--v1--input", datepicker["data-controller"]
       end
 
+      test "renders a single range datepicker for a date field with the between operator" do
+        search = Attachment::Query.new(
+          groups: [
+            Attachment::SearchGroup.new(
+              conditions: [
+                Attachment::SearchCondition.new(field: "created_at", operator: "between",
+                                                 value: [ "2024-01-01", "2024-01-31" ])
+              ]
+            )
+          ]
+        )
+
+        html = ApplicationController.render(
+          AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields: AdvancedSearch::Fields.for_attachments),
+          layout: false
+        )
+        fieldset = Nokogiri::HTML::DocumentFragment.parse(html)
+                                                  .at_css('fieldset[data-advanced-search-selected-field="created_at"]')
+        hidden_inputs = fieldset.css('input[type="hidden"][name$="[value][]"]')
+
+        assert_equal 1, fieldset.css("div.value").size
+        assert_equal "true", fieldset.at_css('[data-controller="combobox-datepicker--v1--input"]')[
+          "data-combobox-datepicker--v1--input-range-value"
+        ]
+        assert_equal [ "2024-01-01", "2024-01-31" ], hidden_inputs.map { |input| input["value"] } # rubocop:disable Rails/Pluck
+      end
+
       test "uses standard enum operators for metadata enum fields when metadata operators are disabled" do
         Flipper.disable(:advanced_search_metadata_operators)
 
@@ -83,6 +110,82 @@ module AdvancedSearch
 
         assert_includes html, "optgroup"
         assert_empty invalid_optgroup_attributes
+      end
+      test "renders a datepicker for metadata date operators" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        search = Sample::Query.new(
+          groups: [
+            Sample::SearchGroup.new(
+              conditions: [
+                Sample::SearchCondition.new(field: "metadata.collection_date", operator: "date_equals",
+                                             value: "2024-01-01")
+              ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.build(options: [ %w[Collection\ Date metadata.collection_date] ], groups: {})
+
+        html = ApplicationController.render(
+          AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields:),
+          layout: false
+        )
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+        metadata_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="metadata.collection_date"]')
+        datepicker = metadata_fieldset.at_css("[data-controller]")
+
+        assert_equal "combobox-datepicker--v1--input", datepicker["data-controller"]
+      end
+
+      test "renders a single range datepicker for the metadata date_between operator" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        search = Sample::Query.new(
+          groups: [
+            Sample::SearchGroup.new(
+              conditions: [
+                Sample::SearchCondition.new(field: "metadata.collection_date", operator: "date_between",
+                                             value: %w[2024-01-01 2024-02-01])
+              ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.build(options: [ %w[Collection\ Date metadata.collection_date] ], groups: {})
+
+        html = ApplicationController.render(
+          AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields:),
+          layout: false
+        )
+        metadata_fieldset = Nokogiri::HTML::DocumentFragment.parse(html)
+                                                          .at_css('fieldset[data-advanced-search-selected-field="metadata.collection_date"]')
+        datepickers = metadata_fieldset.css("[data-controller='combobox-datepicker--v1--input']")
+        hidden_inputs = metadata_fieldset.css('input[type="hidden"][name$="[value][]"]')
+
+        assert_equal 1, datepickers.size
+        assert_equal "true", datepickers.first["data-combobox-datepicker--v1--input-range-value"]
+        assert_equal %w[2024-01-01 2024-02-01], hidden_inputs.map { |input| input["value"] } # rubocop:disable Rails/Pluck
+      end
+
+      test "does not render a datepicker for metadata date_exists operator" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        search = Sample::Query.new(
+          groups: [
+            Sample::SearchGroup.new(
+              conditions: [
+                Sample::SearchCondition.new(field: "metadata.collection_date", operator: "date_exists", value: nil)
+              ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.build(options: [ %w[Collection\ Date metadata.collection_date] ], groups: {})
+
+        html = ApplicationController.render(
+          AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields:),
+          layout: false
+        )
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+        metadata_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="metadata.collection_date"]')
+        datepicker = metadata_fieldset.at_css("[data-controller='combobox-datepicker--v1--input']")
+
+        assert_nil datepicker
       end
     end
   end

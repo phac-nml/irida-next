@@ -72,6 +72,8 @@
     errors: @condition.errors.full_messages_for(:value),
     id: @conditions_form.field_id(:value, "error") %>
   </div>
+<% elsif datepicker? %>
+  <%= render AdvancedSearch::DateRangeValueComponent.new(conditions_form: @conditions_form, condition: @condition) %>
 <% else %>
   <% invalid_from_value = @condition.errors.include?(:from_value) %>
   <% invalid_to_value = @condition.errors.include?(:to_value) %>
@@ -81,28 +83,16 @@
       <%= 'invisible @max-xl:hidden' if operator_exists %>
     "
   >
-    <% if datepicker? %>
-      <%= combobox_datepicker(
-        id: @conditions_form.field_id(:"from_value"),
-        label: I18n.t('activemodel.attributes.sample/search_condition.from_value'),
-        input_name: @conditions_form.field_name(:value, multiple: true),
-        input_aria_label: I18n.t('activemodel.attributes.sample/search_condition.from_value'),
-        selected_date: range_value(0),
-        min_date: nil,
-        required: true,
-        errored: invalid_from_value,
-      ) %>
-    <% else %>
-      <%= @conditions_form.label :"from_value", data: { required: true } %>
-      <%= @conditions_form.text_field :value,
-      id: "#{@conditions_form.field_id(:"from_value")}",
-      multiple: true,
-      value: range_value(0),
-                                  "aria-label":  I18n.t('activemodel.attributes.sample/search_condition.from_value'),
-                                  "aria-invalid": invalid_from_value,
-                                  "aria-describedby":
-                                    @conditions_form.field_id(:"from_value", "error") %>
-    <% end %>
+    <%= @conditions_form.label :"from_value", data: { required: true } %>
+
+    <%= @conditions_form.text_field :value,
+    id: "#{@conditions_form.field_id(:"from_value")}",
+    multiple: true,
+    value: range_value(0),
+                                "aria-label":  I18n.t('activemodel.attributes.sample/search_condition.from_value'),
+                                "aria-invalid": invalid_from_value,
+                                "aria-describedby":
+                                  @conditions_form.field_id(:"from_value", "error") %>
 
     <%= render "shared/form/field_errors",
     errors: @condition.errors.full_messages_for(:from_value),
@@ -114,28 +104,16 @@
       <%= 'invisible @max-xl:hidden' if operator_exists %>
     "
   >
-    <% if datepicker? %>
-      <%= combobox_datepicker(
-        id: @conditions_form.field_id(:"to_value"),
-        label: I18n.t('activemodel.attributes.sample/search_condition.to_value'),
-        input_name: @conditions_form.field_name(:value, multiple: true),
-        input_aria_label: I18n.t('activemodel.attributes.sample/search_condition.to_value'),
-        selected_date: range_value(1),
-        min_date: nil,
-        required: true,
-        errored: invalid_to_value,
-      ) %>
-    <% else %>
-      <%= @conditions_form.label :"to_value", data: { required: true } %>
-      <%= @conditions_form.text_field :value,
-      id: "#{@conditions_form.field_id(:"to_value")}",
-      multiple: true,
-      value: range_value(1),
-                                  "aria-label": I18n.t('activemodel.attributes.sample/search_condition.to_value'),
-                                  "aria-invalid": invalid_to_value,
-                                  "aria-describedby":
-                                    @conditions_form.field_id(:"to_value", "error") %>
-    <% end %>
+    <%= @conditions_form.label :"to_value", data: { required: true } %>
+
+    <%= @conditions_form.text_field :value,
+    id: "#{@conditions_form.field_id(:"to_value")}",
+    multiple: true,
+    value: range_value(1),
+                                "aria-label": I18n.t('activemodel.attributes.sample/search_condition.to_value'),
+                                "aria-invalid": invalid_to_value,
+                                "aria-describedby":
+                                  @conditions_form.field_id(:"to_value", "error") %>
 
     <%= render "shared/form/field_errors",
       errors: @condition.errors.full_messages_for(:to_value),

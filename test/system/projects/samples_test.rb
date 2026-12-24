@@ -1557,6 +1557,98 @@ module Projects
       Flipper.disable(:advanced_search_metadata_operators)
     end
 
+    { v1: "fieldset[data-advanced-search--v1-target='conditionsContainer']",
+      v2: "fieldset[data-advanced-search--v2--builder-target='conditionsContainer']" }.each do |version, conditions_container|
+      test "filter samples by a metadata date range picked in advanced search #{version}" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        Flipper.enable(:advanced_search_v2) if version == :v2
+        login_as users(:metadata_doe)
+        test_date = Time.zone.local(2023, 11, 20, 12)
+
+        Timecop.travel(test_date) do
+          Capybara.current_session.driver.with_playwright_page do |page|
+            page.clock.set_fixed_time(test_date)
+            visit namespace_project_samples_url(groups(:group_metadata), projects(:projectMetadata))
+            assert_selector "table tbody tr", count: 3
+
+            click_button I18n.t(:'components.advanced_search_component.title')
+            within "dialog[open]" do
+              within first(conditions_container) do
+                find("input[role='combobox']").click.send_keys("example_date")
+                find("[role='option'][data-value='metadata.example_date']").click
+                find("select[name$='[operator]']").find("option[value='date_between']").select_option
+
+                assert_selector "[data-controller='combobox-datepicker--v1--input']", count: 1
+                find("input[data-combobox-datepicker--v1--input-target='startDatepickerInput']").click
+              end
+            end
+
+            find("td[data-date='2023-11-01']").click
+            find("td[data-date='2023-11-30']").click
+            click_button I18n.t(:'components.advanced_search_component.apply_filter_button')
+
+            within "table tbody" do
+              assert_selector "tr", count: 1
+              assert_selector "tr[id='#{dom_id(samples(:sample62))}']"
+            end
+
+            click_button I18n.t(:'components.advanced_search_component.title')
+            within "dialog[open]" do
+              assert_field with: "2023-11-01", count: 1
+              assert_field with: "2023-11-30", count: 1
+            end
+          end
+        end
+      ensure
+        Flipper.disable(:advanced_search_v2)
+      end
+    end
+
+    test "filter samples by a created date range picked in advanced search v1" do
+      test_date = Time.zone.local(2026, 5, 20, 12)
+      @sample1.update_columns(created_at: test_date.change(day: 8))
+      @sample2.update_columns(created_at: test_date.change(day: 12))
+      @sample30.update_columns(created_at: test_date.change(month: 4, day: 15))
+
+      Timecop.travel(test_date) do
+        Capybara.current_session.driver.with_playwright_page do |page|
+          page.clock.set_fixed_time(test_date)
+          visit namespace_project_samples_url(@namespace, @project)
+          assert_selector "table tbody tr", count: 3
+
+          click_button I18n.t(:'components.advanced_search_component.title')
+          within "dialog[open]" do
+            within first("fieldset[data-advanced-search--v1-target='conditionsContainer']") do
+              find("input[role='combobox']").click.send_keys("created")
+              find("[role='option'][data-value='created_at']").click
+              find("select[name$='[operator]']").find("option[value='between']").select_option
+
+              start_input = find("input[data-combobox-datepicker--v1--input-target='startDatepickerInput']")
+              assert_equal I18n.t("components.datepicker.aria_label.range_start_date"), start_input["aria-label"]
+              assert_equal I18n.t("components.datepicker.aria_label.range_end_date"),
+                           find("input[data-combobox-datepicker--v1--input-target='endDatepickerInput']")["aria-label"]
+              start_input.click
+            end
+          end
+
+          find("td[data-date='2026-05-05']").click
+          find("td[data-date='2026-05-10']").click
+          click_button I18n.t(:'components.advanced_search_component.apply_filter_button')
+
+          within "table tbody" do
+            assert_selector "tr", count: 1
+            assert_selector "tr[id='#{dom_id(@sample1)}']"
+          end
+
+          click_button I18n.t(:'components.advanced_search_component.title')
+          within "dialog[open]" do
+            assert_field with: "2026-05-05", count: 1
+            assert_field with: "2026-05-10", count: 1
+          end
+        end
+      end
+    end
+
     test "filter samples by a created date range picked in advanced search v2" do
       Flipper.enable(:advanced_search_v2)
       test_date = Time.zone.local(2026, 5, 20, 12)
