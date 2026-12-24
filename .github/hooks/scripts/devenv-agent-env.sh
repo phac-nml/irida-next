@@ -66,6 +66,11 @@ __de_root="$(cd "$(dirname "$__de_self")/../../.." && pwd)"
       __de_stale=1
     fi
   done
+  # devenv modules imported by devenv.nix (e.g. nix/services/vnu.nix); find
+  # rather than a glob so an unmatched pattern can't error under zsh.
+  if [ -f "$__de_cache" ] && [ -n "$(find "$__de_root/nix" -name '*.nix' -newer "$__de_cache" 2>/dev/null | head -n 1)" ]; then
+    __de_stale=1
+  fi
 
   if [ -n "$__de_stale" ]; then
     __de_bin="$(command -v devenv 2>/dev/null)"

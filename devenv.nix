@@ -1,21 +1,7 @@
 { pkgs, lib, config, inputs, ... }:
 
 {
-  # vnu is a service like Postgres: setting `services.vnu.enable = false`
-  # drops its process entirely, so a worktree sharing the main checkout's vnu
-  # doesn't reserve its port.
-  options.services.vnu = {
-    enable = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = "Whether to run the local W3C Nu HTML Checker (vnu).";
-    };
-    port = lib.mkOption {
-      type = lib.types.port;
-      default = 8888;
-      description = "Port to allocate for vnu.";
-    };
-  };
+  imports = [ ./nix/services/vnu.nix ];
 
   config = lib.mkMerge [
   {
@@ -32,7 +18,7 @@
     # Postgres.
     env.DB_PORT = lib.mkDefault (toString config.services.postgres.port);
     # Read by test/test_helpers/w3c_validation_helpers.rb; derived from the
-    # vnu process's allocated port for the same reason as above.
+    # vnu service (nix/services/vnu.nix) for the same reason as above.
     env.VALIDATOR_PORT = lib.mkDefault (toString (config.processes.vnu.ports.http.value or config.services.vnu.port));
     # Rails port read by Procfile.dev and the app process's ready probe;
     # bin/worktree gives each linked worktree its own with lib.mkForce.
@@ -70,16 +56,7 @@
       corepack.enable = true;
     };
 
-    # https://devenv.sh/processes/
-    # Local W3C Nu HTML Checker (vnu) used by test/test_helpers/w3c_validation_helpers.rb,
-    # so system tests don't need a separately managed vnu Docker container.
-    # Readiness uses devenv's automatic TCP check on the allocated port (vnu
-    # only binds once its schemas are loaded).
-    processes.vnu = lib.mkIf config.services.vnu.enable {
-      exec = "${lib.getExe' pkgs.jdk_headless "java"} -Dnu.validator.servlet.bind-address=127.0.0.1 -cp ${pkgs.validator-nu}/share/java/vnu.jar nu.validator.servlet.Main ${toString config.processes.vnu.ports.http.value}";
-      ports.http.allocate = config.services.vnu.port;
-    };
-
+    # https://devenv.sh/processes/ (vnu lives in nix/services/vnu.nix)
     # bin/dev (foreman: web, css, js, GoodJob worker) as an opt-in process:
     # a bare `devenv up` leaves it off, so start/stop it on demand with
     # `devenv processes start app` / `devenv processes stop app`. In a
