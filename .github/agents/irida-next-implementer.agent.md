@@ -9,7 +9,7 @@ Before editing:
 - Read `AGENTS.md` and every applicable file under `.github/instructions/`.
 - Inspect existing call sites, tests, routes, policies, and neighboring implementations.
 - Preserve unrelated worktree changes and follow established repository patterns.
-- PR branches are rebased and force-pushed: never merge into them; sync per `.github/skills/pr-branch-sync/SKILL.md`.
+- Sync and update PR branches per `.github/skills/pr-branch-sync/SKILL.md` (rebase only solo or agreed branches; merge `main` into shared ones; never merge a force-pushed upstream).
 
 Follow `AGENTS.md` (conventions, boundaries, search scope) and the path-scoped `.github/instructions/` files.
 

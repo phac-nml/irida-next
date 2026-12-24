@@ -15,5 +15,5 @@ This file exists only for Copilot surfaces that read `.github/copilot-instructio
 - Schema changes go through migrations; never edit `db/structure.sql` by hand (`schema_format = :sql`).
 - Tests use Minitest with `test/fixtures`, not factories; keep `mocha` to narrow interaction tests. Before finishing, lint changed files (`devenv tasks run repo:lint`) and run the smallest relevant tests (e.g. `bin/rails test <file>`).
 - Feature flags are Flipper, defined in `config/features.yml`.
-- The default branch is `main`. PR branches are rebased onto `main` and force-pushed; never merge `main` into them. Before rewriting one, reconcile any remote-only commits and pin the lease to the reviewed head (`--force-with-lease=<branch>:<sha>`).
+- The default branch is `main`. Rebase and force-push a PR branch only if you alone work on it (or its authors agree); otherwise merge `main` into it. Before a force-push, record the upstream head, confirm it has no remote-only commits, and pin the lease to it (`--force-with-lease=<branch>:<sha>`).
 - Never resolve or delete PR review comments; the commenter does that. Reply to each with the commit hash that addressed it.
