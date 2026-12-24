@@ -1,13 +1,3 @@
-# Configuration for actions/labeler (v5+ syntax), run by .github/workflows/labeler.yml.
-# Each label is added when any changed file in the PR matches one of its globs.
-
-ci:
-  - changed-files:
-      - any-glob-to-any-file:
-          - .github/workflows/**
-          - config/ci.rb
-          - bin/ci
-
 agents:
   - changed-files:
       - any-glob-to-any-file:
@@ -20,66 +10,34 @@ agents:
           - .github/hooks/**
           - .claude/**
           - test/hooks/**
-
-developer tooling:
+'area: access control':
   - changed-files:
       - any-glob-to-any-file:
-          - devenv.*
-          - bin/worktree*
-          - bin/setup
-          - lefthook.yml
-          - .lefthook/**
-
-deployment:
-  - changed-files:
-      - any-glob-to-any-file:
-          - Dockerfile
-          - .dockerignore
-          - bin/docker-entrypoint*
-          - .devcontainer/**
-          - .github/workflows/docker-publish.yml
-          - config/environments/production.rb
-
-documentation:
-  - changed-files:
-      - any-glob-to-any-file:
-          - docs/**
-          - docs-site/**
-      # Markdown anywhere else, except agent instructions (labelled `agents`).
-      - all-globs-to-any-file:
-          - "**/*.md"
-          - "!AGENTS.md"
-          - "!CLAUDE.md"
-          - "!.github/**"
-          - "!.claude/**"
-
-database:
-  - changed-files:
-      - any-glob-to-any-file:
-          - db/**
-
-graphql:
-  - changed-files:
-      - any-glob-to-any-file:
-          - app/graphql/**
-
-javascript:
-  - changed-files:
-      - any-glob-to-any-file:
-          - app/javascript/**
-
-tests:
-  - changed-files:
-      - any-glob-to-any-file:
-          - test/**
-
-ruby:
-  - changed-files:
-      - any-glob-to-any-file:
-          - app/**/*.rb
-          - lib/**/*.rb
-
-"area: advanced search":
+          - app/policies/**
+          - test/policies/**
+          - config/locales/action_policy.*.yml
+          - app/views/shared/error/not_authorized.*
+          - app/models/member.rb
+          - app/models/namespace_bot.rb
+          - app/models/namespace_group_link.rb
+          - app/models/concerns/has_user_type.rb
+          - app/services/members/**
+          - app/services/bots/**
+          - app/services/group_links/**
+          - app/controllers/**/members_controller.rb
+          - app/controllers/**/bots_controller.rb
+          - app/controllers/**/bots/**
+          - app/controllers/**/group_links_controller.rb
+          - app/controllers/concerns/membership_actions.rb
+          - app/controllers/concerns/bot_*.rb
+          - app/controllers/concerns/share_actions.rb
+          - app/components/members/**
+          - app/components/bots/**
+          - app/views/**/members/**
+          - app/views/**/bots/**
+          - app/views/**/group_links/**
+          - app/jobs/update_memberships_job.rb
+'area: advanced search':
   - changed-files:
       - any-glob-to-any-file:
           - app/models/advanced_search/**
@@ -93,8 +51,66 @@ ruby:
           - app/components/advanced_search_component.rb
           - app/javascript/controllers/advanced_search/**
           - test/components/advanced_search/**
-
-"area: workflows":
+'area: authentication':
+  - changed-files:
+      - any-glob-to-any-file:
+          - config/authentication/**
+          - config/initializers/devise*.rb
+          - app/controllers/users/omniauth_callbacks_controller.rb
+          - app/controllers/sessions_controller.rb
+          - app/controllers/registrations_controller.rb
+          - app/controllers/passwords_controller.rb
+          - app/controllers/concerns/sessionless_authentication.rb
+          - app/views/devise/**
+          - app/views/layouts/devise.html.erb
+          - test/integration/omniauth_callbacks_test.rb
+          - test/omniauth_integration_test_case.rb
+          - test/test_helpers/omniauth_helpers.rb
+'area: metadata':
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/models/metadata_template.rb
+          - app/models/concerns/metadata_sortable.rb
+          - app/services/base_sample_metadata_update_service.rb
+          - app/services/samples/metadata/**
+          - app/controllers/concerns/metadata*.rb
+          - app/controllers/**/metadata/**
+          - app/controllers/**/metadata_controller.rb
+          - app/controllers/**/metadata_templates_controller.rb
+          - app/components/metadata_templates/**
+          - app/views/**/metadata/**
+          - app/views/**/metadata_templates/**
+          - app/policies/metadata_template_policy.rb
+          - app/javascript/controllers/metadata/**
+          - app/javascript/controllers/metadata_toggle_controller.js
+'area: storage':
+  - changed-files:
+      - any-glob-to-any-file:
+          - config/storage.yml
+          - app/models/attachment.rb
+          - app/models/concerns/attachment/**
+          - app/services/attachments/**
+          - app/controllers/**/attachments_controller.rb
+          - app/controllers/**/attachments/**
+          - app/controllers/concerns/*attachment*.rb
+          - app/controllers/concerns/storable.rb
+          - app/components/attachments/**
+          - app/views/**/attachments/**
+          - app/jobs/attachments_cleanup_job.rb
+          - app/jobs/unattached_blobs_cleanup_job.rb
+          - app/policies/attachment_policy.rb
+          - app/javascript/controllers/attachment_upload_controller.js
+          - app/javascript/controllers/file_upload_controller.js
+'area: ui components':
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/components/**
+          - app/javascript/controllers/combobox/**
+          - app/javascript/controllers/combobox_datepicker/**
+          - app/javascript/controllers/dropdown/**
+          - app/javascript/controllers/viral/**
+          - test/components/**
+'area: workflows':
   - changed-files:
       - any-glob-to-any-file:
           - app/models/workflow_execution.rb
@@ -118,91 +134,58 @@ ruby:
           - app/policies/workflow_execution_policy.rb
           - app/javascript/controllers/nextflow/**
           - config/pipelines/**
-
-"area: metadata":
+ci:
   - changed-files:
       - any-glob-to-any-file:
-          - app/models/metadata_template.rb
-          - app/models/concerns/metadata_sortable.rb
-          - app/services/base_sample_metadata_update_service.rb
-          - app/services/samples/metadata/**
-          - app/controllers/concerns/metadata*.rb
-          - app/controllers/**/metadata/**
-          - app/controllers/**/metadata_controller.rb
-          - app/controllers/**/metadata_templates_controller.rb
-          - app/components/metadata_templates/**
-          - app/views/**/metadata/**
-          - app/views/**/metadata_templates/**
-          - app/policies/metadata_template_policy.rb
-          - app/javascript/controllers/metadata/**
-          - app/javascript/controllers/metadata_toggle_controller.js
-
-"area: storage":
+          - .github/workflows/**
+          - config/ci.rb
+          - bin/ci
+database:
   - changed-files:
       - any-glob-to-any-file:
-          - config/storage.yml
-          - app/models/attachment.rb
-          - app/models/concerns/attachment/**
-          - app/services/attachments/**
-          - app/controllers/**/attachments_controller.rb
-          - app/controllers/**/attachments/**
-          - app/controllers/concerns/*attachment*.rb
-          - app/controllers/concerns/storable.rb
-          - app/components/attachments/**
-          - app/views/**/attachments/**
-          - app/jobs/attachments_cleanup_job.rb
-          - app/jobs/unattached_blobs_cleanup_job.rb
-          - app/policies/attachment_policy.rb
-          - app/javascript/controllers/attachment_upload_controller.js
-          - app/javascript/controllers/file_upload_controller.js
-
-"area: access control":
+          - db/**
+deployment:
   - changed-files:
       - any-glob-to-any-file:
-          - app/policies/**
-          - app/models/member.rb
-          - app/models/namespace_bot.rb
-          - app/models/namespace_group_link.rb
-          - app/models/concerns/has_user_type.rb
-          - app/services/members/**
-          - app/services/bots/**
-          - app/services/group_links/**
-          - app/controllers/**/members_controller.rb
-          - app/controllers/**/bots_controller.rb
-          - app/controllers/**/bots/**
-          - app/controllers/**/group_links_controller.rb
-          - app/controllers/concerns/membership_actions.rb
-          - app/controllers/concerns/bot_*.rb
-          - app/controllers/concerns/share_actions.rb
-          - app/components/members/**
-          - app/components/bots/**
-          - app/views/**/members/**
-          - app/views/**/bots/**
-          - app/views/**/group_links/**
-          - app/jobs/update_memberships_job.rb
-
-"area: authentication":
+          - Dockerfile
+          - .dockerignore
+          - bin/docker-entrypoint*
+          - .devcontainer/**
+          - .github/workflows/docker-publish.yml
+          - config/environments/production.rb
+developer tooling:
   - changed-files:
       - any-glob-to-any-file:
-          - config/authentication/**
-          - config/initializers/devise*.rb
-          - app/controllers/users/omniauth_callbacks_controller.rb
-          - app/controllers/sessions_controller.rb
-          - app/controllers/registrations_controller.rb
-          - app/controllers/passwords_controller.rb
-          - app/controllers/concerns/sessionless_authentication.rb
-          - app/views/devise/**
-          - app/views/layouts/devise.html.erb
-          - test/integration/omniauth_callbacks_test.rb
-          - test/omniauth_integration_test_case.rb
-          - test/test_helpers/omniauth_helpers.rb
-
-"area: ui components":
+          - devenv.*
+          - bin/worktree*
+          - bin/setup
+          - lefthook.yml
+          - .lefthook/**
+documentation:
   - changed-files:
       - any-glob-to-any-file:
-          - app/components/**
-          - app/javascript/controllers/combobox/**
-          - app/javascript/controllers/combobox_datepicker/**
-          - app/javascript/controllers/dropdown/**
-          - app/javascript/controllers/viral/**
-          - test/components/**
+          - docs/**
+          - docs-site/**
+      - all-globs-to-any-file:
+          - "**/*.md"
+          - "!AGENTS.md"
+          - "!CLAUDE.md"
+          - "!.github/**"
+          - "!.claude/**"
+graphql:
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/graphql/**
+javascript:
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/javascript/**
+ruby:
+  - changed-files:
+      - any-glob-to-any-file:
+          - app/**/*.rb
+          - lib/**/*.rb
+tests:
+  - changed-files:
+      - any-glob-to-any-file:
+          - test/**
