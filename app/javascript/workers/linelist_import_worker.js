@@ -9,7 +9,15 @@ const SUPPORTED_MIME_TYPES = [
   "application/vnd.ms-excel",
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
-const HEADER_READ_OPTIONS = { sheetRows: 1 };
+const readOptionsForMimeType = (mimeType) => {
+  // For CSV/TSV files, use raw: true to prevent type coercion
+  if (mimeType === "text/csv" || mimeType === "text/tab-separated-values") {
+    return { raw: true };
+  }
+
+  // For XLSX/XLS files, use cellDates: true to convert date cells to Date objects
+  return { cellDates: true };
+};
 
 const buildBulkUpdateSampleMetadataMutation = (namespaceField) => `
   mutation BulkUpdateSampleMetadata($metadata: JSON!, $${namespaceField}: ID!) {
@@ -146,14 +154,52 @@ const workbookFromFile = async (file, readOptions = {}) => {
   const workbook = spreadsheet.read(await file.arrayBuffer(), readOptions);
   const worksheetName = workbook.SheetNames[0];
 
-  return workbook.Sheets[worksheetName];
+  return { workbook, worksheet: workbook.Sheets[worksheetName] };
 };
 
 const worksheetHeaders = (worksheet) =>
   spreadsheet.utils.sheet_to_json(worksheet, { header: 1 })[0] || [];
 
+const formatCellValue = (cell) => {
+  if (!cell) return null;
+
+  const { v } = cell;
+
+  // If cellDates is true, date cells have already been converted to Date objects
+  if (v instanceof Date) {
+    // For time-only cells (where only the fraction of a day is set),
+    // convert to HH:MM:SS format. Check year/month/date directly for clarity:
+    // Excel time-only cells are represented with the epoch date (1899-12-30).
+    // This approach is correct for real-world data since dates before 1900
+    // are extremely rare in spreadsheets.
+    const year = v.getUTCFullYear();
+    const month = v.getUTCMonth() + 1; // getUTCMonth() returns 0-11
+    const date = v.getUTCDate();
+
+    if (year === 1899 && month === 12 && date === 30) {
+      const hours = String(v.getUTCHours()).padStart(2, "0");
+      const minutes = String(v.getUTCMinutes()).padStart(2, "0");
+      const seconds = String(v.getUTCSeconds()).padStart(2, "0");
+      return `${hours}:${minutes}:${seconds}`;
+    }
+
+    // For regular date/datetime cells, return ISO format (date only or full datetime)
+    const isoString = v.toISOString();
+    // Check if it's a date-only value (no time component beyond 00:00:00)
+    if (isoString.endsWith("T00:00:00.000Z")) {
+      return isoString.split("T")[0];
+    }
+    return isoString;
+  }
+
+  // For non-date values, return as-is
+  return v;
+};
+
 const rowValue = (worksheet, row, column) =>
-  worksheet[spreadsheet.utils.encode_cell({ r: row, c: column })]?.v ?? null;
+  formatCellValue(
+    worksheet[spreadsheet.utils.encode_cell({ r: row, c: column })],
+  );
 
 const rowHasValues = (worksheet, row, range) => {
   for (let column = range.s.c; column <= range.e.c; column += 1) {
@@ -320,7 +366,10 @@ self.onmessage = async (event) => {
 
   if (type === "read_headers") {
     try {
-      const worksheet = await workbookFromFile(file, HEADER_READ_OPTIONS);
+      const { worksheet } = await workbookFromFile(
+        file,
+        Object.assign({ sheetRows: 1 }, readOptionsForMimeType(mimeType)),
+      );
       self.postMessage({
         type: "headers",
         headers: worksheetHeaders(worksheet),
@@ -344,7 +393,10 @@ self.onmessage = async (event) => {
 
   try {
     if (file) {
-      const worksheet = await workbookFromFile(file);
+      const { worksheet } = await workbookFromFile(
+        file,
+        readOptionsForMimeType(mimeType),
+      );
       const headers = worksheetHeaders(worksheet);
       const range = spreadsheet.utils.decode_range(worksheet["!ref"] || "A1");
       await importRowChunks({

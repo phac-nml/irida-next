@@ -107,7 +107,7 @@ export default class extends Controller {
     }
     // lower case to test for case insensitivity
     const allHeadersToLowerCase = this.headers.map((header) =>
-      header.toLowerCase(),
+      String(header).toLowerCase(),
     );
     for (const sampleColumnHeader of DEFAULT_SAMPLE_COLUMN_HEADERS) {
       const sampleIndex = allHeadersToLowerCase.indexOf(sampleColumnHeader);
@@ -124,8 +124,9 @@ export default class extends Controller {
   #addMetadataColumns() {
     this.columns = this.headers.filter(
       (header) =>
-        !IGNORE_LIST.includes(header.toLowerCase()) &&
-        header.toLowerCase() != this.sampleIdColumnTarget.value.toLowerCase(),
+        !IGNORE_LIST.includes(String(header).toLowerCase()) &&
+        String(header).toLowerCase() !=
+          this.sampleIdColumnTarget.value.toLowerCase(),
     );
 
     if (this.columns.length > 0) {
