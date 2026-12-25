@@ -214,7 +214,7 @@ GEM
       tzinfo
     faker (3.8.0)
       i18n (>= 1.8.11, < 2)
-    faraday (2.16.0)
+    faraday (2.17.0)
       faraday-net_http (>= 2.0, < 3.6)
       json
       logger
@@ -841,7 +841,7 @@ DEPENDENCIES
   dentaku
   devise (~> 5.0.4)
   faker
-  faraday (~> 2.16)
+  faraday (~> 2.17)
   faraday-follow_redirects
   faraday-multipart
   faraday-net_http_persistent (~> 2.1)
