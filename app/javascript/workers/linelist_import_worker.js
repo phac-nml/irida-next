@@ -1,8 +1,12 @@
 import spreadsheet from "xlsx";
+import {
+  buildBulkUpdateSampleMetadataMutation,
+  namespaceSelection,
+  postGraphql,
+  withRetry,
+} from "./graphql_worker_utils.js";
 
 const ROW_CHUNK_SIZE = 100;
-const MAX_RETRY_ATTEMPTS = 3;
-const RETRY_DELAY_MS = 250;
 const SUPPORTED_MIME_TYPES = [
   "text/csv",
   "text/tab-separated-values",
@@ -10,91 +14,6 @@ const SUPPORTED_MIME_TYPES = [
   "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
 ];
 const HEADER_READ_OPTIONS = { sheetRows: 1 };
-
-const buildBulkUpdateSampleMetadataMutation = (namespaceField) => `
-  mutation BulkUpdateSampleMetadata($metadata: JSON!, $${namespaceField}: ID!) {
-    bulkUpdateSampleMetadata(
-      input: {
-        metadata: $metadata
-        ${namespaceField}: $${namespaceField}
-      }
-    ) {
-      overallStatus
-      status
-      errors {
-        path
-        message
-      }
-    }
-  }
-`;
-
-const namespaceSelection = ({ groupId, groupPuid, projectId, projectPuid }) => {
-  if (groupId) return { field: "groupId", value: groupId };
-  if (groupPuid) return { field: "groupPuid", value: groupPuid };
-  if (projectId) return { field: "projectId", value: projectId };
-  if (projectPuid) return { field: "projectPuid", value: projectPuid };
-
-  return null;
-};
-
-const retryableError = (message, cause) => {
-  const error = new Error(message, { cause });
-  error.retryable = true;
-
-  return error;
-};
-
-const postGraphql = async ({
-  graphqlUrl,
-  query,
-  variables,
-  operationName,
-  csrfToken,
-}) => {
-  let response;
-
-  try {
-    response = await fetch(graphqlUrl, {
-      method: "POST",
-      credentials: "same-origin",
-      headers: {
-        "Content-Type": "application/json",
-        Accept: "application/graphql-response+json, application/json",
-        ...(csrfToken ? { "X-CSRF-Token": csrfToken } : {}),
-      },
-      body: JSON.stringify({ query, variables, operationName }),
-    });
-  } catch (error) {
-    throw retryableError(
-      `Network error while updating sample metadata: ${error?.message || "request failed"}`,
-      error,
-    );
-  }
-
-  if (!response.ok) {
-    if (response.status === 429 || response.status >= 500) {
-      throw retryableError(`GraphQL request failed (${response.status}).`);
-    }
-
-    throw new Error(`GraphQL request failed (${response.status}).`);
-  }
-
-  let payload;
-
-  try {
-    payload = await response.json();
-  } catch {
-    throw new Error("GraphQL response was not valid JSON.");
-  }
-
-  if (Array.isArray(payload?.errors) && payload.errors.length > 0) {
-    const firstMessage = payload.errors[0]?.message;
-    throw new Error(firstMessage || "GraphQL request failed.");
-  }
-
-  return payload;
-};
 
 export const bulkUpdateSampleMetadata = async ({
   graphqlUrl,
@@ -137,6 +56,7 @@ export const bulkUpdateSampleMetadata = async ({
     variables,
     operationName: "BulkUpdateSampleMetadata",
     csrfToken,
+    networkErrorPrefix: "Network error while updating sample metadata",
   });
 
   return payload?.data?.bulkUpdateSampleMetadata;
@@ -281,24 +201,12 @@ const importRowChunk = async ({
 };
 
 const importRowChunkWithRetry = async ({ current, total, ...options }) => {
-  for (let attempt = 0; ; attempt += 1) {
-    try {
-      return await importRowChunk(options);
-    } catch (error) {
-      if (!error.retryable || attempt >= MAX_RETRY_ATTEMPTS) throw error;
-
-      self.postMessage({
-        type: "retry",
-        current,
-        total,
-        attempt: attempt + 1,
-        maxAttempts: MAX_RETRY_ATTEMPTS,
-      });
-      await new Promise((resolve) => {
-        setTimeout(resolve, RETRY_DELAY_MS * 2 ** attempt);
-      });
-    }
-  }
+  return withRetry({
+    current,
+    total,
+    onRetry: (retry) => self.postMessage({ type: "retry", ...retry }),
+    operation: () => importRowChunk(options),
+  });
 };
 
 self.onmessage = async (event) => {
