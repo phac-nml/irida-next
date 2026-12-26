@@ -6,7 +6,7 @@
       <% namespaces.each_with_index do |namespace, namespace_index| %>
         <%= component.with_row(
           tabindex: (namespace_index.zero? ? 0 : -1),
-          expandable: !render_flat_list && namespace.children_of_type?([Group.sti_name, Namespaces::ProjectNamespace.sti_name]),
+          expandable: !render_flat_list && namespace.child_namespaces?,
           posinset: namespace_index + 1,
           setsize: namespaces.size,
           aria: { label: namespace_row_aria_label(namespace)},

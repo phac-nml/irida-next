@@ -8,8 +8,8 @@
     shape: :rounded,
   ) %>
 
-  <% if @full_name && @namespace.parent %>
-    <span><%= @namespace.parent.full_name %> /</span>
+  <% if @full_name && @namespace.parent_id %>
+    <span><%= @namespace.parent_full_name %> /</span>
   <% end %>
 
   <%= link_to(
@@ -32,13 +32,13 @@
     <%= render Viral::PillComponent.new(
       text:
         t(
-          :"members.access_levels.level_#{Member.effective_access_level(@namespace, Current.user)}",
+          :"members.access_levels.level_#{@namespace.effective_access_level_for(Current.user)}",
         ),
       color: "transparent",
       border: true,
     ) %>
 
-    <% if Flipper.enabled?(:global_groups) && @namespace.public? %>
+    <% if @namespace.public? && Flipper.enabled?(:global_groups) %>
       <%= render Viral::PillComponent.new(
               text: t(:"components.namespace_row.contents_component.shared_namespaces.public"),
               color: :yellow,
@@ -51,12 +51,12 @@
   <div class="mr-2 ml-auto flex flex-col items-end">
     <div class="flex flex-row flex-wrap gap-2 text-slate-500 dark:text-slate-400">
       <% if @namespace.group_namespace? %>
-        <%= render Pathogen::Link.new(href: namespace_path(@namespace), data: top_frame_link_data, 'aria-label': t(:"components.namespace_row.contents_component.subnamespaces.aria-label", namespace_type: @namespace.model_name.human.downcase, namespace_puid: @namespace.puid, count: @namespace.children.count), class: "group pill-focus-reset") do |component| %>
+        <%= render Pathogen::Link.new(href: namespace_path(@namespace), data: top_frame_link_data, 'aria-label': t(:"components.namespace_row.contents_component.subnamespaces.aria-label", namespace_type: @namespace.model_name.human.downcase, namespace_puid: @namespace.puid, count: @namespace.subgroups_count), class: "group pill-focus-reset") do |component| %>
           <% component.with_tooltip(
           text:
             t(
               :"components.namespace_row.contents_component.subnamespaces.tooltip",
-              count: @namespace.children.count,
+              count: @namespace.subgroups_count,
               namespace_name: @namespace.human_name,
             ),
           placement: :left,
@@ -68,15 +68,15 @@
           size: :sm,
           class: "mr-0.5 text-amber-700 dark:text-amber-200" %>
 
-            <%= @namespace.children.count %>
+            <%= @namespace.subgroups_count %>
           </span>
         <% end %>
-        <%= render Pathogen::Link.new(href: namespace_path(@namespace), data: top_frame_link_data, 'aria-label': t(:"components.namespace_row.contents_component.projects.aria-label", namespace_type: @namespace.model_name.human.downcase, namespace_puid: @namespace.puid, count: @namespace.project_namespaces.count), class: "group pill-focus-reset") do |component| %>
+        <%= render Pathogen::Link.new(href: namespace_path(@namespace), data: top_frame_link_data, 'aria-label': t(:"components.namespace_row.contents_component.projects.aria-label", namespace_type: @namespace.model_name.human.downcase, namespace_puid: @namespace.puid, count: @namespace.project_namespaces_count), class: "group pill-focus-reset") do |component| %>
           <% component.with_tooltip(
           text:
             t(
               :"components.namespace_row.contents_component.projects.tooltip",
-              count: @namespace.project_namespaces.count,
+              count: @namespace.project_namespaces_count,
               namespace_name: @namespace.human_name,
             ),
           placement: :left,
@@ -88,7 +88,7 @@
           size: :sm,
           class: "mr-0.5 text-fuchsia-700 dark:text-fuchsia-200" %>
 
-            <%= @namespace.project_namespaces.count %>
+            <%= @namespace.project_namespaces_count %>
           </span>
         <% end %>
         <%= render Pathogen::Link.new(href: helpers.group_samples_path(@namespace), data: top_frame_link_data, 'aria-label': t(:"components.namespace_row.contents_component.samples.aria-label", namespace_type: @namespace.model_name.human.downcase, namespace_puid: @namespace.puid, count: @namespace.aggregated_samples_count), class: "group pill-focus-reset") do |component| %>
@@ -114,12 +114,12 @@
       <% end %>
 
       <% if @namespace.project_namespace? %>
-        <%= render Pathogen::Link.new(href: helpers.namespace_project_samples_path(@namespace.parent, @namespace.project), data: top_frame_link_data, 'aria-label': t(:"components.namespace_row.contents_component.samples.aria-label", namespace_type: @namespace.model_name.human.downcase, namespace_puid: @namespace.puid, count: @namespace.project.samples.size), class: "group pill-focus-reset") do |component| %>
+        <%= render Pathogen::Link.new(href: helpers.namespace_project_samples_path(@namespace.parent_full_path, @namespace.project), data: top_frame_link_data, 'aria-label': t(:"components.namespace_row.contents_component.samples.aria-label", namespace_type: @namespace.model_name.human.downcase, namespace_puid: @namespace.puid, count: @namespace.project.samples_count), class: "group pill-focus-reset") do |component| %>
           <% component.with_tooltip(
           text:
             t(
               :"components.namespace_row.contents_component.samples.tooltip",
-              count: @namespace.project.samples.size,
+              count: @namespace.project.samples_count,
               namespace_name: @namespace.name,
             ),
           placement: :left,
@@ -131,7 +131,7 @@
           size: :sm,
           class: "mr-0.5 text-blue-700 dark:text-blue-200" %>
 
-            <%= @namespace.project.samples.size %>
+            <%= @namespace.project.samples_count %>
           </span>
         <% end %>
       <% end %>

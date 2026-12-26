@@ -540,6 +540,57 @@ class NamespaceTest < ActiveSupport::TestCase
     assert_empty matching_paths.call("")
   end
 
+  test "preload_row_details matches per-record access levels and counts" do
+    namespaces = Namespace.where(type: [ Group.sti_name, Namespaces::ProjectNamespace.sti_name ])
+                          .includes(:parent, :route, parent: :route).to_a
+    users = [ users(:john_doe), users(:james_doe), users(:jane_doe), users(:user24) ]
+
+    users.each do |user|
+      expected = namespaces.to_h { |namespace| [ namespace.id, Member.effective_access_level(namespace, user) ] }
+      assert_equal expected, Member.effective_access_levels(namespaces, user), "access levels differ for #{user.email}"
+    end
+
+    groups = namespaces.select(&:group_namespace?)
+    expected_samples = groups.to_h { |group| [ group.id, group.aggregated_samples_count ] }
+    assert_equal expected_samples, Group.aggregated_samples_counts(groups)
+
+    Namespace.preload_row_details(namespaces, users.first)
+    assert_no_queries do
+      namespaces.each do |namespace|
+        namespace.effective_access_level_for(users.first)
+        namespace.child_namespaces?
+        namespace.project.samples_count if namespace.project_namespace?
+        next unless namespace.group_namespace?
+
+        namespace.subgroups_count
+        namespace.project_namespaces_count
+        namespace.aggregated_samples_count
+      end
+    end
+
+    groups.each do |group|
+      assert_equal group.children.count, group.subgroups_count
+      assert_equal Namespaces::ProjectNamespace.where(parent_id: group.id).count, group.project_namespaces_count
+    end
+
+    namespaces.each do |namespace|
+      assert_equal namespace.children_of_type?([ Group.sti_name, Namespaces::ProjectNamespace.sti_name ]),
+                   namespace.child_namespaces?
+    end
+  end
+
+  test "reload clears preloaded row details" do
+    group = groups(:group_one)
+    group.preload_counts(subgroups: 99, project_namespaces: 99, aggregated_samples: 99)
+    group.preload_effective_access_level(users(:john_doe), 0)
+
+    group.reload
+
+    assert_equal group.children.count, group.subgroups_count
+    assert_equal Member.effective_access_level(group, users(:john_doe)), group.effective_access_level_for(users(:john_doe))
+    assert_not_equal 99, group.aggregated_samples_count
+  end
+
   private
 
   # The pre-optimization query: a per-row `LIKE` pattern join that no index can serve.

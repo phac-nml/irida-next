@@ -112,6 +112,37 @@ class GroupTest < ActiveSupport::TestCase
     assert_equal @group.route.path, @group.full_path
   end
 
+  test "#parent_full_path and #parent_full_name are derived from the route without loading the parent" do
+    subgroup = Group.includes(:route).find(@subgroup_one.id)
+    expected_path = @group.full_path
+    expected_name = @group.full_name
+
+    assert_no_queries do
+      assert_equal expected_path, subgroup.parent_full_path
+      assert_equal expected_name, subgroup.parent_full_name
+    end
+    assert_not subgroup.association(:parent).loaded?
+  end
+
+  test "#parent_full_name handles a parent name containing the route separator" do
+    @group.update!(name: "Group / One")
+
+    assert_equal "Group / One", @subgroup_one.reload.parent_full_name
+  end
+
+  test "#parent_full_path and #parent_full_name fall back to the parent when the route is stale" do
+    @subgroup_one.path = "renamed-subgroup"
+    @subgroup_one.name = "Renamed Subgroup"
+
+    assert_equal @group.full_path, @subgroup_one.parent_full_path
+    assert_equal @group.full_name, @subgroup_one.parent_full_name
+  end
+
+  test "#parent_full_path and #parent_full_name are nil without a parent" do
+    assert_nil @group.parent_full_path
+    assert_nil @group.parent_full_name
+  end
+
   test "#abbreviated_path" do
     assert_equal "g/subgroup-1", @subgroup_one.abbreviated_path
   end
@@ -374,5 +405,187 @@ class GroupTest < ActiveSupport::TestCase
 
       assert_equal current_samples_count, expected_samples_count
     end
+  end
+
+  test "aggregated_samples_count excludes projects shared through an expired link" do
+    group = create_group("Expired Recipient")
+    shared_project = create_project("Expired Shared", parent: create_group("Expired Source"), samples_count: 5)
+    link = share(shared_project.namespace, with: group)
+
+    assert_equal 5, group.aggregated_samples_count
+
+    link.update_column(:expires_at, 1.day.ago) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_equal 0, fresh(group).aggregated_samples_count
+    assert_equal({ group.id => 0 }, Group.aggregated_samples_counts([ fresh(group) ]))
+  end
+
+  test "aggregated_samples_count excludes projects shared through a no access or soft-deleted link" do
+    group = create_group("Link Recipient")
+    source = create_group("Link Source")
+    no_access = create_project("No Access Shared", parent: source, samples_count: 2)
+    removed = create_project("Removed Link Shared", parent: source, samples_count: 3)
+    share(no_access.namespace, with: group)
+      .update_column(:group_access_level, Member::AccessLevel::NO_ACCESS) # rubocop:disable Rails/SkipsModelValidations
+    share(removed.namespace, with: group).destroy!
+
+    assert_equal 0, fresh(group).aggregated_samples_count
+    assert_equal({ group.id => 0 }, Group.aggregated_samples_counts([ fresh(group) ]))
+  end
+
+  test "aggregated_samples_count excludes soft-deleted shared projects and projects in soft-deleted shared groups" do
+    group = create_group("Deleted Recipient")
+    source = create_group("Deleted Source")
+    deleted_project = create_project("Deleted Shared", parent: source, samples_count: 4)
+    kept_project = create_project("Kept Shared", parent: source, samples_count: 1)
+    share(deleted_project.namespace, with: group)
+    share(kept_project.namespace, with: group)
+    shared_group = create_group("Deleted Shared Group")
+    create_project("In Deleted Shared Group", parent: shared_group, samples_count: 7)
+    share(shared_group, with: group)
+
+    assert_equal 12, fresh(group).aggregated_samples_count
+
+    deleted_project.destroy!
+    shared_group.destroy!
+
+    assert Project.with_deleted.find(deleted_project.id).deleted?
+    assert_equal 1, fresh(group).aggregated_samples_count
+    assert_equal({ group.id => 1 }, Group.aggregated_samples_counts([ fresh(group) ]))
+  end
+
+  test "aggregated_samples_count ignores links from a soft-deleted subgroup" do
+    group = create_group("Subgroup Deleted Parent")
+    subgroup = create_group("Subgroup Deleted Child", parent: group)
+    shared_project = create_project("Subgroup Deleted Shared", parent: create_group("Subgroup Deleted Source"),
+                                                               samples_count: 6)
+    share(shared_project.namespace, with: subgroup)
+
+    assert_equal 6, fresh(group).aggregated_samples_count
+
+    subgroup.destroy!
+
+    assert_equal 0, fresh(group).aggregated_samples_count
+    assert_equal({ group.id => 0 }, Group.aggregated_samples_counts([ fresh(group) ]))
+  end
+
+  test "aggregated_samples_count includes links on deeply nested subgroups for every ancestor" do
+    root = create_group("Deep Root")
+    child = create_group("Deep Child", parent: root)
+    grandchild = create_group("Deep Grandchild", parent: child)
+    great_grandchild = create_group("Deep Great Grandchild", parent: grandchild)
+    sibling = create_group("Deep Sibling", parent: root)
+    shared_project = create_project("Deep Shared", parent: create_group("Deep Source"), samples_count: 3)
+    share(shared_project.namespace, with: great_grandchild)
+
+    [ root, child, grandchild, great_grandchild ].each do |group|
+      assert_equal 3, fresh(group).aggregated_samples_count, "expected shared samples for #{group.path}"
+    end
+    assert_equal 0, fresh(sibling).aggregated_samples_count
+
+    groups = [ root, child, grandchild, great_grandchild, sibling ].map { |group| fresh(group) }
+    expected = groups.to_h { |group| [ group.id, group.id == sibling.id ? 0 : 3 ] }
+
+    assert_equal expected, Group.aggregated_samples_counts(groups)
+  end
+
+  test "aggregated_samples_count counts a project shared with a group and its descendant once" do
+    group = create_group("Double Parent")
+    subgroup = create_group("Double Child", parent: group)
+    source = create_group("Double Source")
+    shared_project = create_project("Double Shared", parent: source, samples_count: 4)
+    share(shared_project.namespace, with: group)
+    share(shared_project.namespace, with: subgroup)
+    share(source, with: subgroup)
+
+    assert_equal 4, fresh(group).aggregated_samples_count
+    assert_equal 4, fresh(subgroup).aggregated_samples_count
+    assert_equal({ group.id => 4, subgroup.id => 4 },
+                 Group.aggregated_samples_counts([ fresh(group), fresh(subgroup) ]))
+  end
+
+  test "aggregated_samples_count is zero for a group without samples or links" do
+    group = create_group("Empty Group")
+
+    assert_equal 0, group.aggregated_samples_count
+    assert_equal({ group.id => 0 }, Group.aggregated_samples_counts([ group ]))
+  end
+
+  test "aggregated_samples_count uses a preloaded zero without querying" do
+    group = create_group("Preloaded Empty Group")
+    group.preload_counts(subgroups: 0, project_namespaces: 0, aggregated_samples: 0)
+
+    assert_no_queries do
+      assert_equal 0, group.aggregated_samples_count
+    end
+  end
+
+  test "aggregated_samples_counts returns an empty hash for no groups" do
+    assert_no_queries do
+      assert_equal({}, Group.aggregated_samples_counts([]))
+    end
+  end
+
+  test "aggregated_samples_counts matches per-group aggregated_samples_count for a page of groups" do
+    page = Group.order(:id).limit(25).to_a
+    outside_page = Group.where.not(id: page.map(&:id)).first
+
+    counts = Group.aggregated_samples_counts(page)
+
+    assert_equal page.map(&:id).sort, counts.keys.sort
+    assert_not counts.key?(outside_page.id) if outside_page
+    page.each do |group|
+      assert_equal main_aggregated_samples_count(group), counts[group.id], "batched mismatch for #{group.full_path}"
+      assert_equal main_aggregated_samples_count(group), fresh(group).aggregated_samples_count,
+                   "per-group mismatch for #{group.full_path}"
+    end
+  end
+
+  test "aggregated_samples_counts matches per-group aggregated_samples_count for groups with shared samples" do
+    page = %i[group_alpha group_five group_kilo group_lima group_oscar subgroup_oscar_a group_papa subgroup_mike_a
+              subgroup_mike_a_a subgroup_mike_b group_india group_juliett group_two].map { |name| groups(name) }
+
+    counts = Group.aggregated_samples_counts(page)
+
+    assert_equal page.map(&:id).sort, counts.keys.sort
+    assert_not counts.key?(@group.id)
+    page.each do |group|
+      assert_equal main_aggregated_samples_count(group), counts[group.id], "batched mismatch for #{group.full_path}"
+      assert_equal main_aggregated_samples_count(group), fresh(group).aggregated_samples_count,
+                   "per-group mismatch for #{group.full_path}"
+    end
+  end
+
+  private
+
+  def create_group(name, parent: nil)
+    Group.create!(name: "Aggregated #{name}", path: "aggregated-#{name.parameterize}", parent:, owner: @user)
+  end
+
+  def create_project(name, parent:, samples_count:)
+    project = Project.create!(creator: @user,
+                              namespace_attributes: { name: "Aggregated #{name}", path: "aggregated-#{name.parameterize}",
+                                                      parent:, owner: @user })
+    project.update_column(:samples_count, samples_count) # rubocop:disable Rails/SkipsModelValidations
+    project
+  end
+
+  def share(namespace, with:)
+    NamespaceGroupLink.create!(namespace:, group: with, group_access_level: Member::AccessLevel::ANALYST)
+  end
+
+  # Reference copy of the pre-batching implementation from main.
+  def main_aggregated_samples_count(group)
+    project_type = Namespaces::ProjectNamespace.sti_name
+    active_shared_namespaces = Namespace.where(
+      id: NamespaceGroupLink.not_expired.with_access.where(group_id: group.self_and_descendant_ids).select(:namespace_id)
+    ).self_and_descendants.where(type: [ project_type ])
+                                        .where.not(id: group.self_and_descendants_of_type([ project_type ]).ids)
+
+    group.samples_count + Project.where(namespace_id: active_shared_namespaces.select(:id)).sum(:samples_count)
+  end
+
+  def fresh(group)
+    Group.find(group.id)
   end
 end

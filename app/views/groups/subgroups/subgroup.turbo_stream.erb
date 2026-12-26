@@ -1,7 +1,7 @@
 <%= turbo_stream.replace dom_id(@group), method: :morph do %>
   <%= render Treegrid::RowComponent.new(
     tabindex: @tabindex,
-    expandable: @group.children_of_type?([Group.sti_name, Namespaces::ProjectNamespace.sti_name]),
+    expandable: @group.child_namespaces?,
     expanded: true,
     level: @level,
     posinset: @posinset,
@@ -18,7 +18,7 @@
   <% @children.each_with_index do |namespace, namespace_index| %>
     <%= render Treegrid::RowComponent.new(
       tabindex: -1,
-      expandable: namespace.children_of_type?([Group.sti_name, Namespaces::ProjectNamespace.sti_name]),
+      expandable: namespace.child_namespaces?,
       level: @level + 1,
       posinset: namespace_index + 1,
       setsize: @children.size,

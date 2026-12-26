@@ -101,6 +101,32 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
                  )) || AccessLevel::NO_ACCESS
     end
 
+    # Batched equivalent of `effective_access_level` for a page of namespaces, returning
+    # `{ namespace_id => access_level }`. Ancestors are resolved from each namespace's route path
+    # (preload `route`), so the query count is independent of the number of namespaces and group links.
+    def effective_access_levels(namespaces, user) # rubocop:disable Metrics/AbcSize
+      # Personal-namespace ownership needs project namespaces' parents; already-loaded ones are skipped.
+      ActiveRecord::Associations::Preloader.new(records: namespaces.select(&:project_namespace?),
+                                                associations: :parent).call
+      path_prefixes = namespaces.to_h { |namespace| [ namespace.id, route_path_prefixes(namespace.full_path) ] }
+      membership_levels = Member.not_expired.where(user:).joins(namespace: :route)
+                                .where(routes: { path: path_prefixes.values.flatten.uniq })
+                                .group("routes.path").maximum(:access_level)
+
+      levels = namespaces.to_h do |namespace|
+        [ namespace.id, personal_namespace_owner_level(namespace, user) ||
+          path_prefixes[namespace.id].filter_map { |path| membership_levels[path] }.max ]
+      end
+      levels.merge!(access_levels_in_namespace_group_links(user, namespaces.select { |namespace| levels[namespace.id].nil? },
+                                                           path_prefixes))
+
+      global_groups = Flipper.enabled?(:global_groups)
+      namespaces.to_h do |namespace|
+        level = levels[namespace.id] || AccessLevel::NO_ACCESS
+        [ namespace.id, level.zero? && global_groups && namespace.public? ? AccessLevel::GUEST : level ]
+      end
+    end
+
     def user_emails(namespace, locale)
       user_memberships = Member.for_namespace_and_ancestors(namespace).not_expired
       users = User.human_users.where(id: user_memberships.select(:user_id), locale:).distinct
@@ -141,6 +167,53 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       raise ArgumentError, "access_level must be provided" if access_level.nil?
 
       where(access_level: access_level)
+    end
+
+    private
+
+    # "a/b/c" => ["a", "a/b", "a/b/c"]: the route paths of a namespace and its ancestors.
+    def route_path_prefixes(path)
+      segments = path.split("/")
+      Array.new(segments.size) { |index| segments[0..index].join("/") }
+    end
+
+    # Only project namespaces can live in a user namespace, so groups never load their parent here.
+    def personal_namespace_owner_level(namespace, user)
+      return unless user && namespace.project_namespace?
+
+      parent = namespace.parent
+      AccessLevel::OWNER if parent&.user_namespace? && parent.owner_id == user.id
+    end
+
+    def access_levels_in_namespace_group_links(user, namespaces, path_prefixes)
+      return {} if user.nil? || namespaces.empty?
+
+      group_links = Arel::Table.new(:group_links)
+      # Same rule as `access_level_in_namespace_group_links`, grouped by the path of the namespace each link is on.
+      group_path = Group.where(Namespace.arel_table[:id].eq(NamespaceGroupLink.arel_table[:group_id]))
+                        .joins(:route).select(Route.arel_table[:path])
+      link_levels = Member
+                    .with(
+                      group_links: NamespaceGroupLink.not_expired.joins(namespace: :route)
+                                                     .where(routes: { path: namespaces.flat_map { |namespace| path_prefixes[namespace.id] }.uniq })
+                                                     .select(Arel::Nodes::As.new(Route.arel_table[:path], Arel.sql("namespace_path")),
+                                                             :group_access_level,
+                                                             Arel::Nodes::As.new(group_path.arel, Arel.sql("group_path")))
+                    )
+                    .not_expired.where(user:)
+                    .joins(namespace: :route)
+                    .joins(Route.arel_table.join(group_links)
+                                            .on(Namespace.self_and_ancestor_paths_of(Route.arel_table,
+                                                                                     group_links[:group_path]))
+                                            .join_sources)
+                    .group("group_links.namespace_path")
+                    .maximum(Arel::Nodes::NamedFunction.new(
+                               "LEAST", [ group_links[:group_access_level], arel_table[:access_level] ]
+                             ))
+
+      namespaces.to_h do |namespace|
+        [ namespace.id, path_prefixes[namespace.id].filter_map { |path| link_levels[path] }.max ]
+      end
     end
   end
 
