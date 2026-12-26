@@ -492,90 +492,6 @@ irida_next_example_end_to_end:
   cleaned: false
   name: "irida_next_example_end_to_end"
 
-irida_next_example_completed_DELETE:
-  <<: *DEFAULTS
-  workflow_params:
-    { "assembler": "stub", "random_seed": 1, "project_name": "assembly" }
-  workflow_engine_parameters: { "-r": "1.0.2" }
-  workflow_url: "https://github.com/phac-nml/iridanextexample"
-  run_id: "my_run_id_completed_DELETE"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:janitor_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_janitor_namespace, :uuid) %>
-  blob_run_directory: "not a run dir"
-  state: "completed"
-  cleaned: true
-  name: "irida_next_example_completed_DELETE"
-
-irida_next_example_error_DELETE:
-  <<: *DEFAULTS
-  workflow_params:
-    { "assembler": "stub", "random_seed": 1, "project_name": "assembly" }
-  workflow_engine_parameters: { "-r": "1.0.2" }
-  workflow_url: "https://github.com/phac-nml/iridanextexample"
-  run_id: "my_run_id_completed_DELETE"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:janitor_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_janitor_namespace, :uuid) %>
-  blob_run_directory: "not a run dir"
-  state: "error"
-  cleaned: true
-  name: "irida_next_example_error_DELETE"
-
-irida_next_example_canceled_DELETE:
-  <<: *DEFAULTS
-  workflow_params:
-    { "assembler": "stub", "random_seed": 1, "project_name": "assembly" }
-  workflow_engine_parameters: { "-r": "1.0.2" }
-  workflow_url: "https://github.com/phac-nml/iridanextexample"
-  run_id: "my_run_id_completed_DELETE"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:janitor_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_janitor_namespace, :uuid) %>
-  blob_run_directory: "not a run dir"
-  state: "canceled"
-  cleaned: true
-  name: "irida_next_example_canceled_DELETE"
-
-irida_next_example_completed_unclean_DELETE:
-  <<: *DEFAULTS
-  workflow_params:
-    { "assembler": "stub", "random_seed": 1, "project_name": "assembly" }
-  workflow_engine_parameters: { "-r": "1.0.2" }
-  workflow_url: "https://github.com/phac-nml/iridanextexample"
-  run_id: "my_run_id_completed_DELETE"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:janitor_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_janitor_namespace, :uuid) %>
-  blob_run_directory: "not a run dir"
-  state: "completed"
-  cleaned: false
-  name: "irida_next_example_completed_unclean_DELETE"
-
-irida_next_example_error_unclean_DELETE:
-  <<: *DEFAULTS
-  workflow_params:
-    { "assembler": "stub", "random_seed": 1, "project_name": "assembly" }
-  workflow_engine_parameters: { "-r": "1.0.2" }
-  workflow_url: "https://github.com/phac-nml/iridanextexample"
-  run_id: "my_run_id_completed_DELETE"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:janitor_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_janitor_namespace, :uuid) %>
-  blob_run_directory: "not a run dir"
-  state: "error"
-  cleaned: false
-  name: "irida_next_example_error_unclean_DELETE"
-
-irida_next_example_canceled_unclean_DELETE:
-  <<: *DEFAULTS
-  workflow_params:
-    { "assembler": "stub", "random_seed": 1, "project_name": "assembly" }
-  workflow_engine_parameters: { "-r": "1.0.2" }
-  workflow_url: "https://github.com/phac-nml/iridanextexample"
-  run_id: "my_run_id_completed_DELETE"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:janitor_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:project_janitor_namespace, :uuid) %>
-  blob_run_directory: "not a run dir"
-  state: "canceled"
-  cleaned: false
-  name: "irida_next_example_canceled_unclean_DELETE"
-
 workflow_execution_valid_on_group:
   <<: *DEFAULTS
   metadata: { pipeline_id: "wn1", workflow_version: "wv1" }
@@ -674,7 +590,7 @@ workflow_execution_group_shared1:
   workflow_engine_parameters: { "-r": "dev" }
   workflow_url: "my_workflow_url"
   run_id: "my_run_id_group_shared_1"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:joan_doe, :uuid) %>
+  submitter_id: <%= ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
   name: "Group Shared Example1"
   shared_with_namespace: true
@@ -732,20 +648,6 @@ workflow_execution_completed_group_shared2:
   name: "irida_next_user_group_shared_example_completed_with_output"
   state: "completed"
   blob_run_directory: "not a run dir"
-  cleaned: false
-  shared_with_namespace: true
-
-workflow_execution_group_shared_new:
-  <<: *DEFAULTS
-  metadata: { pipeline_id: "wn1", workflow_version: "wv1" }
-  workflow_params: { "key_a": "value_a" }
-  workflow_engine_parameters: { "-r": "dev" }
-  workflow_url: "my_workflow_url"
-  run_id: "my_run_id_group_shared"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:james_doe, :uuid) %>
-  namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  name: "Group Shared New"
-  state: "initial"
   cleaned: false
   shared_with_namespace: true
 
@@ -893,7 +795,7 @@ irida_next_example_three_samples:
   workflow_params: { "assembler": "stub" }
   workflow_engine_parameters: { "-r": "dev" }
   workflow_url: "https://github.com/phac-nml/iridanextexample"
-  submitter_id: <%= ActiveRecord::FixtureSet.identify(:user32, :uuid) %>
+  submitter_id: <%= ActiveRecord::FixtureSet.identify(:jeff_doe, :uuid) %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:user32_project1_namespace, :uuid) %>
   email_notification: true
   cleaned: false

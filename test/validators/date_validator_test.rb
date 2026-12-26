@@ -6,7 +6,7 @@ class DateValidatorTest < ActiveSupport::TestCase
   setup do
     @group = groups(:group_one)
     @user = users(:john_doe)
-    @member = users(:user25)
+    @member = users(:jeff_doe)
     @group_to_group_link = groups(:group_b)
   end
 

@@ -65,12 +65,12 @@ class GroupMemberTest < ActiveSupport::TestCase
   end
 
   test "#validates uniquess of user in group namespace" do
-    @group_member.user_id = ActiveRecord::FixtureSet.identify(:joan_doe, :uuid)
+    @group_member.user_id = ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid)
     assert_not @group_member.valid?
   end
 
   test "should return correct access levels for access level MAINTAINER" do
-    group_member = members(:group_one_member_joan_doe)
+    group_member = members(:group_one_member_marie_dupont)
     assert_equal group_member.access_level, Member::AccessLevel::MAINTAINER
     access_levels = Member::AccessLevel.access_level_options_for_user(group_member.namespace, group_member.user)
     assert_not access_levels.key?(I18n.t("activerecord.models.member.access_level.owner"))
@@ -104,7 +104,7 @@ class GroupMemberTest < ActiveSupport::TestCase
     assert_equal Member::AccessLevel.human_access(@group_member.access_level),
                  I18n.t("activerecord.models.member.access_level.owner")
 
-    group_member = members(:group_one_member_joan_doe)
+    group_member = members(:group_one_member_marie_dupont)
     assert_equal Member::AccessLevel.human_access(group_member.access_level),
                  I18n.t("activerecord.models.member.access_level.maintainer")
   end
@@ -148,7 +148,7 @@ class GroupMemberTest < ActiveSupport::TestCase
 
   test "access level of GUEST is returned for public group and user is not a member" do
     group = groups(:public_group1)
-    user = users(:joan_doe)
+    user = users(:marie_dupont)
 
     access_level = Member.effective_access_level(group, user)
     assert_equal Member::AccessLevel::GUEST, access_level

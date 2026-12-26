@@ -37,11 +37,11 @@ james_doe:
   last_name: Doe
   locale: fr
 
-joan_doe:
+marie_dupont:
   <<: *DEFAULTS
-  email: joan.doe@localhost
-  first_name: Joan
-  last_name: Doe
+  email: marie.dupont@localhost
+  first_name: Marie
+  last_name: Dupont
   locale: fr
 
 steve_doe:
@@ -88,24 +88,6 @@ alph_abet:
   first_name: Alph
   last_name: Abet
 
-user0:
-  <<: *DEFAULTS
-  email: <%= "user0@localhost" %>
-  first_name: User
-  last_name: "0"
-
-user24:
-  <<: *DEFAULTS
-  email: <%= "user24@localhost" %>
-  first_name: User
-  last_name: "24"
-
-user25:
-  <<: *DEFAULTS
-  email: <%= "user25@localhost" %>
-  first_name: User
-  last_name: "25"
-
 # Do not link this user to anything
 user_no_access:
   <<: *DEFAULTS
@@ -119,29 +101,11 @@ private_ryan:
   first_name: Private
   last_name: Ryan
 
-user26:
-  <<: *DEFAULTS
-  email: <%= "user26@localhost" %>
-  first_name: User
-  last_name: "26"
-
 private_joan:
   <<: *DEFAULTS
   email: <%= "private.joan@localhost" %>
   first_name: Private
   last_name: Joan
-
-user27:
-  <<: *DEFAULTS
-  email: <%= "user27@localhost" %>
-  first_name: User
-  last_name: "27"
-
-user28:
-  <<: *DEFAULTS
-  email: <%= "user28@localhost" %>
-  first_name: User
-  last_name: "28"
 
 user_bot_account0:
   <<: *DEFAULTS
@@ -170,18 +134,6 @@ user30:
   email: <%= "user30@localhost" %>
   first_name: User
   last_name: "30"
-
-user31:
-  <<: *DEFAULTS
-  email: <%= "user31@localhost" %>
-  first_name: User
-  last_name: "31"
-
-user32:
-  <<: *DEFAULTS
-  email: <%= "user32@localhost" %>
-  first_name: User
-  last_name: "32"
 
 user_group_bot_account0:
   <<: *DEFAULTS
