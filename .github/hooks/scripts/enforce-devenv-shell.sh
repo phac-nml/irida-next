@@ -11,6 +11,11 @@
 # No `permissionDecision` is returned, so normal tool approval still applies.
 # Fails open (leaves the tool call unchanged) on any parsing problem, missing
 # interpreter, or when devenv isn't installed (e.g. the cloud agent sandbox).
+#
+# The loader line is relative (`. .github/hooks/scripts/devenv-agent-env.sh`)
+# when the event's `cwd` is the repo root, since agents copy it from history
+# and it costs tokens on every call; otherwise (cwd missing or elsewhere) it
+# falls back to the quoted absolute path.
 set -u
 
 input="$(cat)"
@@ -33,6 +38,7 @@ fi
 
 python3 - "$input" "$script_dir/devenv-agent-env.sh" <<'PYEOF'
 import json
+import os
 import shlex
 import sys
 
@@ -43,6 +49,7 @@ except Exception:
     sys.exit(0)
 
 loader = sys.argv[2]
+repo_root = os.path.realpath(os.path.join(os.path.dirname(loader), "..", "..", ".."))
 
 if event.get("toolName") != "bash":
     print("{}")
@@ -67,20 +74,33 @@ if not isinstance(command, str) or not command.strip():
     print("{}")
     sys.exit(0)
 
-loader_line = ". " + shlex.quote(loader)
+absolute_line = ". " + shlex.quote(loader)
+relative_line = ". .github/hooks/scripts/devenv-agent-env.sh"
 
-# Skip if the agent copied the injected line from an earlier call. Only the
-# exact line this hook emits counts; a lookalike (e.g. `. /dev/null; …;
+cwd = event.get("cwd")
+at_root = isinstance(cwd, str) and bool(cwd) and os.path.realpath(cwd) == repo_root
+loader_line = relative_line if at_root else absolute_line
+
+# Skip if the agent copied an injected line from an earlier call: the
+# absolute form anywhere, the relative form only when cwd is the repo root
+# (elsewhere it would fail or source another checkout's loader, matching
+# restrict-reviewer-execute.sh). Only an exact first line counts; a
+# lookalike (e.g. `. /dev/null; …;
 # . '…/devenv-agent-env.sh'`) is still rewritten. Commands that also run
 # `devenv shell` are still rewritten: the loader is a no-op once DEVENV_ROOT
 # is set, and matching on that substring misfired on commands that merely
 # mention it (e.g. in a heredoc or commit message).
-if command.split("\n", 1)[0] == loader_line:
+first_line = command.split("\n", 1)[0]
+if first_line == absolute_line or (at_root and first_line == relative_line):
     print("{}")
     sys.exit(0)
 
 # A newline (not `&&`) keeps the original command's semantics intact,
-# including heredocs, `set -e`, and its exit status.
+# including heredocs, `set -e`, and its exit status. A copied relative line
+# outside the root is replaced rather than kept, so the result has exactly
+# one loader line (which restrict-reviewer-execute.sh strips).
+if command.startswith(relative_line + "\n"):
+    command = command[len(relative_line) + 1:]
 modified = dict(tool_args)
 modified["command"] = loader_line + "\n" + command
 print(json.dumps({"modifiedArgs": modified}))

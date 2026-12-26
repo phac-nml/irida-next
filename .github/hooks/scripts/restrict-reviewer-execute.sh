@@ -3,8 +3,10 @@
 # irida-next-security-reviewer (see their `hooks` frontmatter). These agents
 # are read-only, but `execute` otherwise grants unrestricted shell access, and
 # no supported harness can restrict it per command declaratively. This
-# allowlists a single, simple, non-mutating inspection command and denies
-# everything else. Runs alongside, not instead of, enforce-devenv-shell.sh.
+# allowlists a single, simple, non-mutating inspection command (plus a
+# branch-only `git fetch` from origin, which updates only remote-tracking
+# refs) and denies everything else. Runs alongside, not instead of,
+# enforce-devenv-shell.sh.
 set -u
 
 input="$(cat)"
@@ -36,34 +38,44 @@ security_audit = os.environ.get("ALLOW_SECURITY_AUDIT") == "1"
 
 
 def deny(detail):
+    if len(detail) > 80:
+        detail = detail[:77] + "..."
     allowed_list = (
-        "a single git log/show/diff/status/blame/ls-files/rev-parse, `git "
-        "branch` listing, `bundle show`, `pnpm list --parseable`, `gh pr "
-        "view`, or `gh issue view` command"
+        "git log|show|diff|status|blame|ls-files|rev-parse|range-diff|"
+        "merge-base|cherry, git fetch [--no-tags] origin [<branch>|pull/<n>/head...], listing-only "
+        "git branch, bundle show, pnpm list --parseable, gh pr|issue view"
     )
     if security_audit:
         allowed_list += (
-            ", or `bin/brakeman --quiet --no-pager --exit-on-warn "
-            "--exit-on-error`, `bin/bundler-audit check`, or `pnpm audit "
-            "[--prod|--dev] [--audit-level <level>] [--json]`"
+            ", bin/brakeman --quiet --no-pager --exit-on-warn --exit-on-error, "
+            "bin/bundler-audit check, pnpm audit [--prod|--dev] "
+            "[--audit-level <level>] [--json]"
         )
     print(json.dumps({
         "permissionDecision": "deny",
         "permissionDecisionReason": (
-            "Read-only reviewer agents may only run `execute` for "
-            + allowed_list + ", with no chaining, substitution, redirection, "
-            "`$`/brace expansion, unquoted globs, or `#` comments. Use the read/search/github-mcp-server tools "
-            "instead. Denied: " + detail
+            "Denied `" + detail + "`. Run ONE allowlisted command per call ("
+            + allowed_list + "): no ; & | newlines, $, backticks, {a,b}, "
+            "redirects, env-var prefixes, # comments, or unquoted globs "
+            "(quote '*.rb'). Use read/search/github-mcp-server tools for the rest."
         ),
     }))
     sys.exit(0)
 
 
-# enforce-devenv-shell.sh may already have prepended exactly this line;
-# check only the agent's original command.
-loader_line = ". " + shlex.quote(sys.argv[2]) + "\n"
-if command.startswith(loader_line):
-    command = command[len(loader_line):]
+# enforce-devenv-shell.sh may already have prepended exactly one of these
+# lines; check only the agent's original command. The relative form is only
+# trusted when cwd is the repo root, since elsewhere it would source another
+# directory's file.
+repo_root = os.path.realpath(os.path.join(os.path.dirname(sys.argv[2]), "..", "..", ".."))
+cwd = event.get("cwd")
+loader_lines = [". " + shlex.quote(sys.argv[2]) + "\n"]
+if isinstance(cwd, str) and cwd and os.path.realpath(cwd) == repo_root:
+    loader_lines.append(". .github/hooks/scripts/devenv-agent-env.sh\n")
+for loader_line in loader_lines:
+    if command.startswith(loader_line):
+        command = command[len(loader_line):]
+        break
 
 def unquoted(text):
     # The characters bash would see outside quotes and backslash escapes.
@@ -124,7 +136,26 @@ def short_flags(token):
     return set(token[1:]) if token.startswith("-") and not token.startswith("--") else set()
 
 
-GIT_READ = {"log", "show", "diff", "status", "blame", "ls-files", "rev-parse"}
+GIT_READ = {
+    "log", "show", "diff", "status", "blame", "ls-files", "rev-parse",
+    "range-diff", "merge-base", "cherry",
+}
+# `git fetch` only from an explicit `origin`, for plain branch names: a bare
+# `git fetch` uses the branch's configured remote (possibly a fork), options
+# such as `--upload-pack` run commands, and refspecs (`a:b`, `+a`) overwrite
+# local branches, so only these flags and `[A-Za-z0-9._/-]` names are allowed.
+FETCH_FLAGS = {"-q", "--quiet", "--no-tags"}
+
+
+def read_only_git_fetch(rest):
+    positional = [t for t in rest if not t.startswith("-")]
+    if any(t not in FETCH_FLAGS for t in rest if t.startswith("-")):
+        return False
+    if positional[:1] != ["origin"]:
+        return False
+    return all(re.fullmatch(r"[A-Za-z0-9._/-]+", t) for t in positional[1:])
+
+
 BRANCH_OPTIONS = {
     "-a", "-r", "-v", "-vv", "-l", "-i", "--all", "--remotes", "--verbose",
     "--list", "--show-current", "--ignore-case", "--contains", "--no-contains",
@@ -158,6 +189,8 @@ def allowed(tokens):
             return not any(abbreviates(t, {"output"}) for t in tokens[2:])
         if tokens[1] == "branch":
             return read_only_git_branch(tokens[2:])
+        if tokens[1] == "fetch":
+            return read_only_git_fetch(tokens[2:])
         return False
     if tokens[:2] == ["bundle", "show"]:
         return True

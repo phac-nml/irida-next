@@ -48,6 +48,8 @@ in
       yq
       playwright-test
       gh
+      # `rg` is used by the agent skills' search commands
+      ripgrep
     ];
 
     # https://devenv.sh/languages/
@@ -211,8 +213,8 @@ in
         ];
       };
 
-      # The full lint/format suite from lefthook.yml and AGENTS.md's
-      # "Linting & Formatting" section, as one command. Prettier is scoped
+      # The full lint/format suite from lefthook.yml and the ci-and-testing
+      # skill's "Linting & Formatting" section, as one command. Prettier is scoped
       # to files changed versus HEAD (mirroring lefthook's staged-files
       # behavior) since reformatting the whole repo would produce unrelated
       # diff noise; everything else is safe to run repo-wide.

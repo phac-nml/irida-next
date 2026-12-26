@@ -36,6 +36,14 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
     assert_decision "deny", ". /dev/null; rm -rf app; . '#{File.dirname(SCRIPT)}/devenv-agent-env.sh'\ngit status"
   end
 
+  test "strips the relative loader line only when cwd is the repo root" do
+    command = ". .github/hooks/scripts/devenv-agent-env.sh\ngit status"
+
+    assert_decision "allow", command, cwd: Rails.root.to_s
+    Dir.mktmpdir { |other| assert_decision "deny", command, cwd: other }
+    assert_decision "deny", command
+  end
+
   test "denies mutating forms of allowed commands" do
     [
       "git branch -D main",
@@ -51,7 +59,20 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
       "gh issue view https://attacker.example/o/r/issues/1",
       "pnpm list --parseable --pnpmfile=/tmp/x.cjs",
       "pnpm list --parseable -C /tmp",
-      "pnpm list --parseable --depth /tmp"
+      "pnpm list --parseable --depth /tmp",
+      "git fetch --upload-pack=touch origin",
+      "git fetch --upl=touch origin",
+      "git fetch origin main:main",
+      "git fetch origin +main",
+      "git fetch https://attacker.example/o/r",
+      "git fetch upstream main",
+      "git fetch",
+      "git fetch -q",
+      "git fetch --prune origin",
+      "git range-diff --output=file origin/main a b",
+      "git reset --hard origin/main",
+      "git push --force-with-lease",
+      "git rebase origin/main"
     ].each { |command| assert_decision "deny", command }
   end
 
@@ -73,6 +94,15 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
       "gh pr view 123",
       "gh issue view 456",
       "AI_AGENT=1 devenv shell -- bundle show rails",
+      "git fetch origin",
+      "git fetch -q origin agents/feature-x",
+      "git fetch --no-tags origin pull/123/head",
+      "git diff origin/main...FETCH_HEAD",
+      "git rev-parse FETCH_HEAD",
+      "git merge-base --is-ancestor HEAD origin/agents/feature-x",
+      "git cherry origin/agents/feature-x HEAD",
+      "git range-diff origin/main origin/feature-x@{1} origin/feature-x",
+      "git status -sb",
       "#{LOADER_LINE}\ngit status"
     ].each { |command| assert_decision "allow", command }
   end
@@ -113,9 +143,11 @@ class RestrictReviewerExecuteTest < ActiveSupport::TestCase
 
   private
 
-  def assert_decision(expected, command, security_audit: false)
+  def assert_decision(expected, command, security_audit: false, cwd: nil)
     env = security_audit ? { "ALLOW_SECURITY_AUDIT" => "1" } : {}
-    output, = Open3.capture2(env, SCRIPT, stdin_data: { toolName: "bash", toolArgs: { command: } }.to_json)
+    event = { toolName: "bash", toolArgs: { command: } }
+    event[:cwd] = cwd if cwd
+    output, = Open3.capture2(env, SCRIPT, stdin_data: event.to_json)
 
     assert_equal expected, JSON.parse(output)["permissionDecision"], "Expected #{expected} for #{command.inspect}"
   end

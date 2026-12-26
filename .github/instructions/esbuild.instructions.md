@@ -1,45 +1,12 @@
 ---
-applyTo: "**/*.js,**/esbuild.config.mjs"
+applyTo: "app/javascript/**,test/javascript/**,esbuild.config.mjs,vitest.config.js,package.json"
 ---
+
 # esbuild & JavaScript Asset Guidelines
 
-## Core Concepts
-- This project bundles JavaScript with **esbuild** (`esbuild.config.mjs`), not Rails Import Maps — there is no `config/importmap.rb`
-- `pnpm` manages JS dependencies; `pnpm-lock.yaml` is the source of truth
-- Works with Turbo and Stimulus in Rails applications via standard ESM imports
-
-## Configuration Best Practices
-- Define bundle entry points in `esbuild.config.mjs`'s `entryPoints` map (e.g. `application`, `active_admin`, worker scripts)
-- Output is written to `app/assets/builds` and served via Propshaft
-- Declare new npm dependencies in `package.json` and install with `pnpm install`
-- Host-aliased packages (e.g. `@hotwired/stimulus`) are deduped against the `pathogen_view_components` gem's bundled JS via the `alias` map — do not remove existing aliases without understanding the single-instance requirement they enforce
-
-## Directory Structure
-- Organize JavaScript files in `app/javascript` directory
-- Group related functionality in subdirectories (e.g., `controllers`, `utilities`, `workers`)
-- Keep Stimulus controllers in `app/javascript/controllers`
-- Use index files to export components from directories
-- Follow module naming conventions consistently
-
-## Module Usage Patterns
-- Import modules using standard ESM syntax: `import { Controller } from "@hotwired/stimulus"`
-- Avoid global namespace pollution by keeping imports scoped
-- Use named exports for better code discoverability
-- Lazy load modules for performance when appropriate (e.g. dynamic `import()` for worker scripts)
-
-## Build & Watch Commands
-- Build once (JS): `pnpm run build:js` (or `pnpm build`)
-- Build CSS separately: `pnpm run build:css`
-- Watch mode during development: `pnpm run dev:js`
-- Production builds minify and omit sourcemaps automatically (`NODE_ENV=production` or `RAILS_ENV=production`)
-
-## Testing
-- Write unit tests for Stimulus controllers and JS utilities with Vitest (`vitest.config.js`)
-- Run `pnpm test:js` for fast feedback, `pnpm test:js:coverage` before opening a PR
-- Follow the conventions in `docs/testing/javascript.md` for controller lifecycle, mocking, and coverage expectations
-
-## Security Best Practices
-- `pnpm-lock.yaml` pins exact resolved versions; most `package.json` entries use `^`/`~` ranges, so guard against supply chain risk by keeping the lockfile committed and in sync rather than rewriting ranges to exact versions
-- Regularly update dependencies for security patches
-- Use Content Security Policy headers (with nonces) to restrict inline script sources
-- Validate externally-sourced scripts/content before including them in the bundle
+- **esbuild** (`esbuild.config.mjs`), not Import Maps (no `config/importmap.rb`). Add entry points to its `entryPoints` map (e.g. `application`, `active_admin`, workers); output goes to `app/assets/builds`, served by Propshaft.
+- The `alias` map dedupes host packages (e.g. `@hotwired/stimulus`) against the `pathogen_view_components` gem's bundled JS — don't remove aliases without understanding the single-instance requirement they enforce.
+- Stimulus controllers live in `app/javascript/controllers`.
+- `pnpm` only: declare deps in `package.json`, install with `pnpm install`, keep `pnpm-lock.yaml` committed and in sync. `package.json` uses `^`/`~` ranges and the lockfile pins exact versions — don't rewrite ranges to exact versions.
+- Build: `pnpm build` / `pnpm run build:js` (JS), `pnpm run build:css` (CSS), `pnpm run dev:js` (watch). Production (`NODE_ENV`/`RAILS_ENV=production`) minifies and drops sourcemaps.
+- Vitest (`vitest.config.js`): `pnpm test:js`; `pnpm test:js:coverage` before a PR; follow `docs/testing/javascript.md`.
