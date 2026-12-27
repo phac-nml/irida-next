@@ -508,6 +508,16 @@ subgroup_mike_a_a:
   puid: INXT_GRP_AAAAAAAACJ
   samples_count: 0
 
+subgroup_mike_deleted:
+  <<: *DEFAULTS
+  name: Subgroup Mike Deleted
+  path: subgroup-mike-deleted
+  description: Soft-deleted subgroup of Group Mike
+  parent_id: <%= ActiveRecord::FixtureSet.identify(:group_mike, :uuid) %>
+  puid: INXT_GRP_AAAAAAABAC
+  samples_count: 0
+  deleted_at: <%= 1.day.ago %>
+
 group_oscar:
   <<: *DEFAULTS
   name: Group Oscar

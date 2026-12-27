@@ -81,6 +81,26 @@ module Namespaces
         end
         alias_method :route_based_self_and_descendant_ids, :self_and_descendant_ids
 
+        # Return the namespaces of the receiver relation that are one of `roots` or lie below one; i.e.
+        # `self_and_descendants` of `roots` restricted to the receiver, without expanding every root's subtree.
+        #
+        # Implementation:
+        # - For each live route of the receiver, an EXISTS looks up its self-and-ancestor paths (see
+        #   `self_and_ancestor_paths_of`, equality lookups on the unique `routes.path` index) and checks whether
+        #   any of them is the live route of a namespace in `roots`.
+        #
+        # Returns an ActiveRecord::Relation of the receiver's Namespace records within `roots`.
+        def within(roots)
+          ancestral_routes = Arel::Table.new(Route.table_name, as: "ancestral_routes")
+          has_root_ancestor = Arel::SelectManager.new(ancestral_routes).project(1).where(
+            self_and_ancestor_paths_of(ancestral_routes, Route.arel_table[:path])
+              .and(ancestral_routes[:source_type].eq(Namespace.sti_name))
+              .and(ancestral_routes[:source_id].in(roots.as_ids.arel))
+          ).exists
+
+          joins(:route).where(has_root_ancestor)
+        end
+
         # Return namespaces that do not have descendants inside the provided
         # collection. This is useful when you want to filter a set of namespaces
         # to only the top-level ones (no child namespaces included).

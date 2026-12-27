@@ -76,6 +76,29 @@ class NamespaceTest < ActiveSupport::TestCase
     ].map(&:id))).empty?
   end
 
+  test "#within keeps the receiver's namespaces that are a root or lie below one" do
+    roots = Namespace.where(id: [ groups(:group_one), groups(:group_twelve) ])
+    candidates = Namespace.where(id: [ groups(:group_one), groups(:subgroup1), groups(:subgroup_twelve_a),
+                                       namespaces_project_namespaces(:project1_namespace), groups(:group_mike) ])
+
+    assert_equal [ groups(:group_one), groups(:subgroup1), groups(:subgroup_twelve_a),
+                   namespaces_project_namespaces(:project1_namespace) ].map(&:id).sort,
+                 candidates.within(roots).pluck(:id).sort
+    assert_equal Namespace.where(id: groups(:group_one)).self_and_descendants.pluck(:id).sort,
+                 Namespace.all.within(Namespace.where(id: groups(:group_one))).pluck(:id).sort
+    assert_empty Namespace.all.within(Namespace.none)
+  end
+
+  test "#within matches whole path segments and ignores soft-deleted roots" do
+    # group-12 shares the "group-1" prefix but isn't below group-1.
+    assert_empty Group.where(id: groups(:group_twelve)).within(Namespace.where(id: groups(:group_one)))
+
+    group_mike = groups(:group_mike)
+    assert_empty Group.with_deleted.where(id: groups(:subgroup_mike_deleted))
+                      .within(Namespace.where(id: group_mike)), "soft-deleted routes are never matched"
+    assert_empty Namespace.all.within(Group.with_deleted.where(id: groups(:subgroup_mike_deleted)))
+  end
+
   test "#without_descendants when collection is empty" do
     assert_equal [], Namespace.none.without_descendants
   end
