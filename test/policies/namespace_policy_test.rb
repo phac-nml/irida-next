@@ -142,6 +142,24 @@ class NamespacePolicyTest < ActiveSupport::TestCase
     assert_equal expected_namespaces.flatten.sort, actual_namespaces.flatten.sort
   end
 
+  test "scope matches the legacy per-CTE expansion for every fixture user and option" do
+    access_levels = { accessible: Member::AccessLevel.accessible, manageable: Member::AccessLevel.manageable }
+
+    User.find_each do |user|
+      policy = NamespacePolicy.new(user:)
+      access_levels.each do |level_name, access_level|
+        [ false, true ].product([ false, true ]).each do |include_project_namespaces, include_shared_links|
+          options = { access_level:, include_project_namespaces:, include_shared_links: }
+          actual = policy.apply_scope(Namespace, type: :relation, scope_options: options.merge(include_route: false))
+
+          assert_equal legacy_accessible_namespace_ids(user, **options), actual.pluck(:id).sort,
+                       "#{user.email} #{level_name} project_namespaces=#{include_project_namespaces} " \
+                       "shared_links=#{include_shared_links}"
+        end
+      end
+    end
+  end
+
   test "missing_named_scope" do
     exception = assert_raises ActionPolicy::UnknownNamedScope do
       @policy.apply_scope(Namespace, type: :relation, name: :own)
@@ -162,5 +180,36 @@ class NamespacePolicyTest < ActiveSupport::TestCase
       "Unknown policy scope type :nonexistentscopetype for NamespacePolicy",
       exception.message
     )
+  end
+
+  private
+
+  # The scope as it was before roots were collected and expanded once: the personal namespace, member namespaces
+  # and namespaces linked to a group in the expanded member set are each expanded with `self_and_descendants`.
+  def legacy_accessible_namespace_ids(user, access_level:, include_project_namespaces:, include_shared_links:)
+    type = [ Group.sti_name, Namespaces::UserNamespace.sti_name ]
+    type << Namespaces::ProjectNamespace.sti_name if include_project_namespaces
+
+    linked_namespaces =
+      if include_shared_links
+        Namespace.where(id: NamespaceGroupLink.not_expired
+                                              .where(Arel.sql("group_id IN (SELECT id FROM accessible_namespaces)"))
+                                              .with_group_access_level(access_level)
+                                              .select(:namespace_id))
+                 .self_and_descendants.where(type:).select(:id)
+      else
+        Namespace.none.select(:id)
+      end
+
+    Namespace.with(
+      user_namespaces: Namespace.where(id: user.namespace&.id).self_and_descendants.where(type:).select(:id),
+      accessible_namespaces: Namespace.where(id: user.members.not_expired.with_access_level(access_level)
+                                                     .select(:namespace_id))
+                                      .self_and_descendants.where(type:).select(:id),
+      accessible_linked_namespaces: linked_namespaces
+    ).where(
+      Arel.sql("namespaces.id IN (SELECT id FROM user_namespaces UNION ALL SELECT id FROM accessible_namespaces " \
+               "UNION ALL SELECT id FROM accessible_linked_namespaces)")
+    ).pluck(:id).sort
   end
 end
