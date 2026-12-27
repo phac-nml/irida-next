@@ -144,6 +144,14 @@ database:
   - changed-files:
       - any-glob-to-any-file:
           - db/**
+dependencies:
+  - changed-files:
+      - any-glob-to-any-file:
+          - Gemfile
+          - Gemfile.lock
+          - package.json
+          - pnpm-lock.yaml
+          - config/bundler-audit.yml
 deployment:
   - changed-files:
       - any-glob-to-any-file:
