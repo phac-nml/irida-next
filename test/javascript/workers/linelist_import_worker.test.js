@@ -198,6 +198,32 @@ describe("linelist import worker", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("rejects an unsupported MIME type for read_headers without parsing the file", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+
+    await handleMessage({
+      data: { type: "read_headers", mime_type: "application/pdf", file },
+    });
+
+    expect(lastMessage()).toEqual({
+      type: "error",
+      message: "Unsupported linelist format.",
+    });
+    expect(mockRead).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing MIME type for read_headers without parsing the file", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+
+    await handleMessage({ data: { type: "read_headers", file } });
+
+    expect(lastMessage()).toEqual({
+      type: "error",
+      message: "Unsupported linelist format.",
+    });
+    expect(mockRead).not.toHaveBeenCalled();
+  });
+
   it("treats missing event data as an unsupported format", async () => {
     await handleMessage({});
 
@@ -215,7 +241,14 @@ describe("linelist import worker", () => {
     });
     mockSheetToJson.mockReturnValue([["sample_id", "country"]]);
 
-    await handleMessage({ data: { type: "read_headers", file } });
+    await handleMessage({
+      data: {
+        type: "read_headers",
+        mime_type:
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        file,
+      },
+    });
 
     expect(mockRead).toHaveBeenCalledWith(
       expect.any(ArrayBuffer),
@@ -257,7 +290,9 @@ describe("linelist import worker", () => {
     });
     mockSheetToJson.mockReturnValue([]);
 
-    await handleMessage({ data: { type: "read_headers", file } });
+    await handleMessage({
+      data: { type: "read_headers", mime_type: "text/csv", file },
+    });
 
     expect(lastMessage()).toEqual({ type: "headers", headers: [] });
   });
@@ -265,7 +300,9 @@ describe("linelist import worker", () => {
   it("reports a fallback error when reading headers fails without a message", async () => {
     const file = { arrayBuffer: async () => Promise.reject({}) };
 
-    await handleMessage({ data: { type: "read_headers", file } });
+    await handleMessage({
+      data: { type: "read_headers", mime_type: "text/csv", file },
+    });
 
     expect(lastMessage()).toEqual({
       type: "error",

@@ -367,6 +367,14 @@ self.onmessage = async (event) => {
     ignore_empty_values: ignoreEmptyValues,
   } = event.data || {};
 
+  if (!SUPPORTED_MIME_TYPES.includes(mimeType)) {
+    self.postMessage({
+      type: "error",
+      message: "Unsupported linelist format.",
+    });
+    return;
+  }
+
   if (type === "read_headers") {
     try {
       const { worksheet } = await workbookFromFile(
@@ -383,14 +391,6 @@ self.onmessage = async (event) => {
         message: error?.message || "Unable to read the uploaded spreadsheet.",
       });
     }
-    return;
-  }
-
-  if (!SUPPORTED_MIME_TYPES.includes(mimeType)) {
-    self.postMessage({
-      type: "error",
-      message: "Unsupported linelist format.",
-    });
     return;
   }
 
