@@ -1,7 +1,10 @@
-import { Application } from "@hotwired/stimulus";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import InputController from "../../../../../app/javascript/controllers/combobox_datepicker/v1/input_controller.js";
 import CalendarController from "../../../../../app/javascript/controllers/combobox_datepicker/v1/calendar_controller.js";
+import {
+  startApplication,
+  stopApplication,
+} from "../../../helpers/stimulus.js";
 import {
   renderBaseFixture,
   renderMinDate,
@@ -9,11 +12,10 @@ import {
   getMonthSelect,
   getYearInput,
   getDateNode,
-  stopApplication,
 } from "./test_helpers.js";
 
 async function startController() {
-  const application = Application.start();
+  const application = startApplication();
   application.register("combobox-datepicker--v1--input", InputController);
   application.register("combobox-datepicker--v1--calendar", CalendarController);
   await Promise.resolve();
