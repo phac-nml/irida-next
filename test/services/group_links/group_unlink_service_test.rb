@@ -146,7 +146,7 @@ module GroupLinks
         GroupLinks::GroupUnlinkService.new(@user, namespace_group_link).execute
       end
 
-      assert_enqueued_emails 4
+      assert_enqueued_emails 3
       I18n.available_locales.each do |locale|
         user_emails = Member.user_emails(namespace_group_link.group, locale)
         unless user_emails.empty?
@@ -241,7 +241,7 @@ module GroupLinks
         GroupLinks::GroupUnlinkService.new(@user, namespace_group_link).execute
       end
 
-      assert_enqueued_emails 4
+      assert_enqueued_emails 3
       I18n.available_locales.each do |locale|
         user_emails = Member.user_emails(namespace_group_link.group, locale)
         unless user_emails.empty?

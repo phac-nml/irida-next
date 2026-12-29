@@ -31,6 +31,11 @@ module GroupLinks
 
       raise NamespaceGroupLinkGroupError, I18n.t("services.groups.share.group_required") if group_id.blank?
 
+      if namespace.group_ancestor_ids.include?(group_id)
+        raise NamespaceGroupLinkGroupError,
+              I18n.t("services.groups.share.group_ancestor_reference", group_id:)
+      end
+
       group = Group.find_by(id: group_id)
 
       raise NamespaceGroupLinkGroupError, I18n.t("services.groups.share.group_not_found", group_id:) if group.nil?

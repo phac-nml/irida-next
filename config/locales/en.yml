@@ -219,6 +219,7 @@ en:
             group_access_level:
               inclusion: provided is not included in the list of valid access levels
             group_id:
+              ancestor: "%{group_id} is an ancestor of this namespace and already inherits access to it"
               blank: Group must exist
               comparison: Group must be other than %{group_id}
               taken: has already been shared with this namespace
@@ -981,7 +982,7 @@ en:
             warning_html: You are going to transfer <strong>%{group_name}</strong> to another namespace. Once you confirm, this action cannot be undone.
           descriptions:
           - Transfer group to another parent group.
-          empty_state: No namespaces are associated with that name or ID
+          empty_state: No eligible namespaces are associated with that name or ID
           new_parent_id: Select a parent group
           no_available_namespaces: You do not have access to any destination namespaces to transfer this group
           points:
@@ -1016,7 +1017,7 @@ en:
           placeholder: Search by group name
       new:
         access_level_hint: Maximum access level to assign to group
-        empty_state: No groups are associated with that name or ID
+        empty_state: No eligible groups are associated with that name or ID
         group_hint: Select a group to share namespace with
         label:
           access_expiration: Access expiration (optional)
@@ -1084,7 +1085,7 @@ en:
           label: Public
         title: Visibility
     new_subgroup:
-      empty_state: No namespaces are associated with that name or ID
+      empty_state: No eligible namespaces are associated with that name or ID
       select_group: Select Group
       submit: Create subgroup
       subtitle: Groups allow you to manage and collaborate across multiple projects. Members of a group have access to all of its projects
@@ -1656,7 +1657,7 @@ en:
           - Transfer your project into another namespace.
           - When you transfer your project to a group, you can easily manage multiple projects and users.
           - 'Things to be aware of before transferring your project:'
-          empty_state: No namespaces are associated with that name or ID
+          empty_state: No eligible namespaces are associated with that name or ID
           new_namespace_id: Select a new namespace
           no_available_namespaces: You do not have access to any destination namespaces to transfer this project
           points:
@@ -1697,7 +1698,7 @@ en:
           placeholder: Search by group name
       new:
         access_level_hint: Maximum access level to assign to group
-        empty_state: No groups are associated with that name or ID
+        empty_state: No eligible groups are associated with that name or ID
         group_hint: Select a group to share project namespace with
         label:
           access_expiration: Access expiration (optional)
@@ -1758,7 +1759,7 @@ en:
         title: Metadata Templates
     new:
       description: Description
-      empty_state: No namespaces are associated with that name or ID
+      empty_state: No eligible namespaces are associated with that name or ID
       help: The path is used in URLs and must be at least 3 characters and can only contain letters, numbers, dashes and underscores
       placeholder: Awesome project name
       select_namespace: Select Namespace
@@ -1956,7 +1957,7 @@ en:
           plural: The following COUNT_PLACEHOLDER samples are about to be copied to another project.
           singular: The following sample is about to be copied to another project.
           zero: No samples have been selected for copying
-        empty_state: No projects are associated with that name or ID
+        empty_state: No eligible projects are associated with that name or ID
         new_project_id: Project to copy samples to
         no_available_projects: No available projects
         samples: Samples
@@ -2018,7 +2019,7 @@ en:
           plural: The following COUNT_PLACEHOLDER samples are about to be transferred, which will result in these samples no longer being accessible in this project. Maintainers can only transfer samples to another project within the same hierarchy.
           singular: The following sample is about to be transferred, which will result in the sample no longer being accessible in this project. Maintainers can only transfer samples to another project within the same hierarchy.
           zero: No samples have been selected for transfer
-        empty_state: No projects are associated with that name or ID
+        empty_state: No eligible projects are associated with that name or ID
         new_project_id: Project to transfer samples to
         no_available_projects: No available projects
         samples: Samples
@@ -2038,6 +2039,7 @@ en:
         non_completed_workflow_executions: Unable to create export due to selected workflow executions having a state other than 'Completed'.
     groups:
       share:
+        group_ancestor_reference: Group %{group_id} is an ancestor of this namespace and already inherits access to it
         group_not_found: Group with id %{group_id} to share namespace with cannot be found.
         group_required: Group is required
         group_self_reference: Group cannot be shared with itself.
@@ -2225,7 +2227,7 @@ en:
           selected_list_title: Selected metadata
           static_project: Static Project
           static_project_description: Assigns each sample to the static project if either the Project ID column isn't assigned, or if the Project ID column is assigned but the project value within the spreadsheet is either empty or invalid
-          static_project_empty_state: No projects are associated with that name or ID
+          static_project_empty_state: No eligible projects are associated with that name or ID
           submit_button: Import Samples
           title: Import Samples
           uploading: Uploading

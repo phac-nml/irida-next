@@ -147,7 +147,7 @@ module ShareActions # rubocop:disable Metrics/ModuleLength
 
   def namespace_linkable_groups
     @namespace_linkable_groups = Group.where.not(
-      id: NamespaceGroupLink.where(namespace:).pluck(:group_id) + Group.where(id: namespace.id).pluck(:id)
+      id: NamespaceGroupLink.where(namespace:).pluck(:group_id) + namespace.group_ancestor_ids
     ).order(:name)
   end
 
