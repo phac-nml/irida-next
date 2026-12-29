@@ -13,6 +13,7 @@ class OmniauthCallbacksDeveloperTest < OmniauthIntegrationTestCase
 
     assert session.key? "warden.user.user.key"
     assert_equal session["warden.user.user.key"][0][0], User.last.id
+    assert_predicate User.last.encrypted_password, :blank?
     assert_redirected_to root_path
   end
 

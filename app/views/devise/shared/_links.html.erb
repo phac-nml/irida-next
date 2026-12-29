@@ -20,7 +20,8 @@
   </span>
 <% end %>
 
-<%- if devise_mapping.recoverable? && controller_name != 'passwords' && controller_name != 'registrations' %>
+<%- if devise_mapping.recoverable? && Irida::CurrentSettings.password_authentication_enabled? &&
+       controller_name != 'passwords' && controller_name != 'registrations' %>
   <%= link_to t(".forgot_password_link"),
   new_password_path(resource_name, **params),
   class:
