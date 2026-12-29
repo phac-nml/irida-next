@@ -320,6 +320,48 @@ describe("linelist import worker", () => {
     });
   });
 
+  it("normalizes numeric headers to strings for consistent lookups", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+    const worksheet = { "!ref": "A1:B2" };
+    // Simulate numeric header (column 0) and string header (column 1)
+    worksheet["0:0"] = { v: 7 };
+    worksheet["0:1"] = { v: "country" };
+    worksheet["1:0"] = { v: "sample_123" };
+    worksheet["1:1"] = { v: "Canada" };
+    mockRead.mockReturnValue({
+      SheetNames: ["Sheet1"],
+      Sheets: { Sheet1: worksheet },
+    });
+    // Headers come from XLSX as [7, "country"]
+    mockSheetToJson.mockReturnValue([[7, "country"]]);
+    mockDecodeRange.mockReturnValue({ s: { r: 0, c: 0 }, e: { r: 1, c: 1 } });
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        data: { bulkUpdateSampleMetadata: { overallStatus: "ok" } },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await handleMessage({
+      data: {
+        mime_type: "text/csv",
+        graphql_url: "/graphql",
+        project_puid: "project-1",
+        file,
+        // Controller sends stringified header value
+        sample_id_column: "7",
+        metadata_columns: ["country"],
+        ignore_empty_values: false,
+      },
+    });
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    // The sample ID should be found correctly, not null
+    expect(body.variables.metadata).toEqual({
+      sample_123: { country: "Canada" },
+    });
+  });
+
   it("imports missing cell values when empty values are selected", async () => {
     const file = { arrayBuffer: async () => new ArrayBuffer(0) };
     const worksheet = { "1:0": { v: "sample_1" } };

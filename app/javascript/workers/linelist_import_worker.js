@@ -224,10 +224,11 @@ const spreadsheetRows = function* ({
   ignoreEmptyValues,
 }) {
   const range = spreadsheet.utils.decode_range(worksheet["!ref"] || "A1");
+  const normalizedHeaders = headers.map((header) => String(header));
   const headerIndexes = new Map(
-    headers.map((header, index) => [header, index]),
+    normalizedHeaders.map((header, index) => [header, index]),
   );
-  const sampleIdColumnIndex = headerIndexes.get(sampleIdColumn);
+  const sampleIdColumnIndex = headerIndexes.get(String(sampleIdColumn));
 
   for (let row = range.s.r + 1; row <= range.e.r; row += 1) {
     if (!rowHasValues(worksheet, row, range)) continue;
@@ -235,7 +236,7 @@ const spreadsheetRows = function* ({
     const metadata = {};
 
     metadataColumns.forEach((column) => {
-      const value = rowValue(worksheet, row, headerIndexes.get(column));
+      const value = rowValue(worksheet, row, headerIndexes.get(String(column)));
       if (!ignoreEmptyValues || value != null) metadata[column] = value;
     });
 
