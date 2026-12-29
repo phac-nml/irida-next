@@ -30,5 +30,15 @@ module WorkflowExecutions
 
       assert_response :unauthorized
     end
+
+    test "metadata values exclude samples outside the namespace" do
+      outside_sample = samples(:sample1)
+      post fields_workflow_executions_metadata_path(format: :turbo_stream),
+           params: @expected_params.merge(sample_ids: "#{samples(:sample61).id},#{outside_sample.id}")
+
+      assert_response :ok
+      assert_includes response.body, samples(:sample61).id
+      assert_not_includes response.body, outside_sample.id
+    end
   end
 end

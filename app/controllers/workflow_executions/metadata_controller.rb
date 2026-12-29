@@ -37,7 +37,9 @@ module WorkflowExecutions
         fields_to_query.append(create_query_node(metadata_field))
       end
 
-      metadata = Sample.where(id: @sample_ids).pluck(fields_to_query).map do |results|
+      samples = authorized_scope(Sample, type: :relation, as: :namespace_samples,
+                                         scope_options: { namespace: @namespace })
+      metadata = samples.where(id: @sample_ids).pluck(fields_to_query).map do |results|
         { "#{results[0]}": { sample_id: results[0], samplesheet_params: retrieve_metadata(results) } }
       end
 

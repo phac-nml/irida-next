@@ -1,9 +1,5 @@
 import { Controller } from "@hotwired/stimulus";
-import {
-  createHiddenInput,
-  formDataToJsonParams,
-  normalizeParams,
-} from "utilities/form";
+import { formDataToJsonParams, normalizeParams } from "utilities/form";
 import { FIELD_CLASSES } from "utilities/styles";
 import { focusWhenVisible } from "utilities/focus";
 import { announce } from "utilities/live_region";
@@ -1166,16 +1162,10 @@ export default class extends Controller {
     // a separate form is created for each sample chunk, and a fetch request is made to retrieve the sample data
     const formFragment =
       this.samplesheetParamsFormTemplateTarget.content.cloneNode(true);
-    const fragment = document.createDocumentFragment();
-
-    fragment.appendChild(
-      createHiddenInput("properties", this.#samplesheetProperties),
-    );
 
     this.element.appendChild(formFragment);
 
     const form = this.element.lastElementChild;
-    form.appendChild(fragment);
 
     form.addEventListener(
       "submit",

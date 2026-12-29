@@ -637,6 +637,9 @@ function renderBaseFixture() {
   <template data-nextflow--v2--samplesheet-target="samplesheetParamsFormTemplate">
     <form action="/-/workflow_executions/submissions/samplesheet" accept-charset="UTF-8" method="post">
       <input type="hidden" name="authenticity_token" value="an_authenticity_token">
+      <input type="hidden" name="namespace_id" value="namespace-id">
+      <input type="hidden" name="pipeline_id" value="phac-nml/iridanextexample">
+      <input type="hidden" name="workflow_version" value="1.0.3">
     </form>
   </template>
 
@@ -1949,32 +1952,12 @@ describe("nextflow v2 samplesheet controller", () => {
 
       const body = JSON.parse(fetchMock.mock.calls[0][1].body);
 
-      expect(body).toMatchObject({
+      expect(body).toEqual({
         authenticity_token: "an_authenticity_token",
+        namespace_id: "namespace-id",
+        pipeline_id: "phac-nml/iridanextexample",
+        workflow_version: "1.0.3",
         sample_ids: ["sample-1-id", "sample-2-id"],
-      });
-
-      expect(JSON.parse(body.properties)).toMatchObject({
-        sample: {
-          type: "string",
-          meta: ["irida_id"],
-          unique: true,
-          required: true,
-          cell_type: "sample_cell",
-        },
-        metadata_1: {
-          type: "string",
-          meta: ["metadata_1"],
-          default: "",
-          required: false,
-          cell_type: "metadata_cell",
-        },
-        an_input_cell: {
-          type: "string",
-          default: "",
-          required: false,
-          cell_type: "input_cell",
-        },
       });
     });
   });

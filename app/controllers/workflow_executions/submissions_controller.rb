@@ -51,8 +51,21 @@ module WorkflowExecutions
     end
 
     def samplesheet_params
-      @properties = JSON.parse(params[:properties])
-      @samples = Sample.where(id: params[:sample_ids])
+      namespace = Namespace.find(params.expect(:namespace_id))
+      authorize! namespace, to: :submit_workflow?
+
+      # Properties are rebuilt from the pipeline's schema rather than accepted from the client, since their
+      # patterns are used as database regexes when autopopulating sample files.
+      pipeline = Irida::Pipelines.instance.find_pipeline_by(params.expect(:pipeline_id),
+                                                            params.expect(:workflow_version))
+      raise ActiveRecord::RecordNotFound if pipeline.unknown?
+
+      @properties = Irida::Nextflow::Samplesheet::Properties.new(
+        pipeline.workflow_params[:input_output_options][:properties][:input][:schema]
+      ).properties
+      @samples = authorized_scope(Sample, type: :relation, as: :namespace_samples,
+                                          scope_options: { namespace: })
+                 .where(id: params.expect(sample_ids: []))
 
       allowed_to_update_samples
     end
