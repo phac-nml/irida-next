@@ -5,10 +5,219 @@ require "test_helper"
 class NamespaceTest < ActiveSupport::TestCase
   test "cannot create with nil type" do
     namespace = Namespace.new(name: "base", path: "base")
-    assert_raises NotImplementedError do
-      assert_not namespace.valid?, "namespace is valid without a type"
-      assert_not_nil namespace.errors[:type], "no validation error for type present"
+
+    assert_raises(NotImplementedError) { namespace.valid? }
+
+    namespace.validate_type
+    assert_includes namespace.errors[:type], "Namespace is not allowed to be directly created"
+  end
+
+  test ".sti_class_for maps known type names and falls back to Namespace" do
+    assert_equal Group, Namespace.sti_class_for(Group.sti_name)
+    assert_equal Namespaces::ProjectNamespace, Namespace.sti_class_for(Namespaces::ProjectNamespace.sti_name)
+    assert_equal Namespaces::UserNamespace, Namespace.sti_class_for(Namespaces::UserNamespace.sti_name)
+    assert_equal Namespace, Namespace.sti_class_for("Unknown")
+  end
+
+  test ".by_path finds a namespace by path case-insensitively" do
+    assert_equal groups(:group_one), Namespace.by_path("GROUP-1")
+    assert_nil Namespace.by_path("does-not-exist")
+  end
+
+  test "ransack filters by allow-listed attributes and ignores associations" do
+    group = groups(:group_one)
+
+    assert_includes Namespace.ransack(name_eq: group.name).result, group
+    assert_equal Namespace.count, Namespace.ransack(route_path_eq: "no-such-path").result.count
+  end
+
+  test "#to_param is the full path" do
+    assert_equal "group-1/subgroup-1", groups(:subgroup1).to_param
+  end
+
+  test "#children_allowed? is false for project namespaces" do
+    assert_not namespaces_project_namespaces(:project1_namespace).children_allowed?
+  end
+
+  # NOTE: children_allowed? has no callers and its result looks inverted relative to its name (true only for
+  # deeply nested groups). These tests pin the current behaviour rather than endorse it.
+  test "#children_allowed? compares the ancestor count with the maximum nesting depth" do
+    assert_not groups(:group_one).children_allowed?
+    assert groups(:subgroup9).children_allowed?
+  end
+
+  test "#children_of_type? and #children_of_type filter direct children by type" do
+    group = groups(:group_one)
+    project_type = Namespaces::ProjectNamespace.sti_name
+
+    assert group.children_of_type?(project_type)
+    assert_not group.children_of_type?(Namespaces::UserNamespace.sti_name)
+    assert_includes group.children_of_type(project_type), namespaces_project_namespaces(:project1_namespace)
+    assert(group.children_of_type(project_type).all? { |child| child.parent_id == group.id })
+  end
+
+  test "#validate_parent_type requires a parent for project namespaces" do
+    namespace = Namespaces::ProjectNamespace.new(name: "orphan", path: "orphan", owner: users(:john_doe))
+
+    namespace.validate_parent_type
+
+    assert_includes namespace.errors[:parent_id], "must be set for a project namespace"
+  end
+
+  test "#validate_parent_type rejects a project namespace parent" do
+    group = Group.new(name: "child", path: "child", parent: namespaces_project_namespaces(:project1_namespace))
+
+    group.validate_parent_type
+
+    assert_includes group.errors[:parent_id], "project namespace cannot be the parent of another namespace"
+  end
+
+  test "#validate_parent_type rejects any parent for user namespaces" do
+    namespace = Namespaces::UserNamespace.new(name: "user ns", path: "user-ns", parent: groups(:group_one))
+
+    namespace.validate_parent_type
+
+    assert_includes namespace.errors[:parent_id], "cannot be used for user namespace"
+  end
+
+  test "#validate_parent_type skips parent checks when the parent cannot be found" do
+    namespace = Namespaces::ProjectNamespace.new(name: "dangling", path: "dangling", parent_id: SecureRandom.uuid)
+
+    namespace.validate_parent_type
+
+    assert_empty namespace.errors[:parent_id]
+  end
+
+  test "#update_metadata_summary_by_namespace_transfer moves counts from a group to a group" do
+    transferred = namespaces_project_namespaces(:project1_namespace)
+    old_group = groups(:group_one)
+    new_group = groups(:group_two)
+
+    old_count = old_group.metadata_summary["metadatafield1"]
+    new_count = new_group.metadata_summary["metadatafield1"].to_i
+
+    new_group.update_metadata_summary_by_namespace_transfer(transferred, old_group)
+
+    assert_equal old_count - 10, old_group.reload.metadata_summary["metadatafield1"]
+    assert_equal new_count + 10, new_group.reload.metadata_summary["metadatafield1"]
+  end
+
+  test "#update_metadata_summary_by_namespace_transfer skips user namespaces and a missing old namespace" do
+    transferred = namespaces_project_namespaces(:project1_namespace)
+    user_namespace = namespaces_user_namespaces(:john_doe_namespace)
+    group = groups(:group_two)
+
+    assert_no_changes -> { user_namespace.reload.metadata_summary } do
+      user_namespace.update_metadata_summary_by_namespace_transfer(transferred, nil)
     end
+
+    new_count = group.metadata_summary["metadatafield1"].to_i
+    assert_no_changes -> { user_namespace.reload.metadata_summary } do
+      group.update_metadata_summary_by_namespace_transfer(transferred, user_namespace)
+    end
+    assert_equal new_count + 10, group.reload.metadata_summary["metadatafield1"]
+  end
+
+  test "#update_metadata_summary_by_namespace_transfer does nothing without metadata" do
+    transferred = namespaces_project_namespaces(:project1_namespace)
+    transferred.metadata_summary = {}
+    old_group = groups(:group_one)
+    new_group = groups(:group_two)
+
+    assert_no_changes -> { [ old_group.reload.metadata_summary, new_group.reload.metadata_summary ] } do
+      new_group.update_metadata_summary_by_namespace_transfer(transferred, old_group)
+    end
+  end
+
+  test "#update_metadata_summary_by_namespace_deletion subtracts its counts from its ancestors" do
+    namespace = namespaces_project_namespaces(:project1_namespace)
+    parent = namespace.parent
+
+    assert_difference -> { parent.reload.metadata_summary["metadatafield1"] }, -10 do
+      namespace.update_metadata_summary_by_namespace_deletion
+    end
+
+    namespace.metadata_summary = {}
+    assert_no_changes -> { parent.reload.metadata_summary } do
+      namespace.update_metadata_summary_by_namespace_deletion
+    end
+  end
+
+  test "#metadata_fields returns the sorted metadata summary keys" do
+    namespace = namespaces_project_namespaces(:project1_namespace)
+    namespace.metadata_summary = { "zeta" => 1, "alpha" => 2 }
+
+    assert_equal %w[alpha zeta], namespace.metadata_fields
+  end
+
+  test "#propagate_samples_count_delta ignores a zero delta" do
+    namespace = namespaces_project_namespaces(:project31_namespace)
+    ancestors = Group.where(id: namespace.group_ancestor_ids)
+
+    assert_no_changes -> { ancestors.order(:id).pluck(:samples_count) } do
+      namespace.propagate_samples_count_delta(0)
+    end
+  end
+
+  test ".transfer_samples_count_delta without an old parent only increments the new parent ancestors" do
+    assert_difference -> { groups(:subgroup_twelve_b).reload.samples_count } => 2,
+                      -> { groups(:group_twelve).reload.samples_count } => 2 do
+      Namespace.transfer_samples_count_delta(nil, groups(:subgroup_twelve_b), 2)
+    end
+  end
+
+  test "transferring a group to a new parent moves its samples count between ancestors" do
+    group = groups(:subgroup_twelve_a_a)
+    old_parent = groups(:subgroup_twelve_a)
+    new_parent = groups(:group_two)
+
+    assert_difference -> { old_parent.reload.samples_count } => -2,
+                      -> { groups(:group_twelve).reload.samples_count } => -2,
+                      -> { new_parent.reload.samples_count } => 2 do
+      group.update!(parent: new_parent)
+    end
+  end
+
+  test "creating a project namespace without a project skips samples count propagation" do
+    Namespace.expects(:transfer_samples_count_delta).never
+
+    Namespaces::ProjectNamespace.create!(name: "No Project", path: "no-project", owner: users(:john_doe),
+                                         parent: groups(:group_one))
+  end
+
+  test "destroying and restoring a group without samples leaves ancestor counts unchanged" do
+    parent = groups(:group_one)
+    group = Group.create!(name: "Empty Child", path: "empty-child", parent:, owner: users(:john_doe))
+
+    assert_no_changes -> { parent.reload.samples_count } do
+      group.destroy
+      Group.restore(group.id, recursive: true)
+    end
+  end
+
+  test "restoring a group restores its route and restoring it again leaves the route intact" do
+    group = groups(:group_one)
+
+    group.destroy
+    assert_nil Route.find_by(source_id: group.id)
+
+    Group.restore(group.id)
+    assert_equal "group-1", Route.find_by(source_id: group.id)&.path
+
+    # The route is no longer deleted, so a second restore has no deleted route to restore.
+    group.reload.restore
+    assert_equal "group-1", Route.find_by(source_id: group.id)&.path
+    assert_equal 1, Route.with_deleted.where(source_id: group.id).count
+  end
+
+  test "really destroying a namespace nullifies its workflow executions" do
+    namespace = Group.create!(name: "Doomed", path: "doomed", owner: users(:john_doe))
+    workflow_execution = workflow_executions(:irida_next_example_completed)
+    workflow_execution.update_column(:namespace_id, namespace.id) # rubocop:disable Rails/SkipsModelValidations
+
+    namespace.really_destroy!
+
+    assert_nil workflow_execution.reload.namespace_id
   end
 
   test "#self_and_ancestors when collection is empty" do
@@ -413,7 +622,7 @@ class NamespaceTest < ActiveSupport::TestCase
 
   test "destroying and restoring project namespace with nil samples_count does not raise an error" do
     project_namespace = namespaces_project_namespaces(:john_doe_project3_namespace)
-    project_namespace.update_column(:samples_count, nil) # rubocop:disable Rails/SkipsModelValidations
+    project_namespace.project.update_column(:samples_count, nil) # rubocop:disable Rails/SkipsModelValidations
 
     assert_nothing_raised do
       project_namespace.destroy

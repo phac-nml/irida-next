@@ -141,6 +141,27 @@ class SampleTest < ActiveSupport::TestCase
     assert_equal(expected_metadata_with_provenance, sample.metadata_with_provenance)
   end
 
+  test "ransack filters by allow-listed attributes and ignores associations" do
+    result = Sample.ransack(puid_eq: @sample.puid, name_cont: @sample.name).result
+    assert_equal [ @sample ], result.to_a
+
+    assert_equal Sample.count, Sample.ransack(project_namespace_name_eq: @project.name).result.count
+  end
+
+  test "ransack sorts by attachments_updated_at with nulls last in both directions" do
+    samples = @project.samples
+    assert samples.where(attachments_updated_at: nil).exists?
+    assert samples.where.not(attachments_updated_at: nil).exists?
+
+    %w[asc desc].each do |dir|
+      sorted = samples.ransack(s: "attachments_updated_at_nulls_last #{dir}").result.to_a
+      timestamps = sorted.filter_map(&:attachments_updated_at)
+
+      assert_equal timestamps.sort.then { |t| dir == "asc" ? t : t.reverse }, timestamps
+      assert sorted.last(sorted.size - timestamps.size).all? { |sample| sample.attachments_updated_at.nil? }
+    end
+  end
+
   test "sample has a puid" do
     assert @sample.has_attribute?(:puid)
   end
@@ -746,5 +767,53 @@ class SampleTest < ActiveSupport::TestCase
     assert_equal initial_project_count + 2, project31.reload.samples_count
     assert_equal initial_subgroup_count + 2, subgroup12a.reload.samples_count
     assert_equal initial_group_count + 2, group12.reload.samples_count
+  end
+
+  test "restoring a sample of a deleted project does not change ancestor samples_count" do
+    project31 = projects(:project31)
+    group12 = groups(:group_twelve)
+    sample = Sample.create!(name: "Sample Of Deleted Project", project: project31)
+    sample.destroy
+    project31.destroy
+
+    assert_no_difference -> { group12.reload.samples_count } do
+      Sample.restore(sample.id)
+    end
+    assert_nil Sample.find(sample.id).project
+  end
+
+  test "permanently deleting a soft deleted sample of a deleted project does not change ancestor samples_count" do
+    project31 = projects(:project31)
+    group12 = groups(:group_twelve)
+    sample = Sample.create!(name: "Sample To Purge", project: project31)
+    project31.destroy
+
+    assert_no_difference -> { group12.reload.samples_count } do
+      Sample.only_deleted.find(sample.id).really_destroy!
+    end
+  end
+
+  test "destroying a sample whose loaded project's namespace was deleted does not change ancestor samples_count" do
+    group12 = groups(:group_twelve)
+    sample = Sample.create!(name: "Stale Project Sample", project: projects(:project31))
+    sample = Sample.find(sample.id)
+    sample.project # load the project before its namespace is soft deleted elsewhere
+    Project.find(sample.project_id).destroy
+
+    # The stale project can no longer broadcast (its namespace is gone), so suppress broadcasts.
+    assert_no_difference -> { group12.reload.samples_count } do
+      Sample.suppressing_turbo_broadcasts { sample.destroy }
+    end
+    assert_predicate sample, :deleted?
+  end
+
+  test "attaching a file to a newly created sample does not count the sample twice" do
+    group1 = groups(:group_one)
+    assert_difference -> { group1.reload.samples_count } => 1 do
+      sample = Sample.create!(project: @project1, name: "Sample With File")
+      attachment = Attachment.new(attachable: sample, metadata: { "compression" => "none", "format" => "fastq" })
+      attachment.file.attach(io: Rails.root.join("test/fixtures/files/test_file_A.fastq").open, filename: "a.fastq")
+      attachment.save!
+    end
   end
 end

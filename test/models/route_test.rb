@@ -50,6 +50,23 @@ class RouteTest < ActiveSupport::TestCase
     assert_not_equal old_subgroup9_route_name, @subgroup9_route.reload.name
   end
 
+  test "#rename_descendants does nothing when neither path nor name changed" do
+    descendant = routes(:subgroup9_route)
+
+    assert_no_changes -> { descendant.reload.attributes.slice("path", "name", "updated_at") } do
+      routes(:subgroup8_route).save!
+    end
+  end
+
+  test "#rename_descendants skips descendants without a name when only the name changes" do
+    descendant = routes(:subgroup9_route)
+    descendant.update_column(:name, nil) # rubocop:disable Rails/SkipsModelValidations
+
+    assert_no_changes -> { descendant.reload.attributes.slice("path", "name", "updated_at") } do
+      routes(:subgroup8_route).update!(name: "Renamed Subgroup 8")
+    end
+  end
+
   test "split_path_parts" do
     split_paths = routes(:subgroup1_route).split_path_parts
     assert_equal [ "group-1", "group-1/subgroup-1" ], split_paths

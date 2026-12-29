@@ -303,7 +303,7 @@ class WorkflowExecutionTest < ActiveSupport::TestCase
     assert_not @workflow_execution_valid.sent_to_ga4gh?
   end
 
-  test "send_email" do
+  test "send_email notifies a human submitter only on completed or error" do
     workflow_execution_example = workflow_executions(:irida_next_example)
 
     workflow_execution_example.state = :completed
@@ -315,7 +315,7 @@ class WorkflowExecutionTest < ActiveSupport::TestCase
     workflow_execution_example.state = :error
     assert_enqueued_emails 1 do
       workflow_execution_example.save
-      assert_enqueued_email_with PipelineMailer, :complete_user_email, args: [ workflow_execution_example ]
+      assert_enqueued_email_with PipelineMailer, :error_user_email, args: [ workflow_execution_example ]
     end
 
     workflow_execution_example.state = :submitted
@@ -356,6 +356,61 @@ class WorkflowExecutionTest < ActiveSupport::TestCase
     assert_enqueued_emails 0 do
       @workflow_execution_valid.save
     end
+  end
+
+  test "send_email notifies namespace managers in each locale when the submitter is a bot" do
+    workflow_execution = workflow_executions(:automated_example_prepared)
+    assert_not workflow_execution.submitter.human?
+    # Leave the French locale without managers so it is skipped
+    User.where(locale: "fr").update_all(locale: "en") # rubocop:disable Rails/SkipsModelValidations
+
+    emails_by_locale = I18n.available_locales.index_with do |locale|
+      Member.manager_emails(workflow_execution.namespace, locale)
+    end
+    assert_empty emails_by_locale[:fr]
+    notified_locales = emails_by_locale.except(:fr)
+    assert_not_empty notified_locales[:en]
+
+    assert_enqueued_emails notified_locales.size do
+      workflow_execution.update!(state: :completed)
+    end
+    notified_locales.each do |locale, emails|
+      assert_enqueued_email_with PipelineMailer, :complete_manager_email, args: [ workflow_execution, emails, locale ]
+    end
+
+    assert_enqueued_emails notified_locales.size do
+      workflow_execution.update!(state: :error)
+    end
+    notified_locales.each do |locale, emails|
+      assert_enqueued_email_with PipelineMailer, :error_manager_email, args: [ workflow_execution, emails, locale ]
+    end
+
+    assert_no_enqueued_emails do
+      workflow_execution.update!(state: :canceled)
+    end
+  end
+
+  test "combined_attachments includes outputs of the execution and of its samples" do
+    workflow_execution = workflow_executions(:irida_next_example_completed_with_output)
+
+    assert_equal [ attachments(:samples_workflow_execution_completed_output_attachment),
+                   attachments(:workflow_execution_completed_output_attachment) ].sort_by(&:id),
+                 workflow_execution.combined_attachments.sort_by(&:id)
+  end
+
+  test "ransack filters and sorts by allow-listed attributes" do
+    workflow_execution = workflow_executions(:irida_next_example)
+
+    result = WorkflowExecution.ransack(name_eq: workflow_execution.name, id_cont: workflow_execution.id[0, 8]).result
+    assert_equal [ workflow_execution ], result.to_a
+
+    sorted = WorkflowExecution.ransack(s: "name desc").result.map(&:name)
+    assert_equal WorkflowExecution.order(name: :desc).map(&:name), sorted
+  end
+
+  test "ransack ignores conditions on associations that are not allow-listed" do
+    assert_equal WorkflowExecution.count,
+                 WorkflowExecution.ransack(samples_name_eq: samples(:sample1).name).result.count
   end
 
   test "as_wes_params" do

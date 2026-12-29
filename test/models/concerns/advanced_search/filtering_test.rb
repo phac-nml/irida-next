@@ -367,5 +367,18 @@ module AdvancedSearch
       sql = result.to_sql
       assert_includes sql, "LOWER(\"workflow_executions\".\"state\") BETWEEN 'abc' AND 'xyz'"
     end
+
+    test "unknown operator leaves the scope unchanged" do
+      condition = WorkflowExecution::SearchCondition.new(field: "name", operator: "unknown", value: "x")
+
+      assert_same @scope, @test_instance.send(:add_condition, @scope, condition)
+    end
+
+    test "comparison operator on a non-metadata field compares the column directly" do
+      condition = WorkflowExecution::SearchCondition.new(field: "created_at", operator: ">=", value: "2024-01-01")
+
+      sql = @test_instance.send(:add_condition, @scope, condition).to_sql
+      assert_includes sql, "\"workflow_executions\".\"created_at\" >= '2024-01-01"
+    end
   end
 end

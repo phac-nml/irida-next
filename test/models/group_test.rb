@@ -161,6 +161,10 @@ class GroupTest < ActiveSupport::TestCase
     end
   end
 
+  test "get ancestor namespace_group_links for a root group is empty" do
+    assert_empty @group.shared_with_group_links.of_ancestors
+  end
+
   test "get ancestor namespace_group_links for subgroup" do
     subgroup2 = groups(:subgroup2)
 
@@ -374,5 +378,21 @@ class GroupTest < ActiveSupport::TestCase
 
       assert_equal current_samples_count, expected_samples_count
     end
+  end
+
+  test "retrieve_group_activity returns activities trackable to the group ordered by created_at desc" do
+    group = groups(:group_one)
+    older = public_activity_activities(:group1_create)
+    older.update!(created_at: 2.days.ago)
+    newer = public_activity_activities(:group1_member_james_doe_create)
+    newer.update!(created_at: 1.hour.ago)
+
+    activities = group.retrieve_group_activity
+
+    assert activities.all? { |activity| activity.trackable_id == group.id }
+    assert activities.all? { |activity| activity.trackable_type == "Namespace" }
+    assert_includes activities, older
+    assert_includes activities, newer
+    assert_operator activities.index(newer), :<, activities.index(older)
   end
 end

@@ -51,4 +51,33 @@ class ActivityExtendedDetailTest < ActiveSupport::TestCase
              activity_type: "sample_transfer")
     )
   end
+
+  test "maximum entries (1) for activity types that do not share extended_details" do
+    ext_details = ExtendedDetail.create!(details: { "updated_samples_count" => 1 })
+    first_activity = public_activity_activities(:project1_namespace_create)
+    second_activity = public_activity_activities(:project2_namespace_create)
+
+    first = first_activity.create_activity_extended_detail(extended_detail: ext_details,
+                                                           activity_type: "bulk_metadata_update")
+    second = second_activity.create_activity_extended_detail(extended_detail: ext_details,
+                                                             activity_type: "bulk_metadata_update")
+
+    assert first.persisted?
+    assert_includes second.errors.full_messages_for(:base),
+                    I18n.t("activerecord.errors.models.activity_extended_detail.maximum_entries",
+                           activity_type: "bulk_metadata_update")
+  end
+
+  test "activity types that share extended_details allow a second entry" do
+    ext_details = ExtendedDetail.create!(details: { "transferred_samples_count" => 1 })
+
+    [ :project1_namespace_create, :project2_namespace_create ].each do |activity|
+      activity_extended_detail = public_activity_activities(activity)
+                                 .create_activity_extended_detail(extended_detail: ext_details,
+                                                                  activity_type: "sample_transfer")
+
+      assert activity_extended_detail.persisted?
+      assert_empty activity_extended_detail.errors[:base]
+    end
+  end
 end

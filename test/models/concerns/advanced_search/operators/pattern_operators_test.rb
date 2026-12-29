@@ -64,6 +64,12 @@ module AdvancedSearch
         assert_equal "CAST", result.name
       end
 
+      # define_search_node tests
+      test "define_search_node returns the original node without a model class or field name" do
+        assert_same @uuid_node, @test_instance.send(:define_search_node, nil, "id", @uuid_node)
+        assert_same @uuid_node, @test_instance.send(:define_search_node, WorkflowExecution, nil, @uuid_node)
+      end
+
       # condition_contains tests
       test "condition_contains creates ILIKE query with wildcards" do
         result = @test_instance.send(:condition_contains, @scope, @node, "test", WorkflowExecution, "id")

@@ -85,7 +85,7 @@ class AdvancedSearchQueryForm
     self.sort = sort
     self.advanced_query = advanced_query?
     self.request = request
-    self.groups = groups if respond_to?(:groups=)
+    self.groups = groups
   end
 
   private

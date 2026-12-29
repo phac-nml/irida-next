@@ -38,6 +38,14 @@ class AutomatedWorkflowExecutionTest < ActiveSupport::TestCase
     )
   end
 
+  test "blank metadata is reported without looking up the workflow" do
+    @valid_automated_workflow_execution.metadata = {}
+    @valid_automated_workflow_execution.expects(:workflow).never
+
+    assert_not @valid_automated_workflow_execution.valid?
+    assert @valid_automated_workflow_execution.errors.added?(:metadata, :blank)
+  end
+
   test "validate_namespace_type" do
     @valid_automated_workflow_execution.send(:validate_namespace_type)
     assert_not @valid_automated_workflow_execution.errors.full_messages.any?

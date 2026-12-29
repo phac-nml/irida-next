@@ -102,6 +102,16 @@ class SiteBannerTest < ActiveSupport::TestCase
     assert_not previous.reload.enabled?
   end
 
+  test "ransack filters and sorts by allow-listed attributes only" do
+    info = SiteBanner.create!(enabled: false, style: :info, messages: {})
+    warning = SiteBanner.create!(enabled: false, style: :warning, messages: {})
+
+    assert_equal [ warning ], SiteBanner.ransack(style_eq: "warning").result.to_a
+    assert_equal [ warning, info ], SiteBanner.ransack(enabled_eq: false, s: "style desc").result.to_a
+    assert_equal 2, SiteBanner.ransack(messages_cont: "nothing").result.count,
+                 "conditions on non allow-listed attributes are ignored"
+  end
+
   private
 
   def localized_messages(message)

@@ -46,7 +46,7 @@ module Routable
   end
 
   def abbreviated_path
-    paths = route&.path&.split("/")
+    paths = full_path.split("/")
     new_path = paths.map { |path_part| path_part == path ? path_part : path_part[0] }
     new_path.join("/")
   end

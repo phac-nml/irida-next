@@ -23,7 +23,6 @@ class Sample::Query < AdvancedSearchQueryForm # rubocop:disable Style/ClassAndMo
 
   def normalize_condition_value(condition)
     return condition.value unless condition.field == "puid"
-    return condition.value if condition.field.starts_with?("metadata.")
 
     case condition.operator
     when "in", "not_in"

@@ -34,7 +34,7 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
   private
 
   def project_activity(activity) # rubocop:disable Metrics/MethodLength,Metrics/AbcSize
-    activity_trackable = activity_trackable(activity, Project)
+    activity_trackable = activity_trackable(activity, Namespace)
 
     base_params = {
       id: activity.id,
@@ -160,16 +160,10 @@ module TrackActivity # rubocop:disable Metrics/ModuleLength
     else
       relation.with_deleted.find_by(id: identifier)
     end
-  rescue StandardError
-    # acts_as_paranoid not setup on model
-    relation.find_by(id: identifier)
   end
 
   def get_object_by_puid(puid, relation)
     relation.with_deleted.find_by(puid: puid)
-  rescue StandardError
-    # acts_as_paranoid not setup on model
-    relation.find_by(puid: puid)
   end
 
   def transfer_activity_parameters(params, activity) # rubocop:disable Metrics/AbcSize,Metrics/MethodLength,Metrics/CyclomaticComplexity

@@ -251,4 +251,67 @@ class ProjectNamespaceTest < ActiveSupport::TestCase
       end
     end
   end
+
+  test "update metadata summary by sample addition in a user namespace project" do
+    project_namespace = namespaces_project_namespaces(:john_doe_project2_namespace)
+    sample = samples(:sample32)
+
+    assert_difference -> { project_namespace.reload.metadata_summary["metadatafield1"].to_i } => 1,
+                      -> { project_namespace.reload.metadata_summary["metadatafield2"].to_i } => 1 do
+      project_namespace.update_metadata_summary_by_sample_addition(sample)
+    end
+  end
+
+  test "update metadata summary by sample addition with empty metadata" do
+    sample = samples(:sample32)
+    sample.metadata = {}
+
+    assert_no_changes -> { @project_namespace.reload.metadata_summary } do
+      @project_namespace.update_metadata_summary_by_sample_addition(sample)
+    end
+  end
+
+  test "update metadata summary by sample transfer moves counts between namespaces" do
+    old_namespaces = @project_namespace.self_and_ancestors_of_type([ Namespaces::ProjectNamespace.sti_name,
+                                                                     Group.sti_name ])
+    new_namespace = namespaces_project_namespaces(:john_doe_project2_namespace)
+    new_namespaces = Namespace.where(id: new_namespace.id)
+
+    assert_difference -> { @project_namespace.reload.metadata_summary["metadatafield1"] } => -3,
+                      -> { @group_one.reload.metadata_summary["metadatafield1"] } => -3,
+                      -> { new_namespace.reload.metadata_summary["metadatafield1"].to_i } => 3 do
+      @project_namespace.update_metadata_summary_by_sample_transfer({ "metadatafield1" => 3 }, old_namespaces,
+                                                                    new_namespaces)
+    end
+  end
+
+  test "public project namespace is valid only in a public group" do
+    @project_namespace.parent = groups(:public_group1)
+    @project_namespace.public = true
+    assert @project_namespace.validate_public_namespace_type
+
+    @project_namespace.parent = @group_one
+    @project_namespace.public = false
+    assert @project_namespace.validate_public_namespace_type
+
+    @project_namespace.public = true
+    @project_namespace.validate_public_namespace_type
+    assert_includes @project_namespace.errors.details[:public], { error: :invalid }
+  end
+
+  test "retrieve_project_activity returns activities trackable to the project namespace ordered by created_at desc" do
+    project_namespace = namespaces_project_namespaces(:project1_namespace)
+    older = public_activity_activities(:project1_namespace_create)
+    older.update!(created_at: 2.days.ago)
+    newer = public_activity_activities(:project1_namespace_sample_create)
+    newer.update!(created_at: 1.hour.ago)
+
+    activities = project_namespace.retrieve_project_activity
+
+    assert activities.all? { |activity| activity.trackable_id == project_namespace.id }
+    assert activities.all? { |activity| activity.trackable_type == "Namespace" }
+    assert_includes activities, older
+    assert_includes activities, newer
+    assert_operator activities.index(newer), :<, activities.index(older)
+  end
 end

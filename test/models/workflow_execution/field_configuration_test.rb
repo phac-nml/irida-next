@@ -158,5 +158,15 @@ class WorkflowExecution
       assert_equal [], version_config[:values]
       assert_equal({}, version_config[:labels])
     end
+
+    test "falls back to no pipelines and logs a warning when Irida::Pipelines is unavailable" do
+      Irida::Pipelines.stubs(:instance).raises(StandardError, "not initialized")
+      Rails.logger.expects(:warn).with(regexp_matches(/Irida::Pipelines unavailable/))
+
+      config = WorkflowExecution::FieldConfiguration.new
+
+      assert_equal [], config.enum_fields["metadata.pipeline_id"][:values]
+      assert_equal [], config.enum_fields["metadata.workflow_version"][:values]
+    end
   end
 end

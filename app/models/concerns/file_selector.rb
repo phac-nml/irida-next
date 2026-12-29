@@ -7,11 +7,7 @@ module FileSelector
   def file_selector_fastq_files(property, pattern, pe_only)
     fastq_files = query_fastq_files(property == "fastq_1" ? "forward" : "reverse", pattern,
                                     property == "fastq_1" && !pe_only)
-    return unless fastq_files
-
-    fastq_files.map do |file|
-      file_attributes(file, "file_selector")
-    end
+    fastq_files.map { |file| file_attributes(file) }
   end
 
   def file_selector_other_files(pattern)
@@ -20,28 +16,21 @@ module FileSelector
     else
                     query_non_fastq_files
     end
-    other_files.map do |file|
-      file_attributes(file, "file_selector")
-    end
+    other_files.map { |file| file_attributes(file) }
   end
 
   private
 
-  # return the necessary file attributes, format currently == 'samplesheet' or 'file_selector'
-  def file_attributes(file, format)
-    attributes = {
+  # return the file attributes displayed in the samplesheet file selector
+  def file_attributes(file)
+    {
       filename: file.file.filename.to_s,
       global_id: file.to_global_id,
-      id: file.id
+      id: file.id,
+      byte_size: file.byte_size,
+      created_at: file.created_at,
+      metadata: file.metadata
     }
-
-    return attributes unless format == "file_selector"
-
-    attributes.merge({
-                       byte_size: file.byte_size,
-                       created_at: file.created_at,
-                       metadata: file.metadata
-                     })
   end
 
   # queries fastq files for what's displayed in the samplesheet and file_selector of the samplesheet

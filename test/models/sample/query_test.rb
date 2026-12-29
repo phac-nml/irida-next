@@ -235,6 +235,24 @@ class QueryTest < ActiveSupport::TestCase
     assert_includes results, sample4
   end
 
+  test "equals and not equals operators with puid field match case-insensitively" do
+    project = projects(:project2)
+    sample3 = samples(:sample3)
+    sample4 = samples(:sample4)
+
+    { "=" => [ sample3, sample4 ], "!=" => [ sample4, sample3 ] }.each do |operator, (included, excluded)|
+      query = Sample::Query.new(groups_attributes: { '0': {
+                                  conditions_attributes: { '0': { field: "puid", operator:, value: sample3.puid.downcase } }
+                                } },
+                                project_ids: [ project.id ])
+      assert query.valid?
+
+      results = query.results
+      assert_includes results, included, operator
+      assert_not_includes results, excluded, operator
+    end
+  end
+
   test "applies a default sort of updated_at desc" do
     search_params = { sort: "updated_at desc",
                       project_ids: [ "15438e41-f27c-5010-b021-fe991c68bb04" ] }

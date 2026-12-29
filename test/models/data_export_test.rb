@@ -280,6 +280,28 @@ class DataExportTest < ActiveSupport::TestCase
                            max_size_gigabytes: max_gigabytes)
   end
 
+  test "source size validation is skipped when skip_source_size_validation is set" do
+    data_export = DataExport.new(user: @user, status: "processing", export_type: "sample",
+                                 export_parameters: { ids: [ @sample1.id ],
+                                                      namespace_id: @project1.namespace.id,
+                                                      attachment_formats: Attachment::FORMAT_REGEX.keys })
+    data_export.skip_source_size_validation = true
+    data_export.expects(:source_size_bytes).never
+
+    assert data_export.valid?
+  end
+
+  test "ransack filters and sorts by allow-listed attributes" do
+    result = DataExport.ransack(id_cont: @export1.id[0, 8], export_type_eq: "sample", name_eq: @export1.name).result
+    assert_includes result, @export1
+    assert result.all? { |export| export.export_type == "sample" }
+
+    sorted = DataExport.ransack(s: "created_at desc").result.map(&:created_at)
+    assert_equal sorted.sort.reverse, sorted
+
+    assert_equal DataExport.count, DataExport.ransack(user_email_eq: @user.email).result.count
+  end
+
   test "linelist export does not perform source size validation on create" do
     data_export = DataExport.new(user: @user, status: "processing", export_type: "linelist",
                                  export_parameters: { ids: [ @sample1.id ],
