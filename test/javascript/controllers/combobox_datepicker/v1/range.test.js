@@ -24,6 +24,12 @@ function typeDate(input, value) {
   input.dispatchEvent(new Event("change", { bubbles: true }));
 }
 
+function getInputError() {
+  return document.querySelector(
+    '[data-combobox-datepicker--v1--input-target="inputError"]',
+  );
+}
+
 async function startController() {
   const application = startApplication();
   application.register("combobox-datepicker--v1--input", InputController);
@@ -76,6 +82,9 @@ describe("combobox_datepicker range selection", () => {
     expect(getStartHiddenInput().value).toBe("2026-05-10");
     expect(getEndHiddenInput().value).toBe("");
     expect(end.value).toBe("");
+    expect(getInputError().textContent).toBe(
+      "End date must be on or after the start date.",
+    );
   });
 
   it("rejects a typed start date that is after the end date", async () => {
@@ -89,6 +98,9 @@ describe("combobox_datepicker range selection", () => {
 
     expect(start.value).toBe("");
     expect(getEndHiddenInput().value).toBe("2026-05-01");
+    expect(getInputError().textContent).toBe(
+      "Start date must be on or before the end date.",
+    );
   });
 
   it("anchors the calendar on a typed start date so the end date can be picked", async () => {
@@ -134,11 +146,19 @@ describe("combobox_datepicker range selection", () => {
   });
 
   it.each([
-    ["an invalid format", "2026/05/01"],
-    ["a date that doesn't exist", "2026-02-30"],
-    ["a date before the min date", "2026-04-30"],
-    ["a date after the max date", "2026-06-01"],
-  ])("clears %s", async (_label, value) => {
+    ["an invalid format", "2026/05/01", "Enter a valid date."],
+    ["a date that doesn't exist", "2026-02-30", "Enter a valid date."],
+    [
+      "a date before the min date",
+      "2026-04-30",
+      "Enter a date on or after 2026-05-01.",
+    ],
+    [
+      "a date after the max date",
+      "2026-06-01",
+      "Enter a date on or before 2026-05-31.",
+    ],
+  ])("clears %s and shows an error", async (_label, value, error) => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     renderMinDate("2026-05-01");
@@ -150,13 +170,49 @@ describe("combobox_datepicker range selection", () => {
 
     expect(start.value).toBe("");
     expect(getStartHiddenInput().value).toBe("");
+    expect(start).toHaveAttribute("aria-invalid", "true");
+    expect(getInputError().textContent).toBe(error);
 
     typeDate(start, "2026-05-02");
 
+    expect(start).not.toHaveAttribute("aria-invalid");
+    expect(getInputError().textContent).toBe("");
     expect(getStartHiddenInput().value).toBe("2026-05-02");
   });
 
-  it("clearing a typed date removes it", async () => {
+  it("keeps a server-side error flagged after a client-side error is resolved", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    const { start, end } = getRangeInputs();
+    start.setAttribute("aria-invalid", "true");
+    end.setAttribute("aria-invalid", "true");
+    application = await startController();
+
+    typeDate(start, "2026/05/01");
+    typeDate(start, "2026-05-02");
+
+    expect(getInputError().textContent).toBe("");
+    expect(start).toHaveAttribute("aria-invalid", "true");
+    expect(end).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("only keeps the server-side error on the input it was rendered on", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    const { start, end } = getRangeInputs();
+    end.setAttribute("aria-invalid", "true");
+    application = await startController();
+
+    typeDate(start, "2026/05/01");
+    expect(start).toHaveAttribute("aria-invalid", "true");
+
+    typeDate(start, "2026-05-02");
+
+    expect(start).not.toHaveAttribute("aria-invalid");
+    expect(end).toHaveAttribute("aria-invalid", "true");
+  });
+
+  it("clearing a typed date removes it without showing an error", async () => {
     vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
     renderRangeFixture();
     application = await startController();
@@ -168,6 +224,7 @@ describe("combobox_datepicker range selection", () => {
 
     expect(getStartHiddenInput().value).toBe("");
     expect(getEndHiddenInput().value).toBe("2026-05-10");
+    expect(getInputError().textContent).toBe("");
   });
 
   it("discards an unfinished calendar pick when the calendar closes", async () => {
@@ -501,6 +558,24 @@ describe("combobox_datepicker range selection", () => {
 
     expect(start.value).toBe("2026-05-05");
     expect(end.value).toBe("2026-05-12");
+  });
+
+  it("silently skips the range input error alert when it isn't present", async () => {
+    vi.setSystemTime(new Date("2026-05-07T09:00:00-05:00"));
+    renderRangeFixture();
+    document
+      .querySelector(
+        '[data-combobox-datepicker--v1--input-target="inputError"]',
+      )
+      .remove();
+    application = await startController();
+    const { start } = getRangeInputs();
+
+    expect(() => typeDate(start, "2026/05/01")).not.toThrow();
+    expect(start).toHaveAttribute("aria-invalid", "true");
+
+    expect(() => typeDate(start, "2026-05-01")).not.toThrow();
+    expect(start).not.toHaveAttribute("aria-invalid");
   });
 
   it("positions the calendar relative to the inputs when no input container wrapper is present", async () => {

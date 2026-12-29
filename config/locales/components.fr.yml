@@ -248,6 +248,8 @@ fr:
         select_year: Sélectionner l’année
         show_today: Montrer aujourd’hui
       clear_selection: Effacer la sélection
+      date_after_max: Saisissez une date égale ou antérieure au %{date}.
+      date_before_min: Saisissez une date égale ou postérieure au %{date}.
       date_format_regex: "^\\d{4}-\\d{2}-\\d{2}$"
       date_selection: Sélection de la date
       days_of_week_full:
@@ -266,6 +268,8 @@ fr:
         thursday: jeu
         tuesday: mar
         wednesday: mer
+      end_before_start: La date de fin doit être égale ou postérieure à la date de début.
+      invalid_date: Saisissez une date valide.
       months:
         april: avril
         august: août
@@ -282,6 +286,7 @@ fr:
       placeholder: AAAA-MM-JJ
       range_separator: à
       show_today: Montrer aujourd’hui
+      start_after_end: La date de début doit être égale ou antérieure à la date de fin.
     dialog:
       close: Fermer la boîte de dialogue
       pagination:

@@ -72,11 +72,11 @@
           aria-haspopup="dialog"
           aria-autocomplete="none"
           aria-expanded="false"
+          aria-describedby="<%= range_describedby %>"
           <% if @required %>
             aria-required="true"
           <% end %>
           <% if input_errored %>
-            aria-describedby="<%= @error_id %>"
             aria-invalid="true"
           <% end %>
         >
@@ -134,3 +134,17 @@
     </button>
   </div>
 </div>
+
+<% if range? %>
+  <p
+    id="<%= client_error_id %>"
+    class="mt-1 text-sm text-red-600 empty:mt-0 dark:text-red-400"
+    role="alert"
+    data-message="<%= t("components.datepicker.invalid_date") %>"
+    data-before-min-message="<%= t("components.datepicker.date_before_min", date: "%{date}") %>"
+    data-after-max-message="<%= t("components.datepicker.date_after_max", date: "%{date}") %>"
+    data-start-after-end-message="<%= t("components.datepicker.start_after_end") %>"
+    data-end-before-start-message="<%= t("components.datepicker.end_before_start") %>"
+    data-combobox-datepicker--v1--input-target="inputError"
+  ></p>
+<% end %>
