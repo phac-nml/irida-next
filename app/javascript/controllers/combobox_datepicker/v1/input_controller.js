@@ -7,6 +7,7 @@ export default class extends Controller {
     "datepickerInput",
     "startDatepickerInput",
     "endDatepickerInput",
+    "inputError",
     "inputContainer",
     "calendarTemplate",
     "minDate",
@@ -47,6 +48,9 @@ export default class extends Controller {
 
   #arrowSvg;
 
+  // range mode: inputs flagged invalid by server-side validation when rendered
+  #serverInvalidInputs = [];
+
   // range mode: whichever of the start/end inputs most recently had focus, so closing the calendar
   // (Escape, outside click/Tab) returns focus to the input the user was actually interacting with
   // rather than always the start-date input
@@ -66,6 +70,11 @@ export default class extends Controller {
     }
 
     this.#arrowSvg = this.inputArrowTarget.firstElementChild;
+    if (this.rangeValue) {
+      this.#serverInvalidInputs = this.#rangeInputs().filter(
+        (input) => input.getAttribute("aria-invalid") === "true",
+      );
+    }
     this.idempotentConnect();
   }
 
@@ -423,7 +432,7 @@ export default class extends Controller {
   }
 
   // range mode: commits a typed start/end date on change (Enter or blur). An empty value clears that end of the
-  // range; an invalid, out of bounds, or out of order date is cleared.
+  // range; an invalid, out of bounds, or out of order date is cleared and flagged with an inline error.
   #handleRangeInputChange(input) {
     const date = input.value.trim();
     const isStartInput = input === this.startDatepickerInputTarget;
@@ -435,11 +444,13 @@ export default class extends Controller {
 
     if (date && (!this.#isSelectableDate(date) || outOfOrder)) {
       input.value = "";
+      this.#showRangeInputError(input, date, isStartInput);
       this.#setRangeInputState(isStartInput, "");
       return;
     }
 
     input.value = date;
+    this.#hideRangeInputError();
     this.#setRangeInputState(isStartInput, date);
   }
 
@@ -471,6 +482,49 @@ export default class extends Controller {
     }
   }
 
+  // a malformed date gets the generic message; a well formed one names the min/max bound it broke, otherwise it
+  // was rejected for being on the wrong side of the other end of the range
+  #rangeInputErrorMessage(date, isStartInput) {
+    const {
+      message,
+      beforeMinMessage,
+      afterMaxMessage,
+      startAfterEndMessage,
+      endBeforeStartMessage,
+    } = this.inputErrorTarget.dataset;
+    if (!this.#validateDateInput(date)) return message;
+    if (this.#minDate && date < this.#minDate) {
+      return beforeMinMessage.replace("%{date}", this.#minDate);
+    }
+    if (this.#maxDate && date > this.#maxDate) {
+      return afterMaxMessage.replace("%{date}", this.#maxDate);
+    }
+    return isStartInput ? startAfterEndMessage : endBeforeStartMessage;
+  }
+
+  #showRangeInputError(input, date, isStartInput) {
+    input.setAttribute("aria-invalid", "true");
+    if (!this.hasInputErrorTarget) return;
+    // the alert stays rendered (empty when there's no error) so screen readers announce the text change
+    this.inputErrorTarget.textContent = this.#rangeInputErrorMessage(
+      date,
+      isStartInput,
+    );
+  }
+
+  // clears only the client-side error; a server-side validation error stays flagged until the form is resubmitted
+  #hideRangeInputError() {
+    this.#rangeInputs().forEach((input) => {
+      if (this.#serverInvalidInputs.includes(input)) {
+        input.setAttribute("aria-invalid", "true");
+      } else {
+        input.removeAttribute("aria-invalid");
+      }
+    });
+    if (!this.hasInputErrorTarget) return;
+    this.inputErrorTarget.textContent = "";
+  }
+
   // handles filling in the date input with the date
   // use cases:
   // 1. Add the newly selected date from the datepicker
@@ -486,6 +540,7 @@ export default class extends Controller {
   setRangeValue(startDate, endDate) {
     this.startDatepickerInputTarget.value = startDate || "";
     this.endDatepickerInputTarget.value = endDate || "";
+    this.#hideRangeInputError();
     if (this.hasComboboxDatepickerV1CalendarOutlet) {
       this.comboboxDatepickerV1CalendarOutlet.clearRangeAnchor();
     }

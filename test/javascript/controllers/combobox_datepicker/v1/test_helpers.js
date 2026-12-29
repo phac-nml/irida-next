@@ -207,12 +207,20 @@ export function renderRangeFixture(locale = "en") {
     <input id="test_id-input-start" value="" data-combobox-datepicker--v1--input-target="startDatepickerInput"
       data-action="change->combobox-datepicker--v1--input#handleInputChange keydown->combobox-datepicker--v1--input#handleKeyboardInput click->combobox-datepicker--v1--input#toggleCalendar focus->combobox-datepicker--v1--input#trackFocusedInput"
       role="combobox" aria-label="Start date" aria-haspopup="dialog" aria-autocomplete="none"
-      aria-expanded="false" aria-controls="test_id-calendar">
+      aria-expanded="false" aria-controls="test_id-calendar" aria-describedby="test_id-input-input-error">
     <input id="test_id-input-end" value="" data-combobox-datepicker--v1--input-target="endDatepickerInput"
       data-action="change->combobox-datepicker--v1--input#handleInputChange keydown->combobox-datepicker--v1--input#handleKeyboardInput click->combobox-datepicker--v1--input#toggleCalendar focus->combobox-datepicker--v1--input#trackFocusedInput"
       role="combobox" aria-label="End date" aria-haspopup="dialog" aria-autocomplete="none"
-      aria-expanded="false" aria-controls="test_id-calendar">
+      aria-expanded="false" aria-controls="test_id-calendar" aria-describedby="test_id-input-input-error">
   `;
+  datepickerContainer.insertAdjacentHTML(
+    "beforeend",
+    `<p data-message="Enter a valid date." data-before-min-message="Enter a date on or after %{date}."
+      data-after-max-message="Enter a date on or before %{date}."
+      data-start-after-end-message="Start date must be on or before the end date."
+      data-end-before-start-message="End date must be on or after the start date."
+      id="test_id-input-input-error" role="alert" data-combobox-datepicker--v1--input-target="inputError"></p>`,
+  );
 
   const calendarTemplate = datepickerContainer.querySelector(
     'template[data-combobox-datepicker--v1--input-target="calendarTemplate"]',
