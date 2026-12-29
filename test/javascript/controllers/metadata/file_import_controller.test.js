@@ -352,4 +352,23 @@ describe("MetadataFileImportController", () => {
     expect(mockSheetToJson).not.toHaveBeenCalled();
     expect(submitButton.disabled).toBe(true);
   });
+
+  it("does not throw when a header value is numeric", async () => {
+    stubWorkbook([7, "sample_id", "age"]);
+
+    const { select, submitButton, metadataColumns } = await mount({
+      preselect: [fileObj()],
+    });
+    await vi.waitFor(() => expect(mockSheetToJson).toHaveBeenCalled());
+
+    expect(Array.from(select.options).map((option) => option.value)).toEqual([
+      "",
+      "7",
+      "sample_id",
+      "age",
+    ]);
+    expect(select.value).toBe("sample_id");
+    expect(submitButton.disabled).toBe(false);
+    expect(metadataColumns.classList.contains("hidden")).toBe(false);
+  });
 });

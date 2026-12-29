@@ -198,6 +198,32 @@ describe("linelist import worker", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("rejects an unsupported MIME type for read_headers without parsing the file", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+
+    await handleMessage({
+      data: { type: "read_headers", mime_type: "application/pdf", file },
+    });
+
+    expect(lastMessage()).toEqual({
+      type: "error",
+      message: "Unsupported linelist format.",
+    });
+    expect(mockRead).not.toHaveBeenCalled();
+  });
+
+  it("rejects a missing MIME type for read_headers without parsing the file", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+
+    await handleMessage({ data: { type: "read_headers", file } });
+
+    expect(lastMessage()).toEqual({
+      type: "error",
+      message: "Unsupported linelist format.",
+    });
+    expect(mockRead).not.toHaveBeenCalled();
+  });
+
   it("treats missing event data as an unsupported format", async () => {
     await handleMessage({});
 
@@ -215,7 +241,14 @@ describe("linelist import worker", () => {
     });
     mockSheetToJson.mockReturnValue([["sample_id", "country"]]);
 
-    await handleMessage({ data: { type: "read_headers", file } });
+    await handleMessage({
+      data: {
+        type: "read_headers",
+        mime_type:
+          "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        file,
+      },
+    });
 
     expect(mockRead).toHaveBeenCalledWith(
       expect.any(ArrayBuffer),
@@ -227,6 +260,28 @@ describe("linelist import worker", () => {
     });
   });
 
+  it("reads CSV headers with raw: true to avoid coercing values like '007'", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+    mockRead.mockReturnValue({
+      SheetNames: ["Sheet1"],
+      Sheets: { Sheet1: {} },
+    });
+    mockSheetToJson.mockReturnValue([["007", "country"]]);
+
+    await handleMessage({
+      data: { type: "read_headers", mime_type: "text/csv", file },
+    });
+
+    expect(mockRead).toHaveBeenCalledWith(
+      expect.any(ArrayBuffer),
+      expect.objectContaining({ sheetRows: 1, raw: true }),
+    );
+    expect(lastMessage()).toEqual({
+      type: "headers",
+      headers: ["007", "country"],
+    });
+  });
+
   it("returns empty headers when the worksheet has no header row", async () => {
     const file = { arrayBuffer: async () => new ArrayBuffer(0) };
     mockRead.mockReturnValue({
@@ -235,7 +290,9 @@ describe("linelist import worker", () => {
     });
     mockSheetToJson.mockReturnValue([]);
 
-    await handleMessage({ data: { type: "read_headers", file } });
+    await handleMessage({
+      data: { type: "read_headers", mime_type: "text/csv", file },
+    });
 
     expect(lastMessage()).toEqual({ type: "headers", headers: [] });
   });
@@ -243,7 +300,9 @@ describe("linelist import worker", () => {
   it("reports a fallback error when reading headers fails without a message", async () => {
     const file = { arrayBuffer: async () => Promise.reject({}) };
 
-    await handleMessage({ data: { type: "read_headers", file } });
+    await handleMessage({
+      data: { type: "read_headers", mime_type: "text/csv", file },
+    });
 
     expect(lastMessage()).toEqual({
       type: "error",
@@ -295,6 +354,48 @@ describe("linelist import worker", () => {
     expect(Object.keys(firstBody.variables.metadata)).toHaveLength(100);
     expect(secondBody.variables.metadata).toEqual({
       sample_100: { country: "Canada", batch: 100 },
+    });
+  });
+
+  it("normalizes numeric headers to strings for consistent lookups", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+    const worksheet = { "!ref": "A1:B2" };
+    // Simulate numeric header (column 0) and string header (column 1)
+    worksheet["0:0"] = { v: 7 };
+    worksheet["0:1"] = { v: "country" };
+    worksheet["1:0"] = { v: "sample_123" };
+    worksheet["1:1"] = { v: "Canada" };
+    mockRead.mockReturnValue({
+      SheetNames: ["Sheet1"],
+      Sheets: { Sheet1: worksheet },
+    });
+    // Headers come from XLSX as [7, "country"]
+    mockSheetToJson.mockReturnValue([[7, "country"]]);
+    mockDecodeRange.mockReturnValue({ s: { r: 0, c: 0 }, e: { r: 1, c: 1 } });
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        data: { bulkUpdateSampleMetadata: { overallStatus: "ok" } },
+      }),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+
+    await handleMessage({
+      data: {
+        mime_type: "text/csv",
+        graphql_url: "/graphql",
+        project_puid: "project-1",
+        file,
+        // Controller sends stringified header value
+        sample_id_column: "7",
+        metadata_columns: ["country"],
+        ignore_empty_values: false,
+      },
+    });
+
+    const body = JSON.parse(fetchMock.mock.calls[0][1].body);
+    // The sample ID should be found correctly, not null
+    expect(body.variables.metadata).toEqual({
+      sample_123: { country: "Canada" },
     });
   });
 
@@ -360,6 +461,42 @@ describe("linelist import worker", () => {
 
     const body = JSON.parse(fetchMock.mock.calls[0][1].body);
     expect(body.variables.metadata).toEqual({ sample_1: {} });
+  });
+
+  it("treats a formatted-but-empty cell (no v property) as blank", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+    const worksheet = {
+      // Cells exist (e.g. carry cell formatting such as a fill color) but
+      // have no `v` property, simulating blank cells that were merely
+      // styled rather than populated with data.
+      "1:0": { s: { patternType: "solid" } },
+      "1:1": { s: { patternType: "solid" } },
+    };
+    mockRead.mockReturnValue({
+      SheetNames: ["Sheet1"],
+      Sheets: { Sheet1: worksheet },
+    });
+    mockSheetToJson.mockReturnValue([["sample_id", "country"]]);
+    mockDecodeRange.mockReturnValue({ s: { r: 0, c: 0 }, e: { r: 1, c: 1 } });
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await handleMessage({
+      data: {
+        mime_type: "text/csv",
+        graphql_url: "/graphql",
+        project_puid: "project-1",
+        file,
+        sample_id_column: "sample_id",
+        metadata_columns: ["country"],
+        ignore_empty_values: false,
+      },
+    });
+
+    // The formatted-but-empty row should be skipped entirely rather than
+    // counted/imported with an "undefined" sample ID.
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(posted).toEqual([{ type: "done" }]);
   });
 
   it("imports rows in chunks and reports progress before completion", async () => {
