@@ -4,8 +4,8 @@ devise_for :users, controllers: {
   omniauth_callbacks: "users/omniauth_callbacks",
   registrations: :registrations,
   passwords: :passwords,
-  sessions: :sessions
-  # confirmations: :confirmations
+  sessions: :sessions,
+  confirmations: "users/confirmations"
 }
 
 constraints(::Constraints::UserUrlConstrainer.new) do

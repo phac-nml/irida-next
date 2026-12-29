@@ -8,6 +8,9 @@ class ProfilesIntegrationTest < ActionDispatch::IntegrationTest
   def setup
     @user = users(:john_doe)
     sign_in @user
+    # Skip Devise's reconfirmable email flow so profile email updates apply
+    # immediately in these tests, instead of being staged in unconfirmed_email.
+    User.stubs(:reconfirmable).returns(false)
   end
 
   test "should get show" do
@@ -78,6 +81,29 @@ class ProfilesIntegrationTest < ActionDispatch::IntegrationTest
     assert_profile_form
     assert_select 'input#user_email[value="your.email@gmail.com"]', count: 1
     assert_profile_update_success_flash
+  end
+
+  test "should trigger reconfirm email" do
+    User.unstub(:reconfirmable)
+
+    assert_no_changes -> { @user.reload.email } do
+      assert_emails 1 do
+        assert_changes -> { @user.reload.unconfirmed_email }, from: nil, to: "pending.email@gmail.com" do
+          patch profile_url, params: { user: { email: "pending.email@gmail.com" } }
+        end
+      end
+    end
+
+    assert_response :redirect
+    follow_redirect!
+    assert_profile_form
+    assert_select 'input#user_email[value="john.doe@localhost"]', count: 1
+    assert_select "p", text: I18n.t(:'profiles.show.confirmation_message', email: "pending.email@gmail.com")
+    assert_select "div[role='alert'][aria-live='assertive'][data-viral--flash-type-value='success']" do
+      assert_select "div",
+                    "#{I18n.t('common.statuses.success')}: " \
+                    "#{I18n.t(:'profiles.update.email_confirmation_pending', email: 'pending.email@gmail.com')}"
+    end
   end
 
   test "should update user fields" do

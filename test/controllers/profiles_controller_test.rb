@@ -5,6 +5,12 @@ require "test_helper"
 class ProfilesControllerTest < ActionDispatch::IntegrationTest
   include Devise::Test::IntegrationHelpers
 
+  def setup
+    # Skip Devise's reconfirmable email flow so profile email updates apply
+    # immediately in these tests, instead of being staged in unconfirmed_email.
+    User.stubs(:reconfirmable).returns(false)
+  end
+
   test "should get show" do
     sign_in users(:john_doe)
 

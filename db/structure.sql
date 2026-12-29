@@ -1,6 +1,7 @@
 SET statement_timeout = 0;
 SET lock_timeout = 0;
 SET idle_in_transaction_session_timeout = 0;
+SET transaction_timeout = 0;
 SET client_encoding = 'UTF8';
 SET standard_conforming_strings = on;
 SELECT pg_catalog.set_config('search_path', '', false);
@@ -13,7 +14,7 @@ SET row_security = off;
 -- Name: numeric; Type: COLLATION; Schema: public; Owner: -
 --
 
-CREATE COLLATION public."numeric" (provider = icu, locale = 'en-u-kn-true');
+CREATE COLLATION public."numeric" (provider = icu, locale = 'en-u-kn');
 
 
 --
@@ -460,9 +461,9 @@ CREATE TABLE public.active_storage_attachments (
     name character varying NOT NULL,
     record_type character varying NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    record_id uuid NOT NULL,
-    blob_id uuid NOT NULL
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT active_storage_attachments_uuid_not_null NOT NULL,
+    record_id uuid CONSTRAINT active_storage_attachments_record_uuid_not_null NOT NULL,
+    blob_id uuid CONSTRAINT active_storage_attachments_blob_uuid_not_null NOT NULL
 );
 
 
@@ -479,7 +480,7 @@ CREATE TABLE public.active_storage_blobs (
     byte_size bigint NOT NULL,
     checksum character varying,
     created_at timestamp(6) without time zone NOT NULL,
-    id uuid DEFAULT gen_random_uuid() NOT NULL
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT active_storage_blobs_uuid_not_null NOT NULL
 );
 
 
@@ -489,8 +490,8 @@ CREATE TABLE public.active_storage_blobs (
 
 CREATE TABLE public.active_storage_variant_records (
     variation_digest character varying NOT NULL,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    blob_id uuid NOT NULL
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT active_storage_variant_records_uuid_not_null NOT NULL,
+    blob_id uuid CONSTRAINT active_storage_variant_records_blob_uuid_not_null NOT NULL
 );
 
 
@@ -537,9 +538,9 @@ CREATE TABLE public.application_settings (
     password_authentication_enabled boolean DEFAULT true NOT NULL,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    require_personal_access_token_expiry boolean DEFAULT false NOT NULL,
-    max_personal_access_token_lifetime_in_days integer DEFAULT 365 NOT NULL,
-    cleanup_inactive_access_tokens_after_days integer DEFAULT 30 NOT NULL,
+    require_personal_access_token_expiry boolean DEFAULT false CONSTRAINT application_settings_require_personal_access_token_exp_not_null NOT NULL,
+    max_personal_access_token_lifetime_in_days integer DEFAULT 365 CONSTRAINT application_settings_max_personal_access_token_lifetim_not_null NOT NULL,
+    cleanup_inactive_access_tokens_after_days integer DEFAULT 30 CONSTRAINT application_settings_cleanup_inactive_access_tokens_af_not_null NOT NULL,
     user_opt_in_features jsonb DEFAULT '{}'::jsonb NOT NULL,
     max_data_export_size_gigabytes integer DEFAULT 30 NOT NULL,
     additional_wes_params jsonb DEFAULT '{}'::jsonb NOT NULL
@@ -588,8 +589,8 @@ CREATE TABLE public.attachments (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     log_data jsonb,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    attachable_id uuid NOT NULL,
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT attachments_uuid_not_null NOT NULL,
+    attachable_id uuid CONSTRAINT attachments_attachable_uuid_not_null NOT NULL,
     puid character varying NOT NULL
 );
 
@@ -629,7 +630,7 @@ CREATE TABLE public.data_exports (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     log_data jsonb,
-    user_id uuid NOT NULL,
+    user_id uuid CONSTRAINT data_exports_user_uuid_not_null NOT NULL,
     manifest jsonb DEFAULT '{}'::jsonb NOT NULL,
     basename character varying
 );
@@ -722,10 +723,10 @@ CREATE TABLE public.members (
     log_data jsonb,
     deleted_at timestamp(6) without time zone,
     expires_at date,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    user_id uuid NOT NULL,
-    namespace_id uuid NOT NULL,
-    created_by_id uuid NOT NULL
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT members_uuid_not_null NOT NULL,
+    user_id uuid CONSTRAINT members_user_uuid_not_null NOT NULL,
+    namespace_id uuid CONSTRAINT members_namespace_uuid_not_null NOT NULL,
+    created_by_id uuid CONSTRAINT members_created_by_uuid_not_null NOT NULL
 );
 
 
@@ -774,9 +775,9 @@ CREATE TABLE public.namespace_group_links (
     updated_at timestamp(6) without time zone NOT NULL,
     deleted_at timestamp(6) without time zone,
     log_data jsonb,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    group_id uuid NOT NULL,
-    namespace_id uuid NOT NULL
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT namespace_group_links_uuid_not_null NOT NULL,
+    group_id uuid CONSTRAINT namespace_group_links_group_uuid_not_null NOT NULL,
+    namespace_id uuid CONSTRAINT namespace_group_links_namespace_uuid_not_null NOT NULL
 );
 
 
@@ -794,7 +795,7 @@ CREATE TABLE public.namespaces (
     log_data jsonb,
     deleted_at timestamp(6) without time zone,
     metadata_summary jsonb DEFAULT '{}'::jsonb,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT namespaces_uuid_not_null NOT NULL,
     owner_id uuid,
     parent_id uuid,
     puid character varying NOT NULL,
@@ -820,8 +821,8 @@ CREATE TABLE public.personal_access_tokens (
     updated_at timestamp(6) without time zone NOT NULL,
     log_data jsonb,
     deleted_at timestamp(6) without time zone,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    user_id uuid NOT NULL,
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT personal_access_tokens_uuid_not_null NOT NULL,
+    user_id uuid CONSTRAINT personal_access_tokens_user_uuid_not_null NOT NULL,
     integration boolean DEFAULT false NOT NULL,
     integration_host character varying,
     last_used_ips inet[] DEFAULT '{}'::inet[]
@@ -836,9 +837,9 @@ CREATE TABLE public.projects (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     deleted_at timestamp(6) without time zone,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    creator_id uuid NOT NULL,
-    namespace_id uuid NOT NULL,
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT projects_uuid_not_null NOT NULL,
+    creator_id uuid CONSTRAINT projects_creator_uuid_not_null NOT NULL,
+    namespace_id uuid CONSTRAINT projects_namespace_uuid_not_null NOT NULL,
     samples_count integer
 );
 
@@ -854,8 +855,8 @@ CREATE TABLE public.routes (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     deleted_at timestamp(6) without time zone,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    source_id uuid NOT NULL
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT routes_uuid_not_null NOT NULL,
+    source_id uuid CONSTRAINT routes_source_uuid_not_null NOT NULL
 );
 
 
@@ -873,8 +874,8 @@ CREATE TABLE public.samples (
     metadata jsonb DEFAULT '{}'::jsonb NOT NULL,
     metadata_provenance jsonb DEFAULT '{}'::jsonb NOT NULL,
     puid character varying NOT NULL,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    project_id uuid NOT NULL,
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT samples_uuid_not_null NOT NULL,
+    project_id uuid CONSTRAINT samples_project_uuid_not_null NOT NULL,
     attachments_updated_at timestamp(6) without time zone,
     deletion_reason text
 );
@@ -896,7 +897,7 @@ CREATE TABLE public.samples_workflow_executions (
     deleted_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT samples_workflow_executions_uuid_not_null NOT NULL,
     workflow_execution_id uuid,
     sample_id uuid,
     attachments_updated_at timestamp(6) without time zone,
@@ -958,7 +959,7 @@ CREATE TABLE public.site_banners (
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
     CONSTRAINT site_banners_singleton_guard_check CHECK (((singleton_guard)::text = 'global'::text)),
-    CONSTRAINT site_banners_style_check CHECK (((style)::text = ANY (ARRAY[('info'::character varying)::text, ('warning'::character varying)::text, ('danger'::character varying)::text, ('success'::character varying)::text])))
+    CONSTRAINT site_banners_style_check CHECK (((style)::text = ANY ((ARRAY['info'::character varying, 'warning'::character varying, 'danger'::character varying, 'success'::character varying])::text[])))
 );
 
 
@@ -1000,9 +1001,13 @@ CREATE TABLE public.users (
     first_name character varying,
     last_name character varying,
     locale character varying DEFAULT 'en'::character varying,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT users_uuid_not_null NOT NULL,
     user_type integer DEFAULT 0,
-    system boolean DEFAULT false NOT NULL
+    system boolean DEFAULT false NOT NULL,
+    confirmation_token character varying,
+    confirmed_at timestamp(6) without time zone,
+    confirmation_sent_at timestamp(6) without time zone,
+    unconfirmed_email character varying
 );
 
 
@@ -1023,8 +1028,8 @@ CREATE TABLE public.workflow_executions (
     deleted_at timestamp(6) without time zone,
     created_at timestamp(6) without time zone NOT NULL,
     updated_at timestamp(6) without time zone NOT NULL,
-    id uuid DEFAULT gen_random_uuid() NOT NULL,
-    submitter_id uuid NOT NULL,
+    id uuid DEFAULT gen_random_uuid() CONSTRAINT workflow_executions_uuid_not_null NOT NULL,
+    submitter_id uuid CONSTRAINT workflow_executions_submitter_uuid_not_null NOT NULL,
     attachments_updated_at timestamp(6) without time zone,
     blob_run_directory character varying,
     email_notification boolean DEFAULT false NOT NULL,
@@ -1903,6 +1908,13 @@ CREATE UNIQUE INDEX index_template_name_with_namespace ON public.metadata_templa
 
 
 --
+-- Name: index_users_on_confirmation_token; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE UNIQUE INDEX index_users_on_confirmation_token ON public.users USING btree (confirmation_token);
+
+
+--
 -- Name: index_users_on_created_at; Type: INDEX; Schema: public; Owner: -
 --
 
@@ -2226,6 +2238,8 @@ SET search_path TO "$user", public;
 
 INSERT INTO "schema_migrations" (version) VALUES
 ('20261220030200'),
+('20261217160050'),
+('20261216140831'),
 ('20261109120000'),
 ('20261105120531'),
 ('20261021000000'),

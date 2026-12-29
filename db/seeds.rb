@@ -473,6 +473,7 @@ if Rails.env.development?
       encrypted_password: password_hash,
       first_name: 'User',
       last_name: x.to_s,
+      confirmed_at: starting_created_at + x.minutes,
       created_at: starting_created_at + x.minutes,
       updated_at: starting_created_at + x.minutes
     }

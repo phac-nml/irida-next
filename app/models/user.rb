@@ -8,13 +8,14 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   has_logidze
   # Include default devise modules. Others available are:
-  # :confirmable, :lockable, :timeoutable, :trackable and :omniauthable
+  # :lockable, :timeoutable, :trackable and :omniauthable
   devise :database_authenticatable,
          :registerable,
          :recoverable,
          :rememberable,
          :validatable,
-         :omniauthable
+         :omniauthable,
+         :confirmable
 
   has_one :namespace,
           class_name: "Namespaces::UserNamespace",
@@ -37,6 +38,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   has_many :groups, through: :members
 
   before_validation :ensure_namespace
+  before_validation :skip_confirmation_for_bots
   before_save :ensure_namespace
 
   delegate :full_path, to: :namespace
@@ -110,6 +112,12 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     user.email = auth.info.email
     user.password = Devise.friendly_token[0, 20] if user.password.blank?
     user.locale = locale
+    # Identity (including email) is already verified by the external provider, so skip
+    # Devise's confirmation requirement and email reconfirmation postponement for these
+    # domain users; otherwise new users could never sign in and existing users' emails
+    # would never sync from the provider.
+    user.skip_confirmation! unless user.confirmed?
+    user.skip_reconfirmation!
 
     # provider specific attributes are configured here
     case auth.provider
@@ -190,6 +198,16 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
     else
       build_namespace(name: build_namespace_name, path: build_namespace_path)
     end
+  end
+
+  # Bot accounts (project/group bots, automation bots) use generated, unmonitored
+  # email addresses and authenticate via personal access tokens, not an email
+  # confirmation link, so they must bypass Devise's confirmable requirement entirely.
+  def skip_confirmation_for_bots
+    return unless bot?
+
+    skip_confirmation! unless confirmed?
+    skip_reconfirmation!
   end
 
   def password_required?
