@@ -106,6 +106,7 @@ export default class extends Controller {
         ? this.inputContainerTarget
         : this.#rangeInputs()[0].parentElement,
       dropdown: this.#calendar,
+      placement: "bottom-start",
       distance: 10,
       autoSize: false,
       manageAria: false,

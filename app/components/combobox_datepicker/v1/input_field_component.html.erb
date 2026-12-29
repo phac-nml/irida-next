@@ -11,7 +11,7 @@
   </label>
 <% end %>
 
-<div class="relative max-w-sm" aria-live="polite" data-combobox-datepicker--v1--input-target="inputContainer">
+<div class="relative w-72 max-w-full" aria-live="polite" data-combobox-datepicker--v1--input-target="inputContainer">
   <% if range? %>
     <input
       type="hidden"
@@ -34,7 +34,7 @@
   <% if range? %>
     <div
       class="
-        flex min-h-11 items-center gap-1 rounded-[var(--pvc-radius-control)] border
+        flex min-h-11 items-center justify-center gap-1 rounded-[var(--pvc-radius-control)] border
         border-[var(--pvc-color-border-strong)] bg-white ps-10 pe-10 text-sm
         has-[[aria-invalid=true]]:border-[var(--pvc-color-danger-strong)] dark:bg-slate-800
       "
@@ -60,9 +60,11 @@
           type="text"
           id="<%= @input_id %>-<%= position %>"
           class="
-            block min-h-0! w-[11ch]! min-w-0 rounded-none! border-0! border-b-2! border-transparent! bg-transparent!
-            p-0! py-0.5! text-sm text-slate-900 outline-hidden! focus:border-primary-700!
-            aria-invalid:border-[var(--pvc-color-danger-strong)]! dark:text-white dark:placeholder-slate-400
+            block min-h-0! w-[9.25ch]! min-w-0 rounded-none! border-0! border-b-2! border-transparent!
+            bg-transparent! p-0! py-0.5! text-sm text-slate-900 tabular-nums outline-hidden!
+            placeholder-shown:field-sizing-content placeholder-shown:w-[11ch]! focus:border-primary-700!
+            aria-invalid:border-[var(--pvc-color-danger-strong)]!
+            supports-[field-sizing:content]:placeholder-shown:w-auto! dark:text-white dark:placeholder-slate-400
             dark:focus:border-primary-300!
           "
           role="combobox"
@@ -95,8 +97,8 @@
       name="<%= @input_name %>"
       id="<%= @input_id %>"
       class="
-        min-w-full rounded-[var(--pvc-radius-control)] border-[var(--pvc-color-border-strong)] px-10 py-2.5 text-sm
-        text-slate-900 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400
+        min-h-11 w-full rounded-[var(--pvc-radius-control)] border-[var(--pvc-color-border-strong)] px-10 py-2.5
+        text-sm text-slate-900 tabular-nums dark:bg-slate-800 dark:text-white dark:placeholder-slate-400
       "
       role="combobox"
       aria-haspopup="dialog"
