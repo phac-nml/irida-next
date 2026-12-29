@@ -14,6 +14,7 @@ export default class FloatingDropdown {
   #triggerType; // Type of trigger (e.g. 'click', 'none')
   #dropdown; // DOM element of the floating dropdown
   #strategy; // Positioning strategy ('absolute' or 'fixed')
+  #placement; // Floating UI placement relative to the trigger (e.g. 'bottom', 'bottom-start')
   #distance; // Distance in pixels between trigger and dropdown
   #manageAria; // Whether to manage ARIA attributes
   #autoSize; // Whether to autoSize dropdown based on available space or not
@@ -32,6 +33,7 @@ export default class FloatingDropdown {
     triggerType = "none",
     dropdown,
     strategy = "absolute",
+    placement = "bottom",
     distance = 0,
     manageAria = true,
     autoSize = true,
@@ -42,6 +44,7 @@ export default class FloatingDropdown {
     this.#triggerType = triggerType;
     this.#dropdown = dropdown;
     this.#strategy = strategy;
+    this.#placement = placement;
     this.#distance = distance;
     this.#manageAria = manageAria;
     this.#autoSize = autoSize;
@@ -109,6 +112,7 @@ export default class FloatingDropdown {
     this.#trigger = null;
     this.#dropdown = null;
     this.#strategy = null;
+    this.#placement = null;
     this.#manageAria = null;
     this.#autoSize = null;
     this.#visible = false;
@@ -125,10 +129,11 @@ export default class FloatingDropdown {
     const trigger = this.#trigger;
     const dropdown = this.#dropdown;
     const strategy = this.#strategy;
+    const placement = this.#placement;
 
     computePosition(trigger, dropdown, {
       strategy,
-      placement: "bottom",
+      placement,
       middleware: [
         flip(),
         offset(this.#distance),
