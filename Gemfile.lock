@@ -855,6 +855,7 @@ DEPENDENCIES
   i18n-tasks (~> 1.3.0)
   jbuilder
   json (< 3.0)
+  jwt
   lefthook (~> 2.3)
   listen
   local_time (~> 3.0, >= 3.0.2)
