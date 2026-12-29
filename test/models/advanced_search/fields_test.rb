@@ -35,6 +35,18 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
     assert fields[:fields]["metadata"][:metadata]
     assert_equal false, fields[:fields]["metadata"][:enum]
     assert_equal false, fields[:fields]["metadata"][:grouped]
+    assert_empty fields[:fields]["metadata"][:date_operators]
+  end
+
+  test "for_samples exposes metadata date operators on grouped metadata fields" do
+    Flipper.enable(:advanced_search_metadata_operators)
+
+    fields = AdvancedSearch::Fields.for_samples(sample_fields: %w[name], metadata_fields: %w[collection_date])
+
+    assert_equal AdvancedSearch::OperatorCatalog.metadata_date_operators,
+                 fields[:fields]["metadata.collection_date"][:date_operators]
+    assert_not_includes fields[:fields]["metadata.collection_date"][:date_operators], "date_exists"
+    assert_empty fields[:fields]["name"][:date_operators]
   end
 
   test "for_attachments reuses attachment table labels for metadata fields" do

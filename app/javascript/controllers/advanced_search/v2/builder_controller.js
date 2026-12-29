@@ -512,7 +512,8 @@ export default class AdvancedSearch__V2__BuilderController extends Controller {
       return this.listValueTemplateTarget;
     }
 
-    if (this.#fieldConfiguration(selectedField).date) {
+    const fieldConfig = this.#fieldConfiguration(selectedField);
+    if (fieldConfig.date || fieldConfig.date_operators?.includes(operator)) {
       return BETWEEN_OPERATORS.test(operator)
         ? this.dateBetweenValueTemplateTarget
         : this.dateValueTemplateTarget;

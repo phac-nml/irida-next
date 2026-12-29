@@ -218,7 +218,10 @@ export default class AdvancedSearch__V1Controller extends Controller {
       let templateTarget;
       if (["in", "not_in", "text_in", "text_not_in"].includes(operator)) {
         templateTarget = this.listValueTemplateTarget;
-      } else if (fieldConfig.date) {
+      } else if (
+        fieldConfig.date ||
+        fieldConfig.date_operators?.includes(operator)
+      ) {
         templateTarget = operator.includes("between")
           ? this.dateBetweenValueTemplateTarget
           : this.dateValueTemplateTarget;

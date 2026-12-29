@@ -84,6 +84,54 @@ module AdvancedSearch
         assert_includes html, "optgroup"
         assert_empty invalid_optgroup_attributes
       end
+      test "renders a datepicker for metadata date operators" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        search = Sample::Query.new(
+          groups: [
+            Sample::SearchGroup.new(
+              conditions: [
+                Sample::SearchCondition.new(field: "metadata.collection_date", operator: "date_equals",
+                                             value: "2024-01-01")
+              ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.build(options: [ %w[Collection\ Date metadata.collection_date] ], groups: {})
+
+        html = ApplicationController.render(
+          AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields:),
+          layout: false
+        )
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+        metadata_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="metadata.collection_date"]')
+        datepicker = metadata_fieldset.at_css("[data-controller]")
+
+        assert_equal "combobox-datepicker--v1--input", datepicker["data-controller"]
+      end
+
+      test "does not render a datepicker for metadata date_exists operator" do
+        Flipper.enable(:advanced_search_metadata_operators)
+        search = Sample::Query.new(
+          groups: [
+            Sample::SearchGroup.new(
+              conditions: [
+                Sample::SearchCondition.new(field: "metadata.collection_date", operator: "date_exists", value: nil)
+              ]
+            )
+          ]
+        )
+        fields = AdvancedSearch::Fields.build(options: [ %w[Collection\ Date metadata.collection_date] ], groups: {})
+
+        html = ApplicationController.render(
+          AdvancedSearch::V1::Component.new(form: build_form(search), search:, fields:),
+          layout: false
+        )
+        fragment = Nokogiri::HTML::DocumentFragment.parse(html)
+        metadata_fieldset = fragment.at_css('fieldset[data-advanced-search-selected-field="metadata.collection_date"]')
+        datepicker = metadata_fieldset.at_css("[data-controller='combobox-datepicker--v1--input']")
+
+        assert_nil datepicker
+      end
     end
   end
 end

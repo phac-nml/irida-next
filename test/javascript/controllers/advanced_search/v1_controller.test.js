@@ -600,6 +600,30 @@ describe(identifier, () => {
     expect(value().querySelector("input").type).toBe("date");
   });
 
+  it("renders date value controls for operators listed in the field's date_operators", () => {
+    controller.fieldsValue = {
+      ...controller.fieldsValue,
+      metadata: {
+        operators: {
+          Text: { text_equals: "text_equals" },
+          Date: { date_equals: "date_equals", date_between: "date_between" },
+        },
+        grouped: true,
+        metadata: true,
+        date_operators: ["date_equals", "date_between"],
+      },
+    };
+    change(field(), "metadata.collection_date");
+    change(operator(), "date_equals");
+    expect(conditions()[0].querySelectorAll(".value")).toHaveLength(1);
+    expect(value().querySelector("input").type).toBe("date");
+    change(operator(), "date_between");
+    expect(conditions()[0].querySelectorAll(".value")).toHaveLength(2);
+    expect(value().querySelector("input").type).toBe("date");
+    change(operator(), "text_equals");
+    expect(value().querySelector("input").type).not.toBe("date");
+  });
+
   it("ignores reindexing a group outside the search container", () => {
     const group = groups()[0];
     root.append(group);
