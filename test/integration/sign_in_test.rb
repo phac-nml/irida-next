@@ -223,4 +223,43 @@ class SignInTest < ActionDispatch::IntegrationTest
   ensure
     Thread.current[:stubbed_omniauth_providers] = nil
   end
+
+  test "should display confirmation link when password authentication is enabled and no button based providers are configured" do
+    Thread.current[:stubbed_omniauth_providers] = []
+
+    get new_user_session_path
+
+    assert_response :success
+    assert_select "a[href=?]", new_user_confirmation_path,
+                  text: I18n.t(:'devise.shared.links.confirmation_link')
+  ensure
+    Thread.current[:stubbed_omniauth_providers] = nil
+  end
+
+  test "should display confirmation link when button based providers are configured and local account is selected" do
+    get new_user_session_path(local: true)
+
+    assert_response :success
+    assert_select "a[href=?]", new_user_confirmation_path,
+                  text: I18n.t(:'devise.shared.links.confirmation_link')
+  end
+
+  test "should not display confirmation link when button based providers are configured without local account selected" do
+    get new_user_session_path
+
+    assert_response :success
+    assert_select "a[href=?]", new_user_confirmation_path, count: 0
+  end
+
+  test "should not display confirmation link when password authentication is disabled" do
+    Thread.current[:stubbed_omniauth_providers] = []
+    Irida::CurrentSettings.current_application_settings.update(password_authentication_enabled: false)
+
+    get new_user_session_path
+
+    assert_response :success
+    assert_select "a[href=?]", new_user_confirmation_path, count: 0
+  ensure
+    Thread.current[:stubbed_omniauth_providers] = nil
+  end
 end
