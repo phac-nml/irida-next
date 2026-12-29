@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class GroupsQueryTest < ActiveSupport::TestCase
+class GroupsQueryRansackTest < ActiveSupport::TestCase
   GROUPS_RANSACK_QUERY = <<~GRAPHQL
     query($filter: GroupFilter, $orderBy: GroupOrder) {
       groups(filter: $filter, orderBy: $orderBy) {

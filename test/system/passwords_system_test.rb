@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-class PasswordsTest < ApplicationSystemTestCase
+class PasswordsSystemTest < ApplicationSystemTestCase
   setup do
     @settings = Irida::CurrentSettings.current_application_settings
     @original_password_authentication_enabled = @settings.password_authentication_enabled

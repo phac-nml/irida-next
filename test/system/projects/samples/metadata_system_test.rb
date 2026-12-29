@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 module Projects
   module Samples
-    class MetadataTest < ApplicationSystemTestCase
+    class MetadataSystemTest < ApplicationSystemTestCase
       include ActionView::Helpers::SanitizeHelper
 
       setup do

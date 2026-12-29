@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-class ProjectsTest < ApplicationSystemTestCase
+class ProjectsSystemTest < ApplicationSystemTestCase
   def setup
     @user = users(:john_doe)
     login_as @user

@@ -5,7 +5,7 @@ require "open3"
 require "tmpdir"
 require Rails.root.join("bin/worktree_setup").to_s
 
-class WorktreeSetupTest < ActiveSupport::TestCase
+class WorktreeSetupProvisioningTest < ActiveSupport::TestCase
   PRIMARY_LOCAL_NIX = <<~NIX
     { lib, pkgs, ... }:
 

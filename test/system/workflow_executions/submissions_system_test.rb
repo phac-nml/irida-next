@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 module WorkflowExecutions
-  class SubmissionsTest < ApplicationSystemTestCase
+  class SubmissionsSystemTest < ApplicationSystemTestCase
     include ActionView::Helpers::SanitizeHelper
 
     setup do

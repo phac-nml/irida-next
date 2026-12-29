@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class PipelinesTest < ActiveSupport::TestCase
+class PipelinesConfigTest < ActiveSupport::TestCase
   test "disable automated workflow executions after pipeline registration" do
     assert_not Irida::Pipelines.instance.pipelines.empty?
     pipeline = Irida::Pipelines.instance.pipelines["phac-nml/iridanextexample_1.0.0"]

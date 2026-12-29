@@ -153,11 +153,27 @@ jobs:
         run: |
           bin/rails generate rails_icons:sync --libraries=phosphor heroicons
 
+      - name: Prepare database
+        env:
+          RAILS_ENV: test
+        run: bin/rails db:test:prepare
+
       - name: Run tests
         env:
           RAILS_ENV: test
+          SIMPLECOV_COMMAND_NAME: unit
           DEFAULT_TEST_EXCLUDE: test/{system,integration/sapporo,dummy,fixtures}/**/*_test.rb
-        run: bin/rails db:test:prepare test
+        run: bin/rails test
+
+      - name: Upload coverage resultset
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-unit
+          path: coverage/.resultset.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
   system-test:
     timeout-minutes: 35
@@ -218,10 +234,26 @@ jobs:
       - name: Install icons
         run: bin/rails generate rails_icons:install --libraries=phosphor heroicons
 
+      - name: Prepare database
+        env:
+          RAILS_ENV: test
+        run: bin/rails db:test:prepare
+
       - name: Run System Tests
         env:
           RAILS_ENV: test
-        run: bin/rails db:test:prepare test:system
+          SIMPLECOV_COMMAND_NAME: system
+        run: bin/rails test:system
+
+      - name: Upload coverage resultset
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-system
+          path: coverage/.resultset.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
 
       - name: Keep screenshots from failed system tests
         uses: actions/upload-artifact@v7
@@ -312,4 +344,63 @@ jobs:
         run: sudo chmod -R 777 ${GITHUB_WORKSPACE}
 
       - name: Run tests
+        env:
+          SIMPLECOV_COMMAND_NAME: sapporo
         run: bin/rails test test/integration/sapporo/integration_sapporo_test.rb
+
+      - name: Upload coverage resultset
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-sapporo
+          path: coverage/.resultset.json
+          include-hidden-files: true
+          if-no-files-found: error
+          retention-days: 1
+
+  coverage:
+    needs: [test, system-test, sapporo-test]
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Set up Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          bundler-cache: true
+
+      - name: Download coverage resultsets
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          path: coverage-parts
+
+      - name: Collate coverage
+        run: bundle exec rake coverage:report
+
+      - name: Coverage summary
+        run: |
+          {
+            echo '## Ruby coverage'
+            echo '```'
+            bundle exec simplecov report --no-color
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Annotate uncovered lines in this PR
+        if: github.event_name == 'pull_request'
+        run: bundle exec simplecov patch --base origin/${{ github.base_ref }} --annotate github
+
+      - name: Upload coverage report
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-report
+          path: coverage/
+          include-hidden-files: true
