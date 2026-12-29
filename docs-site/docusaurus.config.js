@@ -23,6 +23,16 @@ const config = {
   organizationName: "phac-nml", // Usually your GitHub org/user name.
   projectName: "irida-next", // Usually your repo name.
 
+  future: {
+    v4: true,
+    // Rspack lacks the `cli` export webpack-dev-server 6 requires, so
+    // `docusaurus start` crashes; use webpack until Docusaurus supports it.
+    faster: {
+      rspackBundler: false,
+      rspackPersistentCache: false,
+    },
+  },
+
   onBrokenLinks: "throw",
   markdown: {
     hooks: {
@@ -116,9 +126,6 @@ const config = {
       prism: {
         theme: themes.github,
         darkTheme: themes.dracula,
-      },
-      future: {
-        experimental_faster: true,
       },
     }),
 };
