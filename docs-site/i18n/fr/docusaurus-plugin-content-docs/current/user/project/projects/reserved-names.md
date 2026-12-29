@@ -11,7 +11,7 @@ Pour une liste de mots qui ne sont pas autorisés à être utilisés comme noms 
 - `TOP_LEVEL_ROUTES` : sont des noms qui sont réservés comme noms d'utilisateur ou groupes de niveau supérieur.
 - `WILDCARD_ROUTES` : sont des noms qui sont réservés pour les groupes enfants ou les projets.
 
-## Limitations sur les noms de projet {#limitations-on-project-names}
+## Limitations sur les noms de projet {/* #limitations-on-project-names */}
 
 - Les noms de projet doivent commencer par une lettre, un chiffre, un emoji ou "\_".
 - Les noms de projet ne peuvent contenir que des lettres, des chiffres, des emojis, "\_", ".", des tirets ou des espaces.
@@ -20,7 +20,7 @@ Pour une liste de mots qui ne sont pas autorisés à être utilisés comme noms 
 - Les slugs de projet ne doivent pas contenir de caractères spéciaux consécutifs.
 - Les slugs de projet ne peuvent pas se terminer par un caractère spécial.
 
-## Noms de projet réservés {#reserved-project-names}
+## Noms de projet réservés {/* #reserved-project-names */}
 
 Il n'est pas possible de créer un projet avec les noms suivants :
 

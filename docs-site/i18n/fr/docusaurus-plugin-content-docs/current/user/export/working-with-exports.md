@@ -4,7 +4,7 @@ id: working-with-exports
 title: Travailler avec les exportations
 ---
 
-## Voir les exportations {#view-exports}
+## Voir les exportations {/* #view-exports */}
 
 Il existe deux façons de naviguer et de voir vos exportations :
 
@@ -13,7 +13,7 @@ Il existe deux façons de naviguer et de voir vos exportations :
 
 La page des exportations répertorie toutes vos exportations actuelles.
 
-## Voir une seule exportation {#view-single-export}
+## Voir une seule exportation {/* #view-single-export */}
 
 Pour voir une seule exportation :
 
@@ -22,7 +22,7 @@ Pour voir une seule exportation :
 
 Chaque exportation individuelle contiendra un onglet de résumé. Les exportations d'échantillon et d'analyse auront également un onglet d'aperçu disponible. L'onglet d'aperçu contient un aperçu du contenu de l'exportation et n'est disponible qu'une fois que le statut de l'exportation est **Prêt**.
 
-## Créer une exportation d'échantillon {#create-sample-export}
+## Créer une exportation d'échantillon {/* #create-sample-export */}
 
 Prérequis :
 

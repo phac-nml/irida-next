@@ -7,7 +7,7 @@ sidebar_position: 2
 
 Utilisez les groupes pour gérer un ou plusieurs projets connexes en même temps.
 
-## Voir les groupes {#view-groups}
+## Voir les groupes {/* #view-groups */}
 
 Pour voir les groupes, dans la barre supérieure, sélectionnez **Menu principal > Groupes > Voir tous les groupes**.
 
