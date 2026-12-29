@@ -51,6 +51,7 @@
 /public/packs-test
 /node_modules
 coverage
+coverage-parts
 
 # Ignore IDE folders
 *.code-workspace

@@ -1,20 +1,13 @@
 # frozen_string_literal: true
 
 require "simplecov"
+
+SimpleCov.command_name ENV.fetch("SIMPLECOV_COMMAND_NAME", "minitest")
+# In CI each job only stores .resultset.json; the coverage job builds the reports
+SimpleCov.formatter false if ENV["CI"] == "true"
+SimpleCov.start
+
 require "public_activity/testing"
-
-module SimpleCov
-  class SourceFile
-    # override this function to silence warnings for erb files which report lines incorrectly
-    def coverage_exceeding_source_warn
-      return if filename.ends_with? ".erb"
-
-      warn "Warning: coverage data provided by Coverage [#{coverage_data['lines'].size}] exceeds number of lines in #{filename} [#{src.size}]" # rubocop:disable Layout/LineLength
-    end
-  end
-end
-
-SimpleCov.start unless ENV["CI"] == "true"
 
 ENV["RAILS_ENV"] ||= "test"
 require_relative "../config/environment"
