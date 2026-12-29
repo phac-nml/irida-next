@@ -192,8 +192,10 @@ const formatCellValue = (cell) => {
     return isoString;
   }
 
-  // For non-date values, return as-is
-  return v;
+  // For non-date values, return as-is, normalizing a missing/nullish
+  // value (e.g. a formatted-but-empty cell with no `v` property) to null
+  // so blank-row detection treats it as empty.
+  return v ?? null;
 };
 
 const rowValue = (worksheet, row, column) =>

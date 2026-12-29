@@ -426,6 +426,42 @@ describe("linelist import worker", () => {
     expect(body.variables.metadata).toEqual({ sample_1: {} });
   });
 
+  it("treats a formatted-but-empty cell (no v property) as blank", async () => {
+    const file = { arrayBuffer: async () => new ArrayBuffer(0) };
+    const worksheet = {
+      // Cells exist (e.g. carry cell formatting such as a fill color) but
+      // have no `v` property, simulating blank cells that were merely
+      // styled rather than populated with data.
+      "1:0": { s: { patternType: "solid" } },
+      "1:1": { s: { patternType: "solid" } },
+    };
+    mockRead.mockReturnValue({
+      SheetNames: ["Sheet1"],
+      Sheets: { Sheet1: worksheet },
+    });
+    mockSheetToJson.mockReturnValue([["sample_id", "country"]]);
+    mockDecodeRange.mockReturnValue({ s: { r: 0, c: 0 }, e: { r: 1, c: 1 } });
+    const fetchMock = vi.fn();
+    vi.stubGlobal("fetch", fetchMock);
+
+    await handleMessage({
+      data: {
+        mime_type: "text/csv",
+        graphql_url: "/graphql",
+        project_puid: "project-1",
+        file,
+        sample_id_column: "sample_id",
+        metadata_columns: ["country"],
+        ignore_empty_values: false,
+      },
+    });
+
+    // The formatted-but-empty row should be skipped entirely rather than
+    // counted/imported with an "undefined" sample ID.
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(posted).toEqual([{ type: "done" }]);
+  });
+
   it("imports rows in chunks and reports progress before completion", async () => {
     const rows = Array.from({ length: 101 }, (_, index) => [
       `sample_${index}`,
