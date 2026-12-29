@@ -47,6 +47,7 @@ To run the app, see the [dev-server skill](../dev-server/SKILL.md).
 
 - `rails:db:prepare` — `bin/rails db:prepare`; skipped unless `db/migrate/`, `db/structure.sql`, or `db/seeds.rb` changed since the last success.
 - `rails:db:test:reset` — `bin/rails db:test:prepare` (drops/recreates the test DB, reloads schema). Does **not** seed; tests use `test/fixtures/`.
+- `worktree:prune` — `bin/worktree prune --yes` once Postgres is ready: drops shared databases left by linked worktrees removed without `bin/worktree remove`.
 - `rails:test:targeted` — `bin/rails test`; skipped unless `app/`, `test/`, `db/migrate/`, `config/`, or `Gemfile.lock` changed since the last success. Waits for Postgres, Sapporo, and vnu (controller/component tests call `w3c_validate`; the Sapporo test needs WES).
 - `repo:preflight` — side-effect-free health check of Postgres, Sapporo, vnu, Rails, and pnpm. Run it first when the environment seems broken instead of guessing from errors.
 - `repo:lint` — the full lefthook lint/format suite (RuboCop, Herb, ESLint, Prettier scoped to files changed vs. HEAD, i18n-tasks normalize) as one command.

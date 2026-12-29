@@ -34,7 +34,7 @@
 - **Worktrees (the normal case):** you're probably in a linked worktree; the main checkout is the first entry of `git worktree list` (never hard-code its path).
   - It shares the main checkout's Postgres/Sapporo/vnu by default: start them there (`devenv up -d`) and never run `devenv up` in a shared-mode worktree.
   - It has its own `WEB_PORT` and `DB_SUFFIX` (set by `bin/worktree` in `devenv.local.nix`): use `$WEB_PORT`, never assume 3000, and never touch other worktrees' databases.
-  - Create with `bin/worktree <path> [<branch>]` (not bare `git worktree add`), then `bin/setup --skip-server` inside it; remove with `bin/worktree remove [--force] <path>`.
+  - Create with `bin/worktree <path> [<branch>]` (not bare `git worktree add`), then `bin/setup --skip-server` inside it; remove with `bin/worktree remove [--force] <path>`. Databases of worktrees removed any other way linger in the shared Postgres: `bin/worktree prune` lists them, `--yes` drops them.
 - More (isolated services, hook internals, reviewer-agent restrictions): [devenv-environment skill](.github/skills/devenv-environment/SKILL.md). Hook changes must keep `test/hooks/` passing.
 
 ## Essential Commands
