@@ -121,8 +121,13 @@ export default class FloatingDropdown {
 
   // Recalculate and apply dropdown position using Floating UI
   update() {
-    computePosition(this.#trigger, this.#dropdown, {
-      strategy: this.#strategy,
+    // positioning settles asynchronously and destroy() may null these fields in the meantime, so capture them now
+    const trigger = this.#trigger;
+    const dropdown = this.#dropdown;
+    const strategy = this.#strategy;
+
+    computePosition(trigger, dropdown, {
+      strategy,
       placement: "bottom",
       middleware: [
         flip(),
@@ -144,17 +149,17 @@ export default class FloatingDropdown {
       ],
     })
       .then(({ x, y }) => {
-        Object.assign(this.#dropdown.style, {
-          position: this.#strategy,
+        Object.assign(dropdown.style, {
+          position: strategy,
           left: `${x}px`,
           top: `${y}px`,
         });
       })
       .catch(() => {
         // fallback for when Floating UI fails; we simply align below trigger
-        const triggerRect = this.#trigger.getBoundingClientRect();
-        Object.assign(this.#dropdown.style, {
-          position: this.#strategy,
+        const triggerRect = trigger.getBoundingClientRect();
+        Object.assign(dropdown.style, {
+          position: strategy,
           left: `${triggerRect.left}px`,
           top: `${triggerRect.bottom}px`,
         });

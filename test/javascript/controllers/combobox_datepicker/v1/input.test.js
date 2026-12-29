@@ -1,7 +1,10 @@
-import { Application } from "@hotwired/stimulus";
 import { beforeEach, afterEach, describe, expect, it, vi } from "vitest";
 import InputController from "../../../../../app/javascript/controllers/combobox_datepicker/v1/input_controller.js";
 import CalendarController from "../../../../../app/javascript/controllers/combobox_datepicker/v1/calendar_controller.js";
+import {
+  startApplication,
+  stopApplication,
+} from "../../../helpers/stimulus.js";
 import {
   renderBaseFixture,
   renderMinDate,
@@ -12,7 +15,7 @@ import {
 } from "./test_helpers.js";
 
 async function startController() {
-  const application = Application.start();
+  const application = startApplication();
   application.register("combobox-datepicker--v1--input", InputController);
   application.register("combobox-datepicker--v1--calendar", CalendarController);
   await Promise.resolve();
@@ -27,10 +30,9 @@ describe("combobox_datepicker input testing", () => {
     vi.useFakeTimers();
   });
 
-  afterEach(() => {
-    application?.stop();
+  afterEach(async () => {
+    await stopApplication(application);
     vi.useRealTimers();
-    document.body.innerHTML = "";
   });
 
   describe("default datepicker without min or max date", () => {
