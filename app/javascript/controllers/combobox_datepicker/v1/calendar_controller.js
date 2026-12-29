@@ -27,12 +27,16 @@ export default class extends Controller {
     "outOfMonthDateTemplate",
     "clearButton",
     "headerAriaLive",
+    "rangeStatus",
   ];
 
   static values = {
     months: Array,
     locale: String,
     range: Boolean,
+    rangeStartAnnouncement: String,
+    rangeCompleteAnnouncement: String,
+    rangeCancelAnnouncement: String,
   };
 
   // today's date attributes for quick access
@@ -348,11 +352,14 @@ export default class extends Controller {
     return { year: year, month: month };
   }
 
-  #addStylingToDates() {
+  // range mode: in-progress preview of the range between the anchor and `previewDate` (e.g. the currently
+  // hovered/focused date), rendered without committing any state. Pass nothing to fall back to the
+  // anchor-only (or fully committed) rendering.
+  #addStylingToDates(previewDate = null) {
     // always start from a clean slate: previous calls may have left SELECTED_DATE/IN_RANGE/TODAYS_DATE
     // classes on nodes that are no longer part of the current selection (e.g. a stale committed range's
-    // highlighting), and those calls restyle in place rather than rebuilding the grid, so stale classes must
-    // be explicitly cleared before reapplying.
+    // highlighting, or a prior hover preview), and those calls restyle in place rather than rebuilding the
+    // grid, so stale classes must be explicitly cleared before reapplying.
     this.#resetDateStyling();
 
     // today's date
@@ -386,7 +393,7 @@ export default class extends Controller {
     }
 
     const selectedDate = this.rangeValue
-      ? this.#applyRangeStyling()
+      ? this.#applyRangeStyling(previewDate)
       : this.#applySingleDateStyling();
 
     // today's date is present but is not selected, add the 'dot' styling to indicate today's date
@@ -434,25 +441,35 @@ export default class extends Controller {
   }
 
   // range mode: styles the committed start/end dates (or the in-progress anchor), shades the days in between,
-  // and returns the start-date node (used by the caller to avoid double-styling today's date).
-  #applyRangeStyling() {
-    const endpointStyle = (dateString) => {
+  // and returns the start-date node (used by the caller to avoid double-styling today's date). While an
+  // anchor is pending and no end date is committed yet, `previewDate` (e.g. the hovered/focused date) is
+  // rendered as a tentative end date, without committing any state. A tentative end date (and the dates
+  // shaded between it and the anchor) get the SELECTED_DATE/IN_RANGE visual styling but not aria-selected,
+  // since nothing has actually been selected yet; only the anchor and a truly committed range are announced
+  // as selected to assistive technology.
+  #applyRangeStyling(previewDate = null) {
+    const isPreviewing = Boolean(this.#rangeAnchor && previewDate);
+
+    const endpointStyle = (dateString, selected) => {
       const node = getDateNode(this.calendarTarget, dateString);
       if (node && node.getAttribute("aria-disabled") !== "true") {
         node.classList.remove(...CALENDAR_CLASSES["IN_MONTH"]);
         node.classList.add(...CALENDAR_CLASSES["SELECTED_DATE"]);
-        node.setAttribute("aria-selected", "true");
+        if (selected) node.setAttribute("aria-selected", "true");
       }
       return node;
     };
 
-    // while an anchor is pending, the committed range is hidden until the range is completed
+    // while an anchor is pending, the committed range is hidden (but kept, so Escape can restore it)
     const rangeStart = this.#rangeAnchor || this.#selectedStartDate;
-    const rangeEnd = this.#rangeAnchor ? "" : this.#selectedEndDate;
+    const rangeEnd = this.#rangeAnchor
+      ? previewDate || ""
+      : this.#selectedEndDate;
 
-    const startNode = endpointStyle(rangeStart);
+    // the anchor (or a committed start date) is always a real selection
+    const startNode = endpointStyle(rangeStart, true);
     if (rangeEnd && rangeEnd !== rangeStart) {
-      endpointStyle(rangeEnd);
+      endpointStyle(rangeEnd, !isPreviewing);
     }
 
     if (rangeStart && rangeEnd && rangeStart !== rangeEnd) {
@@ -462,7 +479,7 @@ export default class extends Controller {
         const date = node.getAttribute("data-date");
         if (date > lowerBound && date < upperBound) {
           node.classList.add(...CALENDAR_CLASSES["IN_RANGE"]);
-          node.setAttribute("aria-selected", "true");
+          if (!isPreviewing) node.setAttribute("aria-selected", "true");
         }
       });
     }
@@ -681,6 +698,23 @@ export default class extends Controller {
     }
   }
 
+  // range mode: while an anchor is pending (first date chosen, second not yet), preview the range between the
+  // anchor and the hovered/focused date without committing any state. No-ops outside range mode or before an
+  // anchor is chosen.
+  previewRangeDate(event) {
+    if (!this.rangeValue || !this.#rangeAnchor) return;
+    const hoveredDate = event.target;
+    if (hoveredDate.getAttribute("aria-disabled")) return;
+    this.#addStylingToDates(hoveredDate.getAttribute("data-date"));
+  }
+
+  // range mode: called when the mouse/focus leaves a date cell, reverting the preview back to the anchor-only
+  // (or fully committed) rendering.
+  clearRangePreview() {
+    if (!this.rangeValue || !this.#rangeAnchor) return;
+    this.#addStylingToDates();
+  }
+
   setRangeAnchor(date) {
     if (!this.rangeValue) return;
     this.#rangeAnchor = date || null;
@@ -712,6 +746,7 @@ export default class extends Controller {
   #selectRangeDate(clickedDate, event) {
     if (!this.#rangeAnchor) {
       this.#rangeAnchor = clickedDate;
+      this.#updateRangeStatus("start");
       // restyle in place (no grid rebuild) so keyboard focus on the anchor date is preserved
       this.#addStylingToDates();
       if (event.key === " ") this.focusCurrentDate();
@@ -725,12 +760,23 @@ export default class extends Controller {
     this.#rangeAnchor = null;
     // triggers a round-trip back through the input controller which re-shares params and rebuilds the grid
     this.comboboxDatepickerV1InputOutlet.setRangeValue(start, end);
+    this.#updateRangeStatus("complete");
 
     if (event.key === " ") {
       this.focusCurrentDate();
     } else {
       this.#hideCalendar();
     }
+  }
+
+  #updateRangeStatus(state) {
+    if (!this.hasRangeStatusTarget) return;
+    const announcements = {
+      start: this.rangeStartAnnouncementValue,
+      complete: this.rangeCompleteAnnouncementValue,
+      cancel: this.rangeCancelAnnouncementValue,
+    };
+    this.rangeStatusTarget.innerText = announcements[state];
   }
 
   // clear selection by clicking clear button
@@ -742,6 +788,38 @@ export default class extends Controller {
       this.comboboxDatepickerV1InputOutlet.setInputValue("");
     }
     this.#hideCalendar();
+  }
+
+  // range mode: Escape while a start date picked in the calendar is awaiting its end date undoes that pick
+  // instead of closing the calendar. An anchor that is a committed (typed) date isn't pending, so it's kept.
+  // Returns true if a pending selection was undone.
+  undoPendingRangeSelection() {
+    if (
+      !this.rangeValue ||
+      !this.#rangeAnchor ||
+      this.#rangeAnchor === this.#committedRangeAnchor()
+    ) {
+      return false;
+    }
+
+    this.#rangeAnchor = this.#committedRangeAnchor();
+    this.#updateRangeStatus("cancel");
+
+    if (this.#selectedStartDate && this.#selectedEndDate) {
+      // restore the previously committed range and move the calendar back to its start date
+      const startDate = new Date(this.#selectedStartDate);
+      this.#selectedYear = startDate.getUTCFullYear();
+      this.#selectedMonthIndex = startDate.getUTCMonth();
+      this.idempotentConnect();
+      focusDate(
+        this.calendarTarget,
+        getDateNode(this.calendarTarget, this.#selectedStartDate),
+      );
+    } else {
+      // restyle in place (no grid rebuild) so keyboard focus stays on the current date
+      this.#addStylingToDates();
+    }
+    return true;
   }
 
   // handles ArrowLeft/Right keyboard navigation
