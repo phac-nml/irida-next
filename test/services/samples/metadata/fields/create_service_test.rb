@@ -5,7 +5,7 @@ require "test_helper"
 module Samples
   module Metadata
     module Fields
-      class UpdateServiceTest < ActiveSupport::TestCase
+      class CreateServiceTest < ActiveSupport::TestCase
         def setup
           @user = users(:john_doe)
           @sample32 = samples(:sample32)

@@ -4,7 +4,7 @@ require "application_system_test_case"
 
 module Projects
   module Samples
-    class AttachmentsTest < ApplicationSystemTestCase
+    class AttachmentsSystemTest < ApplicationSystemTestCase
       include ActionView::Helpers::SanitizeHelper
       include ActionView::Helpers::NumberHelper
       include ActionView::Helpers::DateHelper

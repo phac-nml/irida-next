@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class PipelinesTest < ActiveSupport::TestCase
+class PipelineTest < ActiveSupport::TestCase
   test "automatable" do
     pipeline = Irida::Pipeline.new("test/pipeline",
                                    { "name" => "Test Pipeline", "description" => "A test pipeline",

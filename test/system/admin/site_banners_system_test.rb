@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 module Admin
-  class SiteBannersTest < ApplicationSystemTestCase
+  class SiteBannersSystemTest < ApplicationSystemTestCase
     setup do
       login_as users(:system_user)
     end

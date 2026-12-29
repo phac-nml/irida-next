@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 module Profiles
-  class ExperimentalFeaturesTest < ApplicationSystemTestCase
+  class ExperimentalFeaturesSystemTest < ApplicationSystemTestCase
     include UserOptInFeaturesTestHelper
 
     setup do

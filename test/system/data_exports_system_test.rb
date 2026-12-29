@@ -2,7 +2,7 @@
 
 require "application_system_test_case"
 
-class DataExportsTest < ApplicationSystemTestCase
+class DataExportsSystemTest < ApplicationSystemTestCase
   include ActionView::Helpers::SanitizeHelper
 
   def setup

@@ -32,6 +32,18 @@ require "minitest/retry"
 
 Minitest::Retry.use! if ENV["CI"] == "true"
 
+# Runs once every test file is loaded and before parallel workers fork, so a local
+# `bin/rails test:system` merges with `bin/rails test` coverage instead of replacing it
+module SystemTestCoverageName
+  def self.minitest_plugin_init(_options)
+    return if ENV.key?("SIMPLECOV_COMMAND_NAME") || !defined?(ActionDispatch::SystemTestCase)
+
+    runnables = Minitest::Runnable.runnables.select { |runnable| runnable.runnable_methods.any? }
+    SimpleCov.command_name "system" if runnables.any? && runnables.all? { |runnable| runnable < ActionDispatch::SystemTestCase }
+  end
+end
+Minitest.extensions << SystemTestCoverageName
+
 module ActiveSupport
   class TestCase
     parallelize_setup do |worker|

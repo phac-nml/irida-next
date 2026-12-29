@@ -2,7 +2,7 @@
 
 require "test_helper"
 
-class CreateProjectMutationTest < ActiveSupport::TestCase
+class CreateGroupMutationTest < ActiveSupport::TestCase
   CREATE_GROUP_MUTATION = <<~GRAPHQL
     mutation($name: String!, $description: String!) {
       createGroup(input: { name: $name, description: $description }) {

@@ -3,7 +3,7 @@
 require "application_system_test_case"
 
 module Groups
-  class SamplesTest < ApplicationSystemTestCase
+  class SamplesSystemTest < ApplicationSystemTestCase
     include ActionView::Helpers::SanitizeHelper
 
     def setup
