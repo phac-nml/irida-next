@@ -146,6 +146,14 @@ module ComboboxDatepicker
         @calendar_arguments[:data]["combobox-datepicker--v1--calendar-months-value"] = @months
         @calendar_arguments[:data]["combobox-datepicker--v1--calendar-locale-value"] = I18n.locale
         @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-value"] = @range
+        return unless @range
+
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-start-announcement-value"] =
+          I18n.t("components.datepicker.aria_label.range_start_selected")
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-complete-announcement-value"] =
+          I18n.t("components.datepicker.aria_label.range_complete")
+        @calendar_arguments[:data]["combobox-datepicker--v1--calendar-range-cancel-announcement-value"] =
+          I18n.t("components.datepicker.aria_label.range_start_cancelled")
       end
     end
   end
