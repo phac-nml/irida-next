@@ -197,11 +197,39 @@ module WorkflowExecutions
       assert_response :not_found
     end
 
+    test "samplesheet for a non-executable pipeline" do
+      post_samplesheet(namespace: projects(:project1).namespace, sample_ids: [ samples(:sample1).id ],
+                       workflow_version: "1.0.0")
+
+      assert_response :not_found
+    end
+
+    test "samplesheet for a pipeline without a samplesheet schema" do
+      pipeline = Irida::Pipeline.new("phac-nml/test", { "name" => "Test Pipeline" }, { "name" => "1.0.0" },
+                                     nil, nil)
+      Irida::Pipelines.instance.stubs(:find_pipeline_by).returns(pipeline)
+
+      post_samplesheet(namespace: projects(:project1).namespace, sample_ids: [ samples(:sample1).id ])
+
+      assert_response :not_found
+    end
+
+    test "group samplesheet includes samples shared with the group" do
+      sign_in users(:subgroup_sample_actions_doe)
+
+      post_samplesheet(namespace: groups(:subgroup_sample_actions), sample_ids: [ samples(:sample71).id,
+                                                                                 samples(:sample1).id ])
+
+      assert_response :success
+      assert_includes response.body, samples(:sample71).puid
+      assert_not_includes response.body, samples(:sample1).puid
+    end
+
     private
 
-    def post_samplesheet(namespace:, sample_ids:, pipeline_id: "phac-nml/iridanextexample")
+    def post_samplesheet(namespace:, sample_ids:, pipeline_id: "phac-nml/iridanextexample", workflow_version: "1.0.2")
       post samplesheet_workflow_executions_submissions_path(format: :turbo_stream),
-           params: { namespace_id: namespace.id, pipeline_id:, workflow_version: "1.0.2", sample_ids: }
+           params: { namespace_id: namespace.id, pipeline_id:, workflow_version:, sample_ids: }
     end
 
     def assert_workflow_order(expected_items)
