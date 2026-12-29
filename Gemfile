@@ -211,7 +211,7 @@ group :development do
   gem "lookbook", "~> 2.3"
 
   # i18n-tasks
-  gem "i18n-tasks", "~> 1.2.1", require: false
+  gem "i18n-tasks", "~> 1.3.0", require: false
 
   # git hooks
   gem "lefthook", "~> 2.3", require: false
