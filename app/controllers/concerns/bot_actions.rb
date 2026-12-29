@@ -36,8 +36,8 @@ module BotActions
 
   def create # rubocop:disable Metrics/MethodLength
     authorize! @namespace, to: :create_bot_accounts?
-    @bot_account = NamespaceBot.create_namespace_bot(namespace: @namespace, bot_type: @bot_type,
-                                           attributes: bot_params, created_by: current_user)
+    @bot_account = @namespace.create_bot(bot_type: @bot_type,
+                                         attributes: bot_params, created_by: current_user)
 
     respond_to do |format|
       format.turbo_stream do
@@ -70,7 +70,7 @@ module BotActions
 
   def destroy
     authorize! @namespace, to: :destroy_bot_accounts?
-    @bot_account.remove_namespace_bot
+    @bot_account.destroy
     respond_to do |format|
       format.turbo_stream do
         if @bot_account.deleted?

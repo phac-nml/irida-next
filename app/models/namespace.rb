@@ -26,6 +26,8 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   has_many :attachments, as: :attachable, dependent: :destroy
 
+  has_many :namespace_bots, dependent: :destroy
+
   has_many :workflow_executions # rubocop:disable Rails/HasManyOrHasOneDependent
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
@@ -460,6 +462,28 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
         Group.decrement_counter(:samples_count, group_id, by: delta.abs) # rubocop:disable Rails/SkipsModelValidations
       end
     end
+  end
+
+  def create_bot(bot_type:, attributes:, created_by:) # rubocop:disable Metrics/AbcSize
+    current_count = namespace_bots.with_deleted.count
+
+    is_automation_bot = HasUserType::AUTOMATION_BOT_USER_TYPES.include?(bot_type)
+    bot_text = is_automation_bot ? "automation_bot" : "bot_#{format('%03d', current_count + 1)}"
+
+    attributes = attributes.deep_dup
+    attributes[:namespace] = self
+    attributes[:user_attributes] ||= {}
+    attributes[:user_attributes].merge!({
+                                           email: "#{puid}_#{bot_text}@iridanext.com",
+                                           user_type: bot_type,
+                                           first_name: puid,
+                                           last_name: "Bot #{format('%03d', current_count + 1)}"
+                                         })
+    attributes[:user_attributes][:members_attributes] ||= {}
+    attributes[:user_attributes][:members_attributes][:'0'] ||= {}
+    attributes[:user_attributes][:members_attributes][:'0'].merge!({ created_by:, namespace: self })
+
+    namespace_bots.create(attributes)
   end
 
   private

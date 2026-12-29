@@ -247,7 +247,7 @@ module Projects
       project = bot.namespace.project
 
       # Simulate deletion failure by making the bot not deleted
-      NamespaceBot.any_instance.expects(:remove_namespace_bot).once
+      NamespaceBot.any_instance.expects(:destroy).once
       NamespaceBot.any_instance.stubs(:deleted?).returns(false)
 
       assert_no_difference -> { project.namespace.bots.count } do
@@ -517,6 +517,55 @@ module Projects
 
       assert_response :success
       assert_select "#access-token-section > div", count: 0
+    end
+
+    test "cannot create a project bot without proper access" do
+      sign_in users(:ryan_doe)
+      namespace = groups(:group_one)
+      project = projects(:project1)
+
+      assert_no_difference -> { project.namespace.bots.count } do
+        post namespace_project_bots_path(namespace, project),
+             params: { namespace_bot: { user_attributes: {
+               members_attributes: {
+                 '0': { access_level: Member::AccessLevel::ANALYST }
+               },
+               personal_access_tokens_attributes: {
+                 '0': {
+                   name: "unauthorized_token",
+                   scopes: %w[read_api api]
+                 }
+               }
+             } } }, as: :turbo_stream
+      end
+
+      assert_response :unauthorized
+
+      assert_select 'turbo-stream[action="append"][target="flashes"]' do
+        assert_select "template" do
+          assert_select 'div[role="alert"]'
+        end
+      end
+    end
+
+    test "cannot delete a project bot without proper access" do
+      sign_in users(:ryan_doe)
+      bot = namespace_bots(:project1_bot0)
+      namespace = bot.namespace.parent
+      project = bot.namespace.project
+
+      assert_no_difference -> { project.namespace.bots.count } do
+        delete namespace_project_bot_path(namespace, project, bot),
+               as: :turbo_stream
+      end
+
+      assert_response :unauthorized
+
+      assert_select 'turbo-stream[action="append"][target="flashes"]' do
+        assert_select "template" do
+          assert_select 'div[role="alert"]'
+        end
+      end
     end
 
     test "response should be not found when trying to destroy a bot account with a non-existent id" do

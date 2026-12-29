@@ -424,6 +424,110 @@ class NamespaceTest < ActiveSupport::TestCase
     end
   end
 
+  test "create_bot creates a new project bot account" do
+    namespace = projects(:project1).namespace
+    user = users(:john_doe)
+    project_bot_type = User.user_types[:project_bot]
+    valid_attributes = {
+      user_attributes: {
+        members_attributes: {
+          '0': { access_level: Member::AccessLevel::UPLOADER }
+        },
+        personal_access_tokens_attributes: [
+          { name: "Uploader", scopes: %w[read_api api] }
+        ]
+      }
+    }
+
+    assert_difference -> { User.count } => 1, -> { PersonalAccessToken.count } => 1, -> { Member.count } => 1 do
+      bot_account = namespace.create_bot(bot_type: project_bot_type, attributes: valid_attributes, created_by: user)
+
+      assert bot_account.persisted?
+      assert_equal "project_bot", bot_account.user.user_type
+    end
+  end
+
+  test "create_bot creates a new group bot account" do
+    namespace = groups(:group_one)
+    user = users(:john_doe)
+    group_bot_type = User.user_types[:group_bot]
+    valid_attributes = {
+      user_attributes: {
+        members_attributes: {
+          '0': { access_level: Member::AccessLevel::UPLOADER }
+        },
+        personal_access_tokens_attributes: [
+          { name: "Uploader", scopes: %w[read_api api] }
+        ]
+      }
+    }
+
+    assert_difference -> { User.count } => 1, -> { PersonalAccessToken.count } => 1, -> { Member.count } => 1 do
+      bot_account = namespace.create_bot(bot_type: group_bot_type, attributes: valid_attributes, created_by: user)
+
+      assert bot_account.persisted?
+      assert_equal "group_bot", bot_account.user.user_type
+    end
+  end
+
+  test "create_bot does not persist when token name is missing" do
+    namespace = projects(:project1).namespace
+    user = users(:john_doe)
+    project_bot_type = User.user_types[:project_bot]
+    invalid_attributes = {
+      user_attributes: {
+        members_attributes: {
+          '0': { access_level: Member::AccessLevel::UPLOADER }
+        },
+        personal_access_tokens_attributes: [
+          { scopes: %w[read_api api] }
+        ]
+      }
+    }
+
+    assert_no_difference [ "User.count", "PersonalAccessToken.count", "Member.count" ] do
+      bot_account = namespace.create_bot(bot_type: project_bot_type, attributes: invalid_attributes, created_by: user)
+
+      assert bot_account.user.personal_access_tokens[0].errors.added?(:name, :blank)
+    end
+  end
+
+  test "create_bot does not persist when access level is missing" do
+    namespace = projects(:project1).namespace
+    user = users(:john_doe)
+    project_bot_type = User.user_types[:project_bot]
+    invalid_attributes = {
+      user_attributes: {
+        personal_access_tokens_attributes: [
+          { name: "newtoken", scopes: %w[read_api api] }
+        ]
+      }
+    }
+
+    assert_no_difference [ "User.count", "PersonalAccessToken.count", "Member.count" ] do
+      bot_account = namespace.create_bot(bot_type: project_bot_type, attributes: invalid_attributes, created_by: user)
+
+      assert bot_account.user.members[0].errors.added?(:access_level, :blank)
+    end
+  end
+
+  test "create_bot does not create personal access tokens for automation bots" do
+    namespace = projects(:project1).namespace
+    user = users(:john_doe)
+    project_automation_bot_type = User.user_types[:project_automation_bot]
+    valid_attributes = {
+      user_attributes: {
+        members_attributes: {
+          '0': { access_level: Member::AccessLevel::UPLOADER }
+        }
+      }
+    }
+
+    assert_difference -> { User.count } => 1, -> { PersonalAccessToken.count } => 0, -> { Member.count } => 1 do
+      namespace.create_bot(bot_type: project_automation_bot_type, attributes: valid_attributes, created_by: user)
+    end
+  end
+
   test "class-level self_and_descendants matches the per-row LIKE join it replaced" do
     owner = users(:john_doe)
     root = Group.create!(name: "Parity Root", path: "Parity-Root", owner:)

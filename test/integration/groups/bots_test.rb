@@ -241,7 +241,7 @@ module Groups
       group = bot.namespace
 
       # Simulate deletion failure by making the bot not deleted
-      NamespaceBot.any_instance.expects(:remove_namespace_bot).once
+      NamespaceBot.any_instance.expects(:destroy).once
       NamespaceBot.any_instance.stubs(:deleted?).returns(false)
 
       assert_no_difference -> { group.bots.count } do
@@ -502,6 +502,53 @@ module Groups
 
       assert_response :success
       assert_select "#access-token-section > div", count: 0
+    end
+
+    test "cannot create a group bot without proper access" do
+      sign_in users(:ryan_doe)
+      group = groups(:group_one)
+
+      assert_no_difference -> { group.bots.count } do
+        post group_bots_path(group),
+             params: { namespace_bot: { user_attributes: {
+               members_attributes: {
+                 '0': { access_level: Member::AccessLevel::UPLOADER }
+               },
+               personal_access_tokens_attributes: {
+                 '0': {
+                   name: "unauthorized_token",
+                   scopes: %w[read_api api]
+                 }
+               }
+             } } }, as: :turbo_stream
+      end
+
+      assert_response :unauthorized
+
+      assert_select 'turbo-stream[action="append"][target="flashes"]' do
+        assert_select "template" do
+          assert_select 'div[role="alert"]'
+        end
+      end
+    end
+
+    test "cannot delete a group bot without proper access" do
+      sign_in users(:ryan_doe)
+      bot = namespace_bots(:group1_bot0)
+      group = bot.namespace
+
+      assert_no_difference -> { group.bots.count } do
+        delete group_bot_path(group, bot),
+               as: :turbo_stream
+      end
+
+      assert_response :unauthorized
+
+      assert_select 'turbo-stream[action="append"][target="flashes"]' do
+        assert_select "template" do
+          assert_select 'div[role="alert"]'
+        end
+      end
     end
 
     test "should not destroy a bot account for a bot account that does not belong to the project" do
