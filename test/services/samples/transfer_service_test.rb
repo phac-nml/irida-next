@@ -6,7 +6,7 @@ module Samples
     def setup # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
       @john_doe = users(:john_doe)
       @jane_doe = users(:jane_doe)
-      @joan_doe = users(:joan_doe)
+      @marie_dupont = users(:marie_dupont)
       @ryan_doe = users(:ryan_doe)
       @current_project = projects(:project1)
       @new_project = projects(:project2)
@@ -50,7 +50,7 @@ module Samples
                                   sample_ids: [ @sample1.id, @sample2.id ] }
 
       assert_changes -> { @sample1.reload.project.id }, to: @new_project.id do
-        Samples::TransferService.new(@current_project.namespace, @joan_doe).execute(
+        Samples::TransferService.new(@current_project.namespace, @marie_dupont).execute(
           @sample_transfer_params[:new_project_id],
           @sample_transfer_params[:sample_ids]
         )
@@ -64,7 +64,7 @@ module Samples
                                   sample_ids: [ @sample1.id, @sample2.id ] }
 
       assert_no_changes -> { @sample1.reload.project.id } do
-        Samples::TransferService.new(@current_project.namespace, @joan_doe).execute(
+        Samples::TransferService.new(@current_project.namespace, @marie_dupont).execute(
           @sample_transfer_params[:new_project_id],
           @sample_transfer_params[:sample_ids]
         )
@@ -266,7 +266,7 @@ module Samples
                                   sample_ids: [ @sample1.id, @sample2.id ] }
 
       assert_changes -> { @sample1.reload.project.id }, to: @new_project.id do
-        Samples::TransferService.new(@group, @joan_doe).execute(@sample_transfer_params[:new_project_id],
+        Samples::TransferService.new(@group, @marie_dupont).execute(@sample_transfer_params[:new_project_id],
                                                                 @sample_transfer_params[:sample_ids])
       end
     end
@@ -278,7 +278,7 @@ module Samples
                                   sample_ids: [ @sample1.id, @sample2.id ] }
 
       assert_no_changes -> { @sample1.reload.project.id } do
-        Samples::TransferService.new(@group, @joan_doe).execute(
+        Samples::TransferService.new(@group, @marie_dupont).execute(
           @sample_transfer_params[:new_project_id],
           @sample_transfer_params[:sample_ids]
         )

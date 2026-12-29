@@ -47,7 +47,7 @@ module Attachments
     end
 
     test "delete attachment with incorrect permissions" do
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
 
       Timecop.travel(Time.zone.now + 5) do
         exception = assert_raises(ActionPolicy::Unauthorized) do

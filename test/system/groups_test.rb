@@ -503,7 +503,7 @@ class GroupsTest < ApplicationSystemTestCase
   end
 
   test "user with maintainer access should not be able to see the transfer group section" do
-    user = users(:joan_doe)
+    user = users(:marie_dupont)
     login_as user
 
     visit group_url(groups(:group_one))
@@ -544,7 +544,7 @@ class GroupsTest < ApplicationSystemTestCase
   end
 
   test "can view settings but cannot delete a group" do
-    user = users(:joan_doe)
+    user = users(:marie_dupont)
     login_as user
     visit group_url(groups(:group_one))
 

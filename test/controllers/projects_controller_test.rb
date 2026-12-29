@@ -181,7 +181,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should not destroy project if user does not have sufficient permissions" do
-    sign_in users(:joan_doe)
+    sign_in users(:marie_dupont)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
     project = projects(:john_doe_project2)

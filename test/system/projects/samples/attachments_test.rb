@@ -170,28 +170,28 @@ module Projects
 
         # no attachments selected/checked
         within "tbody" do
-          assert_selector 'input[name="attachment_ids[]"]', count: 8
+          assert_selector 'input[name="attachment_ids[]"]', count: 6
           assert_selector 'input[name="attachment_ids[]"]:checked', count: 0
         end
         within "tfoot" do
-          assert_text "#{I18n.t('components.attachments.table_component.counts.attachments')}: 8"
+          assert_text "#{I18n.t('components.attachments.table_component.counts.attachments')}: 6"
           assert_selector 'strong[data-selection-target="selected"]', text: "0"
         end
 
         # select a pe and non-pe attachment
         within "#sample-attachments" do
-          assert_selector "table #attachments-table-body tr", count: 8
+          assert_selector "table #attachments-table-body tr", count: 6
           check "checkbox_attachment_#{pe_fwd_attachment.id}"
           check "checkbox_attachment_#{non_pe_attachment.id}"
         end
 
         # verify selection counts
         within "tbody" do
-          assert_selector 'input[name="attachment_ids[]"]', count: 8
+          assert_selector 'input[name="attachment_ids[]"]', count: 6
           assert_selector 'input[name="attachment_ids[]"]:checked', count: 2
         end
         within "tfoot" do
-          assert_text "#{I18n.t('components.attachments.table_component.counts.attachments')}: 8"
+          assert_text "#{I18n.t('components.attachments.table_component.counts.attachments')}: 6"
           assert_selector 'strong[data-selection-target="selected"]', text: "2"
         end
 
@@ -206,11 +206,11 @@ module Projects
 
         # verify updated count
         within "tbody" do
-          assert_selector 'input[name="attachment_ids[]"]', count: 7
+          assert_selector 'input[name="attachment_ids[]"]', count: 5
           assert_selector 'input[name="attachment_ids[]"]:checked', count: 1
         end
         within "tfoot" do
-          assert_text "#{I18n.t('components.attachments.table_component.counts.attachments')}: 7"
+          assert_text "#{I18n.t('components.attachments.table_component.counts.attachments')}: 5"
           assert_selector 'strong[data-selection-target="selected"]', text: "1"
         end
       end

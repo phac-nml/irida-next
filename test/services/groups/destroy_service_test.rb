@@ -21,7 +21,7 @@ module Groups
     end
 
     test "delete group with incorrect permissions" do
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
 
       exception = assert_raises(ActionPolicy::Unauthorized) do
         Groups::DestroyService.new(@group, user).execute

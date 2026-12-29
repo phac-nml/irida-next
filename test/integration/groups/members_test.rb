@@ -12,7 +12,7 @@ module Groups
       @members_count = members.select { |member| member.namespace == @group }.count
       @member_john = members(:group_one_member_john_doe)
       @member_james = members(:group_one_member_james_doe)
-      @member_joan = members(:group_one_member_joan_doe)
+      @member_marie = members(:group_one_member_marie_dupont)
       @member_ryan = members(:group_one_member_ryan_doe)
       @member_bot = members(:group_one_member_user_bot_account)
     end
@@ -106,7 +106,7 @@ module Groups
       sign_in @user
       @member_john = members(:group_one_member_john_doe)
       @member_james = members(:group_one_member_james_doe)
-      @member_joan = members(:group_one_member_joan_doe)
+      @member_marie = members(:group_one_member_marie_dupont)
       @member_ryan = members(:group_one_member_ryan_doe)
       @member_bot = members(:group_one_member_user_bot_account)
 
@@ -142,7 +142,7 @@ module Groups
       get group_members_path(@group, format: :turbo_stream, members_q: { s: "expires_at asc" })
       assert_response :success
       assert_sort_state(5, "ascending")
-      assert_first_rows_include(@member_joan.user.email, @member_james.user.email,
+      assert_first_rows_include(@member_marie.user.email, @member_james.user.email,
                                 row_scope: "#members-table-body")
     end
 
@@ -293,7 +293,7 @@ module Groups
 
     test "can remove a member from the group" do
       sign_in @user
-      group_member = members(:group_one_member_joan_doe)
+      group_member = members(:group_one_member_marie_dupont)
 
       assert_difference -> { @group.group_members.count }, -1 do
         delete group_member_path(@group, group_member), as: :turbo_stream
@@ -352,7 +352,7 @@ module Groups
     end
 
     test "cannot remove a member from the group with insufficient permissions" do
-      sign_in users(:joan_doe)
+      sign_in users(:marie_dupont)
 
       assert_no_difference("Member.count") do
         delete group_member_path(@group, @member_james, format: :turbo_stream)
@@ -401,7 +401,7 @@ module Groups
 
     test "can update member expiration" do
       sign_in @user
-      group_member = members(:group_one_member_joan_doe)
+      group_member = members(:group_one_member_marie_dupont)
       expiry_date = (Time.zone.today + 1).strftime("%Y-%m-%d")
 
       get edit_group_member_path(@group, group_member), as: :turbo_stream
@@ -424,7 +424,7 @@ module Groups
 
     test "invalid expiration date should not update member expiration" do
       sign_in @user
-      group_member = members(:group_one_member_joan_doe)
+      group_member = members(:group_one_member_marie_dupont)
       invalid_expiry_date = "2025-01-01"
 
       get edit_group_member_path(@group, group_member), as: :turbo_stream
@@ -457,7 +457,7 @@ module Groups
 
     test "cannot update membership" do
       sign_in users(:ryan_doe)
-      group_member = members(:group_one_member_joan_doe)
+      group_member = members(:group_one_member_marie_dupont)
 
       get edit_group_member_path(@group, group_member), as: :turbo_stream
       assert_response :unauthorized

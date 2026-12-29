@@ -4,9 +4,9 @@ require "test_helper"
 
 class WorkflowExecutionsDestroyJobTest < ActiveJob::TestCase
   def setup
-    @workflow_execution1 = workflow_executions(:irida_next_example_completed_DELETE)
-    @workflow_execution2 = workflow_executions(:irida_next_example_error_DELETE)
-    @workflow_execution3 = workflow_executions(:irida_next_example_canceled_DELETE)
+    @workflow_execution1 = workflow_executions(:irida_next_example_completed)
+    @workflow_execution2 = workflow_executions(:irida_next_example_error)
+    @workflow_execution3 = workflow_executions(:irida_next_example_canceled)
   end
 
   test "valid workflow executions pretest" do

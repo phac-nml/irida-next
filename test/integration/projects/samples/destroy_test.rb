@@ -114,7 +114,7 @@ module Projects
       end
 
       test "should not destroy sample, if the current user role is < Owner in project" do
-        sign_in users(:joan_doe)
+        sign_in users(:marie_dupont)
 
         assert_no_difference("Sample.count") do
           post samples_deletions_path,
@@ -223,7 +223,7 @@ module Projects
       end
 
       test "should not get new destroy multiple deletion_type with role < Owner at project level" do
-        sign_in users(:joan_doe)
+        sign_in users(:marie_dupont)
 
         get new_samples_deletions_path,
             params: {
@@ -239,7 +239,7 @@ module Projects
       end
 
       test "should not get new destroy single deletion_type with role < Owner at project level" do
-        sign_in users(:joan_doe)
+        sign_in users(:marie_dupont)
 
         get new_samples_deletions_path,
             params: {

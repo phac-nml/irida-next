@@ -159,7 +159,7 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should not destroy group if user does not have sufficient permissions" do
-    sign_in users(:joan_doe)
+    sign_in users(:marie_dupont)
 
     assert_no_difference("Group.count") do
       delete group_path(@group)
@@ -188,7 +188,7 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
   end
 
   test "should not transfer a group without permission" do
-    sign_in users(:joan_doe)
+    sign_in users(:marie_dupont)
     new_namespace = groups(:group_two)
 
     put group_transfer_path(@group),

@@ -76,12 +76,12 @@ module Projects
       end
 
       test "authorized for maintainer to clone samples into target project" do
-        joan_doe = users(:joan_doe)
+        marie_dupont = users(:marie_dupont)
         clone_samples_params = { new_project_id: @new_project.id, sample_ids: [ @sample1.id, @sample2.id ] }
         assert_authorized_to(:clone_sample_into_project?, @new_project,
                              with: ProjectPolicy,
-                             context: { user: joan_doe }) do
-          Projects::Samples::CloneService.new(@project.namespace, joan_doe)
+                             context: { user: marie_dupont }) do
+          Projects::Samples::CloneService.new(@project.namespace, marie_dupont)
                                          .execute(clone_samples_params[:new_project_id],
                                                   clone_samples_params[:sample_ids])
         end

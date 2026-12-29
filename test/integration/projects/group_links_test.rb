@@ -254,7 +254,7 @@ module Projects
     end
 
     test "group member of Group B can access Group A projects as it is shared with Group A" do
-      sign_in users(:user24)
+      sign_in users(:jean_doe)
       namespace_group_link = namespace_group_links(:namespace_group_link10)
 
       get namespace_project_path(namespace_group_link.namespace.parent, namespace_group_link.namespace.project)
@@ -265,7 +265,7 @@ module Projects
     end
 
     test "group member of Group B cannot access Group C projects as it is not shared with Group B" do
-      sign_in users(:user24)
+      sign_in users(:jean_doe)
       namespace_group_link = namespace_group_links(:namespace_group_link11)
 
       get namespace_project_path(namespace_group_link.namespace.parent, namespace_group_link.namespace.project)
@@ -274,7 +274,7 @@ module Projects
     end
 
     test "group member of Group C cannot see Group A projects" do
-      sign_in users(:user25)
+      sign_in users(:marie_dupont)
       no_access_namespace_group_link = namespace_group_links(:namespace_group_link10)
 
       get namespace_project_path(no_access_namespace_group_link.namespace.parent,
@@ -294,7 +294,7 @@ module Projects
     end
 
     test "group member of Group B cannot access Group A projects as the access has expired" do
-      sign_in users(:user24)
+      sign_in users(:jean_doe)
       namespace_group_link = namespace_group_links(:namespace_group_link10)
 
       NamespaceGroupLink.where(namespace: [ namespace_group_link.namespace, namespace_group_link.namespace.parent ],

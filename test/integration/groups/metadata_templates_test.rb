@@ -352,12 +352,12 @@ module Groups
       get group_metadata_templates_path(@sorted_group, params: { q: { s: "created_by_email asc" } })
       assert_response :success
       assert_sort_state(3, "ascending")
-      assert_first_rows_include(@group_metadata_template1.name, @group_metadata_template2.name)
+      assert_first_rows_include(@group_metadata_template2.name, @group_metadata_template1.name)
 
       get group_metadata_templates_path(@sorted_group, params: { q: { s: "created_by_email desc" } })
       assert_response :success
       assert_sort_state(3, "descending")
-      assert_first_rows_include(@group_metadata_template2.name, @group_metadata_template1.name)
+      assert_first_rows_include(@group_metadata_template1.name, @group_metadata_template2.name)
     end
 
     test "accessing metadata templates index on invalid page causes pagy overflow redirect at group level" do

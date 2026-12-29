@@ -9,7 +9,7 @@ module Members
       @project = projects(:john_doe_project2)
       @project_namespace = @project.namespace
       @group = groups(:group_one)
-      @group_member = members(:group_one_member_joan_doe)
+      @group_member = members(:group_one_member_marie_dupont)
       @project_member = members(:project_two_member_james_doe)
     end
 
@@ -23,7 +23,7 @@ module Members
     end
 
     test "remove themselves as a group member" do
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
       assert_difference -> { Member.count } => -1 do
         Members::DestroyService.new(@group_member, @group, user).execute
       end
@@ -48,7 +48,7 @@ module Members
 
     test "remove group member with OWNER role when the current user only has the Maintainer role" do
       group_member = members(:group_one_member_james_doe)
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
 
       assert_no_difference [ "Member.count" ] do
         Members::DestroyService.new(group_member, @group, user).execute
@@ -68,7 +68,7 @@ module Members
     end
 
     test "remove project member with incorrect permissions" do
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
       assert_no_difference [ "Member.count" ] do
         Members::DestroyService.new(@project_member, @project.namespace, user).execute
       end
@@ -83,7 +83,7 @@ module Members
       project = projects(:project1)
       project_namespace = project.namespace
       project_member = members(:project_one_member_john_doe)
-      user = users(:joan_doe)
+      user = users(:marie_dupont)
 
       assert_no_difference [ "Member.count" ] do
         Members::DestroyService.new(project_member, project_namespace, user).execute

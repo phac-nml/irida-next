@@ -23,7 +23,7 @@ project1_metadata_template<%= (n) %>:
   fields: <%= ["metadatafield#{n+1}"] %>
   created_at: <%= (n+3).hours.ago %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:project1_namespace, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:joan_doe, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid) %>
 <% end %>
 
 <% 2.times do |n| %>
@@ -33,7 +33,7 @@ group_one_metadata_template<%= (n) %>:
   fields: <%= ["metadatafield#{n+1}"] %>
   created_at: <%= (n+3).hours.ago %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_one, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:joan_doe, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid) %>
 <% end %>
 
 project2_metadata_template1:
@@ -50,7 +50,7 @@ project2_metadata_template2:
   fields: ["field_b1", "field_b2", "field_b3"]
   created_at: <%= 4.hours.ago %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:john_doe_project2_namespace, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:joan_doe, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid) %>
 
 group_two_metadata_template1:
   name: First Group Template
@@ -58,7 +58,7 @@ group_two_metadata_template1:
   fields: ["field_c1", "field_c2", "field_c3"]
   created_at: <%= 2.hours.ago %>
   namespace_id: <%= ActiveRecord::FixtureSet.identify(:group_two, :uuid) %>
-  created_by_id: <%= ActiveRecord::FixtureSet.identify(:joan_doe, :uuid) %>
+  created_by_id: <%= ActiveRecord::FixtureSet.identify(:marie_dupont, :uuid) %>
 
 group_two_metadata_template2:
   name: Second Group Template

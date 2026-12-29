@@ -27,7 +27,7 @@ module Projects
       end
 
       test "destroy sample with incorrect permissions" do
-        @user = users(:joan_doe)
+        @user = users(:marie_dupont)
 
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Projects::Samples::DestroyService.new(@project.namespace, @user, { sample_ids: [ @sample1.id ] }).execute
@@ -79,7 +79,7 @@ module Projects
       end
 
       test "destroy samples with incorrect permissions" do
-        user = users(:joan_doe)
+        user = users(:marie_dupont)
 
         exception = assert_raises(ActionPolicy::Unauthorized) do
           Projects::Samples::DestroyService.new(@project.namespace, user,

@@ -114,8 +114,8 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
   end
 
   test "project members destroy member with owner role when current user has a maintainer role for project" do
-    # Joan Doe has a maintainer role for john_doe_project2
-    sign_in users(:joan_doe)
+    # Marie Dupont has a maintainer role for john_doe_project2
+    sign_in users(:marie_dupont)
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)
     project = projects(:john_doe_project2)
@@ -130,7 +130,7 @@ class ProjectsMembershipActionsConcernTest < ActionDispatch::IntegrationTest
   end
 
   test "project members create with maintainer role" do
-    user = users(:joan_doe)
+    user = users(:marie_dupont)
     sign_in user
 
     namespace = namespaces_user_namespaces(:john_doe_namespace)

@@ -5,7 +5,7 @@ require "test_helper"
 module Groups
   class WorkflowExecutionsTest < ActionDispatch::IntegrationTest
     setup do
-      sign_in users(:joan_doe)
+      sign_in users(:marie_dupont)
       @group = groups(:group_one)
       @workflow_execution = workflow_executions(:workflow_execution_group_shared1)
       @workflow_execution_completed = workflow_executions(:workflow_execution_group_shared_completed)
@@ -19,10 +19,10 @@ module Groups
       get group_workflow_executions_path(@group)
 
       assert_response :success
-      assert_select "p", text: I18n.t(:'groups.workflow_executions.index.subtitle', locale: users(:joan_doe).locale)
+      assert_select "p", text: I18n.t(:'groups.workflow_executions.index.subtitle', locale: users(:marie_dupont).locale)
       assert_select "input[placeholder='#{I18n.t('shared.workflow_executions.index.search.placeholder',
-                                                 locale: users(:joan_doe).locale)}']"
-      assert_workflow_executions_table_headers(locale: users(:joan_doe).locale)
+                                                 locale: users(:marie_dupont).locale)}']"
+      assert_workflow_executions_table_headers(locale: users(:marie_dupont).locale)
       assert_select "tr##{dom_id(group_shared_workflow)}", count: 1
       assert_select "tr##{dom_id(project_shared_workflow)}", count: 0
       assert_select "#workflow-executions-table table tbody button", text: I18n.t("common.actions.cancel"), count: 0
@@ -98,7 +98,7 @@ module Groups
 
     test "should show shared-by-other-user group workflow with action restrictions and tab content" do
       workflow_execution = workflow_executions(:workflow_execution_group_shared2)
-      locale = users(:joan_doe).locale
+      locale = users(:marie_dupont).locale
 
       get group_workflow_execution_path(@group, workflow_execution)
 
@@ -155,7 +155,7 @@ module Groups
     end
 
     test "should not cancel a workflow if user is not the submitter " do
-      workflow_execution = workflow_executions(:workflow_execution_group_shared_new)
+      workflow_execution = workflow_executions(:workflow_execution_group_shared2)
 
       put cancel_group_workflow_execution_path(@group, workflow_execution), as: :turbo_stream
 
@@ -196,8 +196,8 @@ module Groups
       assert_turbo_stream_flash(
         I18n.t("concerns.workflow_execution_actions.update.success",
                workflow_name: @workflow_execution.workflow.name,
-               locale: users(:joan_doe).locale),
-        locale: users(:joan_doe).locale
+               locale: users(:marie_dupont).locale),
+        locale: users(:marie_dupont).locale
       )
       assert_select 'turbo-stream[action="replace"][target="workflow_execution_summary"]'
     end

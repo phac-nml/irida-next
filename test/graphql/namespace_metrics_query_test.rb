@@ -786,7 +786,7 @@ class NamespaceMetricsQueryTest < ActiveStorageTestCase
       access_level = member_node["accessLevel"]
       expires_at = member_node["expiresAt"]
 
-      expected_emails = [ users(:john_doe).email, users(:joan_doe).email, users(:ryan_doe).email,
+      expected_emails = [ users(:john_doe).email, users(:marie_dupont).email, users(:ryan_doe).email,
                          users(:james_doe).email, users(:michelle_doe).email ]
 
       assert_includes expected_emails,
@@ -875,7 +875,7 @@ class NamespaceMetricsQueryTest < ActiveStorageTestCase
                                  I18n.t("members.access_levels.level_40"),
                                  I18n.t("members.access_levels.level_50") ]
 
-    expected_emails = [ users(:john_doe).email, users(:joan_doe).email, users(:ryan_doe).email, users(:james_doe).email,
+    expected_emails = [ users(:john_doe).email, users(:marie_dupont).email, users(:ryan_doe).email, users(:james_doe).email,
                        users(:michelle_doe).email ]
 
     member_nodes.each do |member_node|
@@ -888,8 +888,8 @@ class NamespaceMetricsQueryTest < ActiveStorageTestCase
 
       assert_includes access_level_translations, access_level
 
-      assert_nil expires_at if user_email != users(:joan_doe).email
-      assert_not_nil expires_at if user_email == users(:joan_doe).email
+      assert_nil expires_at if user_email != users(:marie_dupont).email
+      assert_not_nil expires_at if user_email == users(:marie_dupont).email
     end
   end
 

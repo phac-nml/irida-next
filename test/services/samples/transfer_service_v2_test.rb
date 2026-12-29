@@ -8,7 +8,7 @@ module Samples
 
       @john_doe = users(:john_doe)
       @jane_doe = users(:jane_doe)
-      @joan_doe = users(:joan_doe)
+      @marie_dupont = users(:marie_dupont)
       @ryan_doe = users(:ryan_doe)
       @current_project = projects(:project1)
       @new_project = projects(:project2)

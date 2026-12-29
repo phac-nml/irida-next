@@ -12,7 +12,7 @@ module Samples
 
       @john_doe = users(:john_doe)
       @jane_doe = users(:jane_doe)
-      @joan_doe = users(:joan_doe)
+      @marie_dupont = users(:marie_dupont)
       @ryan_doe = users(:ryan_doe)
       @current_project = projects(:project1)
       @new_project = projects(:project2)
@@ -85,7 +85,7 @@ module Samples
       assert_changes -> { @sample1.reload.project.id }, to: @new_project.id do
         Samples::TransferJobV2.perform_now(
           @current_project.namespace,
-          @joan_doe,
+          @marie_dupont,
           @sample_transfer_params[:new_project_id],
           @sample_transfer_params[:sample_ids],
           nil
@@ -102,7 +102,7 @@ module Samples
       assert_no_changes -> { @sample1.reload.project.id } do
         Samples::TransferJobV2.perform_now(
           @current_project.namespace,
-          @joan_doe,
+          @marie_dupont,
           @sample_transfer_params[:new_project_id],
           @sample_transfer_params[:sample_ids]
         )
@@ -463,7 +463,7 @@ module Samples
       assert_changes -> { @sample1.reload.project.id }, to: @new_project.id do
         Samples::TransferJobV2.perform_now(
           @group,
-          @joan_doe,
+          @marie_dupont,
           @sample_transfer_params[:new_project_id],
           @sample_transfer_params[:sample_ids]
         )
@@ -479,7 +479,7 @@ module Samples
       assert_no_changes -> { @sample1.reload.project.id } do
         Samples::TransferJobV2.perform_now(
           @group,
-          @joan_doe,
+          @marie_dupont,
           @sample_transfer_params[:new_project_id],
           @sample_transfer_params[:sample_ids]
         )

@@ -1,12 +1,12 @@
 attachment1_file_test_file_A_fastq:
   name: file
   record: attachment1 (Attachment)
-  blob: attachment1_file_test_file_A_fastq_blob
+  blob: test_file_A_fastq_blob
 
 attachment2_file_test_file_B_fastq:
   name: file
   record: attachment2 (Attachment)
-  blob: attachment2_file_test_file_B_fastq_blob
+  blob: attachmentB_file_test_file_fastq_blob
 
 attachment3_file_test_file_5_fasta:
   name: file
@@ -16,7 +16,7 @@ attachment3_file_test_file_5_fasta:
 attachmentA_file_test_file_fastq:
   name: file
   record: attachmentA (Attachment)
-  blob: attachmentA_file_test_file_fastq_blob
+  blob: test_file_A_fastq_blob
 
 attachmentB_file_test_file_fastq:
   name: file
@@ -78,26 +78,6 @@ attachmentPEREV5_file_test_file_fastq:
   record: attachmentPEREV5 (Attachment)
   blob: attachmentPEREV5_file_test_file_fastq_blob
 
-attachmentPEFWD6_file_test_file_fastq:
-  name: file
-  record: attachmentPEFWD6 (Attachment)
-  blob: attachmentPEFWD6_file_test_file_fastq_blob
-
-attachmentPEREV6_file_test_file_fastq:
-  name: file
-  record: attachmentPEREV6 (Attachment)
-  blob: attachmentPEREV6_file_test_file_fastq_blob
-
-attachmentPEFWD7_file_test_file_fastq:
-  name: file
-  record: attachmentPEFWD7 (Attachment)
-  blob: attachmentPEFWD7_file_test_file_fastq_blob
-
-attachmentPEREV7_file_test_file_fastq:
-  name: file
-  record: attachmentPEREV7 (Attachment)
-  blob: attachmentPEREV7_file_test_file_fastq_blob
-
 attachmentD_file_test_file_fastq:
   name: file
   record: attachmentD (Attachment)
@@ -116,12 +96,12 @@ attachmentF_file_test_file_fastq:
 attachmentG_file_test_file_fastq:
   name: file
   record: attachmentG (Attachment)
-  blob: attachmentG_file_test_file_fastq_blob
+  blob: test_file_A_fastq_blob
 
 attachmentH_file_test_file_fastq:
   name: file
   record: attachmentH (Attachment)
-  blob: attachmentH_file_test_file_fastq_blob
+  blob: attachmentB_file_test_file_fastq_blob
 
 attachmentI_file_test_file_fastq:
   name: file
@@ -156,7 +136,7 @@ samples_shared_workflow_execution_completed_output:
 samples_group_shared_workflow_execution_completed_output:
   name: file
   record: samples_group_shared_workflow_execution_completed_output_attachment (Attachment)
-  blob: samples_group_shared_workflow_execution_completed_output_blob
+  blob: samples_shared_workflow_execution_completed_output_blob
 
 data_export_7_test_export:
   name: file
@@ -201,27 +181,27 @@ attachmentEndToEndREV_file_test_file_fastq:
 attachmentSample43_file_test_file_fastq:
   name: file
   record: attachmentPEFWD43 (Attachment)
-  blob: attachment43Sample_file_test_fileA_fastq_blob
+  blob: attachmentPEFWD4_file_test_file_fastq_blob
 
 attachmentSample43_file_test_file_A_fastq:
   name: file
   record: attachmentPEREV43 (Attachment)
-  blob: attachment43Sample_file_test_fileB_fastq_blob
+  blob: attachmentPEREV4_file_test_file_fastq_blob
 
 sample22_test_file_fastq_fwd:
   name: file
   record: sample22AttachmentFastqFWD (Attachment)
-  blob: sample22_test_file_fastq_fwd_blob
+  blob: attachmentPEFWD4_file_test_file_fastq_blob
 
 sample22_test_file_fastq_rev:
   name: file
   record: sample22AttachmentFastqREV (Attachment)
-  blob: sample22_test_file_fastq_rev_blob
+  blob: attachmentPEREV4_file_test_file_fastq_blob
 
 sample22_test_file_fasta:
   name: file
   record: sample22AttachmentFasta (Attachment)
-  blob: sample22_test_file_fasta_blob
+  blob: attachment3_file_test_file_5_fasta_blob
 
 sample22_test_file_text:
   name: file
@@ -236,17 +216,17 @@ project1_attachment1_file_test_file_fastq:
 project1_attachment2_file_test_file_A_fastq:
   name: file
   record: project1Attachment2 (Attachment)
-  blob: project1_attachment2_file_data_export_8_csv_blob
+  blob: data_export_8_test_export_blob
 
 group1_attachment1_file_test_file_fastq:
   name: file
   record: group1Attachment1 (Attachment)
-  blob: group1_attachment1_file_test_file_fastq_blob
+  blob: test_file_fastq_blob
 
 group1_attachment2_file_test_file_A_fastq:
   name: file
   record: group1Attachment2 (Attachment)
-  blob: group1_attachment2_file_data_export_8_csv_blob
+  blob: data_export_8_test_export_blob
 
 gasclustering_test_file_json:
   name: file
@@ -286,12 +266,12 @@ attachment_tsv:
 workflow_execution_group_shared_output_attachment:
   name: file
   record: workflow_execution_group_shared_output_attachment (Attachment)
-  blob: workflow_execution_group_shared_output_attachment_blob
+  blob: gasclustering_test_file_json_blob
 
 workflow_execution_shared_with_project_output_attachment:
   name: file
   record: workflow_execution_shared_with_project_output_attachment (Attachment)
-  blob: workflow_execution_shared_with_project_output_attachment_blob
+  blob: gasclustering_test_file_json_blob
 
 sample32_json_attachment:
   name: file
@@ -301,32 +281,32 @@ sample32_json_attachment:
 sample_preparation_test_attachment_1_file_A_fastq:
   name: file
   record: sample_preparation_test_attachment_1 (Attachment)
-  blob: sample_preparation_test_attachment_1_blob
+  blob: attachmentPEFWD1_file_test_file_fastq_blob
 
 sample_preparation_test_attachment_1_file_B_fastq:
   name: file
   record: sample_preparation_test_attachment_1B (Attachment)
-  blob: sample_preparation_test_attachment_1B_blob
+  blob: attachmentPEREV1_file_test_file_fastq_blob
 
 sample_preparation_test_attachment_2_file_A_fastq:
   name: file
   record: sample_preparation_test_attachment_2 (Attachment)
-  blob: sample_preparation_test_attachment_2_blob
+  blob: attachmentPEFWD2_file_test_file_fastq_blob
 
 sample_preparation_test_attachment_2_file_B_fastq:
   name: file
   record: sample_preparation_test_attachment_2B (Attachment)
-  blob: sample_preparation_test_attachment_2B_blob
+  blob: attachmentPEREV2_file_test_file_fastq_blob
 
 sample_preparation_test_attachment_3_file_A_fastq:
   name: file
   record: sample_preparation_test_attachment_3 (Attachment)
-  blob: sample_preparation_test_attachment_3_blob
+  blob: attachmentPEFWD3_file_test_file_fastq_blob
 
 sample_preparation_test_attachment_3_file_B_fastq:
   name: file
   record: sample_preparation_test_attachment_3B (Attachment)
-  blob: sample_preparation_test_attachment_3B_blob
+  blob: attachmentPEREV3_file_test_file_fastq_blob
 
 group16_attachment_csv:
   name: file
@@ -361,10 +341,10 @@ snvphyl_sample2_attachment_rev_file:
 snvphyl_project_attachment_ref_file:
   name: file
   record: snvphyl_project_attachment_ref (Attachment)
-  blob: snvphyl_project_attachment_ref_blob
+  blob: snvphyl_sample1_attachment_ref_blob
 
 snvphyl_group_attachment_ref_file:
   name: file
   record: snvphyl_group_attachment_ref (Attachment)
-  blob: snvphyl_group_attachment_ref_blob
+  blob: snvphyl_sample1_attachment_ref_blob
 

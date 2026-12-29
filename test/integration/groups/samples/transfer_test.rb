@@ -24,7 +24,7 @@ module Groups
       end
 
       test "should get new for group if maintainer" do
-        sign_in users(:joan_doe)
+        sign_in users(:marie_dupont)
 
         get new_samples_transfer_path(namespace_id: @group.id, format: :turbo_stream)
         assert_response :success
