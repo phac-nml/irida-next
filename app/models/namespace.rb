@@ -26,8 +26,6 @@ class Namespace < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   has_many :attachments, as: :attachable, dependent: :destroy
 
-  has_many :namespace_bots, dependent: :destroy
-
   has_many :workflow_executions # rubocop:disable Rails/HasManyOrHasOneDependent
 
   validates :owner, presence: true, if: ->(n) { n.owner_required? }
