@@ -246,6 +246,7 @@ fr:
         user:
           attributes:
             password:
+              password_login_not_allowed: ne peut pas être défini pour les comptes qui se connectent par authentification unique
               too_short: est trop court (le minimum est de 6 caractères)
             password_confirmation:
               confirmation: ne correspond pas au mot de passe

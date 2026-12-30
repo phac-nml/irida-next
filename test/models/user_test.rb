@@ -124,6 +124,21 @@ class UserTest < ActiveSupport::TestCase
     assert_not password_required
   end
 
+  test "SSO user does not require a password and is valid without one" do
+    sso_user = User.new(email: "sso.user@localhost", first_name: "Sso", last_name: "User", provider: "developer",
+                        uid: "sso.user@localhost")
+
+    assert sso_user.valid?
+    assert_not sso_user.send(:password_required?)
+  end
+
+  test "SSO user password is never valid even with a stored password" do
+    sso_user = users(:jeff_doe)
+
+    assert_not sso_user.password_login_allowed?
+    assert_not sso_user.valid_password?("password1")
+  end
+
   test "update password" do
     params = { password: "new_password", password_confirmation: "new_password",
                current_password: "password1" }

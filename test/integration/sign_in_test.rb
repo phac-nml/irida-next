@@ -123,6 +123,33 @@ class SignInTest < ActionDispatch::IntegrationTest
     assert_equal "/users/sign_in", request.path
   end
 
+  test "should not sign in an SSO user with a known password" do
+    user = users(:jeff_doe)
+
+    post user_session_path, params: {
+      user: {
+        email: user.email,
+        password: "password1"
+      }
+    }
+
+    assert_response :unprocessable_content
+    assert_select "div", text: I18n.t(:'devise.failure.invalid', authentication_keys: "Email")
+    assert_not session.key?("warden.user.user.key")
+  end
+
+  test "should not display forgot password link when password authentication disabled" do
+    Thread.current[:stubbed_omniauth_providers] = []
+    Irida::CurrentSettings.current_application_settings.update(password_authentication_enabled: false)
+
+    get new_user_session_path
+
+    assert_response :success
+    assert_select "a", text: I18n.t(:'devise.shared.links.forgot_password_link'), count: 0
+  ensure
+    Thread.current[:stubbed_omniauth_providers] = nil
+  end
+
   test "should set Clear-Site-Data header on sign_out" do
     sign_in users(:john_doe)
 

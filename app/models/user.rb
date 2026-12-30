@@ -110,7 +110,6 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   def self.from_omniauth(auth, locale: I18n.default_locale)
     user = find_or_initialize_by(provider: auth.provider, uid: auth.uid)
     user.email = auth.info.email
-    user.password = Devise.friendly_token[0, 20] if user.password.blank?
     user.locale = locale
     # Identity (including email) is already verified by the external provider, so skip
     # Devise's confirmation requirement and email reconfirmation postponement for these
@@ -153,6 +152,26 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
   def self.icon
     :user_circle
+  end
+
+  # SSO (OmniAuth) users authenticate only through their identity provider and never have a local password
+  def password_login_allowed?
+    provider.blank?
+  end
+
+  def valid_password?(password)
+    password_login_allowed? && super
+  end
+
+  def send_reset_password_instructions
+    super if password_login_allowed?
+  end
+
+  def reset_password(new_password, new_password_confirmation)
+    return super if password_login_allowed?
+
+    errors.add(:password, :password_login_not_allowed)
+    false
   end
 
   def update_password_with_password(params)
@@ -211,7 +230,7 @@ class User < ApplicationRecord # rubocop:disable Metrics/ClassLength
   end
 
   def password_required?
-    return false if skip_password_validation || bot?
+    return false if skip_password_validation || bot? || !password_login_allowed?
 
     super
   end
