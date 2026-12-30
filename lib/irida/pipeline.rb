@@ -97,7 +97,7 @@ module Irida
     end
 
     def samplesheet_schema
-      workflow_params.dig(:input_output_options, :properties, :input, :schema)&.deep_dup
+      workflow_params.dig(:input_output_options, :properties, :input, :schema)
     end
 
     def samplesheet_headers
