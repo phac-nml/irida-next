@@ -535,6 +535,235 @@ class MemberTest < ActiveSupport::TestCase
     assert_no_enqueued_emails
   end
 
+  test "update_member group member with valid params" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_equal group_member.access_level, Member::AccessLevel::MAINTAINER
+
+    assert_changes -> { group_member.access_level }, to: Member::AccessLevel::OWNER do
+      Member.update_member(group_member, group, user, valid_params)
+    end
+  end
+
+  test "update_member group member with invalid params" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+    invalid_params = { user: group_member.user, access_level: 1000 }
+
+    assert_no_changes -> { group_member } do
+      Member.update_member(group_member, group, user, invalid_params)
+    end
+
+    assert group_member.errors[:access_level].include?(
+      I18n.t("activerecord.errors.models.member.attributes.access_level.inclusion")
+    )
+  end
+
+  test "update_member your own group membership" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:joan_doe)
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_no_changes -> { group_member } do
+      Member.update_member(group_member, group, user, valid_params)
+    end
+
+    assert group_member.errors.full_messages.include?(I18n.t("services.members.update.cannot_update_self",
+                                                            namespace_type: group.class.model_name.human))
+  end
+
+  test "update_member group member expiration to nil" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+    valid_params = { user: group_member.user, expires_at: nil }
+
+    assert_changes -> { group_member.expires_at }, to: nil do
+      Member.update_member(group_member, group, user, valid_params)
+    end
+  end
+
+  test "update_member group member to OWNER role when current user only has Maintainer role" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_ryan_doe)
+    user = users(:joan_doe)
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_no_changes -> { group_member } do
+      Member.update_member(group_member, group, user, valid_params)
+    end
+
+    assert group_member.errors.full_messages.include?(I18n.t("services.members.update.role_not_allowed"))
+  end
+
+  test "update_member project member with valid params" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:john_doe)
+    valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_equal project_member.access_level, Member::AccessLevel::MAINTAINER
+
+    assert_changes -> { project_member.access_level }, to: Member::AccessLevel::OWNER do
+      Member.update_member(project_member, project_namespace, user, valid_params)
+    end
+  end
+
+  test "update_member project member with invalid params" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:john_doe)
+    invalid_params = { user: project_member.user, access_level: 1000 }
+
+    assert_no_changes -> { project_member } do
+      Member.update_member(project_member, project_namespace, user, invalid_params)
+    end
+
+    assert project_member.errors[:access_level].include?(
+      I18n.t("activerecord.errors.models.member.attributes.access_level.inclusion")
+    )
+  end
+
+  test "update_member your own project membership" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:joan_doe)
+    valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_no_changes -> { project_member } do
+      Member.update_member(project_member, project_namespace, user, valid_params)
+    end
+
+    assert project_member.errors.full_messages.include?(
+      I18n.t("services.members.update.cannot_update_self",
+             namespace_type: project_namespace.class.model_name.human)
+    )
+  end
+
+  test "update_member project member expiration to nil" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:john_doe)
+    valid_params = { user: project_member.user, expires_at: nil }
+
+    assert_changes -> { project_member.expires_at }, to: nil do
+      Member.update_member(project_member, project_namespace, user, valid_params)
+    end
+  end
+
+  test "update_member project member to OWNER role when current user only has Maintainer role" do
+    project = projects(:project1)
+    project_namespace = project.namespace
+    project_member = members(:project_one_member_ryan_doe)
+    user = users(:joan_doe)
+    valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_no_changes -> { project_member } do
+      Member.update_member(project_member, project_namespace, user, valid_params)
+    end
+
+    assert project_member.errors.full_messages.include?(I18n.t("services.members.update.role_not_allowed"))
+  end
+
+  test "update_member access level of group member to a higher level than they have in a project" do
+    group = groups(:group_six)
+    group_member = members(:group_six_member_james_doe)
+    project_member = members(:project_twenty_three_member_james_doe)
+    user = users(:john_doe)
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::MAINTAINER }
+
+    assert_equal group_member.access_level, Member::AccessLevel::GUEST
+    assert_equal project_member.access_level, Member::AccessLevel::GUEST
+
+    assert_changes -> { group_member.access_level }, to: Member::AccessLevel::MAINTAINER do
+      Member.update_member(group_member, group, user, valid_params)
+    end
+    perform_enqueued_jobs
+
+    # group member is also a member of a descendant of the group so their access level is updated
+    # to the same access level for the project membership
+    assert_equal Member::AccessLevel::MAINTAINER, Member.find_by(id: project_member.id).access_level
+  end
+
+  test "update_member group member update changes logged using logidze" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+
+    group_member.create_logidze_snapshot!
+
+    assert_equal 1, group_member.log_data.version
+    assert_equal 1, group_member.log_data.size
+
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_changes -> { group_member.access_level }, to: Member::AccessLevel::OWNER do
+      Member.update_member(group_member, group, user, valid_params)
+    end
+
+    group_member.create_logidze_snapshot!
+
+    assert_equal 2, group_member.log_data.version
+    assert_equal 2, group_member.log_data.size
+
+    assert_equal Member::AccessLevel::MAINTAINER, group_member.at(version: 1).access_level
+
+    assert_equal Member::AccessLevel::OWNER, group_member.at(version: 2).access_level
+  end
+
+  test "update_member project member update changes logged using logidze" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:john_doe)
+
+    project_member.create_logidze_snapshot!
+
+    assert_equal 1, project_member.log_data.version
+    assert_equal 1, project_member.log_data.size
+
+    valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_changes -> { project_member.access_level }, to: Member::AccessLevel::OWNER do
+      Member.update_member(project_member, project_namespace, user, valid_params)
+    end
+
+    project_member.create_logidze_snapshot!
+
+    assert_equal 2, project_member.log_data.version
+    assert_equal 2, project_member.log_data.size
+
+    assert_equal Member::AccessLevel::MAINTAINER, project_member.at(version: 1).access_level
+
+    assert_equal Member::AccessLevel::OWNER, project_member.at(version: 2).access_level
+  end
+
+  test "update_member group member who had no expires_at with invalid expires_at input" do
+    group = groups(:group_five)
+    group_member = members(:group_five_member_michelle_doe)
+    user = users(:john_doe)
+    valid_params = { user: group_member.user, expires_at: "invalid_entry" }
+
+    assert_nil group_member.expires_at
+
+    Member.update_member(group_member, group, user, valid_params)
+
+    assert_nil group_member.expires_at
+
+    assert group_member.errors[:expires_at].include?(
+      I18n.t("common.date.errors.invalid_input")
+    )
+  end
+
   # Validation is skipped only for already-expired memberships, which can't be created through validation.
   def add_member(user, namespace, access_level, expires_at: nil)
     Member.new(user:, namespace:, access_level:, expires_at:, created_by: @owner)

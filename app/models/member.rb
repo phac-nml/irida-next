@@ -207,6 +207,38 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
       member
     end
 
+    def update_member(member, namespace, current_user, params) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
+      if current_user == member.user
+        member.errors.add(:base, I18n.t("services.members.update.cannot_update_self",
+                                        namespace_type: namespace.class.model_name.human))
+        return false
+      end
+
+      if Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
+         (params[:access_level].to_i > Member::AccessLevel::MAINTAINER)
+        member.errors.add(:base, I18n.t("services.members.update.role_not_allowed"))
+        return false
+      end
+
+      updated = member.update(params)
+
+      if updated
+        UpdateMembershipsJob.perform_later(member.id)
+
+        namespace_key = if member.namespace.group_namespace?
+                          "group"
+        else
+                          "namespaces_project_namespace"
+        end
+        member.namespace.create_activity key: "#{namespace_key}.member.update", owner: current_user, parameters: {
+          member_email: member.user.email,
+          action: "member_update"
+        }
+      end
+
+      updated
+    end
+
     private
 
     def send_destroy_emails(member, namespace)

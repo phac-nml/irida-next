@@ -111,7 +111,10 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
   end
 
   def update
-    updated = Members::UpdateService.new(@member, @namespace, current_user, member_params).execute
+    authorize! @namespace, to: :update_member?
+
+    updated = Member.update_member(@member, @namespace, current_user, member_params)
+
     respond_to do |format|
       if updated
         format.turbo_stream do
