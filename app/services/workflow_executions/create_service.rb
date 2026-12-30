@@ -257,7 +257,7 @@ module WorkflowExecutions
 
     def validate_file_cells_in_batch(batch, file_cell_properties)
       file_cell_properties.each do |property, entry|
-        attachments = locate_batch_attachments(batch, property)
+        attachments = locate_batch_attachments(batch, property, entry)
 
         batch.each do |params|
           validate_file_cell(params:, property:, entry:, attachments:)
@@ -265,10 +265,12 @@ module WorkflowExecutions
       end
     end
 
-    def locate_batch_attachments(batch, property)
-      GlobalID::Locator.locate_many(batch.map do |params|
-        GlobalID.parse(params[:samplesheet_params][property])
-      end.compact, only: Attachment, ignore_missing: true).index_by(&:id)
+    def locate_batch_attachments(batch, property, entry)
+      gids = batch.map { |params| GlobalID.parse(params[:samplesheet_params][property]) }.compact
+      # file_cell format validation reads each attachment's filename, so preload the blobs to avoid an N+1
+      includes = { file_attachment: :blob } if entry["cell_type"] == "file_cell" && entry["pattern"]
+
+      GlobalID::Locator.locate_many(gids, only: Attachment, ignore_missing: true, includes:).index_by(&:id)
     end
 
     def validate_file_cell(params:, property:, entry:, attachments:)

@@ -7,7 +7,6 @@ import {
 import { FIELD_CLASSES } from "utilities/styles";
 import { focusWhenVisible } from "utilities/focus";
 import { announce } from "utilities/live_region";
-import merge from "deepmerge";
 
 export default class extends Controller {
   static targets = [
@@ -278,21 +277,12 @@ export default class extends Controller {
   #validateData() {
     const missingData = {};
     this.#requiredColumns.forEach((requiredColumn) => {
-      for (
-        let i = 0;
-        i < Object.keys(this.#samplesheetAttributes).length;
-        i++
-      ) {
-        const sampleId = this.#allSampleIds[i];
+      this.#allSampleIds.forEach((sampleId) => {
         if (!this.#retrieveSampleData(sampleId, requiredColumn)) {
           const sample = this.#retrieveSampleData(sampleId, "sample");
-          if (sample in missingData) {
-            missingData[sample].push(requiredColumn);
-          } else {
-            missingData[sample] = [requiredColumn];
-          }
+          (missingData[sample] ||= []).push(requiredColumn);
         }
-      }
+      });
     });
     return missingData;
   }
@@ -421,7 +411,12 @@ export default class extends Controller {
   }
 
   #updateMetadata(metadata, headers) {
-    this.#samplesheetAttributes = merge(this.#samplesheetAttributes, metadata);
+    Object.entries(metadata).forEach(([sampleId, { samplesheet_params }]) => {
+      Object.assign(
+        this.#samplesheetAttributes[sampleId]["samplesheet_params"],
+        samplesheet_params,
+      );
+    });
     for (let i = this.#startingIndex; i < this.#lastIndex; i++) {
       headers.forEach((header) => {
         this.#updateCell(
