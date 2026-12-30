@@ -122,4 +122,16 @@ class ProjectTest < ActiveSupport::TestCase
     @project.broadcast_refresh_later_to_samples_table
     assert_equal groups, refreshed, "a deleted project only refreshes its ancestor groups"
   end
+
+  test "broadcast_refresh_later_to_samples_table skips soft deleted ancestor groups" do
+    project = projects(:project31)
+    project.namespace # load before its ancestors are soft deleted
+    groups(:subgroup_twelve_a).destroy!
+
+    refreshed = []
+    project.stubs(:broadcast_refresh_later_to).with { |streamable, _| refreshed << streamable }
+    project.broadcast_refresh_later_to_samples_table
+
+    assert_equal [ project, groups(:group_twelve) ], refreshed
+  end
 end

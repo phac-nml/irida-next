@@ -337,6 +337,14 @@ class MemberTest < ActiveSupport::TestCase
     assert_not_includes Member.manager_emails(personal_project, "fr"), @owner.email
   end
 
+  test "manager_emails of a personal project skips the owner once the owner is soft deleted" do
+    @owner.destroy!
+    personal_project = Namespace.with_deleted.find(namespaces_project_namespaces(:john_doe_project2_namespace).id)
+
+    assert_nil personal_project.parent
+    assert_not_includes Member.manager_emails(personal_project, "en"), @owner.email
+  end
+
   test "with_access_level filters by access level and requires one" do
     group = create_group("With Access Level Group")
     owner = add_member(@user, group, AccessLevel::OWNER)

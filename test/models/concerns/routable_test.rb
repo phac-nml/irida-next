@@ -32,6 +32,14 @@ class RoutableTest < ActiveSupport::TestCase
     assert_equal "g/s/new-child", group.abbreviated_path
   end
 
+  test "#abbreviated_path of a soft deleted namespace is built from its live parent" do
+    groups(:subgroup1).destroy!
+    group = Group.with_deleted.find(groups(:subgroup1).id)
+
+    assert_nil group.route
+    assert_equal "g/subgroup-1", group.abbreviated_path
+  end
+
   test "route path errors are copied to the path attribute without duplicating error kinds" do
     group = Group.new(name: "Duplicate Path", path: "group-1", owner: users(:john_doe))
 

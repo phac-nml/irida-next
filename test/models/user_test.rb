@@ -139,6 +139,36 @@ class UserTest < ActiveSupport::TestCase
     assert_not sso_user.valid_password?("password1")
   end
 
+  test "local user can request password reset instructions" do
+    token = nil
+
+    assert_emails 1 do
+      token = @user.send_reset_password_instructions
+    end
+
+    assert_predicate token, :present?
+  end
+
+  test "SSO user cannot request password reset instructions" do
+    sso_user = users(:jeff_doe)
+
+    assert_no_emails do
+      assert_nil sso_user.send_reset_password_instructions
+    end
+  end
+
+  test "local user can reset their password" do
+    assert @user.reset_password("newpassword1", "newpassword1")
+    assert @user.reload.valid_password?("newpassword1")
+  end
+
+  test "SSO user cannot reset their password" do
+    sso_user = users(:jeff_doe)
+
+    assert_not sso_user.reset_password("newpassword1", "newpassword1")
+    assert_equal :password_login_not_allowed, sso_user.errors.details[:password].first[:error]
+  end
+
   test "update password" do
     params = { password: "new_password", password_confirmation: "new_password",
                current_password: "password1" }
