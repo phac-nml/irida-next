@@ -173,6 +173,26 @@ describe("floating_dropdown", () => {
     expect(dropdown.style.left).toBe("14px");
   });
 
+  it("positions with a custom placement when provided", async () => {
+    const trigger = document.createElement("button");
+    const dropdown = document.createElement("div");
+    document.body.append(trigger, dropdown);
+    const instance = new FloatingDropdown({
+      trigger,
+      dropdown,
+      placement: "bottom-start",
+      autoSize: false,
+    });
+
+    await instance.update();
+
+    expect(computePosition).toHaveBeenCalledWith(
+      trigger,
+      dropdown,
+      expect.objectContaining({ placement: "bottom-start" }),
+    );
+  });
+
   it("finishes an in-flight position update after destroy without throwing", async () => {
     let resolvePosition;
     computePosition.mockReturnValueOnce(

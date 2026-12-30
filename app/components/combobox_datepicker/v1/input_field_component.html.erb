@@ -8,7 +8,7 @@
   </label>
 <% end %>
 
-<div class="relative max-w-sm" aria-live="polite">
+<div class="relative w-72 max-w-full" aria-live="polite">
   <div class="pointer-events-none absolute inset-y-0 inset-s-0 flex items-center ps-3.5">
     <%= icon(:calendar_dots, color: nil, size: nil, class: "size-6 text-slate-500 dark:text-slate-400") %>
   </div>
@@ -27,8 +27,8 @@
     name="<%= @input_name %>"
     id="<%= @input_id %>"
     class="
-      min-w-full rounded-[var(--pvc-radius-control)] border-[var(--pvc-color-border-strong)] px-10 py-2.5 text-sm
-      text-slate-900 dark:bg-slate-800 dark:text-white dark:placeholder-slate-400
+      min-h-11 w-full rounded-[var(--pvc-radius-control)] border-[var(--pvc-color-border-strong)] px-10 py-2.5
+      text-sm text-slate-900 tabular-nums dark:bg-slate-800 dark:text-white dark:placeholder-slate-400
     "
     role="combobox"
     aria-haspopup="dialog"

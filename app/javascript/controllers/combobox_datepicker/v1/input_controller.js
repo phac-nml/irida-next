@@ -80,6 +80,7 @@ export default class extends Controller {
     this.#floatingDropdown = new FloatingDropdown({
       trigger: this.datepickerInputTarget.parentElement,
       dropdown: this.#calendar,
+      placement: "bottom-start",
       distance: 10,
       autoSize: false,
       manageAria: false,
