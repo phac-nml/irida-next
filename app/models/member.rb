@@ -142,130 +142,145 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
       where(access_level: access_level)
     end
+  end
 
-    def create_member(current_user, namespace, params, email_notification = false) # rubocop:disable Metrics/ParameterLists, Style/OptionalBooleanParameter, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity, Metrics/MethodLength
-      member = new(params.merge(created_by: current_user, namespace:))
+  def create_member(current_user, email_notification = false) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
+    # Assign created_by before validation checks
+    self.created_by = current_user
 
-      if namespace.owner != current_user &&
-         Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
-         (member.access_level > Member::AccessLevel::MAINTAINER)
-        member.errors.add(:base, I18n.t("services.members.create.role_not_allowed",
-                                        namespace_name: namespace.name,
-                                        namespace_type: namespace.class.model_name.human))
-        return member
-      end
+    namespace_obj = namespace
 
-      if member.user&.project_bot?
-        namespace_bot = NamespaceBot.find_by(user: member.user)
-        if namespace_bot.namespace != member.namespace
-          member.errors.add(:base, I18n.t("services.members.create.bot_namespace_mismatch"))
-          return member
-        end
-      end
-
-      has_previous_access = if member.valid?
-                              Member.effective_access_level(namespace, member.user) > Member::AccessLevel::NO_ACCESS
-      end
-
-      if member.save
-        MemberMailer.access_granted_user_email(member, namespace).deliver_later if email_notification && !has_previous_access
-
-        unless member.user == current_user
-          namespace_key = if member.namespace.group_namespace?
-                            "group"
-          else
-                            "namespaces_project_namespace"
-          end
-          member.namespace.create_activity key: "#{namespace_key}.member.create", owner: current_user,
-                                           parameters: {
-                                             member_email: member.user.email,
-                                             action: "member_create"
-                                           }
-        end
-      end
-
-      member
+    if namespace_obj.owner != current_user &&
+       Member.effective_access_level(namespace_obj, current_user) == Member::AccessLevel::MAINTAINER &&
+       (access_level > Member::AccessLevel::MAINTAINER)
+      errors.add(:base, I18n.t("services.members.create.role_not_allowed",
+                                      namespace_name: namespace_obj.name,
+                                      namespace_type: namespace_obj.class.model_name.human))
+      return self
     end
 
-    def destroy_member(member, namespace, current_user) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/PerceivedComplexity, Metrics/CyclomaticComplexity
-      if current_user != member.user
-        unless (Member.effective_access_level(namespace, current_user) == Member::AccessLevel::OWNER) ||
-               (Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
-                                                                 (member.access_level <= Member::AccessLevel::MAINTAINER))
-          member.errors.add(:base, I18n.t("services.members.destroy.role_not_allowed"))
-          return member
-        end
+    if user&.project_bot?
+      namespace_bot = NamespaceBot.find_by(user:)
+      if namespace_bot.namespace != namespace_obj
+        errors.add(:base, I18n.t("services.members.create.bot_namespace_mismatch"))
+        return self
       end
-
-      member.destroy
-
-      if member.deleted?
-        send_destroy_emails(member, namespace)
-        create_destroy_activities(member, namespace, current_user)
-      end
-
-      member
     end
 
-    def update_member(member, namespace, current_user, params) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
-      if current_user == member.user
-        member.errors.add(:base, I18n.t("services.members.update.cannot_update_self",
-                                        namespace_type: namespace.class.model_name.human))
-        return false
-      end
+    has_previous_access = if valid?
+                            Member.effective_access_level(namespace_obj, user) > Member::AccessLevel::NO_ACCESS
+    end
 
-      if Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
-         (params[:access_level].to_i > Member::AccessLevel::MAINTAINER)
-        member.errors.add(:base, I18n.t("services.members.update.role_not_allowed"))
-        return false
-      end
+    if save
+      MemberMailer.access_granted_user_email(self, namespace_obj).deliver_later if email_notification && !has_previous_access
 
-      updated = member.update(params)
-
-      if updated
-        UpdateMembershipsJob.perform_later(member.id)
-
-        namespace_key = if member.namespace.group_namespace?
+      unless user == current_user
+        namespace_key = if namespace_obj.group_namespace?
                           "group"
         else
                           "namespaces_project_namespace"
         end
-        member.namespace.create_activity key: "#{namespace_key}.member.update", owner: current_user, parameters: {
-          member_email: member.user.email,
-          action: "member_update"
-        }
+        namespace_obj.create_activity key: "#{namespace_key}.member.create", owner: current_user,
+                                       parameters: {
+                                         member_email: user.email,
+                                         action: "member_create"
+                                       }
       end
-
-      updated
     end
 
-    private
+    self
+  end
 
-    def send_destroy_emails(member, namespace)
-      return if Member.effective_access_level(namespace,
-                                              member.user) > Member::AccessLevel::NO_ACCESS
-
-      MemberMailer.access_revoked_user_email(member, namespace).deliver_later
+  def destroy_member(current_user) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/PerceivedComplexity, Metrics/CyclomaticComplexity
+    if current_user != user
+      unless (Member.effective_access_level(namespace, current_user) == Member::AccessLevel::OWNER) ||
+             (Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
+                                                               (access_level <= Member::AccessLevel::MAINTAINER))
+        errors.add(:base, I18n.t("services.members.destroy.role_not_allowed"))
+        return self
+      end
     end
 
-    def create_destroy_activities(member, namespace, current_user) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
-      namespace_key = if member.namespace.group_namespace?
+    destroy
+
+    if deleted?
+      send_destroy_emails
+      create_destroy_activities(current_user)
+    end
+
+    self
+  end
+
+  def update_member(namespace, current_user, params) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize
+    if current_user == user
+      errors.add(:base, I18n.t("services.members.update.cannot_update_self",
+                                      namespace_type: namespace.class.model_name.human))
+      return false
+    end
+
+    if Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
+       (params[:access_level].to_i > Member::AccessLevel::MAINTAINER)
+      errors.add(:base, I18n.t("services.members.update.role_not_allowed"))
+      return false
+    end
+
+    updated = update(params)
+
+    if updated
+      UpdateMembershipsJob.perform_later(id)
+
+      namespace_key = if namespace.group_namespace?
                         "group"
       else
                         "namespaces_project_namespace"
       end
+      namespace.create_activity key: "#{namespace_key}.member.update", owner: current_user, parameters: {
+        member_email: user.email,
+        action: "member_update"
+      }
+    end
 
-      if current_user == member.user
-        member.namespace.create_activity key: "#{namespace_key}.member.destroy_self", owner: current_user, parameters: {
-          member_email: member.user.email,
-          action: "member_destroy"
-        }
-      else
-        member.namespace.create_activity key: "#{namespace_key}.member.destroy", owner: current_user, parameters: {
-          member_email: member.user.email,
-          action: "member_destroy"
-        }
-      end
+    updated
+  end
+
+  # Method to update descendant membership access levels so they aren't less than the parent group
+  def update_descendant_memberships
+    return unless namespace.group_namespace?
+
+    descendants_membership = Member.where(user_id:,
+                                          namespace: Namespace.where(id: namespace_id).self_and_descendants)
+
+    descendants_membership.each do |descendant_member|
+      descendant_member.update(access_level:) if descendant_member.access_level < access_level
+    end
+  end
+
+  private
+
+  def send_destroy_emails
+    return if Member.effective_access_level(namespace,
+                                            user) > Member::AccessLevel::NO_ACCESS
+
+    MemberMailer.access_revoked_user_email(self, namespace).deliver_later
+  end
+
+  def create_destroy_activities(current_user) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+    namespace_key = if namespace.group_namespace?
+                      "group"
+    else
+                      "namespaces_project_namespace"
+    end
+
+    if current_user == user
+      namespace.create_activity key: "#{namespace_key}.member.destroy_self", owner: current_user, parameters: {
+        member_email: user.email,
+        action: "member_destroy"
+      }
+    else
+      namespace.create_activity key: "#{namespace_key}.member.destroy", owner: current_user, parameters: {
+        member_email: user.email,
+        action: "member_destroy"
+      }
     end
   end
 
@@ -307,18 +322,6 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
                I18n.t("activerecord.errors.models.member.destroy.last_member",
                       namespace_type: namespace.class.model_name.human))
     throw :abort
-  end
-
-  # Method to update descendant membership access levels so they aren't less than the parent group
-  def update_descendant_memberships
-    return unless namespace.group_namespace?
-
-    descendants_membership = Member.where(user_id:,
-                                          namespace: Namespace.where(id: namespace_id).self_and_descendants)
-
-    descendants_membership.each do |descendant_member|
-      descendant_member.update(access_level:) if descendant_member.access_level < access_level
-    end
   end
 
   # class for member access levels

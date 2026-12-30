@@ -314,7 +314,9 @@ class MemberTest < ActiveSupport::TestCase
                      access_level: Member::AccessLevel::OWNER }
 
     assert_difference -> { Member.count } => 1 do
-      Member.create_member(current_user, group, valid_params, true)
+      member = Member.new(valid_params)
+      member.namespace = group
+      member.create_member(current_user, true)
     end
 
     assert_enqueued_emails 1
@@ -328,7 +330,9 @@ class MemberTest < ActiveSupport::TestCase
                      access_level: Member::AccessLevel::OWNER }
 
     assert_difference -> { Member.count } => 1 do
-      Member.create_member(current_user, group, valid_params)
+      member = Member.new(valid_params)
+      member.namespace = group
+      member.create_member(current_user)
     end
     assert_no_enqueued_emails
   end
@@ -341,7 +345,9 @@ class MemberTest < ActiveSupport::TestCase
                      access_level: Member::AccessLevel::OWNER }
 
     assert_difference -> { Member.count } => 1 do
-      Member.create_member(current_user, project.namespace, valid_params, true)
+      member = Member.new(valid_params)
+      member.namespace = project.namespace
+      member.create_member(current_user, true)
     end
 
     assert_enqueued_emails 1
@@ -354,7 +360,9 @@ class MemberTest < ActiveSupport::TestCase
                        access_level: Member::AccessLevel::OWNER }
 
     assert_no_difference("Member.count") do
-      Member.create_member(current_user, group, invalid_params, true)
+      member = Member.new(invalid_params)
+      member.namespace = group
+      member.create_member(current_user, true)
     end
     assert_no_enqueued_emails
   end
@@ -366,7 +374,9 @@ class MemberTest < ActiveSupport::TestCase
                        access_level: nil }
 
     assert_no_difference("Member.count") do
-      Member.create_member(current_user, project.namespace, invalid_params, true)
+      member = Member.new(invalid_params)
+      member.namespace = project.namespace
+      member.create_member(current_user, true)
     end
     assert_no_enqueued_emails
   end
@@ -379,7 +389,9 @@ class MemberTest < ActiveSupport::TestCase
     group = groups(:subgroup_one_group_three)
 
     assert_difference -> { Member.count } => 1 do
-      Member.create_member(user, group, valid_params, true)
+      member = Member.new(valid_params)
+      member.namespace = group
+      member.create_member(user, true)
     end
     assert_no_enqueued_emails
   end
@@ -392,7 +404,9 @@ class MemberTest < ActiveSupport::TestCase
     group = groups(:subgroup_one_group_three)
 
     assert_difference -> { Member.count } => 1 do
-      Member.create_member(user, group,  valid_params, true)
+      member = Member.new(valid_params)
+      member.namespace = group
+      member.create_member(user, true)
     end
     assert_no_enqueued_emails
   end
@@ -404,7 +418,9 @@ class MemberTest < ActiveSupport::TestCase
     group = groups(:subgroup_one_group_three)
 
     assert_no_difference("Member.count") do
-      Member.create_member(user, group, valid_params, true)
+      member = Member.new(valid_params)
+      member.namespace = group
+      member.create_member(user, true)
     end
     assert_no_enqueued_emails
   end
@@ -418,7 +434,9 @@ class MemberTest < ActiveSupport::TestCase
                      access_level: Member::AccessLevel::OWNER }
 
     assert_no_difference("Member.count") do
-      Member.create_member(user, project_namespace, valid_params, true)
+      member = Member.new(valid_params)
+      member.namespace = project_namespace
+      member.create_member(user, true)
     end
     assert_no_enqueued_emails
   end
@@ -430,7 +448,9 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user:,
                      access_level: Member::AccessLevel::OWNER }
 
-    group_member = Member.create_member(current_user, group, valid_params, true)
+    group_member = Member.new(valid_params)
+    group_member.namespace = group
+    group_member.create_member(current_user, true)
 
     group_member.create_logidze_snapshot!
 
@@ -447,7 +467,9 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user:,
                      access_level: Member::AccessLevel::OWNER }
 
-    project_member = Member.create_member(current_user, project.namespace, valid_params, true)
+    project_member = Member.new(valid_params)
+    project_member.namespace = project.namespace
+    project_member.create_member(current_user, true)
 
     project_member.create_logidze_snapshot!
 
@@ -474,7 +496,7 @@ class MemberTest < ActiveSupport::TestCase
     user = users(:john_doe)
 
     assert_difference -> { Member.count } => -1 do
-      Member.destroy_member(group_member, group, user)
+      group_member.destroy_member(user)
     end
 
     assert_enqueued_emails 1
@@ -487,7 +509,7 @@ class MemberTest < ActiveSupport::TestCase
     user = users(:joan_doe)
 
     assert_difference -> { Member.count } => -1 do
-      Member.destroy_member(group_member, group, user)
+      group_member.destroy_member(user)
     end
 
     assert_enqueued_emails 1
@@ -500,7 +522,7 @@ class MemberTest < ActiveSupport::TestCase
     user = users(:joan_doe)
 
     assert_no_difference [ "Member.count" ] do
-      Member.destroy_member(group_member, group, user)
+      group_member.destroy_member(user)
     end
 
     assert group_member.errors.full_messages.include?(I18n.t("services.members.destroy.role_not_allowed"))
@@ -514,7 +536,7 @@ class MemberTest < ActiveSupport::TestCase
     user = users(:john_doe)
 
     assert_difference -> { Member.count } => -1 do
-      Member.destroy_member(project_member, project_namespace, user)
+      project_member.destroy_member(user)
     end
 
     assert_enqueued_emails 1
@@ -528,7 +550,7 @@ class MemberTest < ActiveSupport::TestCase
     user = users(:joan_doe)
 
     assert_no_difference [ "Member.count" ] do
-      Member.destroy_member(project_member, project_namespace, user)
+      project_member.destroy_member(user)
     end
 
     assert project_member.errors.full_messages.include?(I18n.t("services.members.destroy.role_not_allowed"))
@@ -544,7 +566,7 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal group_member.access_level, Member::AccessLevel::MAINTAINER
 
     assert_changes -> { group_member.access_level }, to: Member::AccessLevel::OWNER do
-      Member.update_member(group_member, group, user, valid_params)
+      group_member.update_member(group, user, valid_params)
     end
   end
 
@@ -555,7 +577,7 @@ class MemberTest < ActiveSupport::TestCase
     invalid_params = { user: group_member.user, access_level: 1000 }
 
     assert_no_changes -> { group_member } do
-      Member.update_member(group_member, group, user, invalid_params)
+      group_member.update_member(group, user, invalid_params)
     end
 
     assert group_member.errors[:access_level].include?(
@@ -570,7 +592,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
 
     assert_no_changes -> { group_member } do
-      Member.update_member(group_member, group, user, valid_params)
+      group_member.update_member(group, user, valid_params)
     end
 
     assert group_member.errors.full_messages.include?(I18n.t("services.members.update.cannot_update_self",
@@ -584,7 +606,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user: group_member.user, expires_at: nil }
 
     assert_changes -> { group_member.expires_at }, to: nil do
-      Member.update_member(group_member, group, user, valid_params)
+      group_member.update_member(group, user, valid_params)
     end
   end
 
@@ -595,7 +617,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
 
     assert_no_changes -> { group_member } do
-      Member.update_member(group_member, group, user, valid_params)
+      group_member.update_member(group, user, valid_params)
     end
 
     assert group_member.errors.full_messages.include?(I18n.t("services.members.update.role_not_allowed"))
@@ -611,7 +633,7 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal project_member.access_level, Member::AccessLevel::MAINTAINER
 
     assert_changes -> { project_member.access_level }, to: Member::AccessLevel::OWNER do
-      Member.update_member(project_member, project_namespace, user, valid_params)
+      project_member.update_member(project_namespace, user, valid_params)
     end
   end
 
@@ -623,7 +645,7 @@ class MemberTest < ActiveSupport::TestCase
     invalid_params = { user: project_member.user, access_level: 1000 }
 
     assert_no_changes -> { project_member } do
-      Member.update_member(project_member, project_namespace, user, invalid_params)
+      project_member.update_member(project_namespace, user, invalid_params)
     end
 
     assert project_member.errors[:access_level].include?(
@@ -639,7 +661,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
 
     assert_no_changes -> { project_member } do
-      Member.update_member(project_member, project_namespace, user, valid_params)
+      project_member.update_member(project_namespace, user, valid_params)
     end
 
     assert project_member.errors.full_messages.include?(
@@ -656,7 +678,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user: project_member.user, expires_at: nil }
 
     assert_changes -> { project_member.expires_at }, to: nil do
-      Member.update_member(project_member, project_namespace, user, valid_params)
+      project_member.update_member(project_namespace, user, valid_params)
     end
   end
 
@@ -668,7 +690,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
 
     assert_no_changes -> { project_member } do
-      Member.update_member(project_member, project_namespace, user, valid_params)
+      project_member.update_member(project_namespace, user, valid_params)
     end
 
     assert project_member.errors.full_messages.include?(I18n.t("services.members.update.role_not_allowed"))
@@ -685,7 +707,7 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal project_member.access_level, Member::AccessLevel::GUEST
 
     assert_changes -> { group_member.access_level }, to: Member::AccessLevel::MAINTAINER do
-      Member.update_member(group_member, group, user, valid_params)
+      group_member.update_member(group, user, valid_params)
     end
     perform_enqueued_jobs
 
@@ -707,7 +729,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
 
     assert_changes -> { group_member.access_level }, to: Member::AccessLevel::OWNER do
-      Member.update_member(group_member, group, user, valid_params)
+      group_member.update_member(group, user, valid_params)
     end
 
     group_member.create_logidze_snapshot!
@@ -734,7 +756,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
 
     assert_changes -> { project_member.access_level }, to: Member::AccessLevel::OWNER do
-      Member.update_member(project_member, project_namespace, user, valid_params)
+      project_member.update_member(project_namespace, user, valid_params)
     end
 
     project_member.create_logidze_snapshot!
@@ -755,7 +777,7 @@ class MemberTest < ActiveSupport::TestCase
 
     assert_nil group_member.expires_at
 
-    Member.update_member(group_member, group, user, valid_params)
+    group_member.update_member(group, user, valid_params)
 
     assert_nil group_member.expires_at
 

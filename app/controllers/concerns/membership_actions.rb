@@ -40,7 +40,9 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
   def create # rubocop:disable Metrics/MethodLength
     authorize! @namespace, to: :create_member? unless @namespace.parent.nil? && @namespace.owner == current_user
 
-    @new_member = Member.create_member(current_user, @namespace, member_params, true)
+    @new_member = Member.new(member_params)
+    @new_member.namespace = @namespace
+    @new_member.create_member(current_user, true)
 
     if @new_member.persisted?
       respond_to do |format|
@@ -65,7 +67,7 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
       authorize! @namespace, to: :destroy_member?
     end
 
-    Member.destroy_member(@member, @namespace, current_user)
+    @member.destroy_member(current_user)
 
     if @member.deleted?
       if current_user == @member.user
@@ -113,7 +115,7 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
   def update
     authorize! @namespace, to: :update_member?
 
-    updated = Member.update_member(@member, @namespace, current_user, member_params)
+    updated = @member.update_member(@namespace, current_user, member_params)
 
     respond_to do |format|
       if updated
