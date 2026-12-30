@@ -61,7 +61,12 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
   end
 
   def destroy # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/PerceivedComplexity
-    Members::DestroyService.new(@member, @namespace, current_user).execute
+    if current_user != @member.user
+      authorize! @namespace, to: :destroy_member?
+    end
+
+    Member.destroy_member(@member, @namespace, current_user)
+
     if @member.deleted?
       if current_user == @member.user
         flash[:success] = t("concerns.membership_actions.destroy.leave_success", name: @namespace.name)

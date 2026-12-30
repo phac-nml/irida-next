@@ -468,6 +468,73 @@ class MemberTest < ActiveSupport::TestCase
     Group.create!(name:, path: name.parameterize, parent:, owner: @owner, public:)
   end
 
+  test "destroy_member removes group member with correct permissions" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+
+    assert_difference -> { Member.count } => -1 do
+      Member.destroy_member(group_member, group, user)
+    end
+
+    assert_enqueued_emails 1
+    assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [ group_member, group ]
+  end
+
+  test "destroy_member allows user to remove themselves as a group member" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:joan_doe)
+
+    assert_difference -> { Member.count } => -1 do
+      Member.destroy_member(group_member, group, user)
+    end
+
+    assert_enqueued_emails 1
+    assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [ group_member, group ]
+  end
+
+  test "destroy_member with group member OWNER role when current user only has Maintainer role" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_james_doe)
+    user = users(:joan_doe)
+
+    assert_no_difference [ "Member.count" ] do
+      Member.destroy_member(group_member, group, user)
+    end
+
+    assert group_member.errors.full_messages.include?(I18n.t("services.members.destroy.role_not_allowed"))
+    assert_no_enqueued_emails
+  end
+
+  test "destroy_member removes project member with correct permissions" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_james_doe)
+    user = users(:john_doe)
+
+    assert_difference -> { Member.count } => -1 do
+      Member.destroy_member(project_member, project_namespace, user)
+    end
+
+    assert_enqueued_emails 1
+    assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [ project_member, project_namespace ]
+  end
+
+  test "destroy_member with project member OWNER role when current user only has Maintainer role" do
+    project = projects(:project1)
+    project_namespace = project.namespace
+    project_member = members(:project_one_member_john_doe)
+    user = users(:joan_doe)
+
+    assert_no_difference [ "Member.count" ] do
+      Member.destroy_member(project_member, project_namespace, user)
+    end
+
+    assert project_member.errors.full_messages.include?(I18n.t("services.members.destroy.role_not_allowed"))
+    assert_no_enqueued_emails
+  end
+
   # Validation is skipped only for already-expired memberships, which can't be created through validation.
   def add_member(user, namespace, access_level, expires_at: nil)
     Member.new(user:, namespace:, access_level:, expires_at:, created_by: @owner)

@@ -186,6 +186,55 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
       member
     end
+
+    def destroy_member(member, namespace, current_user) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/PerceivedComplexity, Metrics/CyclomaticComplexity
+      if current_user != member.user
+        unless (Member.effective_access_level(namespace, current_user) == Member::AccessLevel::OWNER) ||
+               (Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
+                                                                 (member.access_level <= Member::AccessLevel::MAINTAINER))
+          member.errors.add(:base, I18n.t("services.members.destroy.role_not_allowed"))
+          return member
+        end
+      end
+
+      member.destroy
+
+      if member.deleted?
+        send_destroy_emails(member, namespace)
+        create_destroy_activities(member, namespace, current_user)
+      end
+
+      member
+    end
+
+    private
+
+    def send_destroy_emails(member, namespace)
+      return if Member.effective_access_level(namespace,
+                                              member.user) > Member::AccessLevel::NO_ACCESS
+
+      MemberMailer.access_revoked_user_email(member, namespace).deliver_later
+    end
+
+    def create_destroy_activities(member, namespace, current_user) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength
+      namespace_key = if member.namespace.group_namespace?
+                        "group"
+      else
+                        "namespaces_project_namespace"
+      end
+
+      if current_user == member.user
+        member.namespace.create_activity key: "#{namespace_key}.member.destroy_self", owner: current_user, parameters: {
+          member_email: member.user.email,
+          action: "member_destroy"
+        }
+      else
+        member.namespace.create_activity key: "#{namespace_key}.member.destroy", owner: current_user, parameters: {
+          member_email: member.user.email,
+          action: "member_destroy"
+        }
+      end
+    end
   end
 
   def validate_namespace

@@ -60,7 +60,7 @@ class MemberActivityComponentTest < ViewComponentTestCase
   end
 
   test "soft delete member in project activity" do
-    ::Members::DestroyService.new(@member, @project_namespace, @user).execute
+    Member.destroy_member(@member, @project_namespace, @user)
 
     activities = @project_namespace.human_readable_activity(@project_namespace.retrieve_project_activity)
 
@@ -158,7 +158,7 @@ class MemberActivityComponentTest < ViewComponentTestCase
 
   test "soft delete member in group activity" do
     member = members(:group_one_member_james_doe)
-    ::Members::DestroyService.new(member, @group, @user).execute
+    Member.destroy_member(member, @group, @user)
 
     activities = @group.human_readable_activity(@group.retrieve_group_activity)
 
