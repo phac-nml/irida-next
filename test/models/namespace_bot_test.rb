@@ -8,7 +8,6 @@ class NamespaceBotTest < ActiveSupport::TestCase
     @user_project_bot = users(:user_bot_account21)
     @project = projects(:project1)
     @namespace = @project.namespace
-    @group = groups(:group_one)
   end
 
   test "valid namespace bot" do
