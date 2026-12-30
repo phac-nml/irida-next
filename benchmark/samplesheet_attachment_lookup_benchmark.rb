@@ -96,7 +96,8 @@ class SamplesheetAttachmentLookupBenchmark
   end
 
   def median(values)
-    values.sort[values.size / 2]
+    sorted = values.sort
+    (sorted[(sorted.size - 1) / 2] + sorted[sorted.size / 2]) / 2.0
   end
 end
 

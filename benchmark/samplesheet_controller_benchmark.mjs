@@ -119,7 +119,9 @@ function updateMetadataAfter(attributes, metadata) {
 
 function median(values) {
   const sorted = [...values].sort((a, b) => a - b);
-  return sorted[Math.floor(sorted.length / 2)];
+  const lower = sorted[Math.floor((sorted.length - 1) / 2)];
+  const upper = sorted[Math.floor(sorted.length / 2)];
+  return (lower + upper) / 2;
 }
 
 function measure(setup, iterations) {
