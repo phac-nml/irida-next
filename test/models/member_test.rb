@@ -306,6 +306,157 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target.reload, @user)
   end
 
+  test "create_member with valid params for group" do
+    user = users(:steve_doe)
+    group = groups(:group_one)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(current_user, group, valid_params, true)
+    end
+
+    assert_enqueued_emails 1
+  end
+
+  test "create_member with no email notification" do
+    user = users(:steve_doe)
+    group = groups(:group_one)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(current_user, group, valid_params)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member with valid params for project" do
+    user = users(:steve_doe)
+    project = projects(:john_doe_project2)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(current_user, project.namespace, valid_params, true)
+    end
+
+    assert_enqueued_emails 1
+  end
+
+  test "create_member with invalid params for group" do
+    group = groups(:group_one)
+    current_user = users(:john_doe)
+    invalid_params = { user: nil,
+                       access_level: Member::AccessLevel::OWNER }
+
+    assert_no_difference("Member.count") do
+      Member.create_member(current_user, group, invalid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member with invalid params for project" do
+    project = projects(:john_doe_project2)
+    current_user = users(:john_doe)
+    invalid_params = { user: current_user,
+                       access_level: nil }
+
+    assert_no_difference("Member.count") do
+      Member.create_member(current_user, project.namespace, invalid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member when member of a parent group with the OWNER role" do
+    user = users(:michelle_doe)
+    new_user = users(:ryan_doe)
+    valid_params = { user: new_user,
+                     access_level: Member::AccessLevel::OWNER }
+    group = groups(:subgroup_one_group_three)
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(user, group, valid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member when member of a parent group with MAINTAINER role" do
+    user = users(:micha_doe)
+    new_user = users(:ryan_doe)
+    valid_params = { user: new_user,
+                     access_level: Member::AccessLevel::MAINTAINER }
+    group = groups(:subgroup_one_group_three)
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(user, group,  valid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member when member of a parent group with MAINTAINER role and member has OWNER role" do
+    user = users(:micha_doe)
+    valid_params = { user: users(:ryan_doe),
+                     access_level: Member::AccessLevel::OWNER }
+    group = groups(:subgroup_one_group_three)
+
+    assert_no_difference("Member.count") do
+      Member.create_member(user, group, valid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member for project when member of a parent group with MAINTAINER role and project member has OWNER role" do
+    project = projects(:project1)
+    project_namespace = project.namespace
+    user = users(:joan_doe)
+
+    valid_params = { user: users(:steve_doe),
+                     access_level: Member::AccessLevel::OWNER }
+
+    assert_no_difference("Member.count") do
+      Member.create_member(user, project_namespace, valid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member logged using logidze for group" do
+    user = users(:steve_doe)
+    group = groups(:group_one)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    group_member = Member.create_member(current_user, group, valid_params, true)
+
+    group_member.create_logidze_snapshot!
+
+    assert_equal 1, group_member.log_data.version
+    assert_equal 1, group_member.log_data.size
+    assert_equal user.id, group_member.at(version: 1).user_id
+    assert_equal Member::AccessLevel::OWNER, group_member.at(version: 1).access_level
+  end
+
+  test "create_member logged using logidze for project" do
+    user = users(:steve_doe)
+    project = projects(:john_doe_project2)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    project_member = Member.create_member(current_user, project.namespace, valid_params, true)
+
+    project_member.create_logidze_snapshot!
+
+    assert_equal 1, project_member.log_data.version
+    assert_equal 1, project_member.log_data.size
+    assert_equal user.id, project_member.at(version: 1).user_id
+    assert_equal Member::AccessLevel::OWNER, project_member.at(version: 1).access_level
+  end
+
   private
 
   def create_user(name)

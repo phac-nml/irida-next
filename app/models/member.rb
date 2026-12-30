@@ -142,6 +142,50 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
       where(access_level: access_level)
     end
+
+    def create_member(current_user, namespace, params, email_notification = false) # rubocop:disable Metrics/ParameterLists, Style/OptionalBooleanParameter, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity, Metrics/MethodLength
+      member = new(params.merge(created_by: current_user, namespace:))
+
+      if namespace.owner != current_user &&
+         Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
+         (member.access_level > Member::AccessLevel::MAINTAINER)
+        member.errors.add(:base, I18n.t("services.members.create.role_not_allowed",
+                                        namespace_name: namespace.name,
+                                        namespace_type: namespace.class.model_name.human))
+        return member
+      end
+
+      if member.user&.project_bot?
+        namespace_bot = NamespaceBot.find_by(user: member.user)
+        if namespace_bot.namespace != member.namespace
+          member.errors.add(:base, I18n.t("services.members.create.bot_namespace_mismatch"))
+          return member
+        end
+      end
+
+      has_previous_access = if member.valid?
+                              Member.effective_access_level(namespace, member.user) > Member::AccessLevel::NO_ACCESS
+      end
+
+      if member.save
+        MemberMailer.access_granted_user_email(member, namespace).deliver_later if email_notification && !has_previous_access
+
+        unless member.user == current_user
+          namespace_key = if member.namespace.group_namespace?
+                            "group"
+          else
+                            "namespaces_project_namespace"
+          end
+          member.namespace.create_activity key: "#{namespace_key}.member.create", owner: current_user,
+                                           parameters: {
+                                             member_email: member.user.email,
+                                             action: "member_create"
+                                           }
+        end
+      end
+
+      member
+    end
   end
 
   def validate_namespace

@@ -67,10 +67,10 @@ def seed_project(project_params:, creator:, namespace:) # rubocop:disable Metric
 end
 
 def seed_members(email, access_level, namespace)
-  Members::CreateService.new(namespace.owner,
-                             namespace,
-                             { user: User.find_by(email:),
-                               access_level: Member::AccessLevel.access_level_options[access_level.to_s] }).execute
+  Member.create_member(namespace.owner,
+                       namespace,
+                       { user: User.find_by(email: email),
+                         access_level: Member::AccessLevel.access_level_options[access_level.to_s] }, true)
 end
 
 def seed_namespace_group_links(user, namespace, group, group_access_level)
