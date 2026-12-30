@@ -66,9 +66,6 @@
   </div>
 
   <div
-    role="alert"
-    aria-live="assertive"
-    aria-atomic="true"
     data-nextflow--v2--samplesheet-target="error"
     class="
       alert-component mb-2 hidden border-red-300 bg-red-50 text-red-800 dark:border-red-800/50 dark:bg-red-900/20
@@ -79,7 +76,22 @@
       <div class="mr-3 flex-shrink-0"><%= icon :x_circle, color: :danger %></div>
 
       <div class="mt-0.5 min-w-0 flex-1">
-        <div class="text-sm leading-5 font-medium" data-nextflow--v2--samplesheet-target="errorMessage"></div>
+        <%# Only the summary is a live region, so long sample lists aren't read out in full %>
+        <div
+          id="samplesheet-error-message"
+          role="alert"
+          aria-live="assertive"
+          aria-atomic="true"
+          class="text-base leading-6 font-medium"
+          data-nextflow--v2--samplesheet-target="errorMessage"
+        ></div>
+
+        <ul
+          class="mt-2 hidden max-h-48 list-disc overflow-y-auto pl-5 text-base leading-7"
+          tabindex="0"
+          aria-labelledby="samplesheet-error-message"
+          data-nextflow--v2--samplesheet-target="errorList"
+        ></ul>
       </div>
     </div>
   </div>
