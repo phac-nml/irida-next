@@ -4,18 +4,22 @@
 
 <% select_button_options = {
      id: "select-all-button",
-     name: nil,
-     type: "submit",
+     type: :submit,
      form: select_form_id,
-     class: "button button-default max-sm:grow",
+     tone: :neutral,
+     emphasis: :outline,
+     text: t("common.controls.select_all"),
+     class: "max-sm:grow",
    }.merge(select_button_options) %>
 
 <% deselect_button_options = {
      id: "deselect-all-button",
-     name: nil,
-     type: "submit",
+     type: :submit,
      form: deselect_form_id,
-     class: "button button-default max-sm:grow",
+     tone: :neutral,
+     emphasis: :outline,
+     text: t("common.controls.deselect_all"),
+     class: "max-sm:grow",
    }.merge(deselect_button_options) %>
 
 <%= form_with(
@@ -51,7 +55,7 @@
        max: Irida::SelectionLimits::MAX_COUNT,
      ) %>
   <% select_button_options = select_button_options.except(:disabled, :title).merge(
-     type: "button",
+     type: :button,
      form: nil,
      class: class_names(select_button_options[:class], "cursor-not-allowed"),
      aria: select_button_options.fetch(:aria, {}).merge(
@@ -67,7 +71,7 @@
     data-controller="pathogen--tooltip"
     data-pathogen--tooltip-portal-aria-label-value="<%= Pathogen::Tooltip.portal_aria_label %>"
   >
-    <%= button_tag t("common.controls.select_all"), **select_button_options %>
+    <%= render Pathogen::Button.new(**select_button_options) %>
 
     <%= render Pathogen::Tooltip.new(
       text: limit_tooltip_text,
@@ -76,7 +80,7 @@
     ) %>
   </div>
 <% else %>
-  <%= button_tag t("common.controls.select_all"), **select_button_options %>
+  <%= render Pathogen::Button.new(**select_button_options) %>
 <% end %>
 
-<%= button_tag t("common.controls.deselect_all"), **deselect_button_options %>
+<%= render Pathogen::Button.new(**deselect_button_options) %>

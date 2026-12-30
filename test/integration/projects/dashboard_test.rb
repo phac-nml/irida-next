@@ -12,6 +12,9 @@ module Projects
       sign_in @user
       @personal_project = projects(:john_doe_project2)
       @group_project = projects(:project1)
+      # Fixtures load with identical timestamps, so bump updated_at to guarantee a
+      # deterministic "most recently updated" project for sorting assertions.
+      @group_project.update!(updated_at: Time.current)
     end
 
     test "should show all projects tab by default" do

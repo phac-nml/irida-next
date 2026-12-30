@@ -35,7 +35,7 @@ module Dashboard
     end
 
     def set_default_sort
-      @q.sorts = "updated_at desc" if @q.sorts.empty?
+      @q.sorts = [ "updated_at desc", "id asc" ] if @q.sorts.empty?
     end
 
     def authorized_projects(finder_params)

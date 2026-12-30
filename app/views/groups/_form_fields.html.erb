@@ -69,7 +69,9 @@ include: group.new_record? ? %i[name description path parent_id] : %i[name descr
                   </div>
 
                   <div class="shrink-0">
-                    <%= render PuidComponent.new(puid: namespace.puid, show_clipboard: false) %>
+                    <%= render Pathogen::Typography::Code.new(tag: :span) do %>
+                      <%= namespace.puid %>
+                    <% end %>
                   </div>
                 </div>
               <% end %>

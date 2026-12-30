@@ -35,10 +35,13 @@
                       value: group.id,
                       label: group.name,
                     ) do %>
-            <span class="pointer-events-none block font-semibold text-slate-900 dark:text-slate-400">
+            <div class="pointer-events-none block font-semibold text-slate-900 dark:text-slate-400">
               <%= group.name %>
-              <%= render PuidComponent.new(puid: group.puid, show_clipboard: false) %>
-            </span>
+
+              <%= render Pathogen::Typography::Code.new(tag: :span) do %>
+                <%= group.puid %>
+              <% end %>
+            </div>
           <% end %>
         <% end %>
 
