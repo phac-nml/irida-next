@@ -133,7 +133,7 @@ gem "good_job", "~> 4.18.2"
 # spreadsheet parser [https://github.com/roo-rb/roo]
 gem "roo", "~> 3.0.0"
 gem "roo-xls"
-gem "spreadsheet", "1.3.8"
+gem "spreadsheet", "1.3.10"
 
 # activity tracking
 gem "public_activity"
