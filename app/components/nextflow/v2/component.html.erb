@@ -247,10 +247,10 @@
 
   <% unless @automated_workflow %>
     <template data-nextflow--v2--samplesheet-target="samplesheetParamsFormTemplate">
-      <%= form_with( # herb:disable erb-no-empty-control-flow
-      url: helpers.samplesheet_workflow_executions_submissions_path,
-    ) do %>
-        <!-- Samplesheet params form is cloned client-side. -->
+      <%= form_with url: helpers.samplesheet_workflow_executions_submissions_path do %>
+        <%= hidden_field_tag :namespace_id, @namespace_id, id: nil %>
+        <%= hidden_field_tag :pipeline_id, @workflow.pipeline_id, id: nil %>
+        <%= hidden_field_tag :workflow_version, @workflow.version, id: nil %>
       <% end %>
     </template>
   <% end %>

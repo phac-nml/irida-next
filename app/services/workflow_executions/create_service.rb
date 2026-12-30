@@ -12,9 +12,7 @@ module WorkflowExecutions
 
       return unless @workflow && !@workflow.unknown?
 
-      @samplesheet_properties = Irida::Nextflow::Samplesheet::Properties.new(
-        @workflow.workflow_params[:input_output_options][:properties][:input][:schema]
-      )
+      @samplesheet_properties = Irida::Nextflow::Samplesheet::Properties.new(@workflow.samplesheet_schema)
     end
 
     def execute

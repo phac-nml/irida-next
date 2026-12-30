@@ -43,6 +43,21 @@ class PipelineTest < ActiveSupport::TestCase
     assert_not pipeline.executable?
   end
 
+  test "samplesheet schema returns an independent copy" do
+    pipeline = Irida::Pipeline.new(
+      "phac-nml/mikrokondo",
+      { "name" => "Mikrokondo", "description" => "A test pipeline" },
+      { "name" => "0.2.0" },
+      Rails.root.join("test/fixtures/files/nextflow/mikrokondo/nextflow_schema.json"),
+      Rails.root.join("test/fixtures/files/nextflow/samplesheet_schema.json")
+    )
+
+    schema = pipeline.samplesheet_schema
+    schema["items"]["properties"].clear
+
+    assert_not_empty pipeline.samplesheet_schema["items"]["properties"]
+  end
+
   test "unknown pipeline" do
     pipeline = Irida::Pipeline.new("test/pipeline",
                                    { "name" => "Test Pipeline", "description" => "A test pipeline",

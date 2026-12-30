@@ -85,7 +85,7 @@ class WorkflowExecution < ApplicationRecord # rubocop:disable Metrics/ClassLengt
   end
 
   def samplesheet_properties
-    @samplesheet_properties ||= Irida::Nextflow::Samplesheet::Properties.new(workflow.workflow_params[:input_output_options][:properties][:input][:schema])
+    @samplesheet_properties ||= Irida::Nextflow::Samplesheet::Properties.new(workflow.samplesheet_schema)
   end
 
   ransacker :id do

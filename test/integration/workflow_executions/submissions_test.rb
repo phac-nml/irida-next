@@ -8,43 +8,6 @@ module WorkflowExecutions
       sign_in users(:john_doe)
       @group = groups(:group_one)
 
-      @samplesheet_properties_payload = {
-        sample: {
-          type: "string",
-          pattern: '^\\S+$',
-          meta: [ "id" ],
-          unique: true,
-          errorMessage: "Sample name must be provided and cannot contain spaces",
-          required: true,
-          cell_type: "sample_cell"
-        },
-        fastq_1: { # rubocop:disable Naming/VariableNumber
-          type: "string",
-          pattern: '^\\S+\\.f(ast)?q(\\.gz)?$',
-          errorMessage: "FastQ file for reads 1 must be provided, cannot contain spaces and must have the extension: '.fq', '.fastq', '.fq.gz' or '.fastq.gz'", # rubocop:disable Layout/LineLength
-          required: true,
-          cell_type: "fastq_cell",
-          autopopulate: true
-        },
-        fastq_2: { # rubocop:disable Naming/VariableNumber
-          errorMessage: "FastQ file for reads 2 cannot contain spaces and must have the extension: '.fq', '.fastq', '.fq.gz' or '.fastq.gz'", # rubocop:disable Layout/LineLength
-          anyOf: [
-            {
-              type: "string",
-              pattern: '^\\S+\\.f(ast)?q(\\.gz)?$'
-            },
-            {
-              type: "string",
-              maxLength: 0
-            }
-          ],
-          required: false,
-          cell_type: "fastq_cell",
-          pattern: '^\\S+\\.f(ast)?q(\\.gz)?$',
-          autopopulate: true
-        }
-      }.to_json
-
       @workflows_without_error = [ "Calculate Age 1.1.0 Calculates the age between two dates.",
                                   "phac-nml/gasclustering 0.4.2 Genomic Address Service Clustering Workflow",
                                   "phac-nml/iridanextexample 1.0.3 IRIDA Next Example Pipeline",
@@ -182,9 +145,7 @@ module WorkflowExecutions
     test "role analyst cannot update samples" do
       sign_in users(:michelle_doe)
 
-      post samplesheet_workflow_executions_submissions_path(properties: @samplesheet_properties_payload,
-                                                            sample_ids: [ samples(:sample1).id ],
-                                                            format: :turbo_stream)
+      post_samplesheet(namespace: projects(:project1).namespace, sample_ids: [ samples(:sample1).id ])
 
       assert_response :success
 
@@ -194,9 +155,8 @@ module WorkflowExecutions
     test "role analyst cannot update samples for a shared project" do
       sign_in users(:subgroup_sample_actions_doe)
 
-      post samplesheet_workflow_executions_submissions_path(properties: @samplesheet_properties_payload,
-                                                            sample_ids: [ samples(:sample71).id ],
-                                                            format: :turbo_stream)
+      post_samplesheet(namespace: projects(:projectSharedGroupSampleActionsAnalyst).namespace,
+                       sample_ids: [ samples(:sample71).id ])
 
       assert_response :success
 
@@ -206,16 +166,71 @@ module WorkflowExecutions
     test "role maintainer can update samples" do
       sign_in users(:john_doe)
 
-      post samplesheet_workflow_executions_submissions_path(properties: @samplesheet_properties_payload,
-                                                            sample_ids: [ samples(:sample1).id ],
-                                                            format: :turbo_stream)
+      post_samplesheet(namespace: projects(:project1).namespace, sample_ids: [ samples(:sample1).id ])
 
       assert_response :success
 
       assert_includes response.body, 'data-allowed-to-update-samples="true"'
     end
 
+    test "samplesheet only includes samples belonging to the namespace" do
+      post_samplesheet(namespace: projects(:project1).namespace,
+                       sample_ids: [ samples(:sample1).id, samples(:sample61).id ])
+
+      assert_response :success
+      assert_includes response.body, samples(:sample1).puid
+      assert_not_includes response.body, samples(:sample61).puid
+    end
+
+    test "samplesheet requires permission to submit workflows in the namespace" do
+      sign_in users(:ryan_doe)
+
+      post_samplesheet(namespace: projects(:project1).namespace, sample_ids: [ samples(:sample1).id ])
+
+      assert_response :unauthorized
+    end
+
+    test "samplesheet for an unknown pipeline" do
+      post_samplesheet(namespace: projects(:project1).namespace, sample_ids: [ samples(:sample1).id ],
+                       pipeline_id: "unknown/pipeline")
+
+      assert_response :not_found
+    end
+
+    test "samplesheet for a non-executable pipeline" do
+      post_samplesheet(namespace: projects(:project1).namespace, sample_ids: [ samples(:sample1).id ],
+                       workflow_version: "1.0.0")
+
+      assert_response :not_found
+    end
+
+    test "samplesheet for a pipeline without a samplesheet schema" do
+      pipeline = Irida::Pipeline.new("phac-nml/test", { "name" => "Test Pipeline" }, { "name" => "1.0.0" },
+                                     nil, nil)
+      Irida::Pipelines.instance.stubs(:find_pipeline_by).returns(pipeline)
+
+      post_samplesheet(namespace: projects(:project1).namespace, sample_ids: [ samples(:sample1).id ])
+
+      assert_response :not_found
+    end
+
+    test "group samplesheet includes samples shared with the group" do
+      sign_in users(:subgroup_sample_actions_doe)
+
+      post_samplesheet(namespace: groups(:subgroup_sample_actions), sample_ids: [ samples(:sample71).id,
+                                                                                 samples(:sample1).id ])
+
+      assert_response :success
+      assert_includes response.body, samples(:sample71).puid
+      assert_not_includes response.body, samples(:sample1).puid
+    end
+
     private
+
+    def post_samplesheet(namespace:, sample_ids:, pipeline_id: "phac-nml/iridanextexample", workflow_version: "1.0.2")
+      post samplesheet_workflow_executions_submissions_path(format: :turbo_stream),
+           params: { namespace_id: namespace.id, pipeline_id:, workflow_version:, sample_ids: }
+    end
 
     def assert_workflow_order(expected_items)
       assert_select "li", expected_items.length do |items|
