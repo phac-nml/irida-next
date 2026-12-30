@@ -370,7 +370,9 @@ fr:
             'true': Vrai
       verifying_update_samples: Vérification de votre autorisation à mettre à jour les échantillons avec les résultats d’analyse
     nextflow_component:
-      data_missing_error: 'Les échantillons suivants manquent de données requises : '
+      data_missing_error:
+        one: Il manque des données requises à 1 échantillon. Fournissez une valeur pour chaque champ indiqué ci-dessous.
+        other: Il manque des données requises à %{count} échantillons. Fournissez une valeur pour chaque champ indiqué ci-dessous.
       loading_complete:
         alert_message_html:
           one: "<div>(Complète) Préparation des arguments d’exécution du flux de travail pour 1 échantillon.</div><div>La feuille d’échantillons est prête.</div>"

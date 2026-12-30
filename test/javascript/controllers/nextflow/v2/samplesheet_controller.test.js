@@ -407,7 +407,7 @@ function renderMetadataParamsHeader() {
 /* eslint-disable no-useless-escape */
 function renderBaseFixture() {
   document.body.innerHTML = `
-    <div id="nextflow-container" data-controller="nextflow--v2--samplesheet" data-nextflow--v2--samplesheet-data-missing-error-value="The following samples are missing required data: " data-nextflow--v2--samplesheet-url-value="/-/workflow_executions" data-nextflow--v2--samplesheet-workflow-value="{&quot;name&quot;:&quot;phac-nml/iridanextexample&quot;,&quot;version&quot;:&quot;1.0.3&quot;}" data-nextflow--v2--samplesheet-no-selected-file-value="No selected file" data-nextflow--v2--samplesheet-form-error-value="Please review the following problems:" data-nextflow--v2--samplesheet-form-error-summary-title-one-value="There is 1 field with problems preventing submission" data-nextflow--v2--samplesheet-form-error-summary-title-other-value="There are %{count} fields with problems preventing submission" data-nextflow--v2--samplesheet-name-missing-value="Name is required. Please enter a name for the workflow execution." data-nextflow--v2--samplesheet-error-format-value="%{attribute} %{message}" data-nextflow--v2--samplesheet-error-blank-value="can't be blank" data-nextflow--v2--samplesheet-allowed-to-update-samples-string-value="Update samples with analysis results" data-nextflow--v2--samplesheet-not-allowed-to-update-samples-string-value="You are not authorized to update samples with analysis results" data-nextflow--v2--samplesheet-processing-error-value="An error has occurred while processing your request. Please re-launch the workflow execution. If the issue persists, de-select and re-select the samples." data-nextflow--v2--samplesheet-loading-complete-announcement-value="Samplesheet is ready." data-nextflow--v2--samplesheet-selection-outlet="#samples-table" data-controller-connected="true">
+    <div id="nextflow-container" data-controller="nextflow--v2--samplesheet" data-nextflow--v2--samplesheet-data-missing-error-one-value="1 sample is missing required data." data-nextflow--v2--samplesheet-data-missing-error-other-value="%{count} samples are missing required data." data-nextflow--v2--samplesheet-url-value="/-/workflow_executions" data-nextflow--v2--samplesheet-workflow-value="{&quot;name&quot;:&quot;phac-nml/iridanextexample&quot;,&quot;version&quot;:&quot;1.0.3&quot;}" data-nextflow--v2--samplesheet-no-selected-file-value="No selected file" data-nextflow--v2--samplesheet-form-error-value="Please review the following problems:" data-nextflow--v2--samplesheet-form-error-summary-title-one-value="There is 1 field with problems preventing submission" data-nextflow--v2--samplesheet-form-error-summary-title-other-value="There are %{count} fields with problems preventing submission" data-nextflow--v2--samplesheet-name-missing-value="Name is required. Please enter a name for the workflow execution." data-nextflow--v2--samplesheet-error-format-value="%{attribute} %{message}" data-nextflow--v2--samplesheet-error-blank-value="can't be blank" data-nextflow--v2--samplesheet-allowed-to-update-samples-string-value="Update samples with analysis results" data-nextflow--v2--samplesheet-not-allowed-to-update-samples-string-value="You are not authorized to update samples with analysis results" data-nextflow--v2--samplesheet-processing-error-value="An error has occurred while processing your request. Please re-launch the workflow execution. If the issue persists, de-select and re-select the samples." data-nextflow--v2--samplesheet-loading-complete-announcement-value="Samplesheet is ready." data-nextflow--v2--samplesheet-selection-outlet="#samples-table" data-controller-connected="true">
   <h1>
     phac-nml/iridanextexample
   </h1>
@@ -489,6 +489,7 @@ function renderBaseFixture() {
 
             <div>
               <div data-nextflow--v2--samplesheet-target="errorMessage"></div>
+              <ul class="hidden" data-nextflow--v2--samplesheet-target="errorList"></ul>
             </div>
           </div>
         </div>
@@ -1224,7 +1225,7 @@ describe("nextflow v2 samplesheet controller", () => {
     const nameInput = document.querySelector("#workflow_execution_name");
 
     expect(samplesheetErrorContainer.textContent).not.toContain(
-      "The following samples are missing required data",
+      "missing required data",
     );
 
     nameInput.value = "test name";
@@ -1233,14 +1234,56 @@ describe("nextflow v2 samplesheet controller", () => {
     vi.advanceTimersByTime(60);
 
     expect(samplesheetErrorContainer.textContent).toContain(
-      "The following samples are missing required data:",
+      "2 samples are missing required data.",
     );
+    const errorList = document.querySelector(
+      '[data-nextflow--v2--samplesheet-target="errorList"]',
+    );
+    expect(errorList).not.toHaveClass("hidden");
+    expect(Array.from(errorList.children, (item) => item.textContent)).toEqual(
+      range(1, 2).map((n) => `SAMPLE-PUID-${n}: fastq_1, fastq_2`),
+    );
+
+    const requestSubmit = vi
+      .spyOn(HTMLFormElement.prototype, "requestSubmit")
+      .mockImplementation(() => {});
+
+    const selectFiles = async (n) => {
+      const payload = JSON.stringify({
+        attachable_id: `sample-${n}-id`,
+        files: ["fastq_1", "fastq_2"].map((property) => ({
+          filename: `${property}.fastq`,
+          global_id: `gid-${n}-${property}`,
+          id: `id-${n}-${property}`,
+          property,
+        })),
+      });
+      document
+        .getElementById("nextflow-container")
+        .insertAdjacentHTML(
+          "beforeend",
+          `<div data-nextflow--v2--samplesheet-target="dataPayload" data-payload-type="files" data-files='${payload}'></div>`,
+        );
+      await Promise.resolve();
+    };
+
+    await selectFiles(2);
+    submitBtn.click();
+    vi.advanceTimersByTime(60);
+
     expect(samplesheetErrorContainer.textContent).toContain(
-      "- SAMPLE-PUID-1: fastq_1, fastq_2",
+      "1 sample is missing required data.",
     );
-    expect(samplesheetErrorContainer.textContent).toContain(
-      "- SAMPLE-PUID-2: fastq_1, fastq_2",
-    );
+    expect(errorList.children).toHaveLength(1);
+
+    await selectFiles(1);
+    submitBtn.click();
+    vi.advanceTimersByTime(60);
+
+    expect(samplesheetErrorContainer).toHaveClass("hidden");
+    expect(errorList.children).toHaveLength(0);
+
+    requestSubmit.mockRestore();
   });
 
   it("update samples is true", async () => {
@@ -2080,7 +2123,7 @@ describe("nextflow v2 samplesheet controller", () => {
     expect(
       document.querySelector('[data-nextflow--v2--samplesheet-target="error"]')
         .textContent,
-    ).toContain("The following samples are missing required data");
+    ).toContain("samples are missing required data");
   });
 
   it("uses the no-selected-file label when a file has no filename", async () => {

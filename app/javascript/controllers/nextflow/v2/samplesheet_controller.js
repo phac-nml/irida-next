@@ -15,6 +15,7 @@ export default class extends Controller {
     "submit",
     "error",
     "errorMessage",
+    "errorList",
     "form",
     "formFieldError",
     "samplesheetMessagesContainer",
@@ -51,7 +52,8 @@ export default class extends Controller {
   ];
 
   static values = {
-    dataMissingError: { type: String },
+    dataMissingErrorOne: { type: String },
+    dataMissingErrorOther: { type: String },
     formError: { type: String },
     formErrorSummaryTitleOne: { type: String },
     formErrorSummaryTitleOther: { type: String },
@@ -246,12 +248,7 @@ export default class extends Controller {
       const missingData = this.#validateData();
       if (Object.keys(missingData).length > 0) {
         this.#disableSubmissionState();
-        let errorMsg = this.dataMissingErrorValue;
-        for (const sample in missingData) {
-          errorMsg =
-            errorMsg + `\n - ${sample}: ${missingData[sample].join(", ")}`;
-        }
-        this.#enableErrorState(errorMsg);
+        this.#enableMissingDataErrorState(missingData);
       } else {
         this.#disableErrorState();
 
@@ -278,12 +275,7 @@ export default class extends Controller {
   #validateData() {
     const missingData = {};
     this.#requiredColumns.forEach((requiredColumn) => {
-      for (
-        let i = 0;
-        i < Object.keys(this.#samplesheetAttributes).length;
-        i++
-      ) {
-        const sampleId = this.#allSampleIds[i];
+      for (const sampleId of this.#allSampleIds) {
         if (!this.#retrieveSampleData(sampleId, requiredColumn)) {
           const sample = this.#retrieveSampleData(sampleId, "sample");
           if (sample in missingData) {
@@ -335,12 +327,40 @@ export default class extends Controller {
 
   #disableErrorState() {
     this.errorTarget.classList.add("hidden");
-    this.errorMessageTarget.innerHTML = "";
+    this.errorMessageTarget.textContent = "";
+    this.#renderErrorList([]);
   }
 
-  #enableErrorState(message) {
+  #enableMissingDataErrorState(missingData) {
+    const items = Object.entries(missingData).map(([sample, columns]) => {
+      const item = document.createElement("li");
+      const identifier = document.createElement("span");
+      identifier.classList.add("font-semibold");
+      identifier.textContent = sample;
+      item.append(identifier, `: ${columns.join(", ")}`);
+      return item;
+    });
+
+    const message =
+      items.length === 1
+        ? this.dataMissingErrorOneValue
+        : this.dataMissingErrorOtherValue.replace("%{count}", items.length);
+
+    this.#enableErrorState(message, items);
+  }
+
+  #renderErrorList(items) {
+    const fragment = document.createDocumentFragment();
+    items.forEach((item) => fragment.appendChild(item));
+    this.errorListTarget.replaceChildren(fragment);
+    this.errorListTarget.classList.toggle("hidden", items.length === 0);
+    this.errorListTarget.scrollTop = 0;
+  }
+
+  #enableErrorState(message, items = []) {
     this.errorTarget.classList.remove("hidden");
-    this.errorMessageTarget.innerHTML = message;
+    this.errorMessageTarget.textContent = message;
+    this.#renderErrorList(items);
     this.errorMessageTarget.scrollIntoView({
       behavior: "smooth",
       block: "start",
