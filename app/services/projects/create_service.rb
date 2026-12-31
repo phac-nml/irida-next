@@ -58,24 +58,18 @@ module Projects
     end
 
     def create_automation_bot
-      user_params = {
-        email: "#{project.namespace.puid}_automation_bot@iridanext.com",
-        user_type: User.user_types[:project_automation_bot],
-        first_name: project.namespace.puid,
-        last_name: "Automation Bot"
+      attributes = {
+        user_attributes: {
+          members_attributes: {
+            '0': { access_level: Member::AccessLevel::MAINTAINER }
+          }
+        }
       }
-
-      automation_bot_account = User.new(user_params)
-      automation_bot_account.skip_password_validation = true
-      automation_bot_account.save
-
-      member_params = {
-        user: automation_bot_account,
-        namespace: project.namespace,
-        access_level: Member::AccessLevel::MAINTAINER
-      }
-
-      Members::CreateService.new(current_user, project.namespace, member_params).execute
+      project.namespace.create_bot(
+        bot_type: :project_automation_bot,
+        attributes:,
+        created_by: current_user
+      )
     end
 
     private
