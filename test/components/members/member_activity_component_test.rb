@@ -36,7 +36,7 @@ class MemberActivityComponentTest < ViewComponentTestCase
 
   test "update member in project activity" do
     update_params = { access_level: Member::AccessLevel::UPLOADER }
-    ::Members::UpdateService.new(@member, @project_namespace, @user, update_params).execute
+    @member.update_member(@project_namespace, @user, update_params)
 
     activities = @project_namespace.human_readable_activity(@project_namespace.retrieve_project_activity)
 
@@ -60,7 +60,7 @@ class MemberActivityComponentTest < ViewComponentTestCase
   end
 
   test "soft delete member in project activity" do
-    ::Members::DestroyService.new(@member, @project_namespace, @user).execute
+    @member.destroy_member(@user)
 
     activities = @project_namespace.human_readable_activity(@project_namespace.retrieve_project_activity)
 
@@ -133,7 +133,7 @@ class MemberActivityComponentTest < ViewComponentTestCase
   test "update member in group activity" do
     member = members(:group_one_member_james_doe)
     update_params = { access_level: Member::AccessLevel::UPLOADER }
-    ::Members::UpdateService.new(member, @group, @user, update_params).execute
+    member.update_member(@group, @user, update_params)
 
     activities = @group.human_readable_activity(@group.retrieve_group_activity)
 
@@ -158,7 +158,7 @@ class MemberActivityComponentTest < ViewComponentTestCase
 
   test "soft delete member in group activity" do
     member = members(:group_one_member_james_doe)
-    ::Members::DestroyService.new(member, @group, @user).execute
+    member.destroy_member(@user)
 
     activities = @group.human_readable_activity(@group.retrieve_group_activity)
 

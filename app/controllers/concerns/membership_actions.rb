@@ -38,7 +38,9 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
   end
 
   def create # rubocop:disable Metrics/MethodLength
-    @new_member = Members::CreateService.new(current_user, @namespace, member_params, true).execute
+    authorize! @namespace, to: :create_member? unless @namespace.parent.nil? && @namespace.owner == current_user
+
+    @new_member = Member.create_member(current_user, @namespace, member_params, true)
 
     if @new_member.persisted?
       respond_to do |format|
@@ -59,7 +61,12 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
   end
 
   def destroy # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/PerceivedComplexity
-    Members::DestroyService.new(@member, @namespace, current_user).execute
+    if current_user != @member.user
+      authorize! @namespace, to: :destroy_member?
+    end
+
+    @member.destroy_member(current_user)
+
     if @member.deleted?
       if current_user == @member.user
         flash[:success] = t("concerns.membership_actions.destroy.leave_success", name: @namespace.name)
@@ -104,7 +111,10 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
   end
 
   def update
-    updated = Members::UpdateService.new(@member, @namespace, current_user, member_params).execute
+    authorize! @namespace, to: :update_member?
+
+    updated = @member.update_member(@namespace, current_user, member_params)
+
     respond_to do |format|
       if updated
         format.turbo_stream do

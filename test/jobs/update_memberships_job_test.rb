@@ -18,7 +18,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
       assert_equal Member::AccessLevel::GUEST, @second_subgroup_member.access_level
 
       valid_params = { user: @group_member.user, access_level: Member::AccessLevel::MAINTAINER }
-      Members::UpdateService.new(@group_member, @group_member.namespace, @user, valid_params).execute
+      @group_member.update_member(@group_member.namespace, @user, valid_params)
 
       assert_equal Member::AccessLevel::MAINTAINER, @group_member.reload.access_level
       assert_equal Member::AccessLevel::MAINTAINER, @project_member.reload.access_level
@@ -34,7 +34,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
       assert_equal Member::AccessLevel::GUEST, @second_subgroup_member.access_level
 
       valid_params = { user: @first_subgroup_member.user, access_level: Member::AccessLevel::MAINTAINER }
-      Members::UpdateService.new(@first_subgroup_member, @group_member.namespace, @user, valid_params).execute
+      @first_subgroup_member.update_member(@group_member.namespace, @user, valid_params)
 
       assert_equal Member::AccessLevel::GUEST, @group_member.reload.access_level
       assert_equal Member::AccessLevel::GUEST, @project_member.reload.access_level
@@ -50,7 +50,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
       assert_equal Member::AccessLevel::GUEST, @first_subgroup_member.access_level
 
       valid_params = { user: @second_subgroup_member.user, access_level: Member::AccessLevel::MAINTAINER }
-      Members::UpdateService.new(@second_subgroup_member, @group_member.namespace, @user, valid_params).execute
+      @second_subgroup_member.update_member(@group_member.namespace, @user, valid_params)
 
       assert_equal Member::AccessLevel::GUEST, @group_member.reload.access_level
       assert_equal Member::AccessLevel::GUEST, @project_member.reload.access_level
@@ -67,7 +67,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
       assert_equal Member::AccessLevel::GUEST, @second_subgroup_member.access_level
 
       valid_params = { user: @project_member.user, access_level: Member::AccessLevel::MAINTAINER }
-      Members::UpdateService.new(@project_member, @group_member.namespace, @user, valid_params).execute
+      @project_member.update_member(@group_member.namespace, @user, valid_params)
 
       assert_equal Member::AccessLevel::GUEST, @group_member.reload.access_level
       assert_equal Member::AccessLevel::MAINTAINER, @project_member.reload.access_level
@@ -112,7 +112,7 @@ class UpdateMembershipsJobTest < ActiveJob::TestCase
       end
 
       valid_params = { user: @group_member.user, access_level: Member::AccessLevel::MAINTAINER }
-      Members::UpdateService.new(@group_member, @group_member.namespace, @user, valid_params).execute
+      @group_member.update_member(@group_member.namespace, @user, valid_params)
 
       (Namespace::MAX_ANCESTORS - 2).times do |n|
         assert_equal Member::AccessLevel::MAINTAINER,

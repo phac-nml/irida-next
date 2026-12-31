@@ -270,16 +270,16 @@ class NamespaceMetricsQueryTest < ActiveStorageTestCase
     ).execute
 
     valid_params = { user: @non_sys_user, access_level: Member::AccessLevel::MAINTAINER }
-    Members::CreateService.new(@non_sys_user, @group, valid_params).execute
+    Member.create_member(@non_sys_user, @group, valid_params)
 
     valid_params = { user: @non_sys_user2, access_level: Member::AccessLevel::MAINTAINER }
-    Members::CreateService.new(@non_sys_user, @project.namespace, valid_params).execute
+    Member.create_member(@non_sys_user, @project.namespace, valid_params)
 
     valid_params = { user: @non_sys_user, access_level: Member::AccessLevel::MAINTAINER }
-    Members::CreateService.new(@non_sys_user, @project.namespace, valid_params).execute
+    Member.create_member(@non_sys_user, @project.namespace, valid_params)
 
     valid_params = { user: @non_sys_user2, access_level: Member::AccessLevel::MAINTAINER }
-    Members::CreateService.new(@non_sys_user, @project3.namespace, valid_params).execute
+    Member.create_member(@non_sys_user, @project3.namespace, valid_params)
 
     params = { group_id: @group.id, group_access_level: Member::AccessLevel::MAINTAINER }
     GroupLinks::GroupLinkService.new(@non_sys_user, @group2, params).execute

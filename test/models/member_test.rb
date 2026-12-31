@@ -306,6 +306,157 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target.reload, @user)
   end
 
+  test "create_member with valid params for group" do
+    user = users(:steve_doe)
+    group = groups(:group_one)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(current_user, group, valid_params, true)
+    end
+
+    assert_enqueued_emails 1
+  end
+
+  test "create_member with no email notification" do
+    user = users(:steve_doe)
+    group = groups(:group_one)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(current_user, group, valid_params)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member with valid params for project" do
+    user = users(:steve_doe)
+    project = projects(:john_doe_project2)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(current_user, project.namespace, valid_params, true)
+    end
+
+    assert_enqueued_emails 1
+  end
+
+  test "create_member with invalid params for group" do
+    group = groups(:group_one)
+    current_user = users(:john_doe)
+    invalid_params = { user: nil,
+                       access_level: Member::AccessLevel::OWNER }
+
+    assert_no_difference("Member.count") do
+      Member.create_member(current_user, group, invalid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member with invalid params for project" do
+    project = projects(:john_doe_project2)
+    current_user = users(:john_doe)
+    invalid_params = { user: current_user,
+                       access_level: nil }
+
+    assert_no_difference("Member.count") do
+      Member.create_member(current_user, project.namespace, invalid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member when member of a parent group with the OWNER role" do
+    user = users(:michelle_doe)
+    new_user = users(:ryan_doe)
+    valid_params = { user: new_user,
+                     access_level: Member::AccessLevel::OWNER }
+    group = groups(:subgroup_one_group_three)
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(user, group, valid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member when member of a parent group with MAINTAINER role" do
+    user = users(:micha_doe)
+    new_user = users(:ryan_doe)
+    valid_params = { user: new_user,
+                     access_level: Member::AccessLevel::MAINTAINER }
+    group = groups(:subgroup_one_group_three)
+
+    assert_difference -> { Member.count } => 1 do
+      Member.create_member(user, group,  valid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member when member of a parent group with MAINTAINER role and member has OWNER role" do
+    user = users(:micha_doe)
+    valid_params = { user: users(:ryan_doe),
+                     access_level: Member::AccessLevel::OWNER }
+    group = groups(:subgroup_one_group_three)
+
+    assert_no_difference("Member.count") do
+      Member.create_member(user, group, valid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member for project when member of a parent group with MAINTAINER role and project member has OWNER role" do
+    project = projects(:project1)
+    project_namespace = project.namespace
+    user = users(:joan_doe)
+
+    valid_params = { user: users(:steve_doe),
+                     access_level: Member::AccessLevel::OWNER }
+
+    assert_no_difference("Member.count") do
+      Member.create_member(user, project_namespace, valid_params, true)
+    end
+    assert_no_enqueued_emails
+  end
+
+  test "create_member logged using logidze for group" do
+    user = users(:steve_doe)
+    group = groups(:group_one)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    group_member = Member.create_member(current_user, group, valid_params, true)
+
+    group_member.create_logidze_snapshot!
+
+    assert_equal 1, group_member.log_data.version
+    assert_equal 1, group_member.log_data.size
+    assert_equal user.id, group_member.at(version: 1).user_id
+    assert_equal Member::AccessLevel::OWNER, group_member.at(version: 1).access_level
+  end
+
+  test "create_member logged using logidze for project" do
+    user = users(:steve_doe)
+    project = projects(:john_doe_project2)
+    current_user = users(:john_doe)
+    valid_params = { user:,
+                     access_level: Member::AccessLevel::OWNER }
+
+    project_member = Member.create_member(current_user, project.namespace, valid_params, true)
+
+    project_member.create_logidze_snapshot!
+
+    assert_equal 1, project_member.log_data.version
+    assert_equal 1, project_member.log_data.size
+    assert_equal user.id, project_member.at(version: 1).user_id
+    assert_equal Member::AccessLevel::OWNER, project_member.at(version: 1).access_level
+  end
+
   private
 
   def create_user(name)
@@ -315,6 +466,302 @@ class MemberTest < ActiveSupport::TestCase
 
   def create_group(name, parent: nil, public: false)
     Group.create!(name:, path: name.parameterize, parent:, owner: @owner, public:)
+  end
+
+  test "destroy_member removes group member with correct permissions" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+
+    assert_difference -> { Member.count } => -1 do
+      group_member.destroy_member(user)
+    end
+
+    assert_enqueued_emails 1
+    assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [ group_member, group ]
+  end
+
+  test "destroy_member allows user to remove themselves as a group member" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:joan_doe)
+
+    assert_difference -> { Member.count } => -1 do
+      group_member.destroy_member(user)
+    end
+
+    assert_enqueued_emails 1
+    assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [ group_member, group ]
+  end
+
+  test "destroy_member with group member OWNER role when current user only has Maintainer role" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_james_doe)
+    user = users(:joan_doe)
+
+    assert_no_difference [ "Member.count" ] do
+      group_member.destroy_member(user)
+    end
+
+    assert group_member.errors.full_messages.include?(I18n.t("services.members.destroy.role_not_allowed"))
+    assert_no_enqueued_emails
+  end
+
+  test "destroy_member removes project member with correct permissions" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_james_doe)
+    user = users(:john_doe)
+
+    assert_difference -> { Member.count } => -1 do
+      project_member.destroy_member(user)
+    end
+
+    assert_enqueued_emails 1
+    assert_enqueued_email_with MemberMailer, :access_revoked_user_email, args: [ project_member, project_namespace ]
+  end
+
+  test "destroy_member with project member OWNER role when current user only has Maintainer role" do
+    project = projects(:project1)
+    project_namespace = project.namespace
+    project_member = members(:project_one_member_john_doe)
+    user = users(:joan_doe)
+
+    assert_no_difference [ "Member.count" ] do
+      project_member.destroy_member(user)
+    end
+
+    assert project_member.errors.full_messages.include?(I18n.t("services.members.destroy.role_not_allowed"))
+    assert_no_enqueued_emails
+  end
+
+  test "update_member group member with valid params" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_equal group_member.access_level, Member::AccessLevel::MAINTAINER
+
+    assert_changes -> { group_member.access_level }, to: Member::AccessLevel::OWNER do
+      group_member.update_member(group, user, valid_params)
+    end
+  end
+
+  test "update_member group member with invalid params" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+    invalid_params = { user: group_member.user, access_level: 1000 }
+
+    assert_no_changes -> { group_member } do
+      group_member.update_member(group, user, invalid_params)
+    end
+
+    assert group_member.errors[:access_level].include?(
+      I18n.t("activerecord.errors.models.member.attributes.access_level.inclusion")
+    )
+  end
+
+  test "update_member your own group membership" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:joan_doe)
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_no_changes -> { group_member } do
+      group_member.update_member(group, user, valid_params)
+    end
+
+    assert group_member.errors.full_messages.include?(I18n.t("services.members.update.cannot_update_self",
+                                                            namespace_type: group.class.model_name.human))
+  end
+
+  test "update_member group member expiration to nil" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+    valid_params = { user: group_member.user, expires_at: nil }
+
+    assert_changes -> { group_member.expires_at }, to: nil do
+      group_member.update_member(group, user, valid_params)
+    end
+  end
+
+  test "update_member group member to OWNER role when current user only has Maintainer role" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_ryan_doe)
+    user = users(:joan_doe)
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_no_changes -> { group_member } do
+      group_member.update_member(group, user, valid_params)
+    end
+
+    assert group_member.errors.full_messages.include?(I18n.t("services.members.update.role_not_allowed"))
+  end
+
+  test "update_member project member with valid params" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:john_doe)
+    valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_equal project_member.access_level, Member::AccessLevel::MAINTAINER
+
+    assert_changes -> { project_member.access_level }, to: Member::AccessLevel::OWNER do
+      project_member.update_member(project_namespace, user, valid_params)
+    end
+  end
+
+  test "update_member project member with invalid params" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:john_doe)
+    invalid_params = { user: project_member.user, access_level: 1000 }
+
+    assert_no_changes -> { project_member } do
+      project_member.update_member(project_namespace, user, invalid_params)
+    end
+
+    assert project_member.errors[:access_level].include?(
+      I18n.t("activerecord.errors.models.member.attributes.access_level.inclusion")
+    )
+  end
+
+  test "update_member your own project membership" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:joan_doe)
+    valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_no_changes -> { project_member } do
+      project_member.update_member(project_namespace, user, valid_params)
+    end
+
+    assert project_member.errors.full_messages.include?(
+      I18n.t("services.members.update.cannot_update_self",
+             namespace_type: project_namespace.class.model_name.human)
+    )
+  end
+
+  test "update_member project member expiration to nil" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:john_doe)
+    valid_params = { user: project_member.user, expires_at: nil }
+
+    assert_changes -> { project_member.expires_at }, to: nil do
+      project_member.update_member(project_namespace, user, valid_params)
+    end
+  end
+
+  test "update_member project member to OWNER role when current user only has Maintainer role" do
+    project = projects(:project1)
+    project_namespace = project.namespace
+    project_member = members(:project_one_member_ryan_doe)
+    user = users(:joan_doe)
+    valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_no_changes -> { project_member } do
+      project_member.update_member(project_namespace, user, valid_params)
+    end
+
+    assert project_member.errors.full_messages.include?(I18n.t("services.members.update.role_not_allowed"))
+  end
+
+  test "update_member access level of group member to a higher level than they have in a project" do
+    group = groups(:group_six)
+    group_member = members(:group_six_member_james_doe)
+    project_member = members(:project_twenty_three_member_james_doe)
+    user = users(:john_doe)
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::MAINTAINER }
+
+    assert_equal group_member.access_level, Member::AccessLevel::GUEST
+    assert_equal project_member.access_level, Member::AccessLevel::GUEST
+
+    assert_changes -> { group_member.access_level }, to: Member::AccessLevel::MAINTAINER do
+      group_member.update_member(group, user, valid_params)
+    end
+    perform_enqueued_jobs
+
+    # group member is also a member of a descendant of the group so their access level is updated
+    # to the same access level for the project membership
+    assert_equal Member::AccessLevel::MAINTAINER, Member.find_by(id: project_member.id).access_level
+  end
+
+  test "update_member group member update changes logged using logidze" do
+    group = groups(:group_one)
+    group_member = members(:group_one_member_joan_doe)
+    user = users(:john_doe)
+
+    group_member.create_logidze_snapshot!
+
+    assert_equal 1, group_member.log_data.version
+    assert_equal 1, group_member.log_data.size
+
+    valid_params = { user: group_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_changes -> { group_member.access_level }, to: Member::AccessLevel::OWNER do
+      group_member.update_member(group, user, valid_params)
+    end
+
+    group_member.create_logidze_snapshot!
+
+    assert_equal 2, group_member.log_data.version
+    assert_equal 2, group_member.log_data.size
+
+    assert_equal Member::AccessLevel::MAINTAINER, group_member.at(version: 1).access_level
+
+    assert_equal Member::AccessLevel::OWNER, group_member.at(version: 2).access_level
+  end
+
+  test "update_member project member update changes logged using logidze" do
+    project = projects(:john_doe_project2)
+    project_namespace = project.namespace
+    project_member = members(:project_two_member_joan_doe)
+    user = users(:john_doe)
+
+    project_member.create_logidze_snapshot!
+
+    assert_equal 1, project_member.log_data.version
+    assert_equal 1, project_member.log_data.size
+
+    valid_params = { user: project_member.user, access_level: Member::AccessLevel::OWNER }
+
+    assert_changes -> { project_member.access_level }, to: Member::AccessLevel::OWNER do
+      project_member.update_member(project_namespace, user, valid_params)
+    end
+
+    project_member.create_logidze_snapshot!
+
+    assert_equal 2, project_member.log_data.version
+    assert_equal 2, project_member.log_data.size
+
+    assert_equal Member::AccessLevel::MAINTAINER, project_member.at(version: 1).access_level
+
+    assert_equal Member::AccessLevel::OWNER, project_member.at(version: 2).access_level
+  end
+
+  test "update_member group member who had no expires_at with invalid expires_at input" do
+    group = groups(:group_five)
+    group_member = members(:group_five_member_michelle_doe)
+    user = users(:john_doe)
+    valid_params = { user: group_member.user, expires_at: "invalid_entry" }
+
+    assert_nil group_member.expires_at
+
+    group_member.update_member(group, user, valid_params)
+
+    assert_nil group_member.expires_at
+
+    assert group_member.errors[:expires_at].include?(
+      I18n.t("common.date.errors.invalid_input")
+    )
   end
 
   # Validation is skipped only for already-expired memberships, which can't be created through validation.

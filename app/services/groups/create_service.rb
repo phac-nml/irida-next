@@ -24,10 +24,10 @@ module Groups
           @group.create_activity key: "group.create",
                                  owner: current_user
           if group.parent.nil?
-            Members::CreateService.new(current_user, group, {
-                                         user: current_user,
-                                         access_level: Member::AccessLevel::OWNER
-                                       }).execute
+            Member.create_member(current_user, group, {
+                                   user: current_user,
+                                   access_level: Member::AccessLevel::OWNER
+                                 })
 
           else
             @group.parent.create_activity key: "group.subgroups.create",
