@@ -74,6 +74,59 @@ class GroupsControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
   end
 
+  test "group show header counts match the per-record counts" do
+    sign_in users(:john_doe)
+    group = Group.find(@group.id)
+    expected_projects = group.project_namespaces.count
+    expected_subgroups = group.children.count
+    expected_samples = group.aggregated_samples_count
+    assert expected_projects.positive?
+    assert expected_subgroups.positive?
+
+    get group_url(@group)
+
+    assert_response :success
+    assert_select '[aria-describedby*="statistic-label-ns-stat-group-projects-"]', text: expected_projects.to_s
+    assert_select '[aria-describedby*="statistic-label-ns-stat-group-subgroups-"]', text: expected_subgroups.to_s
+    assert_select '[aria-describedby*="statistic-label-ns-stat-group-samples-"]',
+                  text: ActiveSupport::NumberHelper.number_to_delimited(expected_samples)
+  end
+
+  test "group show header counts are batched with the namespace rows" do
+    sign_in users(:john_doe)
+    get group_url(@group) # warm up
+
+    # Per-record single-type child counts (`children.count`, `project_namespaces.count`) and per-record
+    # aggregated sample sums (no LATERAL join) must not be issued for the header.
+    per_record_child_count = Regexp.new('\\ASELECT COUNT\\(\\*\\) FROM "namespaces" WHERE ' \
+                                        '(?=.*"namespaces"\\."parent_id" = \\$\\d)' \
+                                        '(?=.*"namespaces"\\."type" = \\$\\d)(?!.*GROUP BY)')
+    assert_no_queries_match(per_record_child_count) do
+      assert_no_queries_match(/SUM\("projects"\."samples_count"\)(?!.*LATERAL)/) do
+        get group_url(@group)
+      end
+    end
+    assert_response :success
+  end
+
+  test "group show distinguishes empty search results from a group without children" do
+    sign_in users(:john_doe)
+
+    get group_url(@group, subgroups_and_projects_q: { name_or_puid_i_cont: "no-such-namespace-xyz" })
+    assert_response :success
+    assert_includes response.body, I18n.t("components.viral.pagy.empty_state.title")
+    assert_not_includes response.body, I18n.t("groups.show.subgroups.no_subgroups.title")
+
+    empty_group = Groups::CreateService.new(@user, { name: "Childless Subgroup", path: "childless-subgroup",
+                                                     parent_id: @group.id }).execute
+    assert empty_group.persisted?, empty_group.errors.full_messages.to_sentence
+
+    get group_url(empty_group)
+    assert_response :success
+    assert_includes response.body, I18n.t("groups.show.subgroups.no_subgroups.title")
+    assert_not_includes response.body, I18n.t("components.viral.pagy.empty_state.title")
+  end
+
   test "accessing group show on invalid page causes pagy overflow redirect" do
     sign_in users(:john_doe)
 

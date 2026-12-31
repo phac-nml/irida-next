@@ -11,7 +11,7 @@ class Project < ApplicationRecord
   after_commit :propagate_samples_count_change, if: :saved_change_to_samples_count?
 
   belongs_to :creator, class_name: "User"
-  belongs_to :namespace, autosave: true, class_name: "Namespaces::ProjectNamespace"
+  belongs_to :namespace, autosave: true, class_name: "Namespaces::ProjectNamespace", inverse_of: :project
 
   has_many :samples, inverse_of: :project, dependent: :destroy
 

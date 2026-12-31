@@ -13,8 +13,12 @@ module Groups
     private
 
     def render_subgroup
-      @group = Group.find(params.expect(:parent_id))
-      @children = namespace_children
+      # The expanded group may be a namespace shared into the route group rather than a descendant of it,
+      # so authorize it directly instead of scoping the lookup to the route group's hierarchy.
+      @group = Group.include_route.find(params.expect(:parent_id))
+      authorize! @group, to: :read?
+      @children = namespace_children.include_route.to_a
+      Namespace.preload_row_details([ @group, *@children ], Current.user)
       @level = params[:level].to_i
       @posinset = params[:posinset].to_i
       @setsize = params[:setsize].to_i

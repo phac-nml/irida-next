@@ -47,7 +47,7 @@
         <%= render NamespaceStatisticComponent.new(
           id_prefix: "group-projects",
           label: t(:"groups.show.information.number_of_projects"),
-          value: @group.project_namespaces.count || 0,
+          value: @group.project_namespaces_count,
           icon_name: Project.icon,
           color_scheme: :fuchsia,
         ) %>
@@ -58,7 +58,7 @@
         <%= render NamespaceStatisticComponent.new(
           id_prefix: "group-subgroups",
           label: t(:"groups.show.information.number_of_subgroups"),
-          value: @group.children.count || 0,
+          value: @group.subgroups_count,
           icon_name: Group.icon,
           color_scheme: :amber,
         ) %>

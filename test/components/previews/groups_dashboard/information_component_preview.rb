@@ -48,19 +48,14 @@ module GroupsDashboard
     private
 
     def stub_group_counts(group, samples:, members:, projects:, subgroups: 0)
-      group.define_singleton_method(:samples_count) { samples }
+      group.define_singleton_method(:aggregated_samples_count) { samples }
 
       group_members = []
       members.times { group_members << Object.new }
       group.define_singleton_method(:group_members) { group_members }
 
-      project_namespaces = []
-      projects.times { project_namespaces << Object.new }
-      group.define_singleton_method(:project_namespaces) { project_namespaces }
-
-      children = []
-      subgroups.times { children << Object.new }
-      group.define_singleton_method(:children) { children }
+      group.define_singleton_method(:project_namespaces_count) { projects }
+      group.define_singleton_method(:subgroups_count) { subgroups }
     end
   end
 end

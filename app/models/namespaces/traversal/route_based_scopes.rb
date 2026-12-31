@@ -86,26 +86,23 @@ module Namespaces
         # to only the top-level ones (no child namespaces included).
         #
         # Implementation:
-        # - Builds a subquery producing wildcard paths (CONCAT(path, '/%')) for
-        #   each joined route and then filters namespaces whose path does not
-        #   match ANY of those wildcard patterns using PostgreSQL's `NOT LIKE ALL`
-        #   semantics (case-sensitive `NOT LIKE`, since descendant paths share their
-        #   ancestor's exact case).
+        # - Materializes the receiver's ids and route paths once in a CTE, so a
+        #   costly receiver (e.g. an authorization scope) is planned and run once.
+        # - Keeps the CTE rows that have no ancestor in the CTE, using the same
+        #   indexable path range as `descendant_paths_of`.
         #
         # Returns an ActiveRecord::Relation of Namespace records that have no
-        # descendants within the given relation.
+        # ancestors within the given relation.
         def without_descendants
-          wildcard_path_select =
-            joins(:route)
-            .select(concat_path_with_wildcard(Route.arel_table[:path])).arel
+          candidates = Arel::Table.new(:without_descendants_candidates)
+          ancestors = candidates.alias("candidate_ancestors")
+          has_ancestor = Arel::SelectManager.new(ancestors).project(1)
+                                            .where(path_below(candidates[:path], ancestors[:path])).exists
+          top_level_ids = Arel::SelectManager.new(candidates).project(candidates[:id]).where(has_ancestor.not)
 
-          joins(:route)
-            .where(Route.arel_table[:path].does_not_match(
-                     Arel::Nodes::NamedFunction.new("ALL",
-                                                    [ Arel::Nodes::NamedFunction.new(
-                                                      "ARRAY", [ wildcard_path_select ]
-                                                    ) ]), nil, true
-                   ))
+          unscoped
+            .with(without_descendants_candidates: joins(:route).select(arel_table[:id], Route.arel_table[:path]))
+            .where(arel_table[:id].in(top_level_ids))
         end
         alias_method :route_based_without_descendants, :without_descendants
 
@@ -120,12 +117,16 @@ module Namespaces
         # of the database collation. That index is partial, hence the
         # `deleted_at IS NULL` condition.
         def descendant_paths_of(routes, path_node)
-          lower_bound = concat_path_with_slash(path_node)
+          path_below(routes[:path], path_node).and(routes[:deleted_at].eq(nil))
+        end
+
+        # Arel condition: `path` lies strictly below `path_node` (byte-wise range,
+        # see `descendant_paths_of`).
+        def path_below(path, path_node)
           upper_bound = Arel::Nodes::NamedFunction.new("CONCAT", [ path_node, Arel::Nodes::Quoted.new("0") ])
 
-          Arel::Nodes::InfixOperation.new("~>=~", routes[:path], lower_bound)
-                                     .and(Arel::Nodes::InfixOperation.new("~<~", routes[:path], upper_bound))
-                                     .and(routes[:deleted_at].eq(nil))
+          Arel::Nodes::InfixOperation.new("~>=~", path, concat_path_with_slash(path_node))
+                                     .and(Arel::Nodes::InfixOperation.new("~<~", path, upper_bound))
         end
 
         # Arel condition matching live `routes` rows whose path is `path_node` or one of its ancestors'
