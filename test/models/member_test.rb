@@ -314,9 +314,7 @@ class MemberTest < ActiveSupport::TestCase
                      access_level: Member::AccessLevel::OWNER }
 
     assert_difference -> { Member.count } => 1 do
-      member = Member.new(valid_params)
-      member.namespace = group
-      member.create_member(current_user, true)
+      Member.create_member(current_user, group, valid_params, true)
     end
 
     assert_enqueued_emails 1
@@ -330,9 +328,7 @@ class MemberTest < ActiveSupport::TestCase
                      access_level: Member::AccessLevel::OWNER }
 
     assert_difference -> { Member.count } => 1 do
-      member = Member.new(valid_params)
-      member.namespace = group
-      member.create_member(current_user)
+      Member.create_member(current_user, group, valid_params)
     end
     assert_no_enqueued_emails
   end
@@ -345,9 +341,7 @@ class MemberTest < ActiveSupport::TestCase
                      access_level: Member::AccessLevel::OWNER }
 
     assert_difference -> { Member.count } => 1 do
-      member = Member.new(valid_params)
-      member.namespace = project.namespace
-      member.create_member(current_user, true)
+      Member.create_member(current_user, project.namespace, valid_params, true)
     end
 
     assert_enqueued_emails 1
@@ -360,9 +354,7 @@ class MemberTest < ActiveSupport::TestCase
                        access_level: Member::AccessLevel::OWNER }
 
     assert_no_difference("Member.count") do
-      member = Member.new(invalid_params)
-      member.namespace = group
-      member.create_member(current_user, true)
+      Member.create_member(current_user, group, invalid_params, true)
     end
     assert_no_enqueued_emails
   end
@@ -374,9 +366,7 @@ class MemberTest < ActiveSupport::TestCase
                        access_level: nil }
 
     assert_no_difference("Member.count") do
-      member = Member.new(invalid_params)
-      member.namespace = project.namespace
-      member.create_member(current_user, true)
+      Member.create_member(current_user, project.namespace, invalid_params, true)
     end
     assert_no_enqueued_emails
   end
@@ -389,9 +379,7 @@ class MemberTest < ActiveSupport::TestCase
     group = groups(:subgroup_one_group_three)
 
     assert_difference -> { Member.count } => 1 do
-      member = Member.new(valid_params)
-      member.namespace = group
-      member.create_member(user, true)
+      Member.create_member(user, group, valid_params, true)
     end
     assert_no_enqueued_emails
   end
@@ -404,9 +392,7 @@ class MemberTest < ActiveSupport::TestCase
     group = groups(:subgroup_one_group_three)
 
     assert_difference -> { Member.count } => 1 do
-      member = Member.new(valid_params)
-      member.namespace = group
-      member.create_member(user, true)
+      Member.create_member(user, group,  valid_params, true)
     end
     assert_no_enqueued_emails
   end
@@ -418,9 +404,7 @@ class MemberTest < ActiveSupport::TestCase
     group = groups(:subgroup_one_group_three)
 
     assert_no_difference("Member.count") do
-      member = Member.new(valid_params)
-      member.namespace = group
-      member.create_member(user, true)
+      Member.create_member(user, group, valid_params, true)
     end
     assert_no_enqueued_emails
   end
@@ -434,9 +418,7 @@ class MemberTest < ActiveSupport::TestCase
                      access_level: Member::AccessLevel::OWNER }
 
     assert_no_difference("Member.count") do
-      member = Member.new(valid_params)
-      member.namespace = project_namespace
-      member.create_member(user, true)
+      Member.create_member(user, project_namespace, valid_params, true)
     end
     assert_no_enqueued_emails
   end
@@ -448,9 +430,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user:,
                      access_level: Member::AccessLevel::OWNER }
 
-    group_member = Member.new(valid_params)
-    group_member.namespace = group
-    group_member.create_member(current_user, true)
+    group_member = Member.create_member(current_user, group, valid_params, true)
 
     group_member.create_logidze_snapshot!
 
@@ -467,9 +447,7 @@ class MemberTest < ActiveSupport::TestCase
     valid_params = { user:,
                      access_level: Member::AccessLevel::OWNER }
 
-    project_member = Member.new(valid_params)
-    project_member.namespace = project.namespace
-    project_member.create_member(current_user, true)
+    project_member = Member.create_member(current_user, project.namespace, valid_params, true)
 
     project_member.create_logidze_snapshot!
 

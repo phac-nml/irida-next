@@ -40,9 +40,7 @@ module MembershipActions # rubocop:disable Metrics/ModuleLength
   def create # rubocop:disable Metrics/MethodLength
     authorize! @namespace, to: :create_member? unless @namespace.parent.nil? && @namespace.owner == current_user
 
-    @new_member = Member.new(member_params)
-    @new_member.namespace = @namespace
-    @new_member.create_member(current_user, true)
+    @new_member = Member.create_member(current_user, @namespace, member_params, true)
 
     if @new_member.persisted?
       respond_to do |format|

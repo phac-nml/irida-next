@@ -51,9 +51,10 @@ module Projects
       return unless (access_level != Member::AccessLevel::OWNER) &&
                     access_level == Member::AccessLevel::MAINTAINER
 
-      member = Member.new(user: current_user, access_level: Member::AccessLevel::OWNER)
-      member.namespace = project.namespace
-      member.create_member(current_user)
+      Member.create_member(current_user, project.namespace, {
+                             user: current_user,
+                             access_level: Member::AccessLevel::OWNER
+                           })
     end
 
     def create_automation_bot

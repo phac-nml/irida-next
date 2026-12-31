@@ -142,53 +142,50 @@ class Member < ApplicationRecord # rubocop:disable Metrics/ClassLength
 
       where(access_level: access_level)
     end
-  end
 
-  def create_member(current_user, email_notification = false) # rubocop:disable Metrics/MethodLength, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity
-    # Assign created_by before validation checks
-    self.created_by = current_user
+    def create_member(current_user, namespace, params, email_notification = false) # rubocop:disable Metrics/ParameterLists, Style/OptionalBooleanParameter, Metrics/AbcSize, Metrics/CyclomaticComplexity, Metrics/PerceivedComplexity, Metrics/MethodLength
+      member = new(params.merge(created_by: current_user, namespace:))
 
-    namespace_obj = namespace
-
-    if namespace_obj.owner != current_user &&
-       Member.effective_access_level(namespace_obj, current_user) == Member::AccessLevel::MAINTAINER &&
-       (access_level > Member::AccessLevel::MAINTAINER)
-      errors.add(:base, I18n.t("services.members.create.role_not_allowed",
-                                      namespace_name: namespace_obj.name,
-                                      namespace_type: namespace_obj.class.model_name.human))
-      return self
-    end
-
-    if user&.project_bot?
-      namespace_bot = NamespaceBot.find_by(user:)
-      if namespace_bot.namespace != namespace_obj
-        errors.add(:base, I18n.t("services.members.create.bot_namespace_mismatch"))
-        return self
+      if namespace.owner != current_user &&
+          Member.effective_access_level(namespace, current_user) == Member::AccessLevel::MAINTAINER &&
+          (member.access_level > Member::AccessLevel::MAINTAINER)
+        member.errors.add(:base, I18n.t("services.members.create.role_not_allowed",
+                                      namespace_name: namespace.name,
+                                      namespace_type: namespace.class.model_name.human))
+        return member
       end
-    end
 
-    has_previous_access = if valid?
-                            Member.effective_access_level(namespace_obj, user) > Member::AccessLevel::NO_ACCESS
-    end
-
-    if save
-      MemberMailer.access_granted_user_email(self, namespace_obj).deliver_later if email_notification && !has_previous_access
-
-      unless user == current_user
-        namespace_key = if namespace_obj.group_namespace?
-                          "group"
-        else
-                          "namespaces_project_namespace"
+      if member.user&.project_bot?
+        namespace_bot = NamespaceBot.find_by(user: member.user)
+        if namespace_bot.namespace != member.namespace
+          member.errors.add(:base, I18n.t("services.members.create.bot_namespace_mismatch"))
+          return member
         end
-        namespace_obj.create_activity key: "#{namespace_key}.member.create", owner: current_user,
-                                       parameters: {
-                                         member_email: user.email,
-                                         action: "member_create"
-                                       }
       end
-    end
 
-    self
+      has_previous_access = if member.valid?
+        Member.effective_access_level(namespace, member.user) > Member::AccessLevel::NO_ACCESS
+      end
+
+      if member.save
+        MemberMailer.access_granted_user_email(member, namespace).deliver_later if email_notification && !has_previous_access
+
+        unless member.user == current_user
+          namespace_key = if member.namespace.group_namespace?
+                            "group"
+          else
+                            "namespaces_project_namespace"
+          end
+          member.namespace.create_activity key: "#{namespace_key}.member.create", owner: current_user,
+                                            parameters: {
+                                              member_email: member.user.email,
+                                              action: "member_create"
+                                            }
+        end
+      end
+
+      member
+    end
   end
 
   def destroy_member(current_user) # rubocop:disable Metrics/AbcSize, Metrics/MethodLength, Metrics/PerceivedComplexity, Metrics/CyclomaticComplexity
