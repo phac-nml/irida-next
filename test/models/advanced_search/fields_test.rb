@@ -18,6 +18,12 @@ class AdvancedSearch::FieldsTest < ActiveSupport::TestCase # rubocop:disable Sty
     assert_equal [ [ "country", "metadata.country" ], [ "food", "metadata.food" ] ], fields[:groups][metadata_group_label]
   end
 
+  test "for_samples omits the metadata group when there are no metadata fields" do
+    fields = AdvancedSearch::Fields.for_samples(sample_fields: %w[name], metadata_fields: [])
+
+    assert_empty fields[:groups]
+  end
+
   test "for_samples returns unified field configurations" do
     Flipper.disable(:advanced_search_metadata_operators)
 

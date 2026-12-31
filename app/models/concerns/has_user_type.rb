@@ -33,10 +33,6 @@ module HasUserType
     validates :user_type, presence: true
   end
 
-  def human?
-    (USER_TYPES - BOT_USER_TYPE).include?(user_type.to_sym)
-  end
-
   def bot?
     BOT_USER_TYPES.include?(user_type.to_sym)
   end

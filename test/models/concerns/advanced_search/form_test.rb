@@ -4,7 +4,32 @@ require "test_helper"
 
 module AdvancedSearch
   class FormTest < ActiveSupport::TestCase
-    # Test implementation using Sample::Query since it includes the concern
+    # Minimal includer relying on the concern's default class lookup: the group and
+    # condition classes are resolved as siblings of the including class (FormTest::*).
+    class SearchCondition
+      include ActiveModel::Model
+      include ActiveModel::Attributes
+
+      attribute :field, :string
+      attribute :operator, :string
+      attribute :value
+    end
+
+    class SearchGroup
+      include ActiveModel::Model
+      include ActiveModel::Attributes
+
+      attribute :conditions, default: -> { [] }
+    end
+
+    class Query
+      include ActiveModel::Model
+      include ActiveModel::Attributes
+      include AdvancedSearch::Form
+
+      attribute :groups, default: -> { [] }
+    end
+
     setup do
       @project = projects(:project1)
     end
@@ -76,22 +101,18 @@ module AdvancedSearch
       end
     end
 
-    test "sort= parses column and direction correctly" do
-      query = Sample::Query.new(project_ids: [ @project.id ], sort: "name asc")
-      assert_equal "name", query.column
-      assert_equal "asc", query.direction
-    end
+    test "groups_attributes= defaults to SearchGroup and SearchCondition classes in the includer's namespace" do
+      query = Query.new(groups_attributes: {
+                          "0" => { "conditions_attributes" => {
+                            "0" => { "field" => "name", "operator" => "=", "value" => "sample1" }
+                          } }
+                        })
 
-    test "sort= converts metadata_ prefix to metadata. dot notation" do
-      query = Sample::Query.new(project_ids: [ @project.id ], sort: "metadata_custom_field desc")
-      assert_equal "metadata.custom_field", query.column
-      assert_equal "desc", query.direction
-    end
-
-    test "sort= handles space-containing field names using rpartition" do
-      query = Sample::Query.new(project_ids: [ @project.id ], sort: "metadata_field with spaces asc")
-      assert_equal "metadata.field with spaces", query.column
-      assert_equal "asc", query.direction
+      assert query.advanced_query?
+      assert_instance_of SearchGroup, query.groups.sole
+      condition = query.groups.sole.conditions.sole
+      assert_instance_of SearchCondition, condition
+      assert_equal({ "field" => "name", "operator" => "=", "value" => "sample1" }, condition.attributes)
     end
   end
 end

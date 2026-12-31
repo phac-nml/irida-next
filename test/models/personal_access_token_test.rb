@@ -32,6 +32,36 @@ class PersonalAccessTokenTest < ActiveSupport::TestCase
     assert pat.token_digest.present?
   end
 
+  test "should keep a preset token digest on save" do
+    pat = PersonalAccessToken.new(user: users(:john_doe), name: "Preset PAT", expires_at: 1.year.from_now.to_date,
+                                  scopes: [ "api" ], token_digest: "preset-digest")
+
+    assert pat.save
+    assert_nil pat.token
+    assert_equal "preset-digest", pat.reload.token_digest
+  end
+
+  test "can be created without an expiry when expiry is not required" do
+    pat = PersonalAccessToken.new(user: users(:john_doe), name: "Non Expiring PAT", scopes: [ "api" ])
+
+    assert pat.save
+    assert_not pat.expires?
+  end
+
+  test "#expiring? is true only for active pats expiring within two weeks" do
+    assert_not @non_expirable_pat.expiring?
+    assert_not @expired_pat.expiring?
+
+    @valid_pat.expires_at = 3.weeks.from_now
+    assert_not @valid_pat.expiring?
+
+    @valid_pat.expires_at = 1.week.from_now
+    assert @valid_pat.expiring?
+
+    @valid_pat.revoked = true
+    assert_not @valid_pat.expiring?
+  end
+
   test "#revoke! on revoked pat doesn't change revoked status" do
     assert_no_changes -> { @revoked_pat.revoked? } do
       @revoked_pat.revoke!

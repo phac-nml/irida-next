@@ -6,19 +6,13 @@ class HistoryConcernTest < ActiveSupport::TestCase
   test "get project logidze log data without changes" do
     project = projects(:project1)
 
-    freeze_time
-
     project.namespace.create_logidze_snapshot!
 
-    expected_result = [ { version: 1, user: "System", updated_at: Time.current, restored: false,
-                         deleted: false, transferred: false } ]
+    entry = project.namespace.log_data_without_changes.sole
 
-    log_data = project.namespace.log_data_without_changes
-
-    assert log_data.is_a?(Array)
-
-    assert log_data.length == 1
-    assert_equal expected_result, log_data
+    # the snapshot timestamp comes from the database clock, so compare it with a tolerance
+    assert_in_delta Time.current, entry.delete(:updated_at), 2.seconds
+    assert_equal({ version: 1, user: "System", restored: false, deleted: false, transferred: false }, entry)
   end
 
   test "get project logidze log data with changes" do
@@ -77,37 +71,25 @@ class HistoryConcernTest < ActiveSupport::TestCase
   test "get sample logidze log data without changes" do
     sample = samples(:sample1)
 
-    freeze_time
-
     sample.create_logidze_snapshot!
 
-    expected_result = [ { version: 1, user: "System", updated_at: Time.current, restored: false,
-                         deleted: false, transferred: false } ]
+    entry = sample.log_data_without_changes.sole
 
-    log_data = sample.log_data_without_changes
-
-    assert log_data.is_a?(Array)
-
-    assert log_data.length == 1
-    assert_equal expected_result, log_data
+    # the snapshot timestamp comes from the database clock, so compare it with a tolerance
+    assert_in_delta Time.current, entry.delete(:updated_at), 2.seconds
+    assert_equal({ version: 1, user: "System", restored: false, deleted: false, transferred: false }, entry)
   end
 
   test "get group logidze log data without changes" do
     group = groups(:group_one)
 
-    freeze_time
-
     group.create_logidze_snapshot!
 
-    expected_result = [ { version: 1, user: "System", updated_at: Time.current, restored: false,
-                         deleted: false, transferred: false } ]
+    entry = group.log_data_without_changes.sole
 
-    log_data = group.log_data_without_changes
-
-    assert log_data.is_a?(Array)
-
-    assert log_data.length == 1
-    assert_equal expected_result, log_data
+    # the snapshot timestamp comes from the database clock, so compare it with a tolerance
+    assert_in_delta Time.current, entry.delete(:updated_at), 2.seconds
+    assert_equal({ version: 1, user: "System", restored: false, deleted: false, transferred: false }, entry)
   end
 
   test "get sample logidze log data with changes" do
@@ -217,5 +199,44 @@ class HistoryConcernTest < ActiveSupport::TestCase
     assert_equal "System", log_data[2][:user]
     assert_equal false, log_data[2][:deleted]
     assert_equal true, log_data[2][:restored]
+  end
+
+  test "log data shows the email of the user responsible for a version" do
+    user = users(:john_doe)
+    group = groups(:group_one)
+    group.create_logidze_snapshot!
+
+    Logidze.with_responsible(user.id) { group.update!(name: "Group 1 Modified") }
+
+    assert_equal [ "System", user.email ], group.log_data_without_changes.pluck(:user)
+    assert_equal user.email, group.log_data_with_changes(2)[:user]
+  end
+
+  test "log data with changes merges earlier changes into the previous version" do
+    group = groups(:group_one)
+    group.create_logidze_snapshot!
+
+    group.update!(name: "Group 1 Modified")
+    group.update!(description: "Modified description")
+
+    changes = group.log_data_with_changes(3)
+
+    assert_equal({ "description" => "Modified description" }, changes[:changes_from_prev_version].slice("description"))
+    assert_equal "Group 1 Modified", changes[:previous_version]["name"]
+    assert_not changes[:previous_version].key?("id")
+  end
+
+  test "log data with changes formats deleted_at with the default time format" do
+    group = groups(:group_one)
+    group.create_logidze_snapshot!
+
+    group.destroy
+    deleted_at = group.deleted_at
+    # log data is reloaded through the default scope, so the group must be restored to read it
+    Group.restore(group.id, recursive: true)
+
+    changes = group.log_data_with_changes(2)
+
+    assert_equal I18n.l(deleted_at.utc.to_datetime), changes[:changes_from_prev_version]["deleted_at"]
   end
 end

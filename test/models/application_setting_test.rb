@@ -101,6 +101,19 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     assert_not settings.signup_enabled?
   end
 
+  test "#allow_signup? requires both signup and password authentication to be enabled" do
+    settings = ApplicationSetting.build_from_defaults
+
+    assert settings.allow_signup?
+
+    settings.signup_enabled = false
+    assert_not settings.allow_signup?
+
+    settings.signup_enabled = true
+    settings.password_authentication_enabled = false
+    assert_not settings.allow_signup?
+  end
+
   test "#password_authentication_enabled? returns the value of password_authentication_enabled" do
     settings = ApplicationSetting.create_from_defaults
     assert settings.password_authentication_enabled?
@@ -332,6 +345,13 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     end
   end
 
+  test "additional_wes_params reserved key check is skipped for non-hash values" do
+    settings = ApplicationSetting.build_from_defaults(additional_wes_params: [ "createdBy" ])
+
+    assert_not settings.valid?
+    assert_not settings.errors[:additional_wes_params].any? { |error| error.include?("reserved") }
+  end
+
   test "#max_personal_access_token_lifetime_in_days returns the value of max_personal_access_token_lifetime_in_days" do
     settings = ApplicationSetting.create_from_defaults
     assert_equal 365, settings.max_personal_access_token_lifetime_in_days
@@ -422,6 +442,12 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     assert_nil settings.opt_in_feature_payload(:unknown_feature, user)
   end
 
+  test "opt_in_feature_payload returns nil for an available feature without configuration" do
+    settings = ApplicationSetting.build_from_defaults(user_opt_in_features: {})
+
+    assert_nil settings.opt_in_feature_payload(:data_grid_samples_table, users(:john_doe))
+  end
+
   test "opt_in_state reports all_users when allowlist is all" do
     settings = ApplicationSetting.build_from_defaults(user_opt_in_features: user_opt_in_feature_config)
 
@@ -477,5 +503,11 @@ class ApplicationSettingTest < ActiveSupport::TestCase
     settings = ApplicationSetting.build_from_defaults(user_opt_in_features: config)
 
     assert_not settings.opt_in_feature_eligible_for_user?(:unknown_experiment, user)
+  end
+
+  test "opt_in_feature_eligible_for_user? is false for a blank feature key" do
+    settings = ApplicationSetting.build_from_defaults(user_opt_in_features: user_opt_in_feature_config)
+
+    assert_not settings.opt_in_feature_eligible_for_user?(nil, users(:john_doe))
   end
 end

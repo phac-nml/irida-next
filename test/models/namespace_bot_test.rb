@@ -38,6 +38,15 @@ class NamespaceBotTest < ActiveSupport::TestCase
     assert NamespaceBot.only_deleted.include?(namespace_bot)
   end
 
+  test "#membership returns the bot user's membership in the namespace" do
+    namespace_bot = namespace_bots(:project1_bot0)
+
+    membership = namespace_bot.membership
+
+    assert_equal namespace_bot.user, membership.user
+    assert_equal namespace_bot.namespace, membership.namespace
+  end
+
   test "validate_bot_user_type" do
     valid_namespace_bot = namespace_bots(:project1_bot0)
     assert_not valid_namespace_bot.errors.full_messages.any?

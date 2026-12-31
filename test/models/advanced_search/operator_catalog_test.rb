@@ -209,5 +209,14 @@ module AdvancedSearch
                "missing handler #{operator.arel_handler} for operator #{operator.key}"
       end
     end
+
+    test "operator predicates agree with the catalog's flag-gated, existence and range operator sets" do
+      flag_gated = OperatorCatalog.all - OperatorCatalog.available(metadata_operators_enabled: false)
+      assert_not_empty flag_gated
+
+      assert_equal flag_gated.map(&:key).sort, OperatorCatalog.all.select(&:metadata?).map(&:key).sort
+      assert_equal OperatorCatalog.exists_operators.sort, OperatorCatalog.all.select(&:exists?).map(&:key).sort
+      assert_equal OperatorCatalog.between_operators.sort, OperatorCatalog.all.select(&:between?).map(&:key).sort
+    end
   end
 end

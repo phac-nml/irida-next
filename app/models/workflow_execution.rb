@@ -106,7 +106,7 @@ class WorkflowExecution < ApplicationRecord # rubocop:disable Metrics/ClassLengt
       return
     end
 
-    return if %w[Group Project].include?(namespace&.type)
+    return if %w[Group Project].include?(namespace.type)
 
     errors.add(:namespace, I18n.t("activerecord.errors.models.workflow_execution.invalid_namespace"))
   end

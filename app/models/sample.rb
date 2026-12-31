@@ -77,28 +77,28 @@ class Sample < ApplicationRecord
 
   # Propagate samples_count increment when sample is created.
   def propagate_samples_count_on_create
-    project&.namespace&.propagate_samples_count_delta(1)
+    propagate_samples_count_to_project_ancestors(1)
   end
 
   # Propagate samples_count increment when sample is restored.
   def propagate_samples_count_on_restore
-    project&.namespace&.propagate_samples_count_delta(1)
+    propagate_samples_count_to_project_ancestors(1)
   end
 
   # Propagate samples_count transfer when sample is moved to a different project.
-  def propagate_samples_count_on_transfer # rubocop:disable Metrics/CyclomaticComplexity
+  def propagate_samples_count_on_transfer
     return unless saved_change_to_project_id?
 
-    old_project_id = saved_change_to_project_id[0]
-    new_project_id = saved_change_to_project_id[1]
+    old_project_id, new_project_id = saved_change_to_project_id
+    # A nil old project id is the creation change still present when the same instance is touched
+    # afterwards (e.g. by attaching a file); creation is counted by propagate_samples_count_on_create.
+    return if old_project_id.nil?
 
     # Decrement old project's ancestors
-    old_project = Project.find(old_project_id) if old_project_id
-    old_project&.namespace&.propagate_samples_count_delta(-1)
+    Project.find(old_project_id).namespace.propagate_samples_count_delta(-1)
 
     # Increment new project's ancestors
-    new_project = Project.find(new_project_id) if new_project_id
-    new_project&.namespace&.propagate_samples_count_delta(1)
+    Project.find(new_project_id).namespace.propagate_samples_count_delta(1)
   end
 
   # Propagate samples_count decrement when sample is destroyed.
@@ -106,7 +106,13 @@ class Sample < ApplicationRecord
     return if destroyed_by_association
 
     # Decrement project's ancestors when sample is deleted
-    project&.namespace&.propagate_samples_count_delta(-1)
+    propagate_samples_count_to_project_ancestors(-1)
+  end
+
+  # The project (or its namespace) is nil when it has been soft deleted, e.g. when restoring
+  # or permanently deleting a sample of a deleted project.
+  def propagate_samples_count_to_project_ancestors(delta)
+    project&.namespace&.propagate_samples_count_delta(delta)
   end
 
   def broadcast_refresh_later_to_samples_table # rubocop:disable Metrics/AbcSize,Metrics/CyclomaticComplexity,Metrics/PerceivedComplexity
@@ -118,10 +124,7 @@ class Sample < ApplicationRecord
       projects << Project.find(previous_changes["project_id"][0])
     end
 
-    projects.each do |proj|
-      next if proj&.deleted?
-
-      proj.broadcast_refresh_later_to_samples_table
-    end
+    # Only live projects are collected above (Project.find excludes soft deleted projects).
+    projects.each(&:broadcast_refresh_later_to_samples_table)
   end
 end

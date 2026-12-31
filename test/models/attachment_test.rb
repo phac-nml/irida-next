@@ -348,6 +348,30 @@ class AttachmentTest < ActiveSupport::TestCase
     assert_nil Attachment.fastq_pairing_info("sample.fastq.gz", type: "pe")
   end
 
+  test ".fastq_pairing_info returns nil for an unsupported pairing type" do
+    assert_nil Attachment.fastq_pairing_info("sample_R1_001.fastq.gz", type: "single_end")
+  end
+
+  test "with_associated_attachment returns only attachments that have an associated attachment" do
+    attachments = samples(:sampleB).attachments.with_associated_attachment
+
+    assert_includes attachments, attachments(:attachmentPEFWD1)
+    assert_includes attachments, attachments(:attachmentPEREV1)
+    assert attachments.all?(&:associated_attachment)
+    assert_not_includes Attachment.with_associated_attachment, @attachment1
+  end
+
+  test "ransack filters by puid and blob filename and sorts by byte size" do
+    result = @sample.attachments.ransack(puid_eq: @attachment1.puid, filename_eq: @attachment1.filename.to_s).result
+    assert_equal [ @attachment1 ], result.to_a
+
+    result = @sample.attachments.ransack(file_blob_filename_cont: @attachment1.filename.to_s).result
+    assert_includes result, @attachment1
+
+    sorted = @sample.attachments.ransack(s: "byte_size desc").result.map(&:byte_size)
+    assert_equal sorted.sort.reverse, sorted
+  end
+
   test "associated_attachment" do
     attachment_fwd = attachments(:attachmentPEFWD1)
     attachment_rev = attachments(:attachmentPEREV1)

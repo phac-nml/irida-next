@@ -306,11 +306,164 @@ class MemberTest < ActiveSupport::TestCase
     assert_equal AccessLevel::NO_ACCESS, Member.effective_access_level(target.reload, @user)
   end
 
+  test "access_levels offers owner options to owners, maintainer options to maintainers and none to others" do
+    group = create_group("Access Levels Group")
+    owner = add_member(@user, group, AccessLevel::OWNER)
+    maintainer = add_member(create_user("access-levels-maintainer"), group, AccessLevel::MAINTAINER)
+    analyst = add_member(create_user("access-levels-analyst"), group, AccessLevel::ANALYST)
+
+    assert_equal AccessLevel.access_level_options_owner, Member.access_levels(owner)
+    assert_equal AccessLevel.access_level_options, Member.access_levels(maintainer)
+    assert_empty Member.access_levels(analyst)
+  end
+
+  test "manager_emails returns manageable members in the locale, optionally excluding a member" do
+    group = create_group("Manager Emails Group")
+    owner = add_member(@user, group, AccessLevel::OWNER)
+    maintainer = add_member(create_user("manager-emails-maintainer"), group, AccessLevel::MAINTAINER)
+    add_member(create_user("manager-emails-analyst"), group, AccessLevel::ANALYST)
+    add_member(create_user("manager-emails-french", locale: "fr"), group, AccessLevel::OWNER)
+
+    assert_equal [ @user.email, maintainer.user.email ].sort, Member.manager_emails(group, "en")
+    assert_equal [ maintainer.user.email ], Member.manager_emails(group, "en", AccessLevel.manageable, owner)
+    assert_equal [ @user.email ], Member.manager_emails(group, :en, AccessLevel::OWNER)
+    assert_equal [ "manager-emails-french@localhost" ], Member.manager_emails(group, "fr")
+  end
+
+  test "manager_emails includes the personal namespace owner only when their locale matches" do
+    personal_project = namespaces_project_namespaces(:john_doe_project2_namespace)
+
+    assert_includes Member.manager_emails(personal_project, "en"), @owner.email
+    assert_not_includes Member.manager_emails(personal_project, "fr"), @owner.email
+  end
+
+  test "manager_emails of a personal project skips the owner once the owner is soft deleted" do
+    @owner.destroy!
+    personal_project = Namespace.with_deleted.find(namespaces_project_namespaces(:john_doe_project2_namespace).id)
+
+    assert_nil personal_project.parent
+    assert_not_includes Member.manager_emails(personal_project, "en"), @owner.email
+  end
+
+  test "with_access_level filters by access level and requires one" do
+    group = create_group("With Access Level Group")
+    owner = add_member(@user, group, AccessLevel::OWNER)
+    guest = add_member(create_user("with-access-level-guest"), group, AccessLevel::GUEST)
+
+    assert_equal [ owner ], Member.where(namespace: group).with_access_level(AccessLevel::OWNER).to_a
+    assert_equal [ owner, guest ].sort_by(&:id),
+                 Member.where(namespace: group).with_access_level([ AccessLevel::OWNER, AccessLevel::GUEST ]).sort_by(&:id)
+    assert_raises(ArgumentError) { Member.with_access_level(nil) }
+  end
+
+  test "accessible access levels are exactly the levels a membership can be saved with" do
+    group = create_group("Accessible Levels Group")
+    user = create_user("accessible-levels")
+    member_with = ->(access_level) { Member.new(user:, namespace: group, access_level:, created_by: @owner) }
+
+    AccessLevel.accessible.each do |level|
+      assert_predicate member_with.call(level), :valid?, "expected access level #{level} to be assignable"
+    end
+    no_access = member_with.call(AccessLevel::NO_ACCESS)
+    assert_not no_access.valid?
+    assert_predicate no_access.errors[:access_level], :present?
+  end
+
+  test "without_automation_bots excludes project automation bot memberships" do
+    project_namespace = namespaces_project_namespaces(:project1_namespace)
+    bot = users(:project1_automation_bot)
+
+    assert Member.where(namespace: project_namespace, user: bot).exists?
+    assert_not Member.where(namespace: project_namespace).without_automation_bots.exists?(user: bot)
+    assert Member.where(namespace: project_namespace).without_automation_bots.exists?
+  end
+
+  test "ransack filters and sorts by allow-listed attributes and associations" do
+    group = create_group("Ransack Member Group")
+    other_group = create_group("Ransack Other Member Group")
+    guest_user = create_user("ransack-guest")
+    owner = add_member(@user, group, AccessLevel::OWNER)
+    guest = add_member(guest_user, group, AccessLevel::GUEST)
+    add_member(guest_user, other_group, AccessLevel::GUEST)
+
+    in_group = Member.where(namespace: group)
+
+    assert_equal [ owner, guest ], in_group.ransack(s: "access_level desc").result.to_a
+    assert_equal [ guest ], in_group.ransack(user_email_cont: "ransack-guest").result.to_a
+    assert_equal [ guest ], Member.ransack(user_email_cont: "ransack-guest", group_name_eq: group.name).result.to_a
+    assert_equal [ owner, guest ].sort_by(&:id),
+                 Member.ransack(namespace_name_eq: group.name).result.sort_by(&:id)
+    assert_equal 2, in_group.ransack(created_by_email_cont: "nobody").result.count,
+                 "conditions on non allow-listed associations are ignored"
+  end
+
+  test "destroying a non-owner member is allowed" do
+    group = create_group("Non Owner Destroy Group")
+    add_member(@user, group, AccessLevel::OWNER)
+    maintainer = add_member(create_user("non-owner-destroy"), group, AccessLevel::MAINTAINER)
+
+    assert maintainer.destroy
+    assert maintainer.deleted?
+  end
+
+  test "destroying the sole owner of a subgroup is allowed when an ancestor group has an owner" do
+    parent = create_group("Owned Parent Group")
+    child = create_group("Sole Owner Child Group", parent:)
+    add_member(@owner, parent, AccessLevel::OWNER)
+    child_owner = add_member(@user, child, AccessLevel::OWNER)
+
+    assert child_owner.destroy
+    assert child_owner.deleted?
+  end
+
+  test "destroying the sole owner of a group is prevented" do
+    group = create_group("Sole Owner Group")
+    owner = add_member(@user, group, AccessLevel::OWNER)
+
+    assert_not owner.destroy
+    assert_not owner.reload.deleted?
+    assert_includes owner.errors[:base],
+                    I18n.t("activerecord.errors.models.member.destroy.last_member",
+                           namespace_type: Group.model_name.human)
+  end
+
+  test "destroying the sole owner of a deleted namespace is allowed" do
+    group = create_group("Deleted Namespace Owner Group")
+    owner = add_member(@user, group, AccessLevel::OWNER)
+    Namespace.where(id: group.id).update_all(deleted_at: Time.current) # rubocop:disable Rails/SkipsModelValidations
+
+    member = Member.find(owner.id)
+
+    assert_nil member.namespace
+    assert member.destroy
+  end
+
+  test "update_descendant_memberships raises lower descendant memberships to the group access level" do
+    parent = create_group("Descendant Memberships Parent Group")
+    raised_child = create_group("Raised Descendant Group", parent:)
+    owner_child = create_group("Owner Descendant Group", parent:)
+    raised = add_member(@user, raised_child, AccessLevel::GUEST)
+    unchanged = add_member(@user, owner_child, AccessLevel::OWNER)
+    parent_member = add_member(@user, parent, AccessLevel::GUEST)
+    parent_member.update!(access_level: AccessLevel::MAINTAINER)
+
+    parent_member.update_descendant_memberships
+
+    assert_equal AccessLevel::MAINTAINER, raised.reload.access_level
+    assert_equal AccessLevel::OWNER, unchanged.reload.access_level
+  end
+
+  test "update_descendant_memberships does nothing for project memberships" do
+    project_member = members(:project1_member_project_automation_bot)
+
+    assert_nil project_member.update_descendant_memberships
+  end
+
   private
 
-  def create_user(name)
+  def create_user(name, locale: "en")
     User.create!(email: "#{name}@localhost", password: "password1", password_confirmation: "password1",
-                 first_name: "Effective", last_name: "Access")
+                 first_name: "Effective", last_name: "Access", locale:)
   end
 
   def create_group(name, parent: nil, public: false)

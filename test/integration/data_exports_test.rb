@@ -677,6 +677,11 @@ class DataExportsTest < ActionDispatch::IntegrationTest
   end
 
   test "should apply default sort and support sorting data exports" do
+    # fixture timestamps only have second precision, so break ties for the rows asserted below
+    @data_export1.update!(created_at: 3.weeks.ago)
+    @data_export2.update!(created_at: 2.weeks.ago)
+    @data_export7.update!(expires_at: 4.days.from_now)
+
     get data_exports_path
     assert_response :success
     assert_sort_state(5, "descending")

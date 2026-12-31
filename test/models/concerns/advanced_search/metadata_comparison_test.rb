@@ -46,6 +46,15 @@ module AdvancedSearch
       assert_includes sql, "TO_DATE"
     end
 
+    test "condition_date_comparison with not_eq also matches missing or non-date values" do
+      result = @test_instance.send(:metadata_condition_date_comparison, @scope, @node, "2024-06-15", :not_eq)
+      sql = result.to_sql
+      assert_includes sql, "IS NULL"
+      assert_includes sql, "!~"
+      assert_includes sql, "TO_DATE"
+      assert_includes sql, "!= '2024-06-15'"
+    end
+
     # condition_numeric_comparison tests
     test "condition_numeric_comparison includes numeric regex validation" do
       result = @test_instance.send(:metadata_condition_numeric_comparison, @scope, @node, "123", :lteq)

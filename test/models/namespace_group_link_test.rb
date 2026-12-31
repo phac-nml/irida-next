@@ -143,6 +143,60 @@ class NamespaceGroupLinkTest < ActiveSupport::TestCase
     assert_equal namespace.type, namespace_group_link.namespace_type
   end
 
+  test "expiration must be after today and before the year 9999" do
+    link = NamespaceGroupLink.new(group: @group_to_share, namespace: groups(:group_two),
+                                  group_access_level: Member::AccessLevel::ANALYST)
+
+    link.expires_at = Time.zone.today
+    assert_not link.valid?
+    assert link.errors.key?(:expires_at)
+
+    link.expires_at = Time.zone.local(9999, 12, 31)
+    assert_not link.valid?
+    assert link.errors.key?(:expires_at)
+
+    link.expires_at = 1.month.from_now.to_date
+    assert link.valid?
+  end
+
+  test "ransack filters by allow-listed attributes and associations" do
+    link = namespace_group_links(:namespace_group_link5)
+
+    result = NamespaceGroupLink.ransack(group_access_level_eq: Member::AccessLevel::GUEST,
+                                        group_name_eq: link.group.name,
+                                        namespace_name_eq: link.namespace.name).result
+
+    assert_equal [ link ], result.to_a
+  end
+
+  test ".with_group_access_level filters by access level and requires one" do
+    links = NamespaceGroupLink.with_group_access_level(Member::AccessLevel::GUEST)
+
+    assert_includes links, namespace_group_links(:namespace_group_link5)
+    assert(links.all? { |link| link.group_access_level == Member::AccessLevel::GUEST })
+    assert_raises(ArgumentError) { NamespaceGroupLink.with_group_access_level(nil) }
+  end
+
+  test "#scope for_namespace_and_ancestors on a root namespace returns only its own links" do
+    links = NamespaceGroupLink.for_namespace_and_ancestors(@group)
+
+    assert_equal NamespaceGroupLink.where(namespace: @group).pluck(:id).sort, links.pluck(:id).sort
+  end
+
+  test "no manager emails are sent when the namespace has no owners or managers" do
+    group_group_link = namespace_group_links(:namespace_group_link5)
+    Member.stubs(:manager_emails).returns([])
+    user_email_locales = I18n.available_locales.count do |locale|
+      Member.user_emails(group_group_link.group, locale).any?
+    end
+
+    assert_operator user_email_locales, :>, 0
+    assert_enqueued_emails user_email_locales * 2 do
+      group_group_link.send_access_revoked_emails
+      group_group_link.send_access_granted_emails
+    end
+  end
+
   test "send_access_revoked_emails" do
     group_group_link = namespace_group_links(:namespace_group_link5)
 

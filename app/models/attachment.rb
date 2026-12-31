@@ -132,8 +132,8 @@ class Attachment < ApplicationRecord # rubocop:disable Metrics/ClassLength
     match = FASTQ_PAIRING_FILENAME_REGEX["pe"].match(filename.to_s)
     return unless match
 
-    config = FASTQ_PE_REGION_PAIRING[match[:region]]
-    return unless config
+    # Every region the "pe" regex can capture has a pairing config.
+    config = FASTQ_PE_REGION_PAIRING.fetch(match[:region])
 
     FastqPairingInfo.new(
       type: "pe",

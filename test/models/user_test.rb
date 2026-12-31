@@ -139,6 +139,36 @@ class UserTest < ActiveSupport::TestCase
     assert_not sso_user.valid_password?("password1")
   end
 
+  test "local user can request password reset instructions" do
+    token = nil
+
+    assert_emails 1 do
+      token = @user.send_reset_password_instructions
+    end
+
+    assert_predicate token, :present?
+  end
+
+  test "SSO user cannot request password reset instructions" do
+    sso_user = users(:jeff_doe)
+
+    assert_no_emails do
+      assert_nil sso_user.send_reset_password_instructions
+    end
+  end
+
+  test "local user can reset their password" do
+    assert @user.reset_password("newpassword1", "newpassword1")
+    assert @user.reload.valid_password?("newpassword1")
+  end
+
+  test "SSO user cannot reset their password" do
+    sso_user = users(:jeff_doe)
+
+    assert_not sso_user.reset_password("newpassword1", "newpassword1")
+    assert_equal :password_login_not_allowed, sso_user.errors.details[:password].first[:error]
+  end
+
   test "update password" do
     params = { password: "new_password", password_confirmation: "new_password",
                current_password: "password1" }
@@ -168,6 +198,55 @@ class UserTest < ActiveSupport::TestCase
 
     assert_not @user.update_password_with_password(params)
     assert_equal "Current password is invalid", @user.errors.full_messages.to_sentence
+  end
+
+  test "unable to update password with blank current password" do
+    params = { password: "new_password", password_confirmation: "new_password", current_password: "" }
+
+    assert_not @user.update_password_with_password(params)
+    assert_equal "Current password can't be blank", @user.errors.full_messages.to_sentence
+  end
+
+  test "from_omniauth creates a user with provider specific names for each supported provider" do
+    %w[developer saml entra_id].each do |provider|
+      auth = omniauth_hash(provider:, uid: "#{provider}-uid", email: "#{provider}.user@localhost")
+
+      user = User.from_omniauth(auth, locale: :fr)
+
+      assert user.persisted?, "expected #{provider} user to be saved"
+      assert_equal [ "#{provider}.user@localhost", "First #{provider}", "Last #{provider}", "fr" ],
+                   [ user.email, user.first_name, user.last_name, user.locale ]
+      assert_empty user.encrypted_password
+      assert_equal "#{provider}.user_at_localhost", user.namespace.path
+    end
+  end
+
+  test "from_omniauth does not add a local password to an existing user" do
+    existing = User.from_omniauth(omniauth_hash(provider: "saml", uid: "existing-uid", email: "old@localhost"))
+    assert_empty existing.encrypted_password
+
+    user = User.from_omniauth(omniauth_hash(provider: "saml", uid: "existing-uid", email: "new@localhost"),
+                              locale: :fr)
+
+    assert_equal existing, user
+    assert_equal [ "new@localhost", "fr" ], [ user.reload.email, user.locale ]
+    assert_empty user.encrypted_password
+  end
+
+  test "from_omniauth does not map names for unknown providers" do
+    user = User.from_omniauth(omniauth_hash(provider: "unknown", uid: "unknown-uid", email: "unknown@localhost"))
+
+    assert_not user.persisted?
+    assert_nil user.first_name
+    assert user.errors.include?(:first_name)
+  end
+
+  test "ransack filters and sorts by allow-listed attributes only" do
+    assert_equal [ users(:jane_doe) ], User.ransack(first_name_eq: "Jane", last_name_eq: "Doe").result.to_a
+    assert_equal User.where(last_name: "Doe").order(:email).to_a,
+                 User.ransack(last_name_eq: "Doe", s: "email asc").result.to_a
+    assert_equal User.count, User.ransack(namespace_name_cont: "jane").result.count,
+                 "conditions on associations are ignored"
   end
 
   test "full_name should combine the users first and last names" do
@@ -291,5 +370,12 @@ class UserTest < ActiveSupport::TestCase
     assert promoted_user2.reload.system
     assert_not demoted_user1.reload.system
     assert_not demoted_user2.reload.system
+  end
+
+  private
+
+  def omniauth_hash(provider:, uid:, email:)
+    OmniAuth::AuthHash.new(provider:, uid:,
+                           info: { email:, first_name: "First #{provider}", last_name: "Last #{provider}" })
   end
 end

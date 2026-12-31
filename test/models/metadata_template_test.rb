@@ -38,11 +38,11 @@ class MetadataTemplateTest < ActiveSupport::TestCase
     assert duplicate.valid?
   end
 
-  test "creates a metadata template through its namespace" do
+  test "creates a metadata template through its namespace and records activity" do
     namespace = @valid_metadata_template.namespace
     attributes = { name: "Created through namespace", fields: [ "field1" ] }
 
-    template = assert_difference -> { MetadataTemplate.count } => 1 do
+    template = assert_difference -> { MetadataTemplate.count } => 1, -> { namespace.activities.count } => 1 do
       namespace.create_metadata_template(attributes, created_by: @user)
     end
 
@@ -71,6 +71,91 @@ class MetadataTemplateTest < ActiveSupport::TestCase
     end
 
     assert_predicate @valid_metadata_template, :deleted?
+  end
+
+  test "does not create an invalid metadata template or record activity" do
+    namespace = @valid_metadata_template.namespace
+
+    template = assert_no_difference [ -> { MetadataTemplate.count }, -> { namespace.activities.count } ] do
+      namespace.create_metadata_template({ name: "", fields: [ "field1" ] }, created_by: @user)
+    end
+
+    assert_not_predicate template, :persisted?
+  end
+
+  test "failed update does not record activity" do
+    namespace = @valid_metadata_template.namespace
+
+    assert_no_difference -> { namespace.activities.count } do
+      assert_not @valid_metadata_template.update_metadata_template({ name: nil }, updated_by: @user)
+    end
+  end
+
+  test "failed destroy does not record activity" do
+    namespace = @valid_metadata_template.namespace
+    # MetadataTemplate has no destroy callbacks that can abort, so a soft delete can't fail without a stub.
+    @valid_metadata_template.stubs(:destroy).returns(false)
+
+    assert_no_difference -> { namespace.activities.count } do
+      assert_equal @valid_metadata_template, @valid_metadata_template.destroy_metadata_template(destroyed_by: @user)
+    end
+    assert_not_predicate @valid_metadata_template, :deleted?
+  end
+
+  test "records activity with a key for the namespace type" do
+    group_template = metadata_templates(:valid_group_metadata_template)
+
+    group_activity = group_template.record_activity(:update, @user)
+    project_activity = @valid_metadata_template.record_activity(:update, @user)
+
+    assert_equal "group.metadata_template.update", group_activity.key
+    assert_equal "namespaces_project_namespace.metadata_template.update", project_activity.key
+    assert_equal({ template_id: group_template.id, template_name: group_template.name,
+                   namespace_id: group_template.namespace_id, action: "metadata_template_update" },
+                 group_activity.parameters)
+  end
+
+  test "ransack filters by allow-listed attributes and associations" do
+    result = MetadataTemplate.ransack(name_eq: @valid_metadata_template.name,
+                                      namespace_name_eq: @valid_metadata_template.namespace.name,
+                                      created_by_email_eq: @valid_metadata_template.created_by.email).result
+
+    assert_equal [ @valid_metadata_template ], result.to_a
+  end
+
+  test "only group and project namespaces can have metadata templates" do
+    template = MetadataTemplate.new(name: "user template", fields: [ "field1" ], created_by: @user,
+                                    namespace: namespaces_user_namespaces(:john_doe_namespace))
+
+    assert_not template.valid?
+    assert_includes template.errors.messages.values.flatten, "namespace cannot have metadata templates"
+  end
+
+  test ".format_json_error formats known schema errors" do
+    prefix = "activerecord.errors.models.metadata_template.attributes.fields"
+
+    assert_equal I18n.t("#{prefix}.min_items", min: 1),
+                 MetadataTemplate.format_json_error({ "type" => "minItems", "schema" => { "minItems" => 1 } })
+    assert_equal I18n.t("#{prefix}.unique_items"), MetadataTemplate.format_json_error({ "type" => "uniqueItems" })
+    assert_equal I18n.t("#{prefix}.min_length", min: 1),
+                 MetadataTemplate.format_json_error({ "type" => "minLength", "schema" => { "minLength" => 1 } })
+  end
+
+  test ".format_json_error falls back to error details, message, then a generic message" do
+    prefix = "activerecord.errors.models.metadata_template.attributes.fields"
+
+    assert_equal "the details", MetadataTemplate.format_json_error({ "type" => "other", "details" => "the details" })
+    assert_equal "the message", MetadataTemplate.format_json_error({ "type" => "other", "message" => "the message" })
+    assert_equal I18n.t("#{prefix}.invalid", error_type: "other"), MetadataTemplate.format_json_error({ "type" => "other" })
+    assert_equal I18n.t("#{prefix}.invalid", error_type: "unknown"), MetadataTemplate.format_json_error({})
+  end
+
+  test "invalid with duplicate field names" do
+    @valid_metadata_template.fields = %w[field1 field1]
+
+    assert_not @valid_metadata_template.valid?
+    assert_includes @valid_metadata_template.errors[:fields],
+                    I18n.t("activerecord.errors.models.metadata_template.attributes.fields.unique_items")
   end
 
   test "description length validation" do
@@ -110,18 +195,6 @@ class MetadataTemplateTest < ActiveSupport::TestCase
   end
 
   # Activity Tracking Tests
-  test "tracks activity on create" do
-    skip "TrackActivity concern is not yet implemented"
-    template = MetadataTemplate.new(
-      name: "Activity Test",
-      namespace: project_namespace(:project1),
-      created_by: @user
-    )
-    assert_difference "Activity.count" do
-      template.save
-    end
-  end
-
   test "tracks history changes" do
     @valid_metadata_template.create_logidze_snapshot!
 

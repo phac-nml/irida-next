@@ -17,10 +17,10 @@ class AdvancedSearchCondition
 
   private
 
+  # A value is empty when it is blank or, for array values (e.g. in/not_in/between),
+  # when it contains no non-blank entries.
   def value_empty?
-    return value.none?(&:nil?) if value.is_a?(Array)
-
-    value.blank?
+    Array.wrap(value).compact_blank.empty?
   end
 
   def from_value
