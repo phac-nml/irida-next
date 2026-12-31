@@ -187,6 +187,34 @@ module Groups
       assert_select "div > span", text: I18n.t(:'components.viral.pagy.empty_state.description')
     end
 
+    test "lists only the top-most groups the user is a member of and reveals nested ones on expand" do
+      owner = users(:john_doe)
+      a = Group.create!(name: "Nested A", path: "nested-a", owner:)
+      b = Group.create!(name: "Nested B", path: "nested-b", parent: a, owner:)
+      c1 = Group.create!(name: "Nested C1", path: "nested-c1", parent: b, owner:)
+      c2 = Group.create!(name: "Nested C2", path: "nested-c2", parent: b, owner:)
+      d = Group.create!(name: "Nested D", path: "nested-d", parent: c1, owner:)
+      f = Group.create!(name: "Nested F", path: "nested-f", parent: c2, owner:)
+      [ c1, c2, f ].each do |group|
+        Member.create!(namespace: group, user: @user, created_by: owner, access_level: Member::AccessLevel::MAINTAINER)
+      end
+      sign_in @user
+
+      get dashboard_groups_path, params: { all_groups_q: { s: "name asc" }, limit: 100 }
+
+      assert_response :success
+      assert_select "div##{dom_id(c1)}", count: 1
+      assert_select "div##{dom_id(c2)}", count: 1
+      [ a, b, d, f ].each { |group| assert_select "div##{dom_id(group)}", count: 0 }
+
+      get dashboard_groups_path,
+          params: { parent_id: c2.id, collapse: false, level: 1, posinset: 1, setsize: 2, tabindex: 0 },
+          as: :turbo_stream
+
+      assert_response :success
+      assert_select "div##{dom_id(f)}", count: 1
+    end
+
     test "filtering renders flat list" do
       sign_in users(:john_doe)
       group1 = groups(:group_one)

@@ -592,6 +592,12 @@ subgroup_mike_a_a_route:
   path: group-mike/subgroup-mike-a/subgroup-mike-a-a
   source: subgroup_mike_a_a (Namespace)
 
+subgroup_mike_deleted_route:
+  name: Group Mike / Subgroup Mike Deleted
+  path: group-mike/subgroup-mike-deleted
+  source: subgroup_mike_deleted (Namespace)
+  deleted_at: <%= 1.day.ago %>
+
 group_oscar_route:
   name: Group Oscar
   path: group-oscar

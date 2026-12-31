@@ -11,46 +11,24 @@ class NamespacePolicy < ApplicationPolicy
     type = [ Group.sti_name, Namespaces::UserNamespace.sti_name ]
     type << Namespaces::ProjectNamespace.sti_name if include_project_namespaces
 
+    # The user can access these namespaces and everything below them:
+    # their personal namespace, their unexpired memberships at `access_level`, and (with `include_shared_links`)
+    # the namespaces shared with a group at or below one of those memberships.
+    personal_root = Namespace.where(id: user.namespace&.id)
+    member_roots = Namespace.where(id: user.members.not_expired.with_access_level(access_level).select(:namespace_id))
+    roots = personal_root.or(member_roots)
+
+    if include_shared_links
+      links = NamespaceGroupLink.not_expired.with_group_access_level(access_level)
+      # A link counts only if its group is at or below one of the user's memberships.
+      linked_groups = Group.where(id: links.select(:group_id)).within(member_roots)
+      shared_roots = Namespace.where(id: links.where(group_id: linked_groups.as_ids).select(:namespace_id))
+      roots = roots.or(shared_roots)
+    end
+
     scope = relation
-            .with(
-              # 1. The users personal namespace and its descendants
-              user_namespaces: Namespace
-                .where(id: user.namespace&.id)
-                .self_and_descendants
-                .where(type: type)
-                .select(:id),
-              # 2. Accessible namespace IDs for the user based on their memberships
-              accessible_namespaces: Namespace
-                .where(id: user.members.not_expired.with_access_level(access_level).select(:namespace_id))
-                .self_and_descendants
-                .where(type: type)
-                .select(:id),
-              # 3. Accessible linked namespaces for the user based on group links
-              accessible_linked_namespaces:
-                if include_shared_links
-                  Namespace
-                    .where(id: NamespaceGroupLink
-                      .not_expired
-                      .where(Arel.sql("group_id IN (SELECT id FROM accessible_namespaces)"))
-                      .with_group_access_level(access_level)
-                      .select(:namespace_id))
-                    .self_and_descendants
-                    .where(type: type)
-                    .select(:id)
-                else
-                  Namespace.none.select(:id)
-                end
-            ).where(
-              Arel.sql(
-                'namespaces.id IN (
-                  SELECT id FROM user_namespaces
-                  UNION ALL
-                  SELECT id FROM accessible_namespaces
-                  UNION ALL
-                  SELECT id FROM accessible_linked_namespaces
-                )'
-              )
-            )
+            .with(authorized_namespaces: roots.self_and_descendants.where(type:).select(:id))
+            .where(Arel.sql("namespaces.id IN (SELECT id FROM authorized_namespaces)"))
     scope = scope.include_route if include_route
     scope
   end
