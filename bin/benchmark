@@ -1,0 +1,8 @@
+#!/usr/bin/env ruby
+# frozen_string_literal: true
+
+# Release performance benchmark harness. See docs-site/docs/development/benchmarking.md.
+require_relative "../benchmark/lib/release_benchmark/cli"
+
+$stdout.sync = true
+ReleaseBenchmark::CLI.start(ARGV, root: File.expand_path("..", __dir__))

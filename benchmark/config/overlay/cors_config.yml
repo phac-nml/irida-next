@@ -1,0 +1,7 @@
+benchmark:
+  allowed_hosts: []
+  origins: '*'
+  resources:
+    - headers: any
+      methods: [get, post]
+      resource: '*'

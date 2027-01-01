@@ -98,3 +98,17 @@ production:
     <<: *primary_production
     database: irida_next_cable_production
     migrations_paths: db/cable_migrate
+
+# Release benchmark harness (bin/benchmark); BENCHMARK_DATABASE names the primary database.
+benchmark:
+  primary:
+    <<: *default
+    database: <%= ENV.fetch("BENCHMARK_DATABASE", "irida_next_benchmark#{ENV['DB_SUFFIX']}") %>
+  jobs:
+    <<: *default
+    database: <%= ENV.fetch("BENCHMARK_DATABASE", "irida_next_benchmark#{ENV['DB_SUFFIX']}") %>_jobs
+    migrations_paths: db/jobs_migrate
+  cable:
+    <<: *default
+    database: <%= ENV.fetch("BENCHMARK_DATABASE", "irida_next_benchmark#{ENV['DB_SUFFIX']}") %>_cable
+    migrations_paths: db/cable_migrate

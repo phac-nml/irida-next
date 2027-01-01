@@ -22,3 +22,6 @@ production:
   # saml_icon:
   # entra_id_text:
   # entra_id_icon:
+
+benchmark:
+  omniauth_providers: []

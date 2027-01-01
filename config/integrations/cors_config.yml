@@ -38,3 +38,11 @@ production:
     - url: ''
       identifier: nil
       token_lifespan_days: 0
+
+benchmark:
+  origins: '*'
+  resources:
+    - resource: '*'
+      headers: any
+      methods: [get, post]
+  allowed_hosts: []
