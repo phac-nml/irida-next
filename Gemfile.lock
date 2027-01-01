@@ -251,7 +251,7 @@ GEM
     fx (0.11.0)
       activerecord (>= 7.2)
       railties (>= 7.2)
-    git (6.1.1)
+    git (6.1.2)
       activesupport (>= 7.0.9)
       addressable (~> 2.9)
       logger (~> 1.6)

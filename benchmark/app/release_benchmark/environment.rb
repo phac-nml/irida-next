@@ -21,7 +21,9 @@ module ReleaseBenchmark
         "ruby" => RUBY_DESCRIPTION,
         "rails" => Rails.version,
         "postgres" => connection.select_value("SELECT version()"),
-        "postgres_settings" => PG_SETTINGS.index_with { |name| connection.select_value("SHOW #{name}") },
+        "postgres_settings" => PG_SETTINGS.index_with do |name|
+          connection.select_value("SELECT current_setting(#{connection.quote(name)})")
+        end,
         "host" => host,
         "features" => features,
         "captured_at" => Time.now.utc.iso8601
