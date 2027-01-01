@@ -79,6 +79,16 @@ module ReleaseBenchmark
 end
 ```
 
+Listings need to be measured page by page as well as without limits. `paginated_query` registers `.sort_<column>_<direction>.page_first` and `.page_last` cases (the count plus one page) for each sort:
+
+```ruby
+paginated_query("scopes.project.manageable", sorts: [ "name asc", "updated_at desc" ]) do |ctx, sort|
+  ctx.sorted(ctx.policy_scope(ProjectPolicy, ctx.user(:heavy), Project, as: :manageable), sort)
+end
+```
+
+Cover every sort column the UI or API offers, in one direction each. Policy scopes (`queries/scopes.rb`) have both an unlimited `.all` case and sorted pages. GraphQL connections (`queries/graphql.rb`) have first, deep-cursor and last page cases, both in the default order and for each `orderBy` field.
+
 A case whose `requires:` lambda returns false, or raises `NameError`/`NoMethodError`, is reported as skipped. This keeps cases for new features from failing on older releases. Keep case keys stable: results are matched by key across releases.
 
 ## Caveats

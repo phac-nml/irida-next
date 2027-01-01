@@ -35,8 +35,10 @@ module ReleaseBenchmark
                          keyword_init: true)
     Membership = Struct.new(:user_index, :kind, :namespace_index, :access_level, keyword_init: true)
     GroupLink = Struct.new(:group_index, :kind, :namespace_index, :access_level, keyword_init: true)
-    WorkflowExecution = Struct.new(:index, :project_index, :submitter_index, :state, :sample_offsets,
-                                   keyword_init: true)
+    # project_index is where the samples come from; group_index is set for group-level executions and
+    # a nil submitter_index means the huge project's automation bot.
+    WorkflowExecution = Struct.new(:index, :project_index, :group_index, :submitter_index, :shared, :state,
+                                   :sample_offsets, keyword_init: true)
 
     COMMON_FIELDS = [
       [ "collection_date", :date ], [ "country", :country ], [ "province", :province ],
@@ -85,6 +87,11 @@ module ReleaseBenchmark
         stack.concat(Array(@children[current]).map(&:index))
       end
       result
+    end
+
+    # Every tenth top-level tree after the huge group (top-level groups come first) is public.
+    def public_group?(group_index)
+      top_level_index(group_index) % 10 == 1
     end
 
     def top_level_index(group_index)
@@ -183,6 +190,11 @@ module ReleaseBenchmark
                   creator_index: owner)
       (profile.fetch("huge_group_projects") - 1).times do
         add_project(group_index: huge_tree.sample(random: @rng), user_index: nil, creator_index: owner)
+      end
+
+      heavy = persona(:heavy).index
+      [ profile.fetch("projects") / 200, 3 ].max.times do
+        add_project(group_index: nil, user_index: heavy, creator_index: heavy)
       end
 
       other_groups = (0...@groups.size).to_a - huge_tree
@@ -292,14 +304,25 @@ module ReleaseBenchmark
       states = WORKFLOW_STATES.flat_map { |state, weight| [ state ] * weight }
 
       profile.fetch("workflow_executions").times do |index|
+        # Four in ten run on the huge project's samples so every execution listing scope has rows.
+        variant = index % 10
         pick = @rng.rand(running)
-        project = populated[cumulative.bsearch_index { |value| value > pick }]
+        project = variant < 4 ? huge_project : populated[cumulative.bsearch_index { |value| value > pick }]
         count = [ @rng.rand(min_samples..max_samples), project.samples ].min
         offsets = count > project.samples / 2 ? (0...project.samples).to_a.sample(count, random: @rng) : random_offsets(project.samples, count)
         @workflow_executions << WorkflowExecution.new(
-          index:, project_index: project.index, submitter_index: project.creator_index,
+          index:, project_index: project.index, group_index: (huge_group.index if variant == 1),
+          submitter_index: workflow_submitter_index(variant, project), shared: variant == 1 || variant == 3,
           state: states.sample(random: @rng), sample_offsets: offsets.sort
         )
+      end
+    end
+
+    def workflow_submitter_index(variant, project)
+      case variant
+      when 0 then persona(:heavy).index
+      when 2 then nil
+      else project.creator_index
       end
     end
 

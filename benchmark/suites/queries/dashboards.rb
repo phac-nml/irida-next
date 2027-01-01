@@ -29,12 +29,19 @@ module ReleaseBenchmark
     end
   end
 
-  query("dashboard.projects.all.heavy.last_page") do |ctx|
-    scope = ctx.policy_scope(ProjectPolicy, ctx.user(:heavy), Project)
-    dashboard_projects(ctx, :heavy, page: ctx.memo(:projects_last_page) { ctx.last_page(scope) })
+  { "all" => :default, "personal" => :personal }.each do |listing, scope|
+    paginated_query("dashboard.projects.#{listing}.heavy",
+                    sorts: [ "updated_at desc", "created_at desc", "name asc", "puid asc" ]) do |ctx, sort|
+      ctx.sorted(ctx.policy_scope(ProjectPolicy, ctx.user(:heavy), Project, as: scope), sort)
+    end
   end
+  paginated_query("dashboard.groups.heavy", sorts: [ "created_at desc", "updated_at desc", "name asc", "puid asc" ],
+                                            requires: -> { Group.respond_to?(:without_descendants) }) do |ctx, sort|
+    scope = ctx.policy_scope(GroupPolicy, ctx.user(:heavy), Group)
+    ctx.sorted(scope.without_descendants, sort).include_route
+  end
+
   query("dashboard.projects.all.heavy.search") { |ctx| dashboard_projects(ctx, :heavy, search: "project 12") }
-  query("dashboard.projects.all.heavy.sort_name") { |ctx| dashboard_projects(ctx, :heavy, sort: "name asc") }
   query("dashboard.groups.heavy.search", requires: -> { Group.respond_to?(:without_descendants) }) do |ctx|
     dashboard_groups(ctx, :heavy, search: "12")
   end

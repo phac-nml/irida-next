@@ -83,6 +83,16 @@ module ReleaseBenchmark
                                                     scope_options: scope_options.presence)
     end
 
+    # Sorts the way the Ransack-backed listings do. Ransack silently drops unknown columns, which would
+    # benchmark an unsorted query, so that raises instead.
+    def sorted(relation, sort)
+      search = relation.ransack
+      search.sorts = sort
+      raise ArgumentError, "#{relation.klass} cannot be sorted by #{sort}" if search.sorts.empty?
+
+      search.result
+    end
+
     # What Pagy runs for a paginated listing: a count and one page.
     def paginated(relation, page: 1, limit: 20)
       { "count" => count_of(relation), "page" => page_of(relation, page:, limit:) }

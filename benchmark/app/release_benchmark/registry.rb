@@ -34,6 +34,20 @@ module ReleaseBenchmark
       register("queries", name, options, block)
     end
 
+    # Query cases for a sorted, paginated listing: the first and last page for every sort. The block
+    # receives the Context and a "column direction" string and returns the sorted, unlimited relation.
+    def paginated_query(name, sorts:, limit: 20, **options, &listing)
+      sorts.each do |sort|
+        key = "#{name}.sort_#{sort.tr(' .', '_')}"
+        query("#{key}.page_first", **options) { |ctx| ctx.paginated(listing.call(ctx, sort), limit:) }
+        query("#{key}.page_last", **options) do |ctx|
+          relation = listing.call(ctx, sort)
+          page = ctx.memo([ :last_page, name ]) { ctx.last_page(relation, limit:) }
+          ctx.paginated(relation, page:, limit:)
+        end
+      end
+    end
+
     # An end-to-end case driven over HTTP. The block receives the Context and an HttpSession; every
     # request made with `session.step` is timed.
     def http_flow(name, **options, &block)

@@ -9,8 +9,7 @@ module ReleaseBenchmark
     { "field" => field, "operator" => operator, "value" => value }
   end
 
-  # Returns the count + page the samples table renders; `conditions` become one advanced search group.
-  def self.sample_search(context, project_ids:, search: nil, conditions: nil, sort: "updated_at desc", page: 1)
+  def self.sample_query(project_ids:, search: nil, conditions: nil, sort: "updated_at desc")
     params = { "sort" => sort, "project_ids" => project_ids }
     params["name_or_puid_i_cont"] = search if search
     if conditions
@@ -21,7 +20,12 @@ module ReleaseBenchmark
     query = Sample::Query.new(params)
     raise ArgumentError, "invalid sample query: #{query.errors.full_messages.join(', ')}" unless query.valid?
 
-    context.paginated(query.results, page:)
+    query.results
+  end
+
+  # Returns the count + page the samples table renders; `conditions` become one advanced search group.
+  def self.sample_search(context, page: 1, **)
+    context.paginated(sample_query(**), page:)
   end
 
   def self.group_samples(context, **)
@@ -32,15 +36,26 @@ module ReleaseBenchmark
     sample_search(context, project_ids: [ context.huge_project.id ], **)
   end
 
+  SAMPLE_SORTS = [ "updated_at desc", "created_at desc", "name asc", "puid asc", "attachments_updated_at desc",
+                   "metadata asc", "metadata desc" ].freeze
+  {
+    "group" => [ ->(ctx) { ctx.group_project_ids }, [ *SAMPLE_SORTS, "namespaces.puid asc" ] ],
+    "project" => [ ->(ctx) { [ ctx.huge_project.id ] }, SAMPLE_SORTS ]
+  }.each do |type, (project_ids, sorts)|
+    paginated_query("samples.#{type}", sorts:, requires: SAMPLE_QUERY) do |ctx, sort|
+      # "metadata" stands in for the profile's first metadata field, keeping case keys stable.
+      # The controllers' includes also provide the join that sorting by "namespaces.puid" needs.
+      sample_query(project_ids: project_ids.call(ctx),
+                   sort: sort.sub(/\Ametadata /, "metadata_#{ctx.metadata_field(0)} "))
+        .includes(project: { namespace: :parent })
+    end
+  end
+
   query("samples.group.default", requires: SAMPLE_QUERY) { |ctx| group_samples(ctx) }
   query("samples.group.page_50", requires: SAMPLE_QUERY) { |ctx| group_samples(ctx, page: 50) }
   query("samples.group.search_name", requires: SAMPLE_QUERY) { |ctx| group_samples(ctx, search: "000123") }
   query("samples.group.search_puid", requires: SAMPLE_QUERY) do |ctx|
     group_samples(ctx, search: ctx.sample_in(ctx.huge_project, offset: 100).puid)
-  end
-  query("samples.group.sort_name", requires: SAMPLE_QUERY) { |ctx| group_samples(ctx, sort: "name asc") }
-  query("samples.group.sort_metadata", requires: SAMPLE_QUERY) do |ctx|
-    group_samples(ctx, sort: "metadata_#{ctx.metadata_field(0)} desc")
   end
   query("samples.group.metadata_equals", requires: SAMPLE_QUERY) do |ctx|
     field = ctx.metadata_field(1)
@@ -81,11 +96,6 @@ module ReleaseBenchmark
     project_samples(ctx, conditions: [ condition("metadata.#{field}", "=", ctx.common_metadata_value(field)) ])
   end
 
-  query("samples.policy.namespace_samples") do |ctx|
-    scope = ctx.policy_scope(SamplePolicy, ctx.user(:heavy), Sample, as: :namespace_samples,
-                                                                      namespace: ctx.huge_group)
-    ctx.paginated(scope.order(updated_at: :desc))
-  end
   query("samples.group.select_all_ids", requires: SAMPLE_QUERY) do |ctx|
     query = Sample::Query.new("sort" => "updated_at desc", "project_ids" => ctx.group_project_ids)
     query.results.reorder(nil).where(updated_at: ..Time.current).select(:id)

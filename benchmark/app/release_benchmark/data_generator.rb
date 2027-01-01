@@ -61,6 +61,8 @@ module ReleaseBenchmark
       step("members") { insert_members }
       step("group links") { insert_group_links }
       step("samples, attachments and activities") { insert_samples }
+      step("automation bot") { insert_automation_bot }
+      step("huge namespace files and activities") { insert_namespace_files_and_activities }
       step("workflow executions") { insert_workflow_executions }
       step("metadata templates") { insert_metadata_templates }
       step("data exports") { insert_data_exports }
@@ -113,7 +115,8 @@ module ReleaseBenchmark
         namespaces << timestamps(created_at).merge(
           "id" => id, "name" => group.name, "path" => group.path, "type" => Group.sti_name,
           "description" => "#{group.name} (benchmark group)", "owner_id" => @user_ids[group.owner_index],
-          "parent_id" => group.parent_index && @group_ids[group.parent_index], "puid" => puid(Group)
+          "parent_id" => group.parent_index && @group_ids[group.parent_index], "puid" => puid(Group),
+          "public" => plan.public_group?(group.index)
         )
         routes << route(id, group.full_path, group.full_name, created_at)
       end
@@ -263,12 +266,75 @@ module ReleaseBenchmark
     end
 
     def activity(project, created_at, **parameters)
+      activity_row("namespaces_project_namespace.samples.create", @project_namespace_ids[project.index],
+                   project.creator_index, created_at, parameters)
+    end
+
+    def activity_row(key, trackable_id, owner_index, created_at, parameters)
       {
-        "id" => uuid, "key" => "namespaces_project_namespace.samples.create", "owner_type" => "User",
-        "owner_id" => @user_ids[project.creator_index], "trackable_type" => "Namespace",
-        "trackable_id" => @project_namespace_ids[project.index], "parameters" => parameters,
+        "id" => uuid, "key" => key, "owner_type" => "User", "owner_id" => @user_ids[owner_index],
+        "trackable_type" => "Namespace", "trackable_id" => trackable_id, "parameters" => parameters,
         "created_at" => created_at, "updated_at" => created_at
       }
+    end
+
+    def insert_automation_bot
+      project = plan.huge_project
+      owner_id = @user_ids[project.creator_index]
+      namespace_id = @project_namespace_ids[project.index]
+      created_at = @project_times[project.index]
+      @bot_id = uuid
+      insert(User, [ timestamps(created_at).merge(
+        "id" => @bot_id, "email" => "bench-automation-bot@benchmark.test", "encrypted_password" => @password,
+        "first_name" => "Bench", "last_name" => "Bot 001", "confirmed_at" => created_at, "locale" => "en",
+        "user_type" => "project_automation_bot"
+      ) ])
+      insert(NamespaceBot, [ timestamps(created_at).merge("id" => uuid, "user_id" => @bot_id,
+                                                          "namespace_id" => namespace_id) ])
+      insert(Member, [ timestamps(created_at).merge(
+        "id" => uuid, "user_id" => @bot_id, "namespace_id" => namespace_id,
+        "access_level" => DataPlan::MAINTAINER, "created_by_id" => owner_id
+      ) ])
+    end
+
+    # Files and activity on the huge group and project themselves, for their Files and Activity pages.
+    def insert_namespace_files_and_activities
+      count = [ plan.total_samples / 1000, 30 ].max
+      owner_index = plan.huge_group.owner_index
+      attachments = []
+      blobs = []
+      storage = []
+      [ @group_ids[plan.huge_group.index], @project_namespace_ids[plan.huge_project.index] ].each do |namespace_id|
+        count.times { |i| add_namespace_file(namespace_id, i, attachments, blobs, storage) }
+      end
+      insert(Attachment, attachments)
+      insert(ActiveStorage::Blob, blobs)
+      insert(ActiveStorage::Attachment, storage)
+
+      activities = Array.new(count) do |i|
+        index = i % @profile.fetch("huge_group_projects")
+        activity_row("group.projects.create", @group_ids[plan.huge_group.index], owner_index, random_time,
+                     { project_id: @project_ids[index] })
+      end
+      insert(PublicActivity::Activity, activities)
+    end
+
+    def add_namespace_file(namespace_id, index, attachments, blobs, storage)
+      id = uuid
+      blob_id = uuid
+      created_at = random_time
+      attachments << timestamps(created_at).merge(
+        "id" => id, "puid" => puid(Attachment), "attachable_id" => namespace_id, "attachable_type" => "Namespace",
+        "metadata" => { "format" => "fasta", "compression" => "none" }
+      )
+      blobs << {
+        "id" => blob_id, "key" => blob_key, "filename" => "reference_#{index}.fasta",
+        "content_type" => "text/plain", "metadata" => '{"identified":true,"analyzed":true}',
+        "service_name" => "local", "byte_size" => @rng.rand(1_000..50_000_000),
+        "checksum" => Base64.strict_encode64(@rng.bytes(16)), "created_at" => created_at
+      }
+      storage << { "id" => uuid, "name" => "file", "record_type" => "Attachment", "record_id" => id,
+                   "blob_id" => blob_id, "created_at" => created_at }
     end
 
     def insert_workflow_executions
@@ -286,8 +352,9 @@ module ReleaseBenchmark
           state = execution.state
           executions << timestamps(created_at).merge(
             "id" => id, "name" => "Benchmark run #{execution.index}", "state" => states.fetch(state),
-            "submitter_id" => @user_ids[execution.submitter_index],
-            "namespace_id" => @project_namespace_ids[execution.project_index],
+            "submitter_id" => execution.submitter_index ? @user_ids[execution.submitter_index] : @bot_id,
+            "namespace_id" => execution.group_index ? @group_ids[execution.group_index] : @project_namespace_ids[execution.project_index],
+            "shared_with_namespace" => execution.shared,
             "metadata" => { "pipeline_id" => "phac-nml/iridanextexample", "workflow_version" => "1.0.2" },
             "workflow_params" => { "assembler" => "stub", "project_name" => "assembly" },
             "workflow_type" => "NFL", "workflow_type_version" => "DSL2", "workflow_engine" => "nextflow",
@@ -313,7 +380,9 @@ module ReleaseBenchmark
       fields = plan.metadata_vocabulary.map(&:first)
       min_templates, max_templates = @profile.fetch("metadata_templates_per_group")
       rows = plan.groups.flat_map do |group|
-        Array.new(@rng.rand(min_templates..max_templates)) do |i|
+        count = @rng.rand(min_templates..max_templates)
+        count = [ count, 3 ].max if group.index == plan.huge_group.index
+        Array.new(count) do |i|
           timestamps(random_time).merge(
             "id" => uuid, "namespace_id" => @group_ids[group.index], "created_by_id" => @user_ids[group.owner_index],
             "name" => "Template #{group.index}-#{i}", "description" => "Benchmark metadata template",
