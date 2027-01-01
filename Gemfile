@@ -78,7 +78,7 @@ else
   gem "pathogen_view_components", "1.1.19"
 end
 
-gem "reactionview", "~> 0.6.2"
+gem "reactionview", "~> 0.6.3"
 gem "view_component", [ ">= 4.0", "< 5.0" ]
 
 # ActiveRecord Cursor Paginate

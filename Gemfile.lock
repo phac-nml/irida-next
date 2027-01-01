@@ -180,8 +180,8 @@ GEM
       bigdecimal
       rexml
     crass (1.0.10)
-    cruise (0.3.0-arm64-darwin)
-    cruise (0.3.0-x86_64-linux-gnu)
+    cruise (0.5.1-arm64-darwin)
+    cruise (0.5.1-x86_64-linux-gnu)
     css_parser (3.9.0)
       addressable
       base64
@@ -323,8 +323,8 @@ GEM
     hashdiff (2.0.1)
     hashie (6.1.0)
       logger
-    herb (0.11.3-arm64-darwin)
-    herb (0.11.3-x86_64-linux-gnu)
+    herb (0.12.0-arm64-darwin)
+    herb (0.12.0-x86_64-linux-gnu)
     heroicon-rails (0.2.9)
       activesupport (>= 7.0.8)
       nokogiri (>= 1.14.3)
@@ -649,7 +649,7 @@ GEM
       prism (>= 1.6.0)
       rbs (>= 4.0.0)
       tsort
-    reactionview (0.6.2)
+    reactionview (0.6.3)
       actionview (>= 7.0)
       cruise (>= 0.3.0)
       herb (>= 0.11.3)
@@ -888,7 +888,7 @@ DEPENDENCIES
   rails (~> 8.1.4)
   rails_icons (~> 1.10)
   ransack (~> 6.1.3)
-  reactionview (~> 0.6.2)
+  reactionview (~> 0.6.3)
   requestjs-rails
   roo (~> 3.0.0)
   roo-xls
