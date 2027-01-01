@@ -60,6 +60,12 @@ pre-commit:
         - "pnpm-workspace.yaml"
         - "**/pnpm-workspace.yaml"
         - "config/storage.yml"
+        # yq can't parse ERB, and it drops comments and reorders keys
+        - "config/database.yml"
+        - "config/cable.yml"
+        - "config/authentication/auth_config.yml"
+        - "config/integrations/cors_config.yml"
+        - "benchmark/config/profiles.yml"
       run: yq -i -S '.' -Y {staged_files}
       stage_fixed: true
 

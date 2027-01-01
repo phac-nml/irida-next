@@ -1,0 +1,72 @@
+# Data shapes for the release benchmark (bin/benchmark --profile NAME).
+#
+# `large` is the release profile and is meant to resemble a busy production instance. `tiny` exists only
+# to develop and smoke-test the harness; its numbers are not meaningful.
+#
+# Editing this file (or benchmark/app/release_benchmark/data_*.rb) invalidates cached data dumps.
+
+tiny:
+  seed: 20240101
+  users: 30
+  top_level_groups: 4
+  max_group_depth: 3
+  subgroups_per_group: [0, 2]
+  projects: 40
+  user_namespace_project_ratio: 0.1
+  samples: 3000
+  huge_project_share: 0.2
+  huge_group_projects: 4
+  sample_distribution_alpha: 1.1
+  deleted_sample_ratio: 0.03
+  metadata_keys: 40
+  metadata_per_sample: [5, 15]
+  samples_with_files_ratio: 0.8
+  members_per_namespace: [0, 4]
+  heavy_memberships: 10
+  group_links: 10
+  workflow_executions: 100
+  samples_per_workflow_execution: [1, 8]
+  metadata_templates_per_group: [0, 2]
+  data_exports: 10
+  imports:
+    metadata_rows: [100, 500]
+    metadata_columns: 10
+    sample_rows: [100]
+    formats: [csv, xlsx]
+  measure:
+    warmup: 1
+    iterations: 5
+    max_seconds: 10
+
+large:
+  seed: 20240101
+  users: 2000
+  top_level_groups: 200
+  max_group_depth: 4
+  subgroups_per_group: [0, 3]
+  projects: 5000
+  user_namespace_project_ratio: 0.1
+  samples: 1000000
+  huge_project_share: 0.15
+  huge_group_projects: 20
+  sample_distribution_alpha: 1.1
+  deleted_sample_ratio: 0.03
+  metadata_keys: 150
+  metadata_per_sample: [10, 40]
+  samples_with_files_ratio: 0.9
+  members_per_namespace: [0, 15]
+  heavy_memberships: 150
+  group_links: 1500
+  workflow_executions: 50000
+  samples_per_workflow_execution: [1, 50]
+  metadata_templates_per_group: [0, 3]
+  data_exports: 2000
+  imports:
+    metadata_rows: [1000, 10000, 100000]
+    metadata_columns: 20
+    sample_rows: [1000, 10000, 100000]
+    formats: [csv, xlsx]
+  measure:
+    warmup: 2
+    iterations: 20
+    max_seconds: 60
